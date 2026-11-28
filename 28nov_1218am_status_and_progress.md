@@ -1,19 +1,31 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 01:02 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 01:45 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-**Grade C.** `https://demo.refugesite.com` serves the neutral Flutter shell. The page shows Northstar Maker Collective, the offline preview, Home, Feed, and Profile. bemademo is still the placeholder. Next bump is **C+** when seed, reset, and token tests are written.
-
-Overnight window is 1:00am–9:00am CT. The authorized reboot is done. S1–S3 are done. #1 is closed. Next planned slice is S4 (backups, no bucket). A self-hosted PowerSync proof was requested after the shell could run. Do not reboot again, buy a bucket, touch DNS, or ship a BEMA logo. Do not change the root password, `ufw`, or `sshd`. Local schedule notes, still uncommitted: `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`, `stretch_goals.md`.
-
-`main` is `2419623`. Already merged: #13, #16–#24. Still open: backups, seed, reset, token mint, BEMA colors, Forgejo.
+Grade stays C. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0`. The live command already printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. CodeRabbit reviewed #35. The five notes are in the branch and CI has to pass again before squash-merge. That does not replace TLS or the shell. Morning target is still A- on demo.refugesite.com (spaces, post, direct message, reload). Caffeinate is running for 8 hours. The clock now has actuals; hours from 2:00am say not yet.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 01:45 CT** — CodeRabbit reviewed #35. Applied the five notes: TCP readiness, encoded password in the compose URIs, `getOptional`, a first-sync deadline, and a 1GB slot WAL cap. The live database reloaded that cap. Postgres was not recreated. Grade stays C. — Review on PR #35. `SHOW` source is the configuration file, value 1024. — Wait for CI on this commit, then squash-merge #35. Do not tear the stack down.
+- **2026-11-28 01:31 CT** — CI `powersync-proof` passed. The script waits until the demo database answers twice, so the init restart no longer fails the proof. Grade stays C. — `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0` on run 46121403904. — Request CodeRabbit on the stable HEAD, then squash-merge #35. Do not tear the stack down.
+- **2026-11-28 01:26 CT** — CI also printed `powersync round ok`, then failed while deleting root-owned npm files. Cleanup now keeps the proof's exit code. — PR #35. — Wait for that CI run and CodeRabbit before squash-merge.
+- **2026-11-28 01:21 CT** — Self-hosted PowerSync proof passed against the demo Postgres. One offline `maker_messages` write, then a second client read the same row. Postgres was recreated so `wal_level` is logical; the data volume stayed. Caddy and both app servers stayed up. Grade stays C. — `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. — Open the #34 PR. CodeRabbit before squash-merge. Do not tear the stack down.
+- **2026-11-28 01:18 CT** — Wake lock pid 23373 was killed (exit 143). Another 8-hour `caffeinate -dims -t 28800` is running as pid 24236. — `pgrep -lf caffeinate`. — Leave that one running.
+- **2026-11-28 01:18 CT** — Sales page cutoff is 9:45am CT wherever the night was told to stop that page at 8:00am CT. It may be built only after the neutral demo is live (space, post, direct message, reload) and only before 9:45am CT, and only if salesdemo.refugesite.com resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. — `stretch_goals.md`, `clock_hours_plan.md`, Waiting and the 01:04 and 01:12 lines in this file. `9:30am_check.md`, `1pm_resume.md`, and `demo-Readiness.md` had no sales-page time. — Keep building the neutral demo.
+- **2026-11-28 01:18 CT** — The shell-tied 8-hour caffeinate (pid 23373) exited. The one still running is pid 24236, `caffeinate -dims -t 28800`, parent pid 1, so a shell abort does not stop it. — `pgrep -lf caffeinate`. — Leave this one running.
+- **2026-11-28 01:17 CT** — The first 8-hour caffeinate (pid 21620) had already exited. Started another: pid 23373, `caffeinate -dims -t 28800`. — `pgrep -lf caffeinate`. — Leave it running. Stay on the A- loop.
+- **2026-11-28 01:16 CT** — Opened #34 for the required self-hosted PowerSync proof. One `maker_messages` row, one offline write, a second client read, demo token only, no cloud account. Grade stays C. This does not replace TLS or the thin shell. — https://github.com/neiljaywarner/refuge-demo/issues/34 — Run `bash infra/scripts/verify_powersync.sh`.
+- **2026-11-28 01:15 CT** — Caffeinate was started for 8 hours (`caffeinate -dims -t 28800`, pid 21620). None was running, so this one was started. The clock now has actuals: 12:00–1:00 from the log, 1:00–2:00 in progress, and 2:00–9:00 not yet. The earlier plan stays below that section. — `pgrep -lf caffeinate`; `clock_hours_plan.md` Actual; `9:30am_check.md`. — Stay on the neutral feed. Do not start a second code change.
+- **2026-11-28 01:14 CT** — Sales page cutoff is 9:45am CT, not 8:00. It still waits until the live demo can do a space, a post, a direct message, and a reload, and until `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. — `stretch_goals.md`, `clock_hours_plan.md`. — Keep building the A- loop.
+- **2026-11-28 01:13 CT** — Appended Appendix AV and Appendix M to `status.md` after the sprint log. AV lists checks CI and the verify scripts already run. M lists live-host and morning-loop checks. The Marionette MCP server is not connected, so M uses the tool names from the Marionette skill docs. Neil runs those only if the tool is unavailable. — `status.md`. — Use Appendix AV for the scripted gates. Connect Marionette before the live-host screenshots.
+- **2026-11-28 01:12 CT** — Morning target is A- on demo.refugesite.com: open a space, post in it, send a direct message to a seeded persona, and a reload shows the same rows via self-hosted PowerSync. No courses, no billing, no video. Northstar Maker Collective. bemademo keeps its own lower grade. Night order is spaces and posts, direct messages, seed, PowerSync proof, tests. Sales page only after that is live, only before 9:45am CT, and only if salesdemo.refugesite.com resolves. Neil registers it. Do not add DNS. Private-app v2 stays a later ceiling. Docs only. The questions note is gitignored and is not pasted here. — `demo-Readiness.md`, `stretch_goals.md`, `9:30am_check.md`. — Spaces and posts first.
+- **2026-11-28 01:10 CT** — Searched issues Neil can see for demo.refugesite.com. No label has that name. No open issue was confident enough to start, and another session owns the feed and PowerSync, so no second code change. The questions file is gitignored: `questions_for-neil_and-stuff_to_pay_attentioun_to_from28Nov_middleOfnight.md`. Its body is not pasted here. — `gh search issues`; `git check-ignore` — Stay on the neutral feed. Do not start a second code change.
+- **2026-11-28 01:04 CT** — Night target, in order: a fantastic neutral demo at demo.refugesite.com (generic community feed of channels and messages for Northstar Maker Collective; Discord-like in structure only; no Discord branding or private-app features), self-hosted PowerSync on the RackNerd box as that feed's sync (no cloud, no purchase), and strong tests with real-world and error-path coverage kept separate (do not lower the 85 baseline). A Flutter web sales page for salesdemo.refugesite.com only if that demo is genuinely in good shape before 9:45am CT; Neil registers the name; do not add DNS; do not deploy until it resolves. A v2 of the private dev site stays a later ceiling; do not copy that source here; belongv2demo is not in the DNS notes. Docs only. — `stretch_goals.md` and `clock_hours_plan.md`. — Build the feed. Another session owns the PowerSync service.
+- **2026-11-28 01:03 CT** — wrote the B+ bar for four tracks and the Friday-night summary. PowerSync may start now that the shell responds: one table, one round, not done. Do not rip out TLS, the shell, or Maestro. — `demo-Readiness.md`, `summary_of_what_we_learned_friday_night.md`, `status.md`, `stretch_goals.md`, `clock_hours_plan.md` — next is still S4, and the sync proof is ahead of Forgejo and Firebase.
 - **2026-11-28 01:02 CT** — S3 is live. The demo host HTML is the Flutter shell (`flutter_bootstrap.js`, title Northstar Maker Collective), not the waiting placeholder. A screenshot shows the maker collective, offline preview, and Home/Feed/Profile. The canvas does not expose those strings to the Maestro hierarchy, so the text assert failed and the screenshot is the proof. #24 merged and closed #1. bemademo is still the placeholder. Ratchet in CI is 97.44% vs baseline 85. — curl of the demo host and the screenshot. — S4 backups, no bucket.
 - **2026-11-28 00:58 CT** — Corrected `stretch_goals.md`. The finished ceiling had put a PowerSync service on the do-not list and reduced it to a note after Forgejo. Neil wants the offline-first proof tonight: self-hosted, one table, one offline write, a second read. No cloud account. — `stretch_goals.md` item 1. — Serve the shell (S3), and keep the sync proof moving.
 - **2026-11-28 00:56 CT** — S2 landed. Neutral shell (home, feed, profile) is on `main` as #22 (`82ff5fb`). `flutter test` 6 passed, `apps/demo/lib` line coverage 75/75, `flutter build web` succeeded. CI green. Live hosts still serve the placeholder until S3. — PR #22. — Publish the build on the demo host.
@@ -32,19 +44,27 @@ Newest first.
 
 ## WIP
 
-- Clock files are still local and uncommitted: `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`, `stretch_goals.md`.
-- S1–S3 are done. Demo host serves the neutral shell. bemademo is still the placeholder. #1 is closed.
-- Next planned slice is S4: nightly `pg_dump`, a scratch restore, and an off-box stub that does not buy a bucket. Part of #4.
-- Server on `main` exposes `GET /status` and `GET /api/v1/snapshot`. `packages/refuge_ui` does not exist yet.
+- Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
+- `clock_hours_plan.md` has an Actual section. 12:00–1:00 is filled from this log. 1:00–2:00 is in progress. 2:00–9:00 say not yet. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
+- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `2419623`.
+- Appendix AV and Appendix M are in [status.md](status.md). Marionette is not connected and does not block A-.
+- A- sits above B+ in [demo-Readiness.md](demo-Readiness.md). Not met. Night order is in [stretch_goals.md](stretch_goals.md): spaces and posts, direct messages, seed, PowerSync proof, tests.
+- Click path is [9:30am_check.md](9:30am_check.md): the demo host, then the grade here, then the gitignored questions note. That note is not pasted into this file.
+- #34 proof passed on the box and in CI. Live command: `bash infra/scripts/verify_powersync.sh --live`, note `c3d21541-2457-4d04-99ef-352565d89150`. CI command: `bash infra/scripts/verify_powersync.sh`, note `9df80f54-6f5a-48ce-9765-2e3e4f8266e0`, run 46121403904. PowerSync is healthy beside Postgres. Do not tear the stack down.
+- CodeRabbit reviewed #35. The five notes are applied. Squash-merge waits on the next green CI. The live slot WAL cap is 1GB without a Postgres recreate. Grade stays C. The sync proof does not replace TLS or the shell. PowerSync is self-hosted. No cloud. No purchase.
+- No reboot, no bucket, no DNS edits. Do not change the root password, `ufw`, or `sshd`.
 
 ## Waiting
 
-- S4 PR, then squash-merge on this repo only. Do not merge any other repo.
-- VPS reboot is done (00:45 CT). SSH is back. Do not change the root password, `ufw`, or `sshd`.
-- Off-box backup store: B2 or R2, undecided. S4 stubs the upload and does not buy a bucket.
-- BEMA logo permission on #7. S8 and S9 ship colors and a not-affiliated footer only.
-- A demo-only Stream key, only if live video is wanted. S7 works with empty `DEMO_STREAM_*`.
-- Forgejo admin token stays on the VPS in `.env`. Never print it. S12 stops if pub get needs a token that cannot be supplied without printing it.
+- Green CI on the CodeRabbit fixes, then squash-merge #35.
+- Sales page only after spaces, posts, direct messages, seed, the PowerSync proof, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves.
+- Private-app v2 stays a later ceiling. Private v2 code stays out of this repo until Neil names a private repo. Do not copy private source.
+- BEMA logo is still not allowed. bemademo keeps its own lower grade.
+- Auxano and the other unscored track stay public-safe and do not move tonight. See [demo-Readiness.md](demo-Readiness.md).
+- Reboot is done (00:45 CT). Do not reboot again unless this handoff says the box is stuck after that reboot.
+- Off-box backup store is undecided. Do not buy a bucket.
+- Forgejo admin token stays in `.env` on the box. Never print it.
+- Marionette is not connected. It does not block the A- work.
 
 ## Summary
 

@@ -5,6 +5,22 @@
 services:
   postgres:
     image: postgres:16-alpine
+    # Logical WAL is required for the PowerSync publication. Recreating this
+    # container keeps the data volume. The slot cap is 1GB on a box with
+    # about 150 GB of disk, so a stopped powersync slot cannot fill the
+    # volume. If Postgres invalidates that slot, drop the inactive
+    # powersync* slot and start the powersync service again. The publication
+    # stays. Do not drop the data volume.
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - max_slot_wal_keep_size=1GB
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -22,6 +38,40 @@ services:
       interval: 5s
       timeout: 3s
       retries: 15
+
+  # Profile keeps a normal `up -d` from starting this before the proof secrets exist.
+  # Enable it with: docker compose --profile powersync up -d powersync
+  powersync:
+    profiles: ["powersync"]
+    image: journeyapps/powersync-service:latest
+    restart: unless-stopped
+    command: ["start", "-r", "unified"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POWERSYNC_CONFIG_PATH: /config/service.yaml
+      PS_DATA_SOURCE_URI: postgresql://powersync_role:${POWERSYNC_DB_PASSWORD_ENC:-}@postgres:5432/refuge_demo
+      PS_STORAGE_SOURCE_URI: postgresql://powersync_role:${POWERSYNC_DB_PASSWORD_ENC:-}@postgres:5432/powersync_storage
+      PS_PORT: "8080"
+      PS_JWK_K: ${PS_JWK_K:-}
+      NODE_OPTIONS: --max-old-space-size=512
+    volumes:
+      - ./powersync:/config:ro
+    networks:
+      - db_net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/probes/liveness').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
 
   refuge-demo-server:
     build:

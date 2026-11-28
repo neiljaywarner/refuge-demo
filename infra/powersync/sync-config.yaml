@@ -1,0 +1,10 @@
+# One global stream for the neutral maker feed. No per-user filter.
+# The service reads this file from /config next to service.yaml.
+
+config:
+  edition: 3
+
+streams:
+  maker_feed:
+    auto_subscribe: true
+    query: SELECT id, channel_name, body FROM maker_messages

@@ -48,6 +48,7 @@ This document records the key architectural decisions made for `neiljaywarner/re
 - **Context:** PowerSync Open Edition replicates one Postgres publication per instance and adds WAL retention tuning, JWKS synchronization, and multi-container boot sequencing.
 - **Decision:** Keep PowerSync out of scope for v1 (`v0.0.1-spike`). Deliver a clean HTTP/Serverpod 4 + Flutter Web slice first.
 - **Consequences:** Compresses time-to-live-HTTPS by ~25 minutes and removes cold-boot race surfaces. Each isolated DB can adopt its own PowerSync instance cleanly in a future milestone.
+- **Override (2026-11-28):** Neil overrode this deferral for one neutral-demo proof (#34). The decision above still deferred PowerSync from the day-1 skeleton. The proof is a self-hosted Open Edition service in compose, one `maker_messages` table, one offline write, and a second client read. No PowerSync Cloud.
 
 ---
 
