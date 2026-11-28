@@ -7,6 +7,10 @@ alwaysApply: true
 
 Every behavior change names an open issue. Branch, commit, and PR body use `Part of #N` or `Closes #N`. One slice, one PR, 10 files or fewer. When CI is green, squash-merge that PR on this repo and start the next slice from `main`. Do not wait for Neil. Do not merge any other repo. Do not force-push.
 
+Use the GitHub MCP server for all remote branches, commits (`create_branch`, `push_files`, `create_or_update_file`), issues (`issue_write`, `issue_read`, `list_issues`), PRs (`create_pull_request`, `pull_request_read`, `add_issue_comment`, `update_pull_request_branch`, `merge_pull_request`), and CI checks (`actions_list`, `actions_get`, `get_job_logs`), rather than `git push` or GitHub web forms. Keep [status.md](status.md) Section 0 (`LIVE WIP TL;DR`) updated **before** starting and **after** completing every task so reviewers never wonder what is in flight, alongside [28nov_pm_plan_and_status.md](28nov_pm_plan_and_status.md) and [28nov_1218am_status_and_progress.md](28nov_1218am_status_and_progress.md).
+
+Prefer LOC- and token-saving Dart 3.10+ idioms: expression bodies (`=>`), dot-shorthands (`.start`, `.all(16)`, `.circular(12)`, enum `.demo`), switch expressions, and `HookWidget` where reasonable for controllers/ephemeral state instead of `StatefulWidget` boilerplate.
+
 Write the scenario first, then the code that makes it pass:
 
 ```gherkin
