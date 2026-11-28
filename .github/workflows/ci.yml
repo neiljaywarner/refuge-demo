@@ -34,6 +34,9 @@ jobs:
             shellcheck -S warning infra/scripts/*.sh infra/postgres/*.sh
           fi
 
+      - name: Verify the demo Patrol smoke wiring
+        run: bash infra/scripts/verify_patrol_demo.sh
+
       - name: Validate Caddyfile with Caddy 2
         run: |
           docker run --rm \
