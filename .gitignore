@@ -93,6 +93,9 @@ unlinked_spec.ds
 **/android/gradlew
 **/android/gradlew.bat
 **/android/local.properties
+# The demo app commits its wrapper so a fresh clone can build.
+!apps/demo/android/gradlew
+!apps/demo/android/gradle/wrapper/gradle-wrapper.jar
 **/android/**/GeneratedPluginRegistrant.java
 **/android/key.properties
 *.jks

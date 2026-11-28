@@ -1,15 +1,19 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 09:20 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 11:25 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. A visitor on the live demo home sees the space Show & Tell and the post "Quiet workspace setup for weekend electronics projects". A reload shows the same text. The first paint is no longer stuck on the loading line. #43 is open for #42. CI on that PR is green. CodeRabbit reviewed it and the two notes are applied. A- still needs a new post, a direct message, and a reload of those rows. Do not tear the stack down. The ticket rule now says to create issues with the GitHub MCP server. That edit is local and uncommitted.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. The demo Gradle root configures when `apps/demo/android/app` is absent. A symlinked `flutter` on `PATH` still resolves to the SDK. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 11:25 CT** — Shellcheck SC2034 rejected an unused `link` local in the flutter symlink self-test. That name is gone. — CI run 46170303257, job infra-validate. — Push and wait for a green run, then squash-merge #50.
+- **2026-11-28 11:24 CT** — CodeRabbit on #50: a symlinked `flutter` was resolved from the link's directory. The verifier now follows `readlink` before taking the SDK parent, including relative links, and still accepts a direct executable. — Self-test printed `flutter sdk path resolution ok`. With `FLUTTER_ROOT` unset and `flutter` a symlink, `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Wait for CI, then squash-merge #50. Rebase #52 onto main. Do not merge #52.
+- **2026-11-28 11:19 CT** — CodeRabbit on #50: Gradle 9 rejected a missing `:app`, and `git check-ignore` ignored tracked files. `include(":app")` is now conditional. The verifier uses `check-ignore --no-index` and runs `./gradlew help`. That step moved to the Flutter CI job. — Before the settings change, `./gradlew help` failed with `Configuring project ':app' without an existing directory is not allowed.` After it, the script printed `demo android gradle project ok` and `BUILD SUCCESSFUL`. — Push #50. Do not merge. The owner re-runs the CLI review.
+- **2026-11-28 09:49 CT** — Android Gradle root for `apps/demo` is in the tree: settings, root build file, 2G Gradle heap, wrapper properties, `gradlew`, and the wrapper jar. The repo gitignore no longer hides those two wrapper files. The app module is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #49 pull request. Next slice is the app module with application id `com.refugesite.demo`.
 - **2026-11-28 09:20 CT** — Applied CodeRabbit's two notes on #43. The handoff names PR #43 as the merge. The 09:13 reload sits in the 9:00–10:00 hour. — Review on PR #43. — Squash-merge #43 when this commit's CI is green.
 - **2026-11-28 09:13 CT** — The live home shows the space Show & Tell and the post "Quiet workspace setup for weekend electronics projects" on first paint. A reload shows the same text. Grade stays C. PowerSync and Postgres stayed up. — Screenshot of the demo host. The served `main.dart.js` hash matches the #43 build. — Request CodeRabbit on #43, then squash-merge. Direct messages are next after that merge.
 - **2026-11-28 09:13 CT** — Ticket rule now says to create issues with the GitHub MCP server, not the GitHub web form. #42 is already open, so no new issue. Not committed. — `.cursor/rules/ticket-bdd.mdc`. https://github.com/neiljaywarner/refuge-demo/issues/42 — Keep showing one space and one post on the live home. Do not commit this rule edit in this pass.
@@ -49,11 +53,11 @@ Newest first.
 
 ## WIP
 
-- Ticket rule: create issues with the GitHub MCP server, not the GitHub web form. Local edit only. Not committed. #42 already covers the live space and post, so no new issue.
-- #42 is on the live host: Show & Tell and one post. #43 is not merged. Grade stays C. A- still needs a new post, a direct message, and a reload of those rows.
+- #49 / #50: Gradle root configures without an app module, and a symlinked `flutter` resolves to the SDK. Waiting on CI, then squash-merge. #52 is rebased onto main after that and is not merged.
+- #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
-- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `77ab381` until #43 merges.
+- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. #43 is on main as `f087d96`.
 - Appendix AV and Appendix M are in [status.md](status.md). Marionette is not connected and does not block A-.
 - A- sits above B+ in [demo-Readiness.md](demo-Readiness.md). Not met. Night order is in [stretch_goals.md](stretch_goals.md): spaces and posts, direct messages, seed, PowerSync proof, tests.
 - Click path is [9:30am_check.md](9:30am_check.md): the demo host, then the grade here, then the gitignored questions note. That note is not pasted into this file.
@@ -63,6 +67,7 @@ Newest first.
 
 ## Waiting
 
+- Firebase Test Lab still needs a neutral GCP project, `FTL_PROJECT_ID`, and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT`. Those are not set. Do not invent them.
 - The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
 - Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
 - Private-app v2 stays a later ceiling. Private v2 code stays out of this repo until Neil names a private repo. Do not copy private source.
@@ -113,7 +118,8 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | S2 | Neutral Flutter shell on main (#22) | 2026-11-28 00:47 | 2026-11-28 00:56 | Done. Not served on the host yet. |
 | S3 | Serve the shell on the demo host (#24, closes #1) | 2026-11-28 00:56 | 2026-11-28 01:02 | Done. Live demo host shows the shell. |
 | PS | Self-hosted PowerSync proof (#35, closes #34) | 2026-11-28 01:16 | 2026-11-28 01:49 | Done. One offline write, second client read. |
-| SP | Visible space and post (#42) | 2026-11-28 02:02 | | Live host shows the space and post. #43 not merged. |
+| SP | Visible space and post (#42) | 2026-11-28 02:02 | 2026-11-28 09:22 | #43 merged as `f087d96`. |
+| AG | Demo Android Gradle root (#49) | 2026-11-28 09:49 | | Wrapper is in tree. App module is next. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
@@ -148,5 +154,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 **Coverage ratchet fails.** Add tests or drop untested lines. Do not lower `.coverage_baseline`. Do not set a 100% gate. The CI job on `main` runs `dart test` for `refuge_core` and does not yet invoke the ratchet; S3 wires the ratchet in without a 100% gate.
 
 **A slice grows past 10 files.** Split it. Do not land the oversized PR.
+
+**`flutter build apk` says it cannot find `gradlew`.** The repo gitignore used to hide `apps/demo/android/gradlew` and the wrapper jar. Those two paths are un-ignored. Do not delete the negation lines at the bottom of the Android section in `.gitignore`.
 
 **Next model edits DNS, adds a logo, or merges a repo other than this one.** Stop. Merging a green PR on `neiljaywarner/refuge-demo` is expected.

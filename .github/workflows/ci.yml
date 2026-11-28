@@ -75,6 +75,9 @@ jobs:
           flutter-version: "3.47.7"
           cache: true
 
+      - name: Verify the demo Android Gradle project
+        run: bash infra/scripts/verify_demo_android.sh
+
       - name: Format, analyze, test & check ratchet script
         run: |
           dart pub get
