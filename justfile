@@ -24,6 +24,14 @@ seed target="all":
 reset target="demo":
     bash infra/scripts/reset_demo.sh {{target}}
 
+# Check the Patrol CLI against the demo Android project.
+patrol-doctor:
+    cd apps/demo && patrol doctor
+
+# Run the demo home smoke on a connected Android device or emulator.
+patrol-android:
+    cd apps/demo && patrol test --target integration_test/home_smoke_test.dart
+
 # Build the neutral web client and copy it onto the demo docroot.
 build-demo-web:
     cd apps/demo && flutter build web
