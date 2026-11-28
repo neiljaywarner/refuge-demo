@@ -17,7 +17,10 @@ fi
 
 for app in demo bemademo; do
   mkdir -p "${DEPLOY_DIR}/sites/${app}"
-  if [[ ! -f "${DEPLOY_DIR}/sites/${app}/index.html" ]] && [[ -f "${DEPLOY_DIR}/infra/sites/${app}/index.html" ]]; then
+  if [[ "${app}" == "demo" && -f "${DEPLOY_DIR}/apps/demo/build/web/index.html" ]]; then
+    echo "==> Publishing the neutral web build to sites/demo"
+    cp -R "${DEPLOY_DIR}/apps/demo/build/web/." "${DEPLOY_DIR}/sites/demo/"
+  elif [[ ! -f "${DEPLOY_DIR}/sites/${app}/index.html" && -f "${DEPLOY_DIR}/infra/sites/${app}/index.html" ]]; then
     cp "${DEPLOY_DIR}/infra/sites/${app}/index.html" "${DEPLOY_DIR}/sites/${app}/index.html"
   fi
 done

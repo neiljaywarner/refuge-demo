@@ -32,8 +32,14 @@ ssh -o ControlMaster=no -o BatchMode=yes refuge-vps 'echo STILL_OK'
 ## Deploy, Restart & Logs
 
 ```bash
-# Deploy or update containers
+# Deploy or update containers.
+# If apps/demo/build/web exists, the script publishes it to sites/demo.
+# Otherwise the placeholder HTML stays in place.
 bash /opt/refuge-demo/infra/scripts/deploy_stack.sh
+
+# Or build on a machine with Flutter, then let the script publish:
+#   just build-demo-web
+#   bash infra/scripts/deploy_stack.sh
 
 # Check status
 docker compose -f /opt/refuge-demo/infra/compose.yaml --env-file /opt/refuge-demo/.env ps
