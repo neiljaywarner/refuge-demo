@@ -1,0 +1,41 @@
+(spa_site) {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	root * {args[0]}
+
+	@bootstrap path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /manifest.json /version.json
+	header @bootstrap Cache-Control "no-cache, no-store, must-revalidate"
+
+	handle /status {
+		reverse_proxy {args[1]}
+	}
+
+	handle /api/* {
+		reverse_proxy {args[1]}
+	}
+
+	@static path *.js *.mjs *.wasm *.css *.png *.jpg *.jpeg *.webp *.svg *.ico *.json *.otf *.ttf *.woff2
+	handle @static {
+		file_server
+	}
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+demo.refugesite.com {
+	import spa_site /srv/sites/demo refuge-demo-server:8082
+}
+
+bemademo.refugesite.com {
+	import spa_site /srv/sites/bemademo bema-demo-server:8082
+}

@@ -1,0 +1,23 @@
+# CodeRabbit configuration for neiljaywarner/refuge-demo
+language: en-US
+reviews:
+  profile: chill
+  high_level_summary: true
+  request_changes_workflow: false
+  auto_review:
+    enabled: false
+    auto_incremental_review: false
+    drafts: false
+  path_filters:
+    - "!**/*.g.dart"
+    - "!**/*.freezed.dart"
+    - "!**/*.gr.dart"
+    - "!**/lib/src/generated/**"
+    - "!**/coverage/**"
+    - "!**/*.lock"
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "**/README.md"
+      - "**/docs/**/*.md"
