@@ -38,6 +38,24 @@ compose_cmd() {
   docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" --env-file "$TMP_ENV" "$@"
 }
 
+# Initdb answers once, stops, then starts for real. Require two successful
+# queries against the demo database so the proof does not race that restart.
+wait_for_postgres() {
+  local ready=0
+  local _
+  for _ in $(seq 1 40); do
+    if compose_cmd exec -T postgres psql -U postgres -d refuge_demo -tAc 'SELECT 1' >/dev/null 2>&1; then
+      sleep 2
+      if compose_cmd exec -T postgres psql -U postgres -d refuge_demo -tAc 'SELECT 1' >/dev/null 2>&1; then
+        ready=1
+        break
+      fi
+    fi
+    sleep 1
+  done
+  [[ "$ready" == 1 ]]
+}
+
 cleanup() {
   local exit_code=$?
   if [[ $exit_code -ne 0 && -n "$PROJECT_NAME" ]]; then
@@ -114,15 +132,7 @@ echo "==> Starting Postgres for the PowerSync proof (project ${PROJECT_NAME})"
 compose_cmd up -d postgres
 
 echo "==> Waiting for Postgres"
-pg_ready=0
-for _ in $(seq 1 40); do
-  if compose_cmd exec -T postgres pg_isready -U postgres -d postgres >/dev/null 2>&1; then
-    pg_ready=1
-    break
-  fi
-  sleep 1
-done
-if [[ "$pg_ready" != 1 ]]; then
+if ! wait_for_postgres; then
   echo "Postgres did not become ready. Next: docker compose -p ${PROJECT_NAME} -f infra/compose.yaml logs postgres" >&2
   exit 1
 fi
@@ -131,15 +141,7 @@ wal_level="$(compose_cmd exec -T postgres psql -U postgres -d postgres -tAc 'SHO
 if [[ "$wal_level" != "logical" ]]; then
   echo "==> wal_level is ${wal_level}. Recreating only postgres so logical replication can start. The volume stays."
   compose_cmd up -d --force-recreate --no-deps postgres
-  pg_ready=0
-  for _ in $(seq 1 40); do
-    if compose_cmd exec -T postgres pg_isready -U postgres -d postgres >/dev/null 2>&1; then
-      pg_ready=1
-      break
-    fi
-    sleep 1
-  done
-  if [[ "$pg_ready" != 1 ]]; then
+  if ! wait_for_postgres; then
     echo "Postgres did not return after the logical-replication recreate." >&2
     exit 1
   fi
