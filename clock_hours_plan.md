@@ -18,31 +18,31 @@ About 01:02 S3 went live. `demo.refugesite.com` serves the Flutter shell. The Ma
 
 ### 2:00–3:00
 
-In progress. #42 is open. The live home paints "Loading the maker collective", then the offline shell: a call and a host, not a space or a post. GET /api/v1/snapshot is an empty demo payload. This hour shows one space and one post on that home. Grade stays C until a visitor can see them on the live host. Direct messages wait until this slice is green.
+#42 opened at 02:02. The live home at that moment painted "Loading the maker collective", then an offline shell with a call and a host. GET /api/v1/snapshot was an empty demo payload. A failing widget test was written first. The home now shows one space and one post without waiting on that request. `flutter test` in `apps/demo` passed 8 tests. PR #43 opened. CI on that commit passed, including the PowerSync proof. CodeRabbit was rate limited at 02:05 and did not review. Grade still C. The stack stayed up.
 
 ### 3:00–4:00
 
-not yet
+The static web publish for #43 was waiting on approval. No second slice started. The stack stayed up. Postgres was not recreated. The 1GB replication-slot WAL cap stayed in place.
 
 ### 4:00–5:00
 
-not yet
+Still waiting on that publish. No DNS edits, no reboot, no bucket.
 
 ### 5:00–6:00
 
-not yet
+Still waiting on that publish. Direct messages did not start.
 
 ### 6:00–7:00
 
-not yet
+Still waiting on that publish. The PowerSync container stayed healthy.
 
 ### 7:00–8:00
 
-not yet
+Still waiting on that publish. No production change.
 
 ### 8:00–9:00
 
-not yet
+The neutral web build was copied onto the demo host. Containers were not recreated. At 09:13 a reload of the demo home showed Show & Tell and "Quiet workspace setup for weekend electronics projects" on the first paint. Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. #43 is still open until CodeRabbit reviews it.
 
 ## Earlier plan
 
