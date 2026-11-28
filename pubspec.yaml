@@ -1,0 +1,12 @@
+name: refuge_demo_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+# WHY: `server/refuge_demo_server` stays outside `workspace:` so Serverpod's
+# `analyzer` bounds never collide with Flutter test/lint packages (ADR-006).
+# `apps/bemademo` also lives outside `workspace:` so it proves real private
+# package consumption from Forgejo (`pub.refugesite.com`, ADR-010).
+workspace:
+  - packages/refuge_core
