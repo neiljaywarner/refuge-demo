@@ -47,8 +47,12 @@ cleanup() {
   if [[ "$MODE" == "ephemeral" && "$PROJECT_NAME" == refuge_ps_proof_* ]]; then
     compose_cmd down -v --remove-orphans >/dev/null 2>&1 || true
   fi
-  rm -rf "$WORK"
-  rm -f "$TMP_ENV" "$CLIENT_ENV"
+  if [[ -n "${WORK:-}" && -d "$WORK" ]]; then
+    docker run --rm -v "$WORK:/work" node:22-bookworm rm -rf /work/node_modules >/dev/null 2>&1 || true
+  fi
+  rm -rf "$WORK" || true
+  rm -f "$TMP_ENV" "$CLIENT_ENV" || true
+  exit "$exit_code"
 }
 trap cleanup EXIT
 
@@ -255,7 +259,7 @@ unset token
 cp "$CLIENT_JS" "$WORK/offline_round.mjs"
 
 echo "==> Installing the PowerSync Node client"
-docker run --rm -v "$WORK:/work" -w /work node:22-bookworm \
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/work -v "$WORK:/work" -w /work node:22-bookworm \
   npm install --omit=dev --no-audit --no-fund \
   @powersync/node@1.3.1 better-sqlite3@12.10.0 pg@8.13.1
 
@@ -268,8 +272,10 @@ fi
 
 echo "==> Running the offline write and the second client read"
 docker run --rm \
+  --user "$(id -u):$(id -g)" \
   --network "$net" \
   --env-file "$CLIENT_ENV" \
+  -e HOME=/work \
   -v "$WORK:/work" \
   -w /work \
   node:22-bookworm \

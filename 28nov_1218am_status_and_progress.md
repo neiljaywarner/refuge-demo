@@ -1,6 +1,6 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 01:21 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 01:26 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
@@ -10,6 +10,7 @@ Grade stays C. The self-hosted PowerSync proof passed: one offline maker message
 
 Newest first.
 
+- **2026-11-28 01:26 CT** — CI also printed `powersync round ok`, then failed while deleting root-owned npm files. Cleanup now keeps the proof's exit code. — PR #35. — Wait for that CI run and CodeRabbit before squash-merge.
 - **2026-11-28 01:21 CT** — Self-hosted PowerSync proof passed against the demo Postgres. One offline `maker_messages` write, then a second client read the same row. Postgres was recreated so `wal_level` is logical; the data volume stayed. Caddy and both app servers stayed up. Grade stays C. — `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. — Open the #34 PR. CodeRabbit before squash-merge. Do not tear the stack down.
 - **2026-11-28 01:18 CT** — Wake lock pid 23373 was killed (exit 143). Another 8-hour `caffeinate -dims -t 28800` is running as pid 24236. — `pgrep -lf caffeinate`. — Leave that one running.
 - **2026-11-28 01:18 CT** — Sales page cutoff is 9:45am CT wherever the night was told to stop that page at 8:00am CT. It may be built only after the neutral demo is live (space, post, direct message, reload) and only before 9:45am CT, and only if salesdemo.refugesite.com resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. — `stretch_goals.md`, `clock_hours_plan.md`, Waiting and the 01:04 and 01:12 lines in this file. `9:30am_check.md`, `1pm_resume.md`, and `demo-Readiness.md` had no sales-page time. — Keep building the neutral demo.
