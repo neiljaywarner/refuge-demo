@@ -1,17 +1,22 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 00:38 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`. PR: https://github.com/neiljaywarner/refuge-demo/pull/20
+Snapshot: **2026-11-28 00:51 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Overnight execution is in progress. Docs on PR **#20** (plan, rules, handoff, Neon and Carbon notes) are being committed, then squash-merged if CI is green. S1 is the live TLS check on the VPS: pull, `.env` mode 600, compose up, curl both demo hosts. Do not reboot, buy a bucket, touch DNS, or ship a BEMA logo.
+**Grade C-.** Both demo hosts return HTTP/2 200 with a valid certificate. The page is still the placeholder, so a visitor cannot use the shell yet. Next bump is **C** when the neutral shell is served and a Maestro smoke passes. Then **C+** when seed, reset, and token tests are written.
 
-`main` is `be11494`. Already merged: #13 (hosting), #16 (wiki), #17 (isolation), #18 (fallback pages), #19 (`refuge_core` and the coverage ratchet at 85). Still open: live TLS, Flutter web client, backups, seed, reset, token mint, BEMA colors, Forgejo.
+Overnight window is 1:00am–9:00am CT. The authorized reboot is done. S1 is done. S2 (neutral Flutter shell) is in progress. Do not reboot again, buy a bucket, touch DNS, or ship a BEMA logo. Do not change the root password, `ufw`, or `sshd`. Glance file: `9:30am_check.md`. Afternoon pickup: `1pm_resume.md`.
+
+`main` is `f6d5c08`. Already merged: #13, #16, #17, #18, #19, and #20 (the slice plan). Still open: Flutter web client on the live host, backups, seed, reset, token mint, BEMA colors, Forgejo.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 00:51 CT** — S1 is up after the reboot. Compose healthy. Both hosts HTTP/2 200. `/status` ok for both flavors. Maestro web flow saw the placeholder pages (demo waiting line, bemademo not-affiliated line). Comments on #3, #5, and #6. PR #20 squash-merged as `f6d5c08`. Grade moves to C-. — `curl -fsSI` exit 0; Maestro run success. — S2 neutral Flutter shell.
+- **2026-11-28 00:50 CT** — Wrote the 1:00am–9:00am clock, the 9:30am glance, and the 1:00pm resume. Grade D was the score before the TLS recheck. — `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`. — S1 recheck after the reboot.
+- **2026-11-28 00:45 CT** — Neil authorized the pending reboot. Flag was set (`linux-image-6.8.0-149-generic`, `linux-image-6.8.0-151-generic`, `linux-base`, `libc6`); apt/dpkg was not locked. Rebooted. SSH came back, uptime under a minute, reboot-required flag gone. `ufw`, `sshd`, and the root password were not changed. — `ssh refuge-vps` answered; no `/var/run/reboot-required`. — Recheck S1 (compose and both HTTPS hosts) after the boot.
 - **2026-11-28 00:38 CT** — Go is given. Committing the overnight docs, then S1 on the VPS (pull, env mode 600, compose, curl). No reboot. — This handoff. — Squash-merge #20 if CI is green, then prove both HTTPS hosts.
 - **2026-11-28 00:35 CT** — Neil overrode "do not merge." The agent squash-merges each green PR on this repo and continues. Other repos stay unmerged. — Rules, plan, handoff, and the Neon paste. — Next slice can start from updated `main`.
 - **2026-11-28 00:34 CT** — Caffeinate 4 hours on Grok 4.7, not Composer 2.5. Landing target is S1 plus the neutral shell and a Maestro smoke. Super ($100) weekly pool size is unpublished (15x Plus, shared with Grok), so no honest percentage. — `gemini_4_neon.md` and `gemini_4_neon.txt`. — Neil can still override the model before sleep.
@@ -24,14 +29,15 @@ Newest first.
 
 ## WIP
 
-- PR #20 (`docs/cursor-takeover-plan`): plan, rules, this handoff, Neon notes, Carbon questions. Commit in progress, then squash-merge if CI is green.
-- S1 started: VPS pull, confirm `.env` mode 600, `docker compose up -d`, curl both HTTPS hosts. Do not print `.env`.
-- Server on `main` already exposes `GET /status` and `GET /api/v1/snapshot`. `packages/refuge_ui` and `apps/` are not created yet.
+- Clock files are local: `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`. Not committed yet.
+- S1 is done. Hosts serve placeholder HTML until S3 publishes the Flutter build.
+- S2 in progress: neutral shell in `apps/demo` (home, feed, profile), Part of #1.
+- Server on `main` exposes `GET /status` and `GET /api/v1/snapshot`. `packages/refuge_ui` does not exist yet.
 
 ## Waiting
 
-- CI on #20, then the squash-merge. Do not merge any other repo.
-- VPS reboot is pending. Ask before rebooting. Do not change root password, `ufw`, or `sshd`.
+- S2 CI, then squash-merge on this repo only. Do not merge any other repo.
+- VPS reboot is done (00:45 CT). SSH is back. Do not change the root password, `ufw`, or `sshd`.
 - Off-box backup store: B2 or R2, undecided. S4 stubs the upload and does not buy a bucket.
 - BEMA logo permission on #7. S8 and S9 ship colors and a not-affiliated footer only.
 - A demo-only Stream key, only if live video is wanted. S7 works with empty `DEMO_STREAM_*`.
@@ -71,10 +77,10 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | M2 | Dual Serverpod containers and isolated Postgres (PR #17, closes #2) | 2026-11-27 23:12 | 2026-11-27 23:46 | Done |
 | M3 | Demo vhost fallback, routing proof, privacy CI (PR #18, part of #5) | 2026-11-27 23:46 | 2026-11-27 23:52 | Done |
 | M4a | Workspace, coverage ratchet, `refuge_core` 0.1.0 (PR #19, part of #1) | 2026-11-27 23:52 | 2026-11-28 00:05 | Done on `main` (`be11494`) |
-| M4b | Plan the remaining slices (PR #20) | 2026-11-28 00:11 | 2026-11-28 00:17 | PR open, unmerged |
-| M4c | Handoff file and Cursor rules for Composer 2.5 | 2026-11-28 00:18 | 2026-11-28 00:18 | This file |
-| S1 | Live TLS for demo and bemademo | 2026-11-28 00:38 | | In progress |
-| S2–S3 | Flutter walking skeleton served on demo | | | Waiting on S1 and merges |
+| M4b | Plan the remaining slices (PR #20) | 2026-11-28 00:11 | 2026-11-28 00:42 | Squash-merged (`f6d5c08`) |
+| M4c | Handoff file and Cursor rules | 2026-11-28 00:18 | 2026-11-28 00:42 | On `main` with #20 |
+| S1 | Live TLS for demo and bemademo | 2026-11-28 00:38 | 2026-11-28 00:47 | Done. HTTP/2 200 both hosts. Placeholder HTML. |
+| S2–S3 | Flutter walking skeleton served on demo | 2026-11-28 00:47 | | S2 starting |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
@@ -84,9 +90,9 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 **Is it safe to switch to Composer 2.5 slow?** Mechanical slices only. Keep SSH, secrets, Firebase, and merges on Grok. Point any model at this file and `.cursor/rules/` first.
 
-**What if the new model only sees `main`?** The plan and this file live on `docs/cursor-takeover-plan` until #20 merges. Check out that branch or merge #20 before coding.
+**What if the new model only sees `main`?** The plan and this file are on `main` as of #20 (`f6d5c08`).
 
-**Can it start S1 immediately?** Go was given at 00:38 CT. S1 is SSH, `git pull`, confirm `.env` exists (`chmod 600`, never print it), `docker compose up -d`, then `curl -fsSI` both public HTTPS URLs, then comments on #5 and #6.
+**Can it start S1 immediately?** S1 is done. Both HTTPS hosts returned HTTP/2 200 after the reboot. `.env` stayed mode 600 and was not printed.
 
 **What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, and `refuge_core`. Do not redo PRs #13 and #16–#19.
 
@@ -98,7 +104,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 ## Troubleshooting
 
-**`git pull` says already up to date but the plan file is missing.** You are on `main`. The plan is on `docs/cursor-takeover-plan` (PR #20).
+**`git pull` says already up to date but the plan file is missing.** Pull `main`. The plan landed in #20 (`f6d5c08`).
 
 **CI fails the secret / origin-IP grep.** Remove the VPS address, email addresses, and home-directory paths from the diff. Issue text on GitHub can mention the public IP; this repo's files cannot.
 
