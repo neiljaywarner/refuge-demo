@@ -232,8 +232,19 @@ String? firstExistingExecutable({
   required List<String> pathSegments,
   List<String> extraCandidates = const [],
   required bool Function(String path) exists,
+  bool Function(String path)? isExecutable,
   String? currentDirectory,
 }) {
+  bool usable(String path) {
+    if (!exists(path)) {
+      return false;
+    }
+    if (isExecutable != null && !isExecutable(path)) {
+      return false;
+    }
+    return true;
+  }
+
   for (final segment in pathSegments) {
     if (segment.isEmpty) {
       continue;
@@ -241,12 +252,12 @@ String? firstExistingExecutable({
     final candidate = segment.endsWith('/')
         ? '$segment$name'
         : '$segment/$name';
-    if (exists(candidate)) {
+    if (usable(candidate)) {
       return _absoluteExecutable(candidate, currentDirectory);
     }
   }
   for (final extra in extraCandidates) {
-    if (exists(extra)) {
+    if (usable(extra)) {
       return _absoluteExecutable(extra, currentDirectory);
     }
   }
@@ -267,20 +278,12 @@ String _absoluteExecutable(String path, String? currentDirectory) {
   return _collapsePath('$base/$path');
 }
 
-/// Drops `.` and `..` segments from [path].
+/// Drops empty and `.` segments. `..` stays so a symlink parent is not rewritten.
 String _collapsePath(String path) {
   final absolute = path.startsWith('/');
   final parts = <String>[];
   for (final part in path.split('/')) {
     if (part.isEmpty || part == '.') {
-      continue;
-    }
-    if (part == '..') {
-      if (parts.isNotEmpty && parts.last != '..') {
-        parts.removeLast();
-      } else if (!absolute) {
-        parts.add('..');
-      }
       continue;
     }
     parts.add(part);

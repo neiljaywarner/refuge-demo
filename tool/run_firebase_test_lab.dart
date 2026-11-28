@@ -275,7 +275,19 @@ String? _resolveOnPath(String name, {List<String> extra = const []}) {
     extraCandidates: extra,
     currentDirectory: Directory.current.path,
     exists: (path) => File(path).existsSync(),
+    isExecutable: _candidateIsExecutable,
   );
+}
+
+bool _candidateIsExecutable(String path) {
+  if (Platform.isWindows) {
+    return true;
+  }
+  try {
+    return FileStat.statSync(path).mode & 0x49 != 0;
+  } on FileSystemException {
+    return false;
+  }
 }
 
 List<String> _pathSegments() {

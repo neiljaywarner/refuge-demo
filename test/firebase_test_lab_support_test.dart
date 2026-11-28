@@ -158,6 +158,22 @@ void main() {
       exists: (path) => path == './bin/patrol',
     );
     expect(relative, '/repo/bin/patrol');
+
+    final preservedParent = firstExistingExecutable(
+      name: 'patrol',
+      pathSegments: ['..'],
+      currentDirectory: '/repo/link',
+      exists: (path) => path == '../patrol',
+    );
+    expect(preservedParent, '/repo/link/../patrol');
+
+    final executable = firstExistingExecutable(
+      name: 'gcloud',
+      pathSegments: ['/usr/bin', '/custom/bin'],
+      exists: (path) => path.endsWith('/gcloud'),
+      isExecutable: (path) => path == '/custom/bin/gcloud',
+    );
+    expect(executable, '/custom/bin/gcloud');
   });
 
   test('gcloud older than 417 is refused', () {

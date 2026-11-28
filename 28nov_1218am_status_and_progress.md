@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 13:33 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 13:59 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #55 is on main as `2bb9146`. The Test Lab runner treats `'37' is not a valid OS version` as an API rejection and returns an absolute executable path. That pull request is not merged. Do not tear the stack down.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #55 is on main as `2bb9146`. The Test Lab runner keeps `..` in absolute PATH hits and skips a non-executable file. That pull request is not merged yet. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 13:59 CT** — CodeRabbit on #57: joining a relative PATH entry no longer deletes `..`, so a symlink parent stays intact. Lookup skips a PATH file that is not executable and continues. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Wait for CI, then squash-merge #57. Rebase the workflow pull request and do not merge it.
 - **2026-11-28 13:33 CT** — CodeRabbit on #57: `'37' is not a valid OS version` now retries rango API 36. A relative PATH hit is returned as an absolute path so `patrol` still resolves when the build runs inside `apps/demo`. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Push and wait for CI. Do not merge.
 - **2026-11-28 12:50 CT** — CodeRabbit on #57: a model-only or API-only rejection, and gcloud exit 18, now retry rango API 36. Executable lookup searches PATH before install paths. The Patrol milestone records the merge `2bb9146` at 12:40 CT. #57 stays open. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Push and wait for CI. Do not merge.
 - **2026-11-28 12:45 CT** — Squash-merged #55 as `2bb9146`. Rebased the Test Lab runner onto that main. One device: yogi API 37. Not merged. — `git log -1 --oneline origin/main` is `2bb9146`. — Wait for CI on #57. The owner runs the CodeRabbit CLI review. Do not merge #57.
@@ -63,7 +64,7 @@ Newest first.
 
 ## WIP
 
-- #57: Test Lab runner. Quoted OS-version rejections fall back to rango API 36. Relative PATH hits are absolute. Not merged. Waiting on CI.
+- #57: Test Lab runner. `..` stays in absolute PATH hits. Non-executable PATH files are skipped. Waiting on CI, then squash-merge. The workflow pull request is next and is not merged.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
