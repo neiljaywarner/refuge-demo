@@ -54,6 +54,40 @@ void main() {
     expect(normalizeResultsBucket(null), isNull);
   });
 
+  test('aapt2 dump packagename is the demo package', () {
+    final name = packageNameFromAaptDump(
+      exitCode: 0,
+      stdout: 'com.refugesite.demo\n',
+    );
+
+    expect(name, demoAndroidPackageId);
+    expect(packageUploadRefusal(ApkBadging(packageName: name!)), isNull);
+  });
+
+  test('legacy aapt package line counts when badging exits 1', () {
+    final name = packageNameFromAaptDump(
+      exitCode: 1,
+      stdout: "package: name='com.refugesite.demo' versionCode='1'\n",
+      stderr:
+          "AndroidManifest.xml:32: ERROR getting 'android:icon' attribute: "
+          'attribute value reference does not exist\n',
+    );
+
+    expect(name, demoAndroidPackageId);
+  });
+
+  test('a dump with no package line is not a package', () {
+    expect(
+      packageNameFromAaptDump(
+        exitCode: 1,
+        stderr:
+            "AndroidManifest.xml:32: ERROR getting 'android:icon' attribute: "
+            'attribute value reference does not exist\n',
+      ),
+      isNull,
+    );
+  });
+
   test('upload is refused unless the package id is the demo app', () {
     expect(
       packageUploadRefusal(

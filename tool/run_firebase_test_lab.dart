@@ -216,22 +216,52 @@ String _testApkPlaceholder() =>
     'apps/demo/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk';
 
 Future<String?> _packageRefusal(File apk) async {
-  final aapt = _resolveAapt();
-  if (aapt == null) {
+  final tools = _resolveAaptBinaries();
+  if (tools == null) {
     return 'aapt not found. Set ANDROID_HOME and install Android build-tools.';
   }
-  final result = await Process.run(aapt, ['dump', 'badging', apk.path]);
-  if (result.exitCode != 0) {
+  if (tools.aapt2 != null) {
+    final result = await Process.run(tools.aapt2!, [
+      'dump',
+      'packagename',
+      apk.path,
+    ]);
+    final name = packageNameFromAaptDump(
+      exitCode: result.exitCode,
+      stdout: result.stdout.toString(),
+      stderr: result.stderr.toString(),
+    );
+    if (name != null) {
+      return packageUploadRefusal(ApkBadging(packageName: name));
+    }
+  }
+  if (tools.aapt != null) {
+    final result = await Process.run(tools.aapt!, [
+      'dump',
+      'badging',
+      apk.path,
+    ]);
+    final name = packageNameFromAaptDump(
+      exitCode: result.exitCode,
+      stdout: result.stdout.toString(),
+      stderr: result.stderr.toString(),
+    );
+    if (name != null) {
+      return packageUploadRefusal(ApkBadging(packageName: name));
+    }
     return 'aapt dump badging failed (${result.exitCode}).';
   }
-  final badging = parseAaptBadging(result.stdout.toString());
-  if (badging == null) {
-    return 'Could not parse aapt dump badging output.';
-  }
-  return packageUploadRefusal(badging);
+  return 'aapt2 dump packagename failed.';
 }
 
-String? _resolveAapt() {
+class _AaptBinaries {
+  const _AaptBinaries({this.aapt2, this.aapt});
+
+  final String? aapt2;
+  final String? aapt;
+}
+
+_AaptBinaries? _resolveAaptBinaries() {
   final sdk =
       Platform.environment['ANDROID_HOME'] ??
       Platform.environment['ANDROID_SDK_ROOT'];
@@ -250,10 +280,17 @@ String? _resolveAapt() {
           .toList()
         ..sort((a, b) => b.compareTo(a));
   for (final dir in versions) {
-    final candidate = File('$dir/aapt');
-    if (candidate.existsSync()) {
-      return candidate.path;
+    final aapt2 = File('$dir/aapt2');
+    final aapt = File('$dir/aapt');
+    final hasAapt2 = aapt2.existsSync();
+    final hasAapt = aapt.existsSync();
+    if (!hasAapt2 && !hasAapt) {
+      continue;
     }
+    return _AaptBinaries(
+      aapt2: hasAapt2 ? aapt2.path : null,
+      aapt: hasAapt ? aapt.path : null,
+    );
   }
   return null;
 }

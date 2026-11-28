@@ -170,6 +170,45 @@ ApkBadging? parseAaptBadging(String aaptOutput) {
   return ApkBadging(packageName: packageMatch.group(1)!);
 }
 
+/// Package id from `aapt2 dump packagename` or legacy `aapt dump badging`.
+///
+/// Exit 0 with a single application id is `aapt2 dump packagename`. A
+/// non-zero exit still counts when `package: name='...'` was printed. Legacy
+/// aapt does that when `android:icon` is a framework drawable that is not
+/// stored in the APK.
+String? packageNameFromAaptDump({
+  required int exitCode,
+  String stdout = '',
+  String stderr = '',
+}) {
+  if (exitCode == 0) {
+    final fromAapt2 = _singlePackageName(stdout);
+    if (fromAapt2 != null) {
+      return fromAapt2;
+    }
+  }
+  return parseAaptBadging('$stdout\n$stderr')?.packageName;
+}
+
+/// One application id, which is what `aapt2 dump packagename` prints.
+String? _singlePackageName(String stdout) {
+  final lines = stdout
+      .split(RegExp(r'\r?\n'))
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .toList();
+  if (lines.length != 1) {
+    return null;
+  }
+  final name = lines.single;
+  if (!RegExp(
+    r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$',
+  ).hasMatch(name)) {
+    return null;
+  }
+  return name;
+}
+
 /// A refusal reason when [badging] is not the demo app, or null when it is.
 String? packageUploadRefusal(ApkBadging badging) {
   if (badging.packageName != demoAndroidPackageId) {
