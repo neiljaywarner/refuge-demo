@@ -1,0 +1,22 @@
+# Refuge Demo Platform Wiki
+
+Welcome to the documentation hub for **`neiljaywarner/refuge-demo`** — an open-source, zero-secret walking skeleton demonstrating two independently hosted community portals (**`demo.refugesite.com`** and **`bemademo.refugesite.com`**) powered by **Flutter Web**, **Serverpod 4**, **PostgreSQL 16**, and **Caddy 2**.
+
+Whether you are a non-technical stakeholder checking how the demo stays safe, or an engineer digging into TLS routing, database role isolation, and CI coverage ratchets, start with the guide tailored to you:
+
+---
+
+## Start Here
+
+### For Non-Technical Readers & Partners
+- **[Plain-English Overview (Non-Technical Guide)](./Non-Technical-Overview.md)** — How both demo websites work, why they never touch real member data, and friendly analogies for every moving part.
+- **[Glossary of Terms](./Glossary.md)** — Clear, jargon-free explanations (with official links) for *Caddy*, *Reverse Proxy*, *VPS*, *Let's Encrypt*, *Serverpod*, *pg_dump*, *WASM*, *BDD*, and *Coverage Ratchet*.
+
+### For Engineers & Architects
+- **[Technical Architecture](./Technical-Architecture.md)** — End-to-end request flow diagrams, Docker network segmentation (`web_net` vs. internal `db_net`), monorepo package layout, and CI/CD pipeline.
+- **[Caddy vs. Nginx vs. Cloudflare Deep Dive](./Caddy-vs-Nginx-vs-Cloudflare.md)** — Never heard of Caddy? Compare how Caddy, Nginx + Certbot, and Cloudflare Proxy / Tunnel work, why Caddy was picked for this VPS, and when Cloudflare Tunnel shines later.
+- **[Architecture Decision Records (ADR-001 to ADR-009)](./ADRs.md)** — Every major trade-off documented with context, rejected alternatives, consequences, and citations.
+
+### Operations & Live Project Status
+- **[Live Sprint Status (`status.md`)](../../status.md)** & **[27 Nov Spike Plan](../../27novminirefugedemospike.md)**
+- **[VPS Operations Runbook (`docs/ops.md`)](../ops.md)**
