@@ -1,16 +1,20 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 17:12 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 17:16 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #82 is pull request #90, not merged and not deployed. The tee sheet now has generated bdd_widget_test scenarios for signup, a full slot, the 409 message, reload, and a missed server. Neil still runs the VPS deploy and the Firebase hosting deploy. Do not merge from here. Do not tear the stack down.
+Grade stays C. #93 includes the golf branch and generated Lakeside RSVP scenarios. #82 is pull request #90, with generated tee-sheet scenarios, not merged and not deployed. Neil merges #90 first if it is open, then #93, and deploys. Do not merge from here. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 17:16 CT** — Added generated bdd_widget_test scenarios for Lakeside: RSVP, a move between Saturday pace groups, reload, and a missed server. The older patrol widget tests still pass. Not merged. Not deployed. — `flutter test apps/golfclub/test apps/runclub/test` printed `All tests passed!` (19). — Push and wait until #93 is mergeable. Do not merge. Do not deploy.
 - **2026-11-28 17:12 CT** — Added generated bdd_widget_test scenarios for the tee sheet: signup, the fourth player, the 409 message, reload, and a missed server. The older patrol widget tests still pass. Not merged. Not deployed. — `flutter test apps/golfclub/test` printed `All tests passed!` (9). — Wait for CI on #90. Do not merge. Do not deploy.
+- **2026-11-28 16:37 CT** — Merged golf `9f7f2dc` into the #83 branch. The only conflict was this handoff. The tee sheet still caps at 4, and `gradlew help` still retries a Maven Central 429. Not merged to main. Not deployed. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok` and `lakeside count matches db` (five signups `200 200 200 200 409`, race `409 200`). `flutter test apps/golfclub/test` passed (4). `flutter test apps/runclub/test` passed (6). Coverage ratchet printed 93.55% vs baseline 85. — Push and wait until #93 is mergeable. Do not merge. Do not deploy.
+
+- **2026-11-28 16:34 CT** — #83 Lakeside RSVPs are in a pull request on the golf branch. Not merged. Not deployed. Saturday Easy RSVPs persist in Postgres, a second pace group on that run moves the guest, and the GET count matches the database. The web app shows Live, or Can't reach the server when the demo server does not answer. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok` and `lakeside count matches db`. `flutter test apps/runclub/test` passed (6). `dart run tool/check_coverage_ratchet.dart` printed 93.55% vs baseline 85. Playwright against a local server passed the two-browser flow. — Neil merges #82 if it is still open, then this pull request, deploys the stack, then Firebase hosting for refuge-runclub-demo. Do not merge from here. Do not change Firestore rules. Do not add DNS.
 - **2026-11-28 16:28 CT** — CI run 46196285782 failed packages-and-ratchet while resolving the Kotlin Gradle plugin: Maven Central returned 429. The golf tests had not started. `gradlew help` now retries that 429 three times. Not merged. Not deployed. — Job log https://github.com/neiljaywarner/refuge-demo/actions/runs/46196285782/job/141138151770. — Wait for CI on #90. Do not start #83.
 - **2026-11-28 16:20 CT** — #82 golf tee sheet is in a pull request. Not merged. Not deployed. Five signups on one slot returned 200, 200, 200, 200, then 409, and two racing signups stayed at 4. The golf web app reads and writes that sheet. Coverage stayed above the 85 baseline. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok`. Playwright against a local server passed the two-browser flow. `dart run tool/check_coverage_ratchet.dart` printed 93.55% vs baseline 85. — Neil merges, deploys the stack, then deploys Firebase hosting. Do not start #83.
 
@@ -71,7 +75,8 @@ Newest first.
 
 ## WIP
 
-- #82 is pull request #90. Not merged. Not deployed. Generated tee-sheet scenarios sit beside the older patrol widget tests. Neil deploys after CI is green. Do not merge from here.
+- #93 includes the golf branch and generated Lakeside RSVP scenarios. Not merged. Not deployed. RSVPs stay in `apps/runclub` and the same `club_slots` tables. Do not merge from here.
+- #82 is pull request #90. Not merged. Not deployed. Generated tee-sheet scenarios sit beside the older patrol widget tests. `gradlew help` still retries a Maven Central 429. Neil deploys after he merges.
 - #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` skips until `FTL_PROJECT_ID` and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT` are set. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
@@ -86,7 +91,7 @@ Newest first.
 
 ## Waiting
 
-- #82 is not merged and not deployed. Neil runs `bash /opt/refuge-demo/infra/scripts/deploy_stack.sh`, then from his Mac `flutter build web --release --no-wasm-dry-run --pwa-strategy=none` and `firebase deploy --only hosting --project ministry-demos` in `apps/golfclub`. Do not change live Firestore rules. Do not merge from here.
+- #83 and #82 are not merged and not deployed. Neil merges #82 first if it is still open, then this pull request. On the VPS: `bash /opt/refuge-demo/infra/scripts/deploy_stack.sh`. From his Mac, in `apps/runclub`: `flutter build web --release --no-wasm-dry-run --pwa-strategy=none` and `firebase deploy --only hosting --project ministry-demos`. The golf hosting deploy is the same commands in `apps/golfclub`. Do not change live Firestore rules. Do not add DNS. Do not merge from here.
 - Firebase Test Lab workflow is on main (`84ee7a0`). A dispatched run still needs a neutral GCP project, `FTL_PROJECT_ID`, and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT`. Those are not set. Do not invent them.
 - The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
 - Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
@@ -145,6 +150,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | 2026-11-28 14:06 | #57 merged as `82f4814`. |
 | FW | Manual Test Lab workflow (#58) | 2026-11-28 09:58 | 2026-11-28 14:41 | #59 merged as `84ee7a0`. |
 | GF | Live golf tee sheet (#82) | 2026-11-28 16:00 | | Pull request open. Not merged. Not deployed. |
+| RC | Live Lakeside RSVPs (#83) | 2026-11-28 16:25 | 2026-11-28 16:34 | Pull request open. Not merged. Not deployed. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
@@ -179,6 +185,8 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 **Coverage ratchet fails.** Add tests or drop untested lines. Do not lower `.coverage_baseline`. Do not set a 100% gate. The CI job on `main` runs `dart test` for `refuge_core` and does not yet invoke the ratchet; S3 wires the ratchet in without a 100% gate.
 
 **A slice grows past 10 files.** Split it. Do not land the oversized PR.
+
+**The run club says Can't reach the server.** Deploy the demo server before the Firebase hosting deploy. The app calls `https://demo.refugesite.com`. CORS for `https://refuge-runclub-demo.web.app` is only on `/api/v1/clubs/*`.
 
 **`flutter build apk` says it cannot find `gradlew`.** The repo gitignore used to hide `apps/demo/android/gradlew` and the wrapper jar. Those two paths are un-ignored. Do not delete the negation lines at the bottom of the Android section in `.gitignore`.
 

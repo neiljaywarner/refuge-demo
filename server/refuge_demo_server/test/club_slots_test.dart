@@ -228,6 +228,123 @@ void main() {
       5,
     );
   });
+
+  test('seeds Lakeside pace groups with no cap and one RSVP per run', () async {
+    final saturday = await fetchClubSlots(pool, 'lakeside-saturday');
+    expect(saturday.map((slot) => slot.id), [
+      'lakeside-sat-easy',
+      'lakeside-sat-steady',
+      'lakeside-sat-fast',
+    ]);
+    expect(saturday.map((slot) => slot.label), [
+      'Easy · 11:00+ /mi',
+      'Steady · 9:30 /mi',
+      'Fast · 8:00 /mi',
+    ]);
+    expect(saturday.every((slot) => slot.capacity == null), isTrue);
+
+    final tuesday = await fetchClubSlots(pool, 'lakeside-tuesday');
+    expect(tuesday.map((slot) => slot.label), [
+      'Easy · 11:00+ /mi',
+      'Steady · 9:30 /mi',
+      'Fast · 8:00 /mi',
+    ]);
+    final thursday = await fetchClubSlots(pool, 'lakeside-thursday');
+    expect(thursday.map((slot) => slot.label), [
+      'Walk/Run · 13:00+ /mi',
+      'Easy · 11:00 /mi',
+      'Steady · 9:30 /mi',
+    ]);
+
+    expect(
+      (await signupForClubSlot(
+        pool,
+        club: 'lakeside-saturday',
+        slotId: 'lakeside-sat-easy',
+        clientId: 'pace-mover',
+        displayName: 'Guest Willow',
+      )).status,
+      ClubSignupStatus.ok,
+    );
+    expect(
+      (await signupForClubSlot(
+        pool,
+        club: 'lakeside-tuesday',
+        slotId: 'lakeside-tue-easy',
+        clientId: 'pace-mover',
+        displayName: 'Guest Willow',
+      )).status,
+      ClubSignupStatus.ok,
+    );
+    expect(
+      (await oneSlot(
+        pool,
+        'lakeside-sat-easy',
+        club: 'lakeside-saturday',
+      )).count,
+      1,
+    );
+
+    expect(
+      (await signupForClubSlot(
+        pool,
+        club: 'lakeside-saturday',
+        slotId: 'lakeside-sat-steady',
+        clientId: 'pace-mover',
+        displayName: 'Guest Willow',
+      )).status,
+      ClubSignupStatus.ok,
+    );
+    expect(
+      (await oneSlot(
+        pool,
+        'lakeside-sat-easy',
+        club: 'lakeside-saturday',
+      )).count,
+      0,
+    );
+    expect(
+      (await oneSlot(
+        pool,
+        'lakeside-sat-steady',
+        club: 'lakeside-saturday',
+      )).count,
+      1,
+    );
+    expect(
+      (await oneSlot(
+        pool,
+        'lakeside-tue-easy',
+        club: 'lakeside-tuesday',
+      )).count,
+      1,
+    );
+
+    for (var i = 1; i <= 5; i++) {
+      expect(
+        (await signupForClubSlot(
+          pool,
+          club: 'lakeside-saturday',
+          slotId: 'lakeside-sat-fast',
+          clientId: 'fast-$i',
+          displayName: 'Guest $i',
+        )).status,
+        ClubSignupStatus.ok,
+        reason: 'uncapped signup $i',
+      );
+    }
+    final fast = await oneSlot(
+      pool,
+      'lakeside-sat-fast',
+      club: 'lakeside-saturday',
+    );
+    expect(fast.count, 5);
+    expect(fast.signups.take(3).map((signup) => signup.displayName), [
+      'Guest 1',
+      'Guest 2',
+      'Guest 3',
+    ]);
+  });
 }
 
 pg.Pool<void> openClubTestPool() {

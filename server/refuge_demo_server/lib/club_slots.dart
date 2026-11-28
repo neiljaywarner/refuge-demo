@@ -144,6 +144,23 @@ Future<void> ensureClubSchema(pg.Pool<void> pool) async {
       ('cedar-0820', 'cedar-hollow', '8:20 AM', '2026-11-28T14:20:00Z', 4)
     ON CONFLICT (id) DO NOTHING;
   ''');
+  // Lakeside Run Club pace groups. capacity NULL means no cap.
+  // One club slug per group run, so the existing move keeps a guest in a
+  // single pace group for that run and still allows a different run.
+  // Times are America/Chicago (CST, UTC-6). Idempotent.
+  await pool.execute('''
+    INSERT INTO club_slots (id, club, label, starts_at, capacity) VALUES
+      ('lakeside-tue-easy', 'lakeside-tuesday', 'Easy · 11:00+ /mi', '2026-11-24T12:00:00Z', NULL),
+      ('lakeside-tue-steady', 'lakeside-tuesday', 'Steady · 9:30 /mi', '2026-11-24T12:01:00Z', NULL),
+      ('lakeside-tue-fast', 'lakeside-tuesday', 'Fast · 8:00 /mi', '2026-11-24T12:02:00Z', NULL),
+      ('lakeside-thu-walk', 'lakeside-thursday', 'Walk/Run · 13:00+ /mi', '2026-11-27T00:00:00Z', NULL),
+      ('lakeside-thu-easy', 'lakeside-thursday', 'Easy · 11:00 /mi', '2026-11-27T00:01:00Z', NULL),
+      ('lakeside-thu-steady', 'lakeside-thursday', 'Steady · 9:30 /mi', '2026-11-27T00:02:00Z', NULL),
+      ('lakeside-sat-easy', 'lakeside-saturday', 'Easy · 11:00+ /mi', '2026-11-28T13:00:00Z', NULL),
+      ('lakeside-sat-steady', 'lakeside-saturday', 'Steady · 9:30 /mi', '2026-11-28T13:01:00Z', NULL),
+      ('lakeside-sat-fast', 'lakeside-saturday', 'Fast · 8:00 /mi', '2026-11-28T13:02:00Z', NULL)
+    ON CONFLICT (id) DO NOTHING;
+  ''');
 }
 
 /// Returns [club]'s slots with signups, earliest start first.

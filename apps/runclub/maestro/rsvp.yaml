@@ -1,0 +1,16 @@
+appId: https://refuge-runclub-demo.web.app
+---
+- openLink: https://refuge-runclub-demo.web.app
+- extendedWaitUntil:
+    visible: "Lakeside Run Club"
+    timeout: 30000
+- tapOn:
+    id: "rsvp-lakeside-sat-easy"
+- assertVisible: "Going"
+- openLink: https://refuge-runclub-demo.web.app
+- extendedWaitUntil:
+    visible: "Going"
+    timeout: 30000
+- tapOn:
+    id: "rsvp-lakeside-sat-easy"
+- assertVisible: "I'm in"

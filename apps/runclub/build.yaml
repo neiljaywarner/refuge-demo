@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      bdd_widget_test|featureBuilder:
+        options:
+          customHeaders:
+            - "import 'package:flutter/material.dart';"
+            - "import 'package:flutter_test/flutter_test.dart';"
+        generate_for:
+          - test/live_rsvp.feature

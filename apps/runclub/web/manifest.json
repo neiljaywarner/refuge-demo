@@ -1,0 +1,11 @@
+{
+    "name": "Lakeside Run Club",
+    "short_name": "Lakeside",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#FFF7F2",
+    "theme_color": "#E4572E",
+    "description": "Shared demo RSVPs. Guest names are made up.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false
+}
