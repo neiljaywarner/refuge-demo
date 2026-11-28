@@ -1,0 +1,21 @@
+name: demo
+description: Neutral Refuge demo web client for the Northstar Maker Collective.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  refuge_core:
+    path: ../../packages/refuge_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  http: ^1.3.0
+  patrol_finders: ^2.9.0

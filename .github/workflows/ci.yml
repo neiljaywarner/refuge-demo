@@ -70,13 +70,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
         with:
-          sdk: "3.13.5"
+          flutter-version: "3.47.7"
+          cache: true
 
       - name: Format, analyze, test & check ratchet script
         run: |
           dart pub get
-          dart format --output=none --set-exit-if-changed packages/refuge_core tool
-          dart analyze --fatal-infos packages/refuge_core tool
+          dart format --output=none --set-exit-if-changed packages/refuge_core tool apps/demo
+          dart analyze --fatal-infos packages/refuge_core tool apps/demo
           dart test packages/refuge_core
+          flutter test apps/demo
