@@ -1,0 +1,27 @@
+---
+description: Ticket-driven slices with a BDD scenario on every behavior change
+alwaysApply: true
+---
+
+# Ticket-driven BDD
+
+Every behavior change names an open issue. Branch, commit, and PR body use `Part of #N` or `Closes #N`. One slice, one PR, 10 files or fewer. When CI is green, squash-merge that PR on this repo and start the next slice from `main`. Do not wait for Neil. Do not merge any other repo. Do not force-push.
+
+Write the scenario first, then the code that makes it pass:
+
+```gherkin
+Feature: Neutral demo home
+  Scenario: Shell shows the maker collective
+    Given the demo flavor is neutral
+    When the home shell loads
+    Then I see "Northstar Maker Collective"
+```
+
+UI: a `.feature` file, then `bdd_widget_test` or `patrolWidgetTest`. Server and scripts: `package:test` or `verify_*.sh`. After each deploy, run Maestro MCP against the live URL (`list_devices`, `inspect_screen`, `run`; web flows use `openLink`). Hosts: `demo.refugesite.com`, `bemademo.refugesite.com`, and `refugedemo.web.app` after Firebase Hosting. Target 98–100% line coverage at each major stage. Keep real-world coverage (widget, sociable, in-memory drift, patrol) separate from error-path coverage (mocktail or betamax). Do not lower a baseline. Generated files stay excluded.
+
+```dart
+patrolWidgetTest('home shows the maker collective', ($) async {
+  await $.pumpWidget(const DemoShell(flavor: DemoFlavor.demo));
+  expect($('Northstar Maker Collective'), findsOneWidget);
+});
+```
