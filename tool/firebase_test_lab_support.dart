@@ -1,0 +1,230 @@
+/// Command builder for the demo Firebase Test Lab runner.
+///
+/// The gcloud flags stay in [FirebaseTestLabBackend] so a later backend can
+/// replace them. Firebase Test Lab shuts down on 2027-09-30. The replacement
+/// is Developer Device Platform (`gcloud beta device-run`).
+library;
+
+/// Pixel 11 Pro Fold on API 37. This is the only device a normal run requests.
+const primaryFtlDevice = 'model=yogi,version=37,locale=en,orientation=portrait';
+
+/// Pixel 10 Pro Fold on API 36. Used once, and only when [primaryFtlDevice] is rejected.
+const fallbackFtlDevice =
+    'model=rango,version=36,locale=en,orientation=portrait';
+
+/// Default Test Lab timeout for the home smoke.
+const defaultFtlTimeout = '15m';
+
+/// Patrol target for the demo home smoke.
+const defaultFtlTarget = 'integration_test/home_smoke_test.dart';
+
+/// Android application id the upload is allowed to carry.
+const demoAndroidPackageId = 'com.refugesite.demo';
+
+/// Oldest `gcloud` major version this runner will call.
+const minimumGcloudMajor = 417;
+
+/// One Test Lab (or future device-farm) invocation.
+class DeviceFarmRequest {
+  /// Creates a request. [resultsBucket] may include a `gs://` prefix.
+  const DeviceFarmRequest({
+    required this.appApkPath,
+    required this.testApkPath,
+    required this.projectId,
+    required this.device,
+    required this.timeout,
+    this.resultsBucket,
+  });
+
+  /// Debug app APK.
+  final String appApkPath;
+
+  /// Android instrumentation APK.
+  final String testApkPath;
+
+  /// GCP project id. Comes from `FTL_PROJECT_ID` for a real run.
+  final String projectId;
+
+  /// gcloud `--device` value.
+  final String device;
+
+  /// gcloud `--timeout` value.
+  final String timeout;
+
+  /// Optional Cloud Storage bucket. A `gs://` prefix is stripped.
+  final String? resultsBucket;
+}
+
+/// A cloud device backend. Just recipes stay the same when this changes.
+abstract class DeviceFarmBackend {
+  /// Stable name used by `--backend`.
+  String get name;
+
+  /// Arguments for the backend CLI, without the executable name.
+  List<String> runArguments(DeviceFarmRequest request);
+}
+
+/// `gcloud firebase test android run` for the demo smoke.
+class FirebaseTestLabBackend implements DeviceFarmBackend {
+  /// Creates the Firebase Test Lab backend.
+  const FirebaseTestLabBackend();
+
+  @override
+  String get name => 'firebase-test-lab';
+
+  @override
+  List<String> runArguments(DeviceFarmRequest request) {
+    final bucket = normalizeResultsBucket(request.resultsBucket);
+    return [
+      'firebase',
+      'test',
+      'android',
+      'run',
+      '--type',
+      'instrumentation',
+      '--app',
+      request.appApkPath,
+      '--test',
+      request.testApkPath,
+      '--use-orchestrator',
+      '--environment-variables',
+      'clearPackageData=true',
+      '--device',
+      request.device,
+      '--timeout',
+      request.timeout,
+      '--project',
+      request.projectId,
+      if (bucket != null) ...['--results-bucket', bucket],
+    ];
+  }
+}
+
+/// Placeholder for `gcloud beta device-run` after Test Lab shuts down.
+class DeveloperDevicePlatformBackend implements DeviceFarmBackend {
+  /// Creates the not-yet-wired replacement backend.
+  const DeveloperDevicePlatformBackend();
+
+  @override
+  String get name => 'developer-device-platform';
+
+  @override
+  List<String> runArguments(DeviceFarmRequest request) {
+    throw UnsupportedError(
+      'Developer Device Platform is not wired. Firebase Test Lab shuts down '
+      'on 2027-09-30. The replacement command is gcloud beta device-run.',
+    );
+  }
+}
+
+/// Returns the backend named [name].
+DeviceFarmBackend backendByName(String name) {
+  switch (name) {
+    case 'firebase-test-lab':
+      return const FirebaseTestLabBackend();
+    case 'developer-device-platform':
+      return const DeveloperDevicePlatformBackend();
+    default:
+      throw ArgumentError('Unknown device farm backend: $name');
+  }
+}
+
+/// Strips `gs://` and slashes from a bucket name. Empty input becomes null.
+String? normalizeResultsBucket(String? raw) {
+  if (raw == null) {
+    return null;
+  }
+  var value = raw.trim();
+  if (value.isEmpty) {
+    return null;
+  }
+  if (value.startsWith('gs://')) {
+    value = value.substring('gs://'.length);
+  }
+  while (value.endsWith('/')) {
+    value = value.substring(0, value.length - 1);
+  }
+  if (value.isEmpty) {
+    return null;
+  }
+  return value;
+}
+
+/// Package name read from `aapt dump badging`.
+class ApkBadging {
+  /// Creates a parsed badging record.
+  const ApkBadging({required this.packageName});
+
+  /// Android package name.
+  final String packageName;
+}
+
+/// Reads the package name from `aapt dump badging` text.
+ApkBadging? parseAaptBadging(String aaptOutput) {
+  final packageMatch = RegExp(
+    r"package: name='([^']+)'",
+  ).firstMatch(aaptOutput);
+  if (packageMatch == null) {
+    return null;
+  }
+  return ApkBadging(packageName: packageMatch.group(1)!);
+}
+
+/// A refusal reason when [badging] is not the demo app, or null when it is.
+String? packageUploadRefusal(ApkBadging badging) {
+  if (badging.packageName != demoAndroidPackageId) {
+    return 'Refusing upload: expected package $demoAndroidPackageId, '
+        'got ${badging.packageName}.';
+  }
+  return null;
+}
+
+/// The rango/API 36 device when [device] is yogi/API 37 and [stderrText] rejected it.
+///
+/// Permission errors do not switch devices. The fallback itself is not retried.
+String? fallbackDeviceAfterRejection({
+  required String device,
+  required String stderrText,
+}) {
+  if (device != primaryFtlDevice) {
+    return null;
+  }
+  final lower = stderrText.toLowerCase();
+  if (lower.contains('permission_denied') ||
+      lower.contains('storage.objects.create')) {
+    return null;
+  }
+  final rejected =
+      lower.contains('not found') ||
+      lower.contains('invalid') ||
+      lower.contains('unsupported') ||
+      lower.contains('does not exist') ||
+      lower.contains('unrecognized') ||
+      lower.contains('unavailable');
+  final mentionsYogi = lower.contains('yogi') && lower.contains('37');
+  if (rejected && mentionsYogi) {
+    return fallbackFtlDevice;
+  }
+  return null;
+}
+
+/// Whether [versionOutput] from `gcloud version` is major [minimumGcloudMajor] or newer.
+bool gcloudMeetsMinimum(String versionOutput) {
+  final match = RegExp(r'Google Cloud SDK (\d+)\.').firstMatch(versionOutput);
+  if (match == null) {
+    return false;
+  }
+  final major = int.tryParse(match.group(1)!);
+  if (major == null) {
+    return false;
+  }
+  return major >= minimumGcloudMajor;
+}
+
+/// `patrol build android` arguments for [target].
+List<String> patrolBuildAndroidArgs({required String target}) => [
+  'build',
+  'android',
+  '--target',
+  target,
+];

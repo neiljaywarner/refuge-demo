@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 12:32 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 12:45 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #52 is on main as `63ac07c`. Patrol 4.10 smoke wiring is rebased onto that main. Host CI runs `flutter test apps/demo/test`. It is not merged. Do not tear the stack down.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #55 is on main as `2bb9146`. `just ftl-dry` prints a yogi API 37 Test Lab command and does not call gcloud. That pull request is rebased onto main and is not merged. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 12:45 CT** — Squash-merged #55 as `2bb9146`. Rebased the Test Lab runner onto that main. One device: yogi API 37. Not merged. — `git log -1 --oneline origin/main` is `2bb9146`. — Wait for CI on #57. The owner runs the CodeRabbit CLI review. Do not merge #57.
 - **2026-11-28 12:32 CT** — Squash-merged #52 as `63ac07c`. Rebased the Patrol smoke onto that main. Host CI runs `flutter test apps/demo/test` so it does not load the device smoke. Not merged. — `git log -1 --oneline origin/main` is `63ac07c`. — Wait for CI on #55. The owner runs the CodeRabbit CLI review. Do not merge #55.
 - **2026-11-28 12:29 CT** — CodeRabbit on #52: the Kotlin block does not stop `./gradlew help`. CI run 46170799737 configured `:app` and printed `BUILD SUCCESSFUL`. Flutter applies `kotlin-android` when `android.builtInKotlin=false`. The verifier now reads `sdk.dir` from an existing `local.properties` before it gives up. — Self-test printed `android sdk.dir lookup ok`. — Wait for CI, then squash-merge #52 and rebase the Patrol pull request. Do not merge Patrol.
 - **2026-11-28 11:30 CT** — Squash-merged #50 as `73003ac`. Rebased #52 onto that main. The app module checks stay in the verifier next to `./gradlew help`. #52 is not merged. — `git log -1 --oneline origin/main` is `73003ac`. — Wait for CI on #52. The owner runs the CodeRabbit CLI review before any later merge.
@@ -17,6 +18,7 @@ Newest first.
 - **2026-11-28 11:24 CT** — CodeRabbit on #50: a symlinked `flutter` was resolved from the link's directory. The verifier now follows `readlink` before taking the SDK parent, including relative links, and still accepts a direct executable. — Self-test printed `flutter sdk path resolution ok`. With `FLUTTER_ROOT` unset and `flutter` a symlink, `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Wait for CI, then squash-merge #50. Rebase #52 onto main. Do not merge #52.
 - **2026-11-28 11:19 CT** — CodeRabbit on #50: Gradle 9 rejected a missing `:app`, and `git check-ignore` ignored tracked files. `include(":app")` is now conditional. The verifier uses `check-ignore --no-index` and runs `./gradlew help`. That step moved to the Flutter CI job. — Before the settings change, `./gradlew help` failed with `Configuring project ':app' without an existing directory is not allowed.` After it, the script printed `demo android gradle project ok` and `BUILD SUCCESSFUL`. — Push #50. Do not merge. The owner re-runs the CLI review.
 - **2026-11-28 10:00 CT** — CI `flutter test apps/demo` loaded the Patrol smoke and died with "Unkown platform". The host job now runs `flutter test apps/demo/test`. The device smoke stays on `just patrol-android`. — Run 46162322197, job packages-and-ratchet. — Push this fix on #55, then cherry-pick it onto #57 and #59.
+- **2026-11-28 09:57 CT** — Firebase Test Lab runner for the demo smoke. `just ftl-dry` prints the yogi API 37 command with the orchestrator and does not call gcloud. `just ftl-build` refuses to build until `FTL_PROJECT_ID` is set (exit 64). A rejected yogi/37 run retries rango/36 once. The device-platform backend is present and refuses to run. Guide is `docs/firebase_test_lab.md`. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (8). `just ftl-dry` with `FTL_PROJECT_ID=neutral-demo` printed the gcloud command and `Dry-run: did not call patrol or gcloud.` — Open the #56 pull request. Next is the manual workflow.
 - **2026-11-28 09:55 CT** — Patrol 4.10 is on the demo app: runner, orchestrator, `MainActivityTest`, and one home smoke that looks for Northstar Maker Collective. `just patrol-doctor` and `just patrol-android` are in the justfile. Widget tests still pass on `patrol_finders` 3.x. No device run in this environment. — `bash infra/scripts/verify_patrol_demo.sh` printed `demo patrol smoke wiring ok`. `flutter test` in `apps/demo` printed `All tests passed!` (8). — Open the #54 pull request on top of #52. Next is the Test Lab runner.
 - **2026-11-28 09:51 CT** — Android app module for `apps/demo`: application id and namespace `com.refugesite.demo`, launcher `MainActivity`, label Northstar Maker Collective. No launcher PNGs. Patrol is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #51 pull request on top of #50. Next is Patrol.
 - **2026-11-28 09:49 CT** — Android Gradle root for `apps/demo` is in the tree: settings, root build file, 2G Gradle heap, wrapper properties, `gradlew`, and the wrapper jar. The repo gitignore no longer hides those two wrapper files. The app module is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #49 pull request. Next slice is the app module with application id `com.refugesite.demo`.
@@ -59,7 +61,7 @@ Newest first.
 
 ## WIP
 
-- #55: Patrol smoke rebased onto main (`63ac07c`). Not merged. Host widget tests stay in `apps/demo/test`. The owner runs the CodeRabbit CLI review.
+- #57: Test Lab runner rebased onto main (`2bb9146`). Not merged. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36. The owner runs the CodeRabbit CLI review.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
@@ -127,7 +129,8 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | SP | Visible space and post (#42) | 2026-11-28 02:02 | 2026-11-28 09:22 | #43 merged as `f087d96`. |
 | AG | Demo Android Gradle root (#49) | 2026-11-28 09:49 | | Wrapper is in #50. Not merged. |
 | AA | Demo Android app module (#51) | 2026-11-28 09:51 | | Package id is in #52. Not merged. |
-| PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | | Wiring is in tree. Test Lab runner is next. |
+| PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | | Wiring is in #55. Not merged. |
+| FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | | Dry-run prints the yogi command. Workflow is next. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |

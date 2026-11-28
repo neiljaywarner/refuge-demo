@@ -11,3 +11,6 @@ environment:
 workspace:
   - packages/refuge_core
   - apps/demo
+
+dev_dependencies:
+  test: ^1.26.0

@@ -1,0 +1,137 @@
+import 'package:test/test.dart';
+
+import '../tool/firebase_test_lab_support.dart';
+
+void main() {
+  test('dry-run command names yogi, the orchestrator, and the project', () {
+    final args = const FirebaseTestLabBackend().runArguments(
+      const DeviceFarmRequest(
+        appApkPath: 'apps/demo/build/app/outputs/apk/debug/app-debug.apk',
+        testApkPath:
+            'apps/demo/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk',
+        projectId: 'neutral-demo',
+        device: primaryFtlDevice,
+        timeout: defaultFtlTimeout,
+      ),
+    );
+
+    expect(args, containsAll(['firebase', 'test', 'android', 'run']));
+    expect(args, containsAll(['--type', 'instrumentation']));
+    expect(args, contains('--use-orchestrator'));
+    expect(
+      args,
+      containsAll(['--environment-variables', 'clearPackageData=true']),
+    );
+    expect(
+      args,
+      containsAll([
+        '--device',
+        'model=yogi,version=37,locale=en,orientation=portrait',
+      ]),
+    );
+    expect(args, containsAll(['--timeout', '15m']));
+    expect(args, containsAll(['--project', 'neutral-demo']));
+    expect(args, isNot(contains('--results-bucket')));
+  });
+
+  test('a gs:// results bucket is passed without the scheme', () {
+    final args = const FirebaseTestLabBackend().runArguments(
+      const DeviceFarmRequest(
+        appApkPath: 'app.apk',
+        testApkPath: 'test.apk',
+        projectId: 'neutral-demo',
+        device: primaryFtlDevice,
+        timeout: defaultFtlTimeout,
+        resultsBucket: 'gs://demo-results/',
+      ),
+    );
+
+    expect(args, containsAll(['--results-bucket', 'demo-results']));
+  });
+
+  test('an empty results bucket is omitted', () {
+    expect(normalizeResultsBucket('  '), isNull);
+    expect(normalizeResultsBucket(null), isNull);
+  });
+
+  test('upload is refused unless the package id is the demo app', () {
+    expect(
+      packageUploadRefusal(
+        const ApkBadging(packageName: 'com.refugesite.demo'),
+      ),
+      isNull,
+    );
+    expect(
+      packageUploadRefusal(const ApkBadging(packageName: 'com.example.other')),
+      contains('com.refugesite.demo'),
+    );
+  });
+
+  test(
+    'yogi API 37 falls back to rango API 36 only when that device is rejected',
+    () {
+      expect(
+        fallbackDeviceAfterRejection(
+          device: primaryFtlDevice,
+          stderrText: 'INVALID_ARGUMENT: model yogi version 37 was not found',
+        ),
+        fallbackFtlDevice,
+      );
+      expect(
+        fallbackDeviceAfterRejection(
+          device: primaryFtlDevice,
+          stderrText: 'PERMISSION_DENIED: storage.objects.create',
+        ),
+        isNull,
+      );
+      expect(
+        fallbackDeviceAfterRejection(
+          device: fallbackFtlDevice,
+          stderrText: 'model rango version 36 was not found',
+        ),
+        isNull,
+      );
+    },
+  );
+
+  test('gcloud older than 417 is refused', () {
+    expect(gcloudMeetsMinimum('Google Cloud SDK 416.0.1'), isFalse);
+    expect(gcloudMeetsMinimum('Google Cloud SDK 417.0.0'), isTrue);
+    expect(gcloudMeetsMinimum('Google Cloud SDK 550.1.0'), isTrue);
+  });
+
+  test(
+    'Developer Device Platform is a separate backend and does not run yet',
+    () {
+      final backend = backendByName('developer-device-platform');
+      expect(backend.name, 'developer-device-platform');
+      expect(
+        () => backend.runArguments(
+          const DeviceFarmRequest(
+            appApkPath: 'app.apk',
+            testApkPath: 'test.apk',
+            projectId: 'neutral-demo',
+            device: primaryFtlDevice,
+            timeout: defaultFtlTimeout,
+          ),
+        ),
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'message',
+            allOf(contains('2027-09-30'), contains('device-run')),
+          ),
+        ),
+      );
+    },
+  );
+
+  test('patrol build android targets the home smoke', () {
+    expect(patrolBuildAndroidArgs(target: defaultFtlTarget), [
+      'build',
+      'android',
+      '--target',
+      'integration_test/home_smoke_test.dart',
+    ]);
+  });
+}
