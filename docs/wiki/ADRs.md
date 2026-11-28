@@ -83,3 +83,12 @@ This document records the key architectural decisions made for `neiljaywarner/re
 - **Decision:** Wrap each demo's reset (`demo` | `bemademo`) inside a single Postgres transaction (rolling back cleanly on error) and pair nightly `pg_dump -Fc` with an automated `pg_restore` scratch verification test (`verify_backup_restore.sh`), gating off-box B2/R2 sync on explicit storage credentials (`OFFBOX_BUCKET_URI`).
 - **Consequences:** Guaranteed recoverable backups and safe independent demo resets.
 - **Citations:** [PostgreSQL `pg_dump` Docs](https://www.postgresql.org/docs/16/app-pgdump.html) · [`pg_restore` Docs](https://www.postgresql.org/docs/16/app-pgrestore.html)
+
+---
+
+## ADR-010: Self-Hosted Forgejo 15 LTS Private Pub Registry (`pub.refugesite.com`) Before `bemademo` {#adr-010}
+- **Status:** Accepted (`#15`, `#7`, `#6`)
+- **Context:** Keeping `apps/bemademo` strictly downstream of shared packages (`refuge_core`, `refuge_ui`) proves our package boundaries work across separate repositories and private registries before future apps split out.
+- **Decision:** Deploy **Forgejo 15 LTS** (`codeberg.org/forgejo/forgejo:15`, SQLite, ~150 MB RAM, `INSTALL_LOCK=true`, `DISABLE_REGISTRATION=true`, `REQUIRE_SIGNIN_VIEW=true`) behind Caddy at `pub.refugesite.com` right after `#4`, publish `refuge_core 0.1.0` & `refuge_ui 0.1.0`, and build `apps/bemademo` (`#7`, `#6`) outside the root `workspace:` consuming those hosted private-registry packages.
+- **Consequences:** Proves real private `dart pub publish` + `flutter pub get` resolution end-to-end at `$0` extra hosting cost, with a trivial 1-URL swap if moving to OnePub or another registry later.
+- **Citations:** [Forgejo Pub Package Registry Docs](https://forgejo.org/docs/latest/user/packages/pub/) · [Dart Private Package Repositories](https://dart.dev/tools/pub/custom-package-repositories)
