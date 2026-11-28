@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 09:49 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 11:19 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. The demo app still has no Android app module. This slice adds the Gradle root and wrapper so a later slice can set `com.refugesite.demo`. Patrol and Firebase Test Lab are not in this change. Do not tear the stack down.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. The demo Gradle root configures when `apps/demo/android/app` is absent. `include(":app")` runs only after that directory exists. Do not merge #50 until the owner re-runs the CodeRabbit CLI review. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 11:19 CT** — CodeRabbit on #50: Gradle 9 rejected a missing `:app`, and `git check-ignore` ignored tracked files. `include(":app")` is now conditional. The verifier uses `check-ignore --no-index` and runs `./gradlew help`. That step moved to the Flutter CI job. — Before the settings change, `./gradlew help` failed with `Configuring project ':app' without an existing directory is not allowed.` After it, the script printed `demo android gradle project ok` and `BUILD SUCCESSFUL`. — Push #50. Do not merge. The owner re-runs the CLI review.
 - **2026-11-28 09:49 CT** — Android Gradle root for `apps/demo` is in the tree: settings, root build file, 2G Gradle heap, wrapper properties, `gradlew`, and the wrapper jar. The repo gitignore no longer hides those two wrapper files. The app module is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #49 pull request. Next slice is the app module with application id `com.refugesite.demo`.
 - **2026-11-28 09:20 CT** — Applied CodeRabbit's two notes on #43. The handoff names PR #43 as the merge. The 09:13 reload sits in the 9:00–10:00 hour. — Review on PR #43. — Squash-merge #43 when this commit's CI is green.
 - **2026-11-28 09:13 CT** — The live home shows the space Show & Tell and the post "Quiet workspace setup for weekend electronics projects" on first paint. A reload shows the same text. Grade stays C. PowerSync and Postgres stayed up. — Screenshot of the demo host. The served `main.dart.js` hash matches the #43 build. — Request CodeRabbit on #43, then squash-merge. Direct messages are next after that merge.
@@ -50,7 +51,7 @@ Newest first.
 
 ## WIP
 
-- #49: Android Gradle root for `apps/demo`. Verify script passes. App module, Patrol, and Firebase Test Lab are the next slices. One device later: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
+- #49 / #50: Gradle root configures without an app module. `./gradlew help` passed. Not merged. The owner re-runs the CodeRabbit CLI review. Stacked pull requests stay open.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.

@@ -6,6 +6,7 @@
 #   Then apps/demo/android/gradlew is executable
 #   And the wrapper properties name a Gradle distribution
 #   And git does not ignore that wrapper
+#   And Gradle can configure the project when the app module is absent
 
 set -euo pipefail
 
@@ -42,14 +43,42 @@ if ! grep -q '^distributionUrl=.*gradle-.*\.zip' "${ANDROID_DIR}/gradle/wrapper/
   exit 1
 fi
 
-if git -C "$ROOT_DIR" check-ignore -q apps/demo/android/gradlew; then
+if git -C "$ROOT_DIR" check-ignore --no-index -q apps/demo/android/gradlew; then
   echo "git ignores apps/demo/android/gradlew" >&2
   exit 1
 fi
 
-if git -C "$ROOT_DIR" check-ignore -q apps/demo/android/gradle/wrapper/gradle-wrapper.jar; then
+if git -C "$ROOT_DIR" check-ignore --no-index -q apps/demo/android/gradle/wrapper/gradle-wrapper.jar; then
   echo "git ignores apps/demo/android/gradle/wrapper/gradle-wrapper.jar" >&2
   exit 1
 fi
+
+flutter_sdk=""
+if [[ -n "${FLUTTER_ROOT:-}" && -d "${FLUTTER_ROOT}/packages/flutter_tools/gradle" ]]; then
+  flutter_sdk="$FLUTTER_ROOT"
+elif command -v flutter >/dev/null 2>&1; then
+  flutter_bin="$(command -v flutter)"
+  flutter_sdk="$(cd "$(dirname "$flutter_bin")/.." && pwd)"
+fi
+if [[ -z "$flutter_sdk" || ! -d "$flutter_sdk/packages/flutter_tools/gradle" ]]; then
+  echo "flutter SDK not found; cannot run gradlew help" >&2
+  exit 1
+fi
+
+local_props="${ANDROID_DIR}/local.properties"
+remove_local_props=0
+if [[ ! -f "$local_props" ]]; then
+  printf 'flutter.sdk=%s\n' "$flutter_sdk" >"$local_props"
+  remove_local_props=1
+fi
+cleanup_local_props() {
+  if [[ "$remove_local_props" -eq 1 ]]; then
+    rm -f "$local_props"
+  fi
+}
+trap cleanup_local_props EXIT
+
+echo "running gradlew help"
+(cd "$ANDROID_DIR" && ./gradlew help --no-daemon)
 
 echo "demo android gradle project ok"

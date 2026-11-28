@@ -23,4 +23,7 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.4.0" apply false
 }
 
-include(":app")
+// Slice 1a ships the Gradle root before the app module exists.
+if (file("app").isDirectory) {
+    include(":app")
+}

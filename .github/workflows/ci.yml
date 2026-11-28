@@ -34,9 +34,6 @@ jobs:
             shellcheck -S warning infra/scripts/*.sh infra/postgres/*.sh
           fi
 
-      - name: Verify the demo Android Gradle project
-        run: bash infra/scripts/verify_demo_android.sh
-
       - name: Validate Caddyfile with Caddy 2
         run: |
           docker run --rm \
@@ -77,6 +74,9 @@ jobs:
         with:
           flutter-version: "3.47.7"
           cache: true
+
+      - name: Verify the demo Android Gradle project
+        run: bash infra/scripts/verify_demo_android.sh
 
       - name: Format, analyze, test & check ratchet script
         run: |
