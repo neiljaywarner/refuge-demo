@@ -37,6 +37,9 @@ jobs:
       - name: Verify the demo Patrol smoke wiring
         run: bash infra/scripts/verify_patrol_demo.sh
 
+      - name: Verify the manual Firebase Test Lab workflow
+        run: bash infra/scripts/verify_ftl_workflow.sh
+
       - name: Validate Caddyfile with Caddy 2
         run: |
           docker run --rm \

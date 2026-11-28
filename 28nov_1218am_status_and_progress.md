@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 13:59 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 14:06 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #55 is on main as `2bb9146`. The Test Lab runner keeps `..` in absolute PATH hits and skips a non-executable file. That pull request is not merged yet. Do not tear the stack down.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #57 is on main as `82f4814`. `.github/workflows/ftl.yml` is manual dispatch for yogi API 37 and skips when the Google values are empty. That pull request is not merged. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 14:06 CT** — Squash-merged #57 as `82f4814`. Rebased the manual Test Lab workflow onto that main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. Not merged. — `git log -1 --oneline origin/main` is `82f4814`. `bash infra/scripts/verify_ftl_workflow.sh` printed `demo firebase test lab workflow ok`. — Wait for CI on #59. Do not merge it.
 - **2026-11-28 13:59 CT** — CodeRabbit on #57: joining a relative PATH entry no longer deletes `..`, so a symlink parent stays intact. Lookup skips a PATH file that is not executable and continues. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Wait for CI, then squash-merge #57. Rebase the workflow pull request and do not merge it.
 - **2026-11-28 13:33 CT** — CodeRabbit on #57: `'37' is not a valid OS version` now retries rango API 36. A relative PATH hit is returned as an absolute path so `patrol` still resolves when the build runs inside `apps/demo`. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Push and wait for CI. Do not merge.
 - **2026-11-28 12:50 CT** — CodeRabbit on #57: a model-only or API-only rejection, and gcloud exit 18, now retry rango API 36. Executable lookup searches PATH before install paths. The Patrol milestone records the merge `2bb9146` at 12:40 CT. #57 stays open. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Push and wait for CI. Do not merge.
@@ -21,6 +22,7 @@ Newest first.
 - **2026-11-28 11:24 CT** — CodeRabbit on #50: a symlinked `flutter` was resolved from the link's directory. The verifier now follows `readlink` before taking the SDK parent, including relative links, and still accepts a direct executable. — Self-test printed `flutter sdk path resolution ok`. With `FLUTTER_ROOT` unset and `flutter` a symlink, `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Wait for CI, then squash-merge #50. Rebase #52 onto main. Do not merge #52.
 - **2026-11-28 11:19 CT** — CodeRabbit on #50: Gradle 9 rejected a missing `:app`, and `git check-ignore` ignored tracked files. `include(":app")` is now conditional. The verifier uses `check-ignore --no-index` and runs `./gradlew help`. That step moved to the Flutter CI job. — Before the settings change, `./gradlew help` failed with `Configuring project ':app' without an existing directory is not allowed.` After it, the script printed `demo android gradle project ok` and `BUILD SUCCESSFUL`. — Push #50. Do not merge. The owner re-runs the CLI review.
 - **2026-11-28 10:00 CT** — CI `flutter test apps/demo` loaded the Patrol smoke and died with "Unkown platform". The host job now runs `flutter test apps/demo/test`. The device smoke stays on `just patrol-android`. — Run 46162322197, job packages-and-ratchet. — Push this fix on #55, then cherry-pick it onto #57 and #59.
+- **2026-11-28 09:58 CT** — Manual Firebase Test Lab workflow. Dispatch only. It skips with a clear message when `FTL_PROJECT_ID` or both auth methods are empty, and that skip exits 0. Workload Identity is preferred. The service-account secret is the fallback. Patrol CLI 4.8.0 and `just ftl` run only after the gate. — `bash infra/scripts/verify_ftl_workflow.sh` printed `demo firebase test lab workflow ok`. — Open the #58 pull request. The owner still has to create the neutral GCP project and the GitHub variables.
 - **2026-11-28 09:57 CT** — Firebase Test Lab runner for the demo smoke. `just ftl-dry` prints the yogi API 37 command with the orchestrator and does not call gcloud. `just ftl-build` refuses to build until `FTL_PROJECT_ID` is set (exit 64). A rejected yogi/37 run retries rango/36 once. The device-platform backend is present and refuses to run. Guide is `docs/firebase_test_lab.md`. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (8). `just ftl-dry` with `FTL_PROJECT_ID=neutral-demo` printed the gcloud command and `Dry-run: did not call patrol or gcloud.` — Open the #56 pull request. Next is the manual workflow.
 - **2026-11-28 09:55 CT** — Patrol 4.10 is on the demo app: runner, orchestrator, `MainActivityTest`, and one home smoke that looks for Northstar Maker Collective. `just patrol-doctor` and `just patrol-android` are in the justfile. Widget tests still pass on `patrol_finders` 3.x. No device run in this environment. — `bash infra/scripts/verify_patrol_demo.sh` printed `demo patrol smoke wiring ok`. `flutter test` in `apps/demo` printed `All tests passed!` (8). — Open the #54 pull request on top of #52. Next is the Test Lab runner.
 - **2026-11-28 09:51 CT** — Android app module for `apps/demo`: application id and namespace `com.refugesite.demo`, launcher `MainActivity`, label Northstar Maker Collective. No launcher PNGs. Patrol is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #51 pull request on top of #50. Next is Patrol.
@@ -64,7 +66,7 @@ Newest first.
 
 ## WIP
 
-- #57: Test Lab runner. `..` stays in absolute PATH hits. Non-executable PATH files are skipped. Waiting on CI, then squash-merge. The workflow pull request is next and is not merged.
+- #59: manual Test Lab workflow, rebased onto main (`82f4814`). Not merged. It skips until `FTL_PROJECT_ID` and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT` are set. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
@@ -130,10 +132,11 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | S3 | Serve the shell on the demo host (#24, closes #1) | 2026-11-28 00:56 | 2026-11-28 01:02 | Done. Live demo host shows the shell. |
 | PS | Self-hosted PowerSync proof (#35, closes #34) | 2026-11-28 01:16 | 2026-11-28 01:49 | Done. One offline write, second client read. |
 | SP | Visible space and post (#42) | 2026-11-28 02:02 | 2026-11-28 09:22 | #43 merged as `f087d96`. |
-| AG | Demo Android Gradle root (#49) | 2026-11-28 09:49 | | Wrapper is in #50. Not merged. |
-| AA | Demo Android app module (#51) | 2026-11-28 09:51 | | Package id is in #52. Not merged. |
+| AG | Demo Android Gradle root (#49) | 2026-11-28 09:49 | 2026-11-28 11:28 | #50 merged as `73003ac`. |
+| AA | Demo Android app module (#51) | 2026-11-28 09:51 | 2026-11-28 12:35 | #52 merged as `63ac07c`. |
 | PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | 2026-11-28 12:40 | #55 merged as `2bb9146`. |
-| FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | | Dry-run prints the yogi command. Workflow is next. |
+| FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | 2026-11-28 14:06 | #57 merged as `82f4814`. |
+| FW | Manual Test Lab workflow (#58) | 2026-11-28 09:58 | | Rebased onto main. Not merged. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |

@@ -1,0 +1,125 @@
+# Manual Firebase Test Lab smoke for the neutral demo.
+# Starts only when someone dispatches it. Skips when the Google configuration
+# is still empty. The owner sets those values later.
+
+name: Firebase Test Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ftl-demo
+  cancel-in-progress: false
+
+jobs:
+  test-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require Test Lab configuration
+        id: config
+        env:
+          FTL_PROJECT_ID: ${{ vars.FTL_PROJECT_ID }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          missing=0
+          if [ -z "${FTL_PROJECT_ID}" ]; then
+            echo "FTL_PROJECT_ID repository variable is not set."
+            missing=1
+          fi
+          auth=none
+          if [ -n "${GCP_WORKLOAD_IDENTITY_PROVIDER}" ] && [ -n "${GCP_SERVICE_ACCOUNT}" ]; then
+            auth=wif
+          elif [ -n "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            auth=secret
+          else
+            echo "Neither Workload Identity (GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT) nor FIREBASE_SERVICE_ACCOUNT is configured."
+            missing=1
+          fi
+          if [ "${missing}" -ne 0 ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping Firebase Test Lab. Set FTL_PROJECT_ID and either Workload Identity variables or the FIREBASE_SERVICE_ACCOUNT secret, then re-run this workflow."
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "auth=${auth}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        if: steps.config.outputs.ready == 'true'
+        with:
+          flutter-version: '3.47.7'
+          cache: true
+
+      - name: Resolve packages
+        if: steps.config.outputs.ready == 'true'
+        run: dart pub get
+
+      - name: Install Patrol CLI
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          dart pub global activate patrol_cli 4.8.0
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+      - name: Install just
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          if ! command -v just >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y just
+          fi
+
+      - name: Authenticate with Workload Identity
+        if: steps.config.outputs.ready == 'true' && steps.config.outputs.auth == 'wif'
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Authenticate with the service account secret
+        if: steps.config.outputs.ready == 'true' && steps.config.outputs.auth == 'secret'
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        if: steps.config.outputs.ready == 'true'
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ vars.FTL_PROJECT_ID }}
+
+      - name: Point at the runner Android SDK
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          sdk="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${sdk}" >> "$GITHUB_ENV"
+
+      - name: Run Firebase Test Lab
+        if: steps.config.outputs.ready == 'true'
+        env:
+          FTL_PROJECT_ID: ${{ vars.FTL_PROJECT_ID }}
+          FTL_RESULTS_BUCKET: ${{ vars.FTL_RESULTS_BUCKET }}
+        run: just ftl
+
+      - name: Upload Test Lab build outputs
+        if: always() && steps.config.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ftl-apk
+          path: apps/demo/build/app/outputs/apk/**/*.apk
+          if-no-files-found: ignore
