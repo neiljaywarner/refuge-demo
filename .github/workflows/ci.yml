@@ -84,3 +84,13 @@ jobs:
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
           flutter test apps/demo
           (cd apps/demo && flutter build web --release --no-wasm-dry-run)
+
+  powersync-proof:
+    runs-on: ubuntu-24.04
+    needs: [infra-validate]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prove one offline PowerSync round
+        run: bash infra/scripts/verify_powersync.sh
