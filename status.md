@@ -1,6 +1,6 @@
 # Live Sprint Status (`status.md`)
 
-> **Last Updated:** `2026-11-27 23:25 CT`
+> **Last Updated:** `2026-11-27 23:46 CT`
 > **Repository:** [`neiljaywarner/refuge-demo`](https://github.com/neiljaywarner/refuge-demo) · **Epic:** `#12`
 > **Master Execution Plan:** [`27novminirefugedemospike.md`](./27novminirefugedemospike.md)
 > **Documentation & Wiki:** [`docs/wiki/Home.md`](./docs/wiki/Home.md) · [`README.md`](./README.md)
@@ -13,11 +13,12 @@
 - **Ticket Execution Order:** `#3 -> #14 -> #2 -> #5 -> #1 -> #8 -> #9 -> #10 -> #4 -> #15 (Private Pub Server) -> #7 & #6 (bemademo via Private Pub)` -> Live VPS Deploy.
 - **Completed So Far:**
   - **PR [#13](https://github.com/neiljaywarner/refuge-demo/pull/13) (`Part of #3`) MERGED:** VPS bootstrap scripts, WASM-safe `infra/Caddyfile`, `.env.example`, `.coderabbit.yaml`, `docs/ops.md`, CI `infra-validate` green (`46110941978`).
-  - **PR [#16](https://github.com/neiljaywarner/refuge-demo/pull/16) (`Closes #14`) MERGED:** `status.md`, `27novminirefugedemospike.md`, `README.md`, and complete `docs/wiki/` (`Non-Technical`, `Technical`, `Caddy-vs-Nginx-vs-Cloudflare`, `ADR-001`–`010`, `Glossary`) live on `main` (`46111940801`).
+  - **PR [#16](https://github.com/neiljaywarner/refuge-demo/pull/16) (`Closes #14`) MERGED:** `status.md`, `27novminirefugedemospike.md`, `README.md`, and complete `docs/wiki/` live on `main` (`46111940801`).
+  - **PR [#17](https://github.com/neiljaywarner/refuge-demo/pull/17) (`Closes #2`) MERGED:** Dual Serverpod 4 containers + single Postgres 16 (`refuge_demo`/`refuge_demo_user` & `bema_demo`/`bema_demo_user`), CodeRabbit findings resolved, Docker CI isolation verified (`46113425141`).
 - **In Flight Right Now:**
-  - **PR for `#2` (`feat/2-per-app-isolation`):** Dual Serverpod 4 containers + single Postgres 16 with least-privilege isolated `refuge_demo` & `bema_demo` DBs (`dart:analyze_files` = 0 errors; Docker CI + CodeRabbit review).
+  - **PR for `#5` (`feat/5-demo-vhost-and-tls-check`):** Host fallback HTML pages (`infra/sites/{demo,bemademo}/index.html`), HTTP->HTTPS redirect & live domain checker (`verify_live_domains.sh`), and ephemeral Docker Caddy vhost/WASM routing verifier (`verify_caddy_routing.sh`).
 - **Waiting On (Post-Code / Ask First):**
-  - Live VPS `ssh refuge-vps` deploy runs after all code PRs are green on `main`.
+  - Live VPS deployment & Caddy TLS smoke check runs after all code PRs merge onto `main`.
   - **Ask First items** (never auto-executed): Backblaze B2 / Cloudflare R2 bucket choice (`#4`), demo-only Stream Video credentials if live video calls are desired (`#10`), and written BEMA artwork permission (`#7`).
 
 ---
@@ -26,11 +27,11 @@
 
 | Track | State | Progress Summary |
 | :--- | :---: | :--- |
-| **Repo, CI & CodeRabbit Governance (`#12`)** | 🟢 | `neiljaywarner/refuge-demo` live; `.coderabbit.yaml` & `infra-validate` CI green on `main`. |
+| **Repo, CI & CodeRabbit Governance (`#12`)** | 🟢 | `neiljaywarner/refuge-demo` live; `.coderabbit.yaml`, `infra-validate`, & `server-and-isolation` CI green on `main`. |
 | **Documentation, Wiki, ADRs & Glossary (`#14`)** | 🟢 | **COMPLETE** (`PR #16` merged): `status.md`, `27novminirefugedemospike.md`, and `docs/wiki/` live on `main`. |
 | **VPS Hosting & Caddy Config (`#3`)** | 🟡 | Scripts, Caddyfile, & ops guide merged in `PR #13`; waiting on final VPS deploy step. |
-| **Per-App Isolation (`#2`)** | 🟡 | Serverpod 4 server + isolated PG 16 init/compose/test verified `0` Dart analyzer errors; pushing PR now. |
-| **Neutral `demo.refugesite.com` (`#5`, `#1`, `#8–#10`, `#4`)** | ⚪ | Queued in exact ticket order before Forgejo & `bemademo`. |
+| **Per-App Isolation (`#2`)** | 🟢 | **COMPLETE** (`PR #17` merged, CI `46113425141`): cross-DB denial & fault isolation proven in Docker. |
+| **Neutral `demo.refugesite.com` (`#5`, `#1`, `#8–#10`, `#4`)** | 🟡 | Opening `#5` Caddy routing/TLS verification PR now; `#1` PR-A (`refuge_core` + ratchet) locally verified next. |
 | **Private Pub Registry (`#15`) & `bemademo` (`#7`, `#6`)** | ⚪ | `bemademo` builds AFTER `#4` + `#15`, consuming published `refuge_core` & `refuge_ui`. |
 
 ---
@@ -43,8 +44,8 @@
 | **—** | `#11` | Manual setup steps for Neil (SSH + DNS done; vendor signups post-spike) | `PARTIAL` | B2/R2 pick (`#4`), Stream account (`#10`), BEMA logo reply (`#7`) |
 | **—** | `#14` | Docs/Wiki/ADRs/Glossary/`status.md`/`27novminirefugedemospike.md` | `CLOSED (PR #16)` | — |
 | **1** | `#3` | Host on RackNerd 8 GB VPS behind Caddy | `PR #13 MERGED` | Final live VPS deploy step |
-| **2** | `#2` | Isolate apps: 1 Serverpod container & separate PG 16 DB/login per demo | `IN-PROGRESS` | Docker CI + CodeRabbit |
-| **3** | `#5` | `demo.refugesite.com` vhost, fallback HTML & TLS verification | `PENDING` | `#2` |
+| **2** | `#2` | Isolate apps: 1 Serverpod container & separate PG 16 DB/login per demo | `CLOSED (PR #17)` | — |
+| **3** | `#5` | `demo.refugesite.com` vhost, fallback HTML & TLS verification | `IN-PROGRESS` | CI Caddy routing proof & final live TLS check |
 | **4** | `#1` | Monorepo (`packages/refuge_core`, `packages/refuge_ui`, neutral `apps/demo`), coverage ratchet, BDD tests, CI | `PENDING` | `#5` |
 | **5** | `#8` | Seed fake personas & neutral/study content | `PENDING` | `#1` |
 | **6** | `#9` | Transactional per-app nightly demo-reset job | `PENDING` | `#8` |
@@ -61,14 +62,14 @@
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
 | **M1** | **VPS Bootstrap Scripts, Caddyfile & CI Gate** | `#3` | `23:08` | `23:12` | `COMPLETE` | [PR #13](https://github.com/neiljaywarner/refuge-demo/pull/13) (`dd24e7c5`), CI run `46110941978` |
 | **M1b** | **In-Repo Wiki, 10 ADRs, Caddy Comparison, Glossary & Root Docs** | `#14` | `23:17` | `23:25` | `COMPLETE` | [PR #16](https://github.com/neiljaywarner/refuge-demo/pull/16) (`0ca04c8f`), CI run `46111940801` |
-| **M2** | **Dual Serverpod 4 Containers & Isolated Postgres 16 DBs/Roles** | `#2` | `23:12` | `~23:31` | `IN-PROGRESS` | `dart:analyze_files` = 0 errors; Docker CI + CodeRabbit running next |
-| **M3** | **Neutral `demo.refugesite.com` Vhost Shell & TLS Script** | `#5` | `~23:31` | `~23:34` | `PENDING` | Waiting on `M2` |
-| **M4** | **Monorepo (`refuge_core`, `refuge_ui`, `apps/demo`) + Ratchet + BDD** | `#1` | `~23:34` | `~23:44` | `PENDING` | Waiting on `M3` |
-| **M5** | **Fake Personas (`#8`), Nightly Reset (`#9`), Protected Mint (`#10`)** | `#8–#10` | `~23:44` | `~23:54` | `PENDING` | Waiting on `M4` |
-| **M6** | **Nightly `pg_dump` + Restore Test (`#4`)** | `#4` | `~23:54` | `~23:58` | `PENDING` | Waiting on `M5` |
-| **M7** | **Forgejo 15 LTS Private Pub Server (`pub.refugesite.com`) & Publish Packages** | `#15` | `~23:58` | `~00:06` | `PENDING` | Waiting on `M6` (CI tests live Docker Forgejo publish!) |
-| **M8** | **`apps/bemademo` via Private Pub Packages + BEMA Theme & Vhost (`#7`, `#6`)** | `#7`, `#6` | `~00:06` | `~00:13` | `PENDING` | Waiting on `M7` (`#15`) |
-| **M9** | **Live VPS Deployment (`ssh refuge-vps`), HTTPS Smoke & Tag `v0.0.1-spike`** | `#3,#5,#6,#15,#12` | `~00:13` | `~00:20` | `PENDING` | Single SSH deploy approval when parked |
+| **M2** | **Dual Serverpod 4 Containers & Isolated Postgres 16 DBs/Roles** | `#2` | `23:12` | `23:46` | `COMPLETE` | [PR #17](https://github.com/neiljaywarner/refuge-demo/pull/17), CodeRabbit triage + CI run `46113425141` |
+| **M3** | **Neutral `demo.refugesite.com` Vhost Shell, Routing Proof & TLS Script** | `#5` | `23:46` | `~23:50` | `IN-PROGRESS` | Opening PR now (`verify_caddy_routing.sh` + `verify_live_domains.sh`) |
+| **M4** | **Monorepo (`refuge_core`, `refuge_ui`, `apps/demo`) + Ratchet + BDD** | `#1` | `~23:50` | `~00:02` | `PENDING` | Waiting on `M3` (`refuge_core` + ratchet verified locally) |
+| **M5** | **Fake Personas (`#8`), Nightly Reset (`#9`), Protected Mint (`#10`)** | `#8–#10` | `~00:02` | `~00:14` | `PENDING` | Waiting on `M4` |
+| **M6** | **Nightly `pg_dump` + Restore Test (`#4`)** | `#4` | `~00:14` | `~00:19` | `PENDING` | Waiting on `M5` |
+| **M7** | **Forgejo 15 LTS Private Pub Server (`pub.refugesite.com`) & Publish Packages** | `#15` | `~00:19` | `~00:27` | `PENDING` | Waiting on `M6` (CI tests live Docker Forgejo publish!) |
+| **M8** | **`apps/bemademo` via Private Pub Packages + BEMA Theme & Vhost (`#7`, `#6`)** | `#7`, `#6` | `~00:27` | `~00:34` | `PENDING` | Waiting on `M7` (`#15`) |
+| **M9** | **Live VPS Deployment (SSH Deploy), HTTPS Smoke & Tag `v0.0.1-spike`** | `#3,#5,#6,#15,#12` | `~00:34` | `~00:40` | `PENDING` | Live HTTPS verification after all code PRs merge |
 
 ---
 
@@ -76,8 +77,9 @@
 
 | Timestamp (CT) | Event | Status | Details & Proof |
 | :--- | :--- | :---: | :--- |
-| **`2026-11-27 23:25`** | **M1b Merged (`PR #16`, `Closes #14`) -> Pushing M2 (`#2`)** | `IN-PROGRESS` | Squash-merged Wiki/ADRs/Glossary/`status.md`/`27novminirefugedemospike.md` onto `main`; verified `0` Dart errors on `server/refuge_demo_server`; opening PR for `#2`. |
+| **`2026-11-27 23:46`** | **M2 Verified & Merged (`PR #17`, `Closes #2`) -> Pushing M3 (`#5`)** | `IN-PROGRESS` | Fixed CodeRabbit Major findings (`caddy` startup decoupling + `-p` isolated verifier project), CI `46113425141` green, preparing `#5` PR. |
+| **`2026-11-27 23:25`** | **M1b Merged (`PR #16`, `Closes #14`) -> Pushing M2 (`#2`)** | `COMPLETE` | Squash-merged Wiki/ADRs/Glossary/`status.md`/`27novminirefugedemospike.md` onto `main`; verified `0` Dart errors on `server/refuge_demo_server`. |
 | **`2026-11-27 23:23`** | **Roadmap Re-Sequenced: `bemademo` After `#15` Private Pub Registry** | `COMPLETE` | Created `#15`, added `ADR-010`, scheduled `apps/bemademo` (`#7`, `#6`) after Step 8/`#15`. |
 | **`2026-11-27 23:18`** | **M1b Started: Repo Wiki, ADRs, Caddy Guide, Glossary & Root `status.md`** | `COMPLETE` | Added `status.md`, `27novminirefugedemospike.md`, and complete `docs/wiki/`. |
 | **`2026-11-27 23:12`** | **M1 Merged: PR `#13` (`Part of #3`)** | `COMPLETE` | Squash-merged (`dd24e7c5`) after `infra-validate` CI passed (`46110941978`); posted proof on `#3` and `#12`. |
-| **`2026-11-27 22:47`** | **Baseline Verified** | `COMPLETE` | SSH key access (`ssh refuge-vps`), Porkbun `A` records (`demo`, `bemademo`), and public repo `neiljaywarner/refuge-demo` (`#1`–`#12`) verified live. |
+| **`2026-11-27 22:47`** | **Baseline Verified** | `COMPLETE` | VPS SSH key access, Porkbun `A` records (`demo`, `bemademo`), and public repo `neiljaywarner/refuge-demo` (`#1`–`#12`) verified live. |
