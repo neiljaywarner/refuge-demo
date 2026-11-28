@@ -6,7 +6,13 @@
 #   Then apps/demo/android/gradlew is executable
 #   And the wrapper properties name a Gradle distribution
 #   And git does not ignore that wrapper
-#   And Gradle can configure the project when the app module is absent
+#   And Gradle can configure the project
+# Scenario: The package id is the neutral demo
+#   Given the Android Gradle project
+#   When the app module is checked
+#   Then applicationId is com.refugesite.demo
+#   And the launcher activity is MainActivity
+#   And the app label is Northstar Maker Collective
 
 set -euo pipefail
 
@@ -110,6 +116,39 @@ if git -C "$ROOT_DIR" check-ignore --no-index -q apps/demo/android/gradle/wrappe
   exit 1
 fi
 
+APP_DIR="${ANDROID_DIR}/app"
+require_file "${APP_DIR}/build.gradle.kts"
+require_file "${APP_DIR}/src/main/AndroidManifest.xml"
+require_file "${APP_DIR}/src/main/kotlin/com/refugesite/demo/MainActivity.kt"
+require_file "${APP_DIR}/src/main/res/values/styles.xml"
+require_file "${APP_DIR}/src/debug/AndroidManifest.xml"
+require_file "${APP_DIR}/src/profile/AndroidManifest.xml"
+
+if ! grep -q 'namespace = "com.refugesite.demo"' "${APP_DIR}/build.gradle.kts"; then
+  echo "namespace is not com.refugesite.demo" >&2
+  exit 1
+fi
+
+if ! grep -q 'applicationId = "com.refugesite.demo"' "${APP_DIR}/build.gradle.kts"; then
+  echo "applicationId is not com.refugesite.demo" >&2
+  exit 1
+fi
+
+if ! grep -q 'package com.refugesite.demo' "${APP_DIR}/src/main/kotlin/com/refugesite/demo/MainActivity.kt"; then
+  echo "MainActivity is not in package com.refugesite.demo" >&2
+  exit 1
+fi
+
+if ! grep -q 'android:name=".MainActivity"' "${APP_DIR}/src/main/AndroidManifest.xml"; then
+  echo "launcher activity is not MainActivity" >&2
+  exit 1
+fi
+
+if ! grep -q 'android:label="Northstar Maker Collective"' "${APP_DIR}/src/main/AndroidManifest.xml"; then
+  echo "app label is not Northstar Maker Collective" >&2
+  exit 1
+fi
+
 selftest_flutter_sdk_from_executable
 
 flutter_sdk=""
@@ -124,10 +163,27 @@ if [[ -z "$flutter_sdk" || ! -d "$flutter_sdk/packages/flutter_tools/gradle" ]];
   exit 1
 fi
 
+android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [[ -z "$android_sdk" && -d /usr/local/lib/android/sdk ]]; then
+  android_sdk="/usr/local/lib/android/sdk"
+fi
+if [[ -n "$android_sdk" ]]; then
+  export ANDROID_HOME="$android_sdk"
+  export ANDROID_SDK_ROOT="$android_sdk"
+elif [[ -d "${APP_DIR}" ]]; then
+  echo "Android SDK not found; cannot run gradlew help with the app module" >&2
+  exit 1
+fi
+
 local_props="${ANDROID_DIR}/local.properties"
 remove_local_props=0
 if [[ ! -f "$local_props" ]]; then
-  printf 'flutter.sdk=%s\n' "$flutter_sdk" >"$local_props"
+  {
+    printf 'flutter.sdk=%s\n' "$flutter_sdk"
+    if [[ -n "$android_sdk" ]]; then
+      printf 'sdk.dir=%s\n' "$android_sdk"
+    fi
+  } >"$local_props"
   remove_local_props=1
 fi
 cleanup_local_props() {
