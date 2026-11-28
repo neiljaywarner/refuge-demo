@@ -1,0 +1,46 @@
+# Refuge Demo VPS Operations Guide
+
+## Layout on VPS (`/opt/refuge-demo`)
+
+- `/opt/refuge-demo/` — Git checkout of `neiljaywarner/refuge-demo`
+- `/opt/refuge-demo/.env` — On-box secrets (`chmod 600`, **never committed**)
+- `/opt/refuge-demo/sites/demo/` — Static Flutter web build for `https://demo.refugesite.com`
+- `/opt/refuge-demo/sites/bemademo/` — Static Flutter web build for `https://bemademo.refugesite.com`
+- `/opt/refuge-demo/backups/` — Local 7-day rolling `pg_dump -Fc` archives (plus optional off-box sync)
+- `/opt/refuge-demo/infra/Caddyfile` — Automatic Let's Encrypt HTTPS + per-host reverse proxy
+
+## Network & Port Model
+
+- Only ports **`22` (SSH)**, **`80` (HTTP -> HTTPS)**, and **`443` (HTTPS)** are open via UFW.
+- Postgres 16 listens only on the internal Docker bridge (`db_net`) with zero host port bindings.
+- `refuge-demo-server` and `bema-demo-server` listen only on the internal `web_net` bridge on port `8082` (`Caddy` terminates TLS and proxies `/status` and `/api/*`).
+
+## First-Time VPS Bootstrap
+
+```bash
+sudo bash /opt/refuge-demo/infra/scripts/bootstrap_vps.sh
+```
+
+Harden SSH **only after** verifying a second un-multiplexed key login session:
+
+```bash
+ssh -o ControlMaster=no -o BatchMode=yes refuge-vps 'echo KEY_AUTH_OK'
+sudo HARDEN_SSH=true bash /opt/refuge-demo/infra/scripts/bootstrap_vps.sh
+ssh -o ControlMaster=no -o BatchMode=yes refuge-vps 'echo STILL_OK'
+```
+
+## Deploy, Restart & Logs
+
+```bash
+# Deploy or update containers
+bash /opt/refuge-demo/infra/scripts/deploy_stack.sh
+
+# Check status
+docker compose -f /opt/refuge-demo/infra/compose.yaml --env-file /opt/refuge-demo/.env ps
+
+# Tail logs for one service without interrupting the other
+docker compose -f /opt/refuge-demo/infra/compose.yaml --env-file /opt/refuge-demo/.env logs -f refuge-demo-server
+
+# Restart one backend independently
+docker compose -f /opt/refuge-demo/infra/compose.yaml --env-file /opt/refuge-demo/.env restart bema-demo-server
+```
