@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 16:20 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 16:28 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #82 is a pull request, not merged and not deployed: the Cedar Hollow tee sheet signs up through Postgres with a server-enforced 4-player cap. Neil runs the VPS deploy and the Firebase hosting deploy. Do not start #83. Do not tear the stack down.
+Grade stays C. #82 is pull request #90, not merged and not deployed. CI packages-and-ratchet failed on a Maven Central 429 in the existing Android Gradle check, before the golf tests ran. That check now retries a 429. Neil still runs the VPS deploy and the Firebase hosting deploy. Do not start #83. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 16:28 CT** — CI run 46196285782 failed packages-and-ratchet while resolving the Kotlin Gradle plugin: Maven Central returned 429. The golf tests had not started. `gradlew help` now retries that 429 three times. Not merged. Not deployed. — Job log https://github.com/neiljaywarner/refuge-demo/actions/runs/46196285782/job/141138151770. — Wait for CI on #90. Do not start #83.
 - **2026-11-28 16:20 CT** — #82 golf tee sheet is in a pull request. Not merged. Not deployed. Five signups on one slot returned 200, 200, 200, 200, then 409, and two racing signups stayed at 4. The golf web app reads and writes that sheet. Coverage stayed above the 85 baseline. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok`. Playwright against a local server passed the two-browser flow. `dart run tool/check_coverage_ratchet.dart` printed 93.55% vs baseline 85. — Neil merges, deploys the stack, then deploys Firebase hosting. Do not start #83.
 
 - **2026-11-28 14:41 CT** — Squash-merged #59 as `84ee7a0`. `.github/workflows/ftl.yml` is on main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. — `git ls-tree origin/main .github/workflows/ftl.yml` shows the file. CI run 46184432680 was green on head `b08d5c1`. — Stop. The owner still sets the Google values before a dispatched run.
@@ -69,7 +70,7 @@ Newest first.
 
 ## WIP
 
-- #82 is a pull request. Not merged. Not deployed. The tee sheet code is in `apps/golfclub`, `packages/refuge_core`, and the demo server. Neil deploys. Do not start #83.
+- #82 is pull request #90. Not merged. Not deployed. packages-and-ratchet failed on a Maven Central 429 in the Android Gradle check. That check now retries a 429. Neil deploys after CI is green. Do not start #83.
 - #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` skips until `FTL_PROJECT_ID` and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT` are set. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
