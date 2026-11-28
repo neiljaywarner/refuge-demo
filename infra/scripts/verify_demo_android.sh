@@ -53,6 +53,73 @@ flutter_sdk_from_executable() {
   (cd "$(dirname "$resolved")/.." && pwd -P)
 }
 
+# sdk.dir from an existing local.properties file. Empty when the key is absent.
+android_sdk_dir_from_properties() {
+  local file="$1"
+  local line value
+  [[ -f "$file" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    case "$line" in
+      sdk.dir=*)
+        value="${line#sdk.dir=}"
+        value="${value//\\:/:}"
+        value="${value//\\\\/\\}"
+        printf '%s\n' "$value"
+        return 0
+        ;;
+    esac
+  done <"$file"
+}
+
+# Env first, then an existing sdk.dir, then a known CI install path.
+resolve_android_sdk() {
+  local env_home="$1"
+  local env_root="$2"
+  local props="$3"
+  local fallback="$4"
+  local found=""
+  if [[ -n "$env_home" ]]; then
+    found="$env_home"
+  elif [[ -n "$env_root" ]]; then
+    found="$env_root"
+  else
+    found="$(android_sdk_dir_from_properties "$props")"
+  fi
+  if [[ -z "$found" && -d "$fallback" ]]; then
+    found="$fallback"
+  fi
+  printf '%s\n' "$found"
+}
+
+selftest_android_sdk_dir_from_properties() {
+  local tmp file got
+  tmp="$(mktemp -d)"
+  file="${tmp}/local.properties"
+  printf 'flutter.sdk=/opt/flutter\nsdk.dir=/opt/android-sdk\n' >"$file"
+  got="$(resolve_android_sdk "" "" "$file" "${tmp}/missing")"
+  if [[ "$got" != "/opt/android-sdk" ]]; then
+    echo "sdk.dir was ignored; resolved to ${got:-<empty>}" >&2
+    rm -rf "$tmp"
+    exit 1
+  fi
+  printf 'sdk.dir=C\\:/Android/Sdk\n' >"$file"
+  got="$(android_sdk_dir_from_properties "$file")"
+  if [[ "$got" != "C:/Android/Sdk" ]]; then
+    echo "escaped sdk.dir parsed as ${got:-<empty>}" >&2
+    rm -rf "$tmp"
+    exit 1
+  fi
+  got="$(resolve_android_sdk "/from/env" "" "$file" "${tmp}/missing")"
+  if [[ "$got" != "/from/env" ]]; then
+    echo "ANDROID_HOME lost to sdk.dir; resolved to ${got:-<empty>}" >&2
+    rm -rf "$tmp"
+    exit 1
+  fi
+  rm -rf "$tmp"
+  echo "android sdk.dir lookup ok"
+}
+
 selftest_flutter_sdk_from_executable() {
   local tmp sdk resolved
   tmp="$(mktemp -d)"
@@ -150,6 +217,7 @@ if ! grep -q 'android:label="Northstar Maker Collective"' "${APP_DIR}/src/main/A
 fi
 
 selftest_flutter_sdk_from_executable
+selftest_android_sdk_dir_from_properties
 
 flutter_sdk=""
 if [[ -n "${FLUTTER_ROOT:-}" && -d "${FLUTTER_ROOT}/packages/flutter_tools/gradle" ]]; then
@@ -163,10 +231,11 @@ if [[ -z "$flutter_sdk" || ! -d "$flutter_sdk/packages/flutter_tools/gradle" ]];
   exit 1
 fi
 
-android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-if [[ -z "$android_sdk" && -d /usr/local/lib/android/sdk ]]; then
-  android_sdk="/usr/local/lib/android/sdk"
-fi
+android_sdk="$(resolve_android_sdk \
+  "${ANDROID_HOME:-}" \
+  "${ANDROID_SDK_ROOT:-}" \
+  "${ANDROID_DIR}/local.properties" \
+  "/usr/local/lib/android/sdk")"
 if [[ -n "$android_sdk" ]]; then
   export ANDROID_HOME="$android_sdk"
   export ANDROID_SDK_ROOT="$android_sdk"

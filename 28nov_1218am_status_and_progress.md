@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 11:30 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 12:29 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #50 is on main as `73003ac`. #52 adds the Android app module `com.refugesite.demo` and is rebased onto main. It is not merged. Do not tear the stack down.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #50 is on main as `73003ac`. #52 adds the Android app module `com.refugesite.demo`. The verifier reads `sdk.dir` from an existing `local.properties`. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 12:29 CT** — CodeRabbit on #52: the Kotlin block does not stop `./gradlew help`. CI run 46170799737 configured `:app` and printed `BUILD SUCCESSFUL`. Flutter applies `kotlin-android` when `android.builtInKotlin=false`. The verifier now reads `sdk.dir` from an existing `local.properties` before it gives up. — Self-test printed `android sdk.dir lookup ok`. — Wait for CI, then squash-merge #52 and rebase the Patrol pull request. Do not merge Patrol.
 - **2026-11-28 11:30 CT** — Squash-merged #50 as `73003ac`. Rebased #52 onto that main. The app module checks stay in the verifier next to `./gradlew help`. #52 is not merged. — `git log -1 --oneline origin/main` is `73003ac`. — Wait for CI on #52. The owner runs the CodeRabbit CLI review before any later merge.
 - **2026-11-28 11:25 CT** — Shellcheck SC2034 rejected an unused `link` local in the flutter symlink self-test. That name is gone. — CI run 46170303257, job infra-validate. — Push and wait for a green run, then squash-merge #50.
 - **2026-11-28 11:24 CT** — CodeRabbit on #50: a symlinked `flutter` was resolved from the link's directory. The verifier now follows `readlink` before taking the SDK parent, including relative links, and still accepts a direct executable. — Self-test printed `flutter sdk path resolution ok`. With `FLUTTER_ROOT` unset and `flutter` a symlink, `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Wait for CI, then squash-merge #50. Rebase #52 onto main. Do not merge #52.
@@ -55,7 +56,7 @@ Newest first.
 
 ## WIP
 
-- #52: Android app module `com.refugesite.demo`, rebased onto main (`73003ac`). Not merged. Waiting on CI. The owner runs the CodeRabbit CLI review before merge. Patrol is the next slice.
+- #52: Android app module `com.refugesite.demo`. Kotlin plugin finding left as-is because `./gradlew help` already configures `:app`. `sdk.dir` is honored. Waiting on CI, then squash-merge. Patrol is rebased next and not merged.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
