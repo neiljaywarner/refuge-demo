@@ -186,4 +186,62 @@ else
 fi
 [[ "$count" == "4" ]]
 
+club_signup() {
+  local club="$1"
+  local client_id="$2"
+  local slot_id="$3"
+  curl -sS -o /tmp/refuge_run_body.json -w '%{http_code}' \
+    -X POST -H 'Content-Type: application/json' \
+    -d "{\"clientId\":\"${client_id}\",\"displayName\":\"Runner ${client_id}\"}" \
+    "http://127.0.0.1:8082/api/v1/clubs/${club}/slots/${slot_id}/signup"
+}
+
+echo "==> Lakeside Saturday pace groups"
+curl -fsS "http://127.0.0.1:8082/api/v1/clubs/lakeside-saturday/slots" \
+  > /tmp/refuge_run_slots.json
+python3 - <<'PY'
+import json
+slots = json.load(open("/tmp/refuge_run_slots.json"))["slots"]
+ids = [slot["id"] for slot in slots]
+assert ids == ["lakeside-sat-easy", "lakeside-sat-steady", "lakeside-sat-fast"], ids
+assert all(slot["capacity"] is None for slot in slots)
+assert slots[0]["label"] == "Easy · 11:00+ /mi"
+assert all(slot["count"] == 0 for slot in slots)
+print("lakeside seed ok")
+PY
+
+code_a="$(club_signup lakeside-saturday run-a lakeside-sat-easy)"
+code_b="$(club_signup lakeside-saturday run-b lakeside-sat-easy)"
+code_move="$(club_signup lakeside-saturday run-a lakeside-sat-steady)"
+echo "lakeside status codes: ${code_a} ${code_b} ${code_move}"
+[[ "$code_a $code_b $code_move" == "200 200 200" ]]
+
+if [[ -n "$CONTAINER_NAME" ]]; then
+  sql_count() {
+    docker exec -e PGPASSWORD="$DB_PASS" "$CONTAINER_NAME" \
+      psql -tAc "$1" -U "$DB_USER" -d "$DB_NAME" | tr -d '[:space:]'
+  }
+else
+  sql_count() {
+    PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" \
+      -tAc "$1" | tr -d '[:space:]'
+  }
+fi
+easy_db="$(sql_count "SELECT COUNT(*) FROM club_signups WHERE slot_id = 'lakeside-sat-easy'")"
+steady_db="$(sql_count "SELECT COUNT(*) FROM club_signups WHERE slot_id = 'lakeside-sat-steady'")"
+[[ "$easy_db" == "1" ]]
+[[ "$steady_db" == "1" ]]
+
+curl -fsS "http://127.0.0.1:8082/api/v1/clubs/lakeside-saturday/slots" \
+  > /tmp/refuge_run_slots.json
+python3 - <<'PY'
+import json
+slots = {slot["id"]: slot for slot in json.load(open("/tmp/refuge_run_slots.json"))["slots"]}
+assert slots["lakeside-sat-easy"]["count"] == 1
+assert slots["lakeside-sat-steady"]["count"] == 1
+assert slots["lakeside-sat-easy"]["signups"][0]["clientId"] == "run-b"
+assert slots["lakeside-sat-steady"]["signups"][0]["clientId"] == "run-a"
+print("lakeside count matches db")
+PY
+
 echo "club slots round ok"
