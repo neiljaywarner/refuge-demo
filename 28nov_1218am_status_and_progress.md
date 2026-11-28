@@ -1,19 +1,20 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 00:58 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 01:02 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-**Grade C-.** Both demo hosts return HTTP/2 200 with a valid certificate, and the neutral shell is on `main`, but the live pages are still the placeholder HTML. Next bump is **C** when that shell is served and a Maestro smoke sees "Northstar Maker Collective". Then **C+** when seed, reset, and token tests are written.
+**Grade C.** `https://demo.refugesite.com` serves the neutral Flutter shell. The page shows Northstar Maker Collective, the offline preview, Home, Feed, and Profile. bemademo is still the placeholder. Next bump is **C+** when seed, reset, and token tests are written.
 
-Overnight window is 1:00am–9:00am CT. The authorized reboot is done. S1 and S2 are done. S3 is next (publish the web build). Neil overrode ADR-005: a self-hosted PowerSync proof is in scope as soon as the shell can run. Do not reboot again, buy a bucket, touch DNS, or ship a BEMA logo. Do not change the root password, `ufw`, or `sshd`. Local schedule notes, still uncommitted: `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`, `stretch_goals.md`.
+Overnight window is 1:00am–9:00am CT. The authorized reboot is done. S1–S3 are done. #1 is closed. Next planned slice is S4 (backups, no bucket). A self-hosted PowerSync proof was requested after the shell could run. Do not reboot again, buy a bucket, touch DNS, or ship a BEMA logo. Do not change the root password, `ufw`, or `sshd`. Local schedule notes, still uncommitted: `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`, `stretch_goals.md`.
 
-`main` is `82ff5fb`. Already merged: #13, #16, #17, #18, #19, #20 (the slice plan), #21 (TLS proof), #22 (neutral shell). Still open: serving the shell, backups, seed, reset, token mint, BEMA colors, Forgejo.
+`main` is `2419623`. Already merged: #13, #16–#24. Still open: backups, seed, reset, token mint, BEMA colors, Forgejo.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 01:02 CT** — S3 is live. The demo host HTML is the Flutter shell (`flutter_bootstrap.js`, title Northstar Maker Collective), not the waiting placeholder. A screenshot shows the maker collective, offline preview, and Home/Feed/Profile. The canvas does not expose those strings to the Maestro hierarchy, so the text assert failed and the screenshot is the proof. #24 merged and closed #1. bemademo is still the placeholder. Ratchet in CI is 97.44% vs baseline 85. — curl of the demo host and the screenshot. — S4 backups, no bucket.
 - **2026-11-28 00:58 CT** — Corrected `stretch_goals.md`. The finished ceiling had put a PowerSync service on the do-not list and reduced it to a note after Forgejo. Neil wants the offline-first proof tonight: self-hosted, one table, one offline write, a second read. No cloud account. — `stretch_goals.md` item 1. — Serve the shell (S3), and keep the sync proof moving.
 - **2026-11-28 00:56 CT** — S2 landed. Neutral shell (home, feed, profile) is on `main` as #22 (`82ff5fb`). `flutter test` 6 passed, `apps/demo/lib` line coverage 75/75, `flutter build web` succeeded. CI green. Live hosts still serve the placeholder until S3. — PR #22. — Publish the build on the demo host.
 - **2026-11-28 00:51 CT** — S1 is up after the reboot. Compose healthy. Both hosts HTTP/2 200. `/status` ok for both flavors. Maestro web flow saw the placeholder pages (demo waiting line, bemademo not-affiliated line). Comments on #3, #5, and #6. PR #20 squash-merged as `f6d5c08`. Grade moves to C-. — `curl -fsSI` exit 0; Maestro run success. — S2 neutral Flutter shell.
@@ -32,13 +33,13 @@ Newest first.
 ## WIP
 
 - Clock files are still local and uncommitted: `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`, `stretch_goals.md`.
-- S1 is done. S2 is on `main`. Hosts still serve placeholder HTML.
-- S3 next: copy `apps/demo/build/web` onto the demo docroot and prove the live page shows the maker collective. Part of #1. Do not close #1 until that curl shows the shell.
+- S1–S3 are done. Demo host serves the neutral shell. bemademo is still the placeholder. #1 is closed.
+- Next planned slice is S4: nightly `pg_dump`, a scratch restore, and an off-box stub that does not buy a bucket. Part of #4.
 - Server on `main` exposes `GET /status` and `GET /api/v1/snapshot`. `packages/refuge_ui` does not exist yet.
 
 ## Waiting
 
-- S3 PR, then squash-merge on this repo only. Do not merge any other repo.
+- S4 PR, then squash-merge on this repo only. Do not merge any other repo.
 - VPS reboot is done (00:45 CT). SSH is back. Do not change the root password, `ufw`, or `sshd`.
 - Off-box backup store: B2 or R2, undecided. S4 stubs the upload and does not buy a bucket.
 - BEMA logo permission on #7. S8 and S9 ship colors and a not-affiliated footer only.
@@ -83,7 +84,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | M4c | Handoff file and Cursor rules | 2026-11-28 00:18 | 2026-11-28 00:42 | On `main` with #20 |
 | S1 | Live TLS for demo and bemademo | 2026-11-28 00:38 | 2026-11-28 00:47 | Done. HTTP/2 200 both hosts. Placeholder HTML. |
 | S2 | Neutral Flutter shell on main (#22) | 2026-11-28 00:47 | 2026-11-28 00:56 | Done. Not served on the host yet. |
-| S3 | Serve the shell on the demo host | 2026-11-28 00:56 | | Next |
+| S3 | Serve the shell on the demo host (#24, closes #1) | 2026-11-28 00:56 | 2026-11-28 01:02 | Done. Live demo host shows the shell. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
@@ -97,7 +98,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 **Can it start S1 immediately?** S1 is done. Both HTTPS hosts returned HTTP/2 200 after the reboot. `.env` stayed mode 600 and was not printed.
 
-**What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, `refuge_core`, live TLS, and the neutral shell in `apps/demo` (#22). The live demo host still serves the placeholder until S3. Do not redo PRs #13 and #16–#22.
+**What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, `refuge_core`, live TLS, and the neutral shell served on the demo host (#22, #24). bemademo is still the placeholder. Do not redo PRs #13 and #16–#24.
 
 **Where does BDD fit?** New behavior gets a Gherkin scenario and a `patrolWidgetTest` or a verify script in the same PR as the code. Ticket number goes in the commit.
 
