@@ -1,0 +1,130 @@
+# Refuge Demo Compose Stack (RackNerd 8 GB VPS)
+# WHY: One shared Postgres 16 container on an internal-only Docker bridge (`db_net`)
+# saves ~300 MB RAM while enforcing strict separate databases & non-superuser roles.
+# Each demo gets its own Serverpod 4 container so restarts/crashes never cascade.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?POSTGRES_SUPERUSER_PASSWORD is required}
+      REFUGE_DEMO_DB_PASSWORD: ${REFUGE_DEMO_DB_PASSWORD:?REFUGE_DEMO_DB_PASSWORD is required}
+      BEMA_DEMO_DB_PASSWORD: ${BEMA_DEMO_DB_PASSWORD:?BEMA_DEMO_DB_PASSWORD is required}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/01-init-isolated-dbs.sh:/docker-entrypoint-initdb.d/01-init-isolated-dbs.sh:ro
+    networks:
+      - db_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  refuge-demo-server:
+    build:
+      context: ../server/refuge_demo_server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_FLAVOR: demo
+      APP_DISPLAY_NAME: Refuge Demo
+      SERVERPOD_RUN_MODE: production
+      SERVERPOD_SERVER_ID: refuge-demo
+      SERVERPOD_DATABASE_HOST: postgres
+      SERVERPOD_DATABASE_PORT: "5432"
+      SERVERPOD_DATABASE_NAME: refuge_demo
+      SERVERPOD_DATABASE_USER: refuge_demo_user
+      SERVERPOD_DATABASE_PASSWORD: ${REFUGE_DEMO_DB_PASSWORD}
+      SERVERPOD_DATABASE_REQUIRE_SSL: "false"
+      SERVERPOD_SERVICE_SECRET: ${REFUGE_DEMO_SERVICE_SECRET:?REFUGE_DEMO_SERVICE_SECRET is required}
+      SERVERPOD_REDIS_ENABLED: "false"
+      SERVERPOD_FUTURE_CALL_ENABLED: "false"
+      SERVERPOD_SESSION_PERSISTENT_LOG_ENABLED: "false"
+      APP_SESSION_SECRET: ${REFUGE_DEMO_SESSION_SECRET:?REFUGE_DEMO_SESSION_SECRET is required}
+      DEMO_UNLOCK_CODE: ${DEMO_UNLOCK_CODE:-}
+      DEMO_ADMIN_RESET_TOKEN: ${DEMO_ADMIN_RESET_TOKEN:-}
+      DEMO_STREAM_API_KEY: ${DEMO_STREAM_API_KEY:-}
+      DEMO_STREAM_API_SECRET: ${DEMO_STREAM_API_SECRET:-}
+    networks:
+      - db_net
+      - web_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/status || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  bema-demo-server:
+    build:
+      context: ../server/refuge_demo_server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_FLAVOR: bemademo
+      APP_DISPLAY_NAME: BEMA Demo (Unofficial)
+      SERVERPOD_RUN_MODE: production
+      SERVERPOD_SERVER_ID: bema-demo
+      SERVERPOD_DATABASE_HOST: postgres
+      SERVERPOD_DATABASE_PORT: "5432"
+      SERVERPOD_DATABASE_NAME: bema_demo
+      SERVERPOD_DATABASE_USER: bema_demo_user
+      SERVERPOD_DATABASE_PASSWORD: ${BEMA_DEMO_DB_PASSWORD}
+      SERVERPOD_DATABASE_REQUIRE_SSL: "false"
+      SERVERPOD_SERVICE_SECRET: ${BEMA_DEMO_SERVICE_SECRET:?BEMA_DEMO_SERVICE_SECRET is required}
+      SERVERPOD_REDIS_ENABLED: "false"
+      SERVERPOD_FUTURE_CALL_ENABLED: "false"
+      SERVERPOD_SESSION_PERSISTENT_LOG_ENABLED: "false"
+      APP_SESSION_SECRET: ${BEMA_DEMO_SESSION_SECRET:?BEMA_DEMO_SESSION_SECRET is required}
+      DEMO_UNLOCK_CODE: ${DEMO_UNLOCK_CODE:-}
+      DEMO_ADMIN_RESET_TOKEN: ${DEMO_ADMIN_RESET_TOKEN:-}
+      DEMO_STREAM_API_KEY: ${DEMO_STREAM_API_KEY:-}
+      DEMO_STREAM_API_SECRET: ${DEMO_STREAM_API_SECRET:-}
+    networks:
+      - db_net
+      - web_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/status || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      refuge-demo-server:
+        condition: service_healthy
+      bema-demo-server:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../sites/demo:/srv/sites/demo:ro
+      - ../sites/bemademo:/srv/sites/bemademo:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - web_net
+
+networks:
+  db_net:
+    driver: bridge
+    internal: true
+  web_net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  caddy_data:
+  caddy_config:
