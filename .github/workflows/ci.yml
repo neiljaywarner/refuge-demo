@@ -88,7 +88,7 @@ jobs:
           dart analyze --fatal-infos packages/refuge_core tool apps/demo
           dart test --coverage-path coverage/refuge_core.lcov packages/refuge_core
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
-          flutter test apps/demo
+          flutter test apps/demo/test
           (cd apps/demo && flutter build web --release --no-wasm-dry-run)
 
   powersync-proof:
