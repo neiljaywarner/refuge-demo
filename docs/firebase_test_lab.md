@@ -41,4 +41,4 @@ gcloud firebase test android run --type instrumentation --use-orchestrator \
 
 The app APK and the test APK paths are included. Orchestrator is always on, including for this single smoke, so a later second test gets a fresh process.
 
-`just patrol-android` is the local device or emulator path. `just ftl` is the cloud path. The GitHub workflow is a later slice: manual dispatch only, and it skips when the project id and the Google auth values are still empty.
+`just patrol-android` is the local device or emulator path. `just ftl` is the cloud path. `.github/workflows/ftl.yml` is manual dispatch only. It skips, and stays green, when `FTL_PROJECT_ID` or both auth methods are still empty. Auth prefers Workload Identity (`GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT`) and falls back to the `FIREBASE_SERVICE_ACCOUNT` secret.
