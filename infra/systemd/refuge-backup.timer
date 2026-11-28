@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the refuge-demo Postgres backup every night
+
+[Timer]
+# 03:15 UTC (10:15 PM US Central standard time), plus up to 5 minutes of jitter.
+OnCalendar=*-*-* 03:15:00 UTC
+RandomizedDelaySec=300
+# If the VPS was down at 03:15, run once when it comes back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
