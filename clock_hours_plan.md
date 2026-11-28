@@ -42,7 +42,11 @@ Still waiting on that publish. No production change.
 
 ### 8:00–9:00
 
-The neutral web build was copied onto the demo host. Containers were not recreated. At 09:13 a reload of the demo home showed Show & Tell and "Quiet workspace setup for weekend electronics projects" on the first paint. Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. #43 is still open until CodeRabbit reviews it.
+The neutral web build was copied onto the demo host. Containers were not recreated. #43 was still open.
+
+### 9:00–10:00
+
+At 09:13 a reload of the demo home showed Show & Tell and "Quiet workspace setup for weekend electronics projects" on the first paint. Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. CodeRabbit reviewed #43 and left two notes. Those notes are applied in this hour.
 
 ## Earlier plan
 
