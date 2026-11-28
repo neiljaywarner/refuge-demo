@@ -67,6 +67,9 @@ jobs:
           dart format --output=none --set-exit-if-changed .
           dart analyze --fatal-infos
 
+      - name: Prove club tee times persist in Postgres
+        run: bash infra/scripts/verify_club_slots.sh
+
       - name: Verify Docker Postgres 16 & dual Serverpod 4 isolation
         run: bash infra/scripts/verify_isolation.sh
 
@@ -87,13 +90,15 @@ jobs:
       - name: Format, analyze, test & check ratchet script
         run: |
           dart pub get
-          dart format --output=none --set-exit-if-changed packages/refuge_core tool apps/demo
-          dart analyze --fatal-infos packages/refuge_core tool apps/demo test
+          dart format --output=none --set-exit-if-changed packages/refuge_core tool apps/demo apps/golfclub
+          dart analyze --fatal-infos packages/refuge_core tool apps/demo apps/golfclub test
           dart test --coverage-path coverage/refuge_core.lcov packages/refuge_core
           dart test test/firebase_test_lab_support_test.dart
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
           flutter test apps/demo/test
+          flutter test apps/golfclub/test
           (cd apps/demo && flutter build web --release --no-wasm-dry-run)
+          (cd apps/golfclub && flutter build web --release --no-wasm-dry-run --pwa-strategy=none)
           bash infra/scripts/verify_demo_web_fonts.sh apps/demo/build/web
 
   powersync-proof:
