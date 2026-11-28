@@ -100,11 +100,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    depends_on:
-      refuge-demo-server:
-        condition: service_healthy
-      bema-demo-server:
-        condition: service_healthy
+    # WHY: Caddy must start independently of backend container health so a failure
+    # in one demo backend never prevents the other subdomain from serving traffic.
     ports:
       - "80:80"
       - "443:443"

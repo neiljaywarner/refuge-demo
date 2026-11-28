@@ -44,3 +44,14 @@ docker compose -f /opt/refuge-demo/infra/compose.yaml --env-file /opt/refuge-dem
 # Restart one backend independently
 docker compose -f /opt/refuge-demo/infra/compose.yaml --env-file /opt/refuge-demo/.env restart bema-demo-server
 ```
+
+## Per-App Container & Database Isolation
+
+- `refuge-demo-server` runs cleanly as an independent container bound solely to database `refuge_demo` using non-superuser, `NOBYPASSRLS` role `refuge_demo_user`.
+- `bema-demo-server` runs independently bound solely to database `bema_demo` using non-superuser, `NOBYPASSRLS` role `bema_demo_user`.
+- `caddy` has no blocking `depends_on` backend health requirement so one crashing demo container never prevents the other subdomain from serving traffic.
+- Verify engine-boundary cross-DB denial and fault isolation in CI or a disposable local Docker Compose project via:
+
+```bash
+bash infra/scripts/verify_isolation.sh
+```
