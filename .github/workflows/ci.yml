@@ -63,3 +63,20 @@ jobs:
 
       - name: Verify Docker Postgres 16 & dual Serverpod 4 isolation
         run: bash infra/scripts/verify_isolation.sh
+
+  packages-and-ratchet:
+    runs-on: ubuntu-24.04
+    needs: [infra-validate]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.13.5"
+
+      - name: Format, analyze, test & check ratchet script
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed packages/refuge_core tool
+          dart analyze --fatal-infos packages/refuge_core tool
+          dart test packages/refuge_core
