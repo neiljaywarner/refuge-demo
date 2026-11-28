@@ -1,0 +1,21 @@
+---
+description: Keep the takeover status log current, newest entry first, every turn
+alwaysApply: true
+---
+
+# Status log (newest first, every turn)
+
+Before any edit, read `28nov_1218am_status_and_progress.md` at the repo root. It is the living handoff. `status.md` is the earlier sprint log.
+
+On every turn that changes the repo, the VPS, or an issue, update that file before you finish:
+
+1. Prepend one log entry at the top of **Log**. Newest first. Never append new events at the bottom.
+2. Rewrite **TLDR**, **WIP**, and **Waiting** so they match the log.
+3. Set milestone end times in America/Chicago when a slice finishes. Leave the end blank while it is in progress.
+4. Add a FAQ or Troubleshooting bullet only when a new recurring question or failure shows up.
+
+Log line shape:
+
+`YYYY-MM-DD HH:MM CT — what changed — proof — next`
+
+Do not paste secrets, `.env` contents, tokens, emails, or the VPS address.

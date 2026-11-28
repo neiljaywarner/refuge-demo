@@ -286,3 +286,5 @@ If pub get needs a token that cannot be provided without printing it, stop and s
 ## After each execution slice
 
 Three lines: what shipped, the proof (URL or command output), what is next. Then stop for the merge before the next slice.
+
+Prepend that same proof to the reverse-chronological log in `28nov_1218am_status_and_progress.md`, and refresh the TLDR, WIP, and Waiting sections in place. Follow `.cursor/rules/`.

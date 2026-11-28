@@ -1,0 +1,27 @@
+---
+description: Ticket-driven slices with a BDD scenario on every behavior change
+alwaysApply: true
+---
+
+# Ticket-driven BDD
+
+Every behavior change names an open issue. Branch, commit, and PR body use `Part of #N` or `Closes #N`. One slice, one PR, 10 files or fewer. Neil merges. Do not merge.
+
+Write the scenario first, then the code that makes it pass:
+
+```gherkin
+Feature: Neutral demo home
+  Scenario: Shell shows the maker collective
+    Given the demo flavor is neutral
+    When the home shell loads
+    Then I see "Northstar Maker Collective"
+```
+
+UI: a `.feature` file plus `patrolWidgetTest`. Server and scripts: a `package:test` or a `verify_*.sh` script that fails before the change and passes after. Keep `tool/check_coverage_ratchet.dart` and `.coverage_baseline`. Never add a 100% coverage gate and never lower the baseline.
+
+```dart
+patrolWidgetTest('home shows the maker collective', ($) async {
+  await $.pumpWidget(const DemoShell(flavor: DemoFlavor.demo));
+  expect($('Northstar Maker Collective'), findsOneWidget);
+});
+```
