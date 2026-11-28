@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 16:28 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 17:12 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #82 is pull request #90, not merged and not deployed. CI packages-and-ratchet failed on a Maven Central 429 in the existing Android Gradle check, before the golf tests ran. That check now retries a 429. Neil still runs the VPS deploy and the Firebase hosting deploy. Do not start #83. Do not tear the stack down.
+Grade stays C. #82 is pull request #90, not merged and not deployed. The tee sheet now has generated bdd_widget_test scenarios for signup, a full slot, the 409 message, reload, and a missed server. Neil still runs the VPS deploy and the Firebase hosting deploy. Do not merge from here. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 17:12 CT** — Added generated bdd_widget_test scenarios for the tee sheet: signup, the fourth player, the 409 message, reload, and a missed server. The older patrol widget tests still pass. Not merged. Not deployed. — `flutter test apps/golfclub/test` printed `All tests passed!` (9). — Wait for CI on #90. Do not merge. Do not deploy.
 - **2026-11-28 16:28 CT** — CI run 46196285782 failed packages-and-ratchet while resolving the Kotlin Gradle plugin: Maven Central returned 429. The golf tests had not started. `gradlew help` now retries that 429 three times. Not merged. Not deployed. — Job log https://github.com/neiljaywarner/refuge-demo/actions/runs/46196285782/job/141138151770. — Wait for CI on #90. Do not start #83.
 - **2026-11-28 16:20 CT** — #82 golf tee sheet is in a pull request. Not merged. Not deployed. Five signups on one slot returned 200, 200, 200, 200, then 409, and two racing signups stayed at 4. The golf web app reads and writes that sheet. Coverage stayed above the 85 baseline. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok`. Playwright against a local server passed the two-browser flow. `dart run tool/check_coverage_ratchet.dart` printed 93.55% vs baseline 85. — Neil merges, deploys the stack, then deploys Firebase hosting. Do not start #83.
 
@@ -70,7 +71,7 @@ Newest first.
 
 ## WIP
 
-- #82 is pull request #90. Not merged. Not deployed. packages-and-ratchet failed on a Maven Central 429 in the Android Gradle check. That check now retries a 429. Neil deploys after CI is green. Do not start #83.
+- #82 is pull request #90. Not merged. Not deployed. Generated tee-sheet scenarios sit beside the older patrol widget tests. Neil deploys after CI is green. Do not merge from here.
 - #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` skips until `FTL_PROJECT_ID` and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT` are set. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
@@ -85,7 +86,7 @@ Newest first.
 
 ## Waiting
 
-- #82 is not merged and not deployed. Neil runs `bash /opt/refuge-demo/infra/scripts/deploy_stack.sh`, then from his Mac `flutter build web --release --no-wasm-dry-run --pwa-strategy=none` and `firebase deploy --only hosting --project ministry-demos` in `apps/golfclub`. Do not change live Firestore rules. Do not start #83.
+- #82 is not merged and not deployed. Neil runs `bash /opt/refuge-demo/infra/scripts/deploy_stack.sh`, then from his Mac `flutter build web --release --no-wasm-dry-run --pwa-strategy=none` and `firebase deploy --only hosting --project ministry-demos` in `apps/golfclub`. Do not change live Firestore rules. Do not merge from here.
 - Firebase Test Lab workflow is on main (`84ee7a0`). A dispatched run still needs a neutral GCP project, `FTL_PROJECT_ID`, and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT`. Those are not set. Do not invent them.
 - The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
 - Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
