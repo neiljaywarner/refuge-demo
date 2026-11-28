@@ -6,6 +6,8 @@
 .dart_tool/
 .packages
 build/
+# Deploy output for the Caddy docroots. Source placeholders live in infra/sites/.
+/sites/
 # If you're building an application, you may want to check-in your pubspec.lock
 pubspec.lock
 

@@ -23,3 +23,9 @@ seed target="all":
 # Reset one or both demo databases cleanly back to initial seed
 reset target="demo":
     bash infra/scripts/reset_demo.sh {{target}}
+
+# Build the neutral web client and copy it onto the demo docroot.
+build-demo-web:
+    cd apps/demo && flutter build web
+    mkdir -p sites/demo
+    cp -R apps/demo/build/web/. sites/demo/
