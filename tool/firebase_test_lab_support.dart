@@ -240,6 +240,49 @@ Future<String?> packageRefusalFromAaptProbes({
   return 'aapt2 dump packagename failed.';
 }
 
+/// Newest `aapt2` and legacy `aapt` found under build-tools.
+class AaptBinaries {
+  /// Creates a pair. Either path may be missing.
+  const AaptBinaries({this.aapt2, this.aapt});
+
+  /// Path to `aapt2`, when one is installed.
+  final String? aapt2;
+
+  /// Path to legacy `aapt`, when one is installed.
+  final String? aapt;
+}
+
+/// Newest path for each binary, searched on its own.
+///
+/// A newer build-tools directory that has only `aapt2` does not hide `aapt`
+/// in an older directory. [buildToolDirs] are version directories. Null when
+/// neither binary exists.
+AaptBinaries? pickAaptBinaries(
+  List<String> buildToolDirs, {
+  required bool Function(String path) exists,
+}) {
+  final versions = [...buildToolDirs]..sort((a, b) => b.compareTo(a));
+  String? aapt2;
+  String? aapt;
+  for (final dir in versions) {
+    final aapt2Path = '$dir/aapt2';
+    final aaptPath = '$dir/aapt';
+    if (aapt2 == null && exists(aapt2Path)) {
+      aapt2 = aapt2Path;
+    }
+    if (aapt == null && exists(aaptPath)) {
+      aapt = aaptPath;
+    }
+    if (aapt2 != null && aapt != null) {
+      break;
+    }
+  }
+  if (aapt2 == null && aapt == null) {
+    return null;
+  }
+  return AaptBinaries(aapt2: aapt2, aapt: aapt);
+}
+
 /// One application id, which is what `aapt2 dump packagename` prints.
 String? _singlePackageName(String stdout) {
   final lines = stdout

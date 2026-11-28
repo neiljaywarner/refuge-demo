@@ -78,6 +78,18 @@ void main() {
     expect(name, demoAndroidPackageId);
   });
 
+  test('newest aapt2 does not hide an older aapt', () {
+    final picked = pickAaptBinaries(
+      ['/sdk/build-tools/35.0.0', '/sdk/build-tools/36.0.0'],
+      exists: (path) =>
+          path == '/sdk/build-tools/36.0.0/aapt2' ||
+          path == '/sdk/build-tools/35.0.0/aapt',
+    );
+
+    expect(picked?.aapt2, '/sdk/build-tools/36.0.0/aapt2');
+    expect(picked?.aapt, '/sdk/build-tools/35.0.0/aapt');
+  });
+
   test('aapt2 that cannot start falls through to legacy aapt', () async {
     final calls = <String>[];
     final refusal = await packageRefusalFromAaptProbes(

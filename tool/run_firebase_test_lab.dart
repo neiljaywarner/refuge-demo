@@ -228,14 +228,7 @@ Future<String?> _packageRefusal(File apk) async {
   );
 }
 
-class _AaptBinaries {
-  const _AaptBinaries({this.aapt2, this.aapt});
-
-  final String? aapt2;
-  final String? aapt;
-}
-
-_AaptBinaries? _resolveAaptBinaries() {
+AaptBinaries? _resolveAaptBinaries() {
   final sdk =
       Platform.environment['ANDROID_HOME'] ??
       Platform.environment['ANDROID_SDK_ROOT'];
@@ -246,27 +239,12 @@ _AaptBinaries? _resolveAaptBinaries() {
   if (!buildTools.existsSync()) {
     return null;
   }
-  final versions =
-      buildTools
-          .listSync()
-          .whereType<Directory>()
-          .map((dir) => dir.path)
-          .toList()
-        ..sort((a, b) => b.compareTo(a));
-  for (final dir in versions) {
-    final aapt2 = File('$dir/aapt2');
-    final aapt = File('$dir/aapt');
-    final hasAapt2 = aapt2.existsSync();
-    final hasAapt = aapt.existsSync();
-    if (!hasAapt2 && !hasAapt) {
-      continue;
-    }
-    return _AaptBinaries(
-      aapt2: hasAapt2 ? aapt2.path : null,
-      aapt: hasAapt ? aapt.path : null,
-    );
-  }
-  return null;
+  final versions = buildTools
+      .listSync()
+      .whereType<Directory>()
+      .map((dir) => dir.path)
+      .toList();
+  return pickAaptBinaries(versions, exists: (path) => File(path).existsSync());
 }
 
 File? _firstExisting(String root, List<String> relativePaths) {
