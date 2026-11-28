@@ -21,6 +21,63 @@ require_file() {
   fi
 }
 
+# Follow symlinks, including relative ones, without readlink -f (macOS).
+resolve_executable() {
+  local path="$1"
+  local dir target
+  if [[ "$path" != /* ]]; then
+    path="$(pwd -P)/${path}"
+  fi
+  while [[ -L "$path" ]]; do
+    target="$(readlink "$path")"
+    if [[ "$target" != /* ]]; then
+      dir="$(cd "$(dirname "$path")" && pwd -P)"
+      target="${dir}/${target}"
+    fi
+    dir="$(cd "$(dirname "$target")" && pwd -P)"
+    path="${dir}/$(basename "$target")"
+  done
+  printf '%s\n' "$path"
+}
+
+# SDK root for a flutter executable. Direct paths and symlinks both work.
+flutter_sdk_from_executable() {
+  local resolved
+  resolved="$(resolve_executable "$1")"
+  (cd "$(dirname "$resolved")/.." && pwd -P)
+}
+
+selftest_flutter_sdk_from_executable() {
+  local tmp sdk link resolved
+  tmp="$(mktemp -d)"
+  sdk="${tmp}/opt/flutter"
+  mkdir -p "${sdk}/bin" "${tmp}/usr/local/bin"
+  printf '#!/bin/sh\n' >"${sdk}/bin/flutter"
+  chmod +x "${sdk}/bin/flutter"
+  ln -s "${sdk}/bin/flutter" "${tmp}/usr/local/bin/flutter"
+  ln -s "../../../opt/flutter/bin/flutter" "${tmp}/usr/local/bin/flutter-rel"
+  resolved="$(flutter_sdk_from_executable "${tmp}/usr/local/bin/flutter")"
+  if [[ "$resolved" != "$sdk" ]]; then
+    echo "symlink flutter resolved to ${resolved}, expected the SDK root" >&2
+    rm -rf "$tmp"
+    exit 1
+  fi
+  resolved="$(flutter_sdk_from_executable "${tmp}/usr/local/bin/flutter-rel")"
+  if [[ "$resolved" != "$sdk" ]]; then
+    echo "relative symlink flutter resolved to ${resolved}, expected the SDK root" >&2
+    rm -rf "$tmp"
+    exit 1
+  fi
+  resolved="$(flutter_sdk_from_executable "${sdk}/bin/flutter")"
+  if [[ "$resolved" != "$sdk" ]]; then
+    echo "direct flutter resolved to ${resolved}, expected the SDK root" >&2
+    rm -rf "$tmp"
+    exit 1
+  fi
+  rm -rf "$tmp"
+  echo "flutter sdk path resolution ok"
+}
+
 require_file "${ANDROID_DIR}/settings.gradle.kts"
 require_file "${ANDROID_DIR}/build.gradle.kts"
 require_file "${ANDROID_DIR}/gradle.properties"
@@ -53,12 +110,14 @@ if git -C "$ROOT_DIR" check-ignore --no-index -q apps/demo/android/gradle/wrappe
   exit 1
 fi
 
+selftest_flutter_sdk_from_executable
+
 flutter_sdk=""
 if [[ -n "${FLUTTER_ROOT:-}" && -d "${FLUTTER_ROOT}/packages/flutter_tools/gradle" ]]; then
   flutter_sdk="$FLUTTER_ROOT"
 elif command -v flutter >/dev/null 2>&1; then
   flutter_bin="$(command -v flutter)"
-  flutter_sdk="$(cd "$(dirname "$flutter_bin")/.." && pwd)"
+  flutter_sdk="$(flutter_sdk_from_executable "$flutter_bin")"
 fi
 if [[ -z "$flutter_sdk" || ! -d "$flutter_sdk/packages/flutter_tools/gradle" ]]; then
   echo "flutter SDK not found; cannot run gradlew help" >&2

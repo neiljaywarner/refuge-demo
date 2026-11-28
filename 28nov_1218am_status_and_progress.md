@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 11:19 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 11:24 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. The demo Gradle root configures when `apps/demo/android/app` is absent. `include(":app")` runs only after that directory exists. Do not merge #50 until the owner re-runs the CodeRabbit CLI review. Do not tear the stack down.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. The demo Gradle root configures when `apps/demo/android/app` is absent. A symlinked `flutter` on `PATH` still resolves to the SDK. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 11:24 CT** — CodeRabbit on #50: a symlinked `flutter` was resolved from the link's directory. The verifier now follows `readlink` before taking the SDK parent, including relative links, and still accepts a direct executable. — Self-test printed `flutter sdk path resolution ok`. With `FLUTTER_ROOT` unset and `flutter` a symlink, `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Wait for CI, then squash-merge #50. Rebase #52 onto main. Do not merge #52.
 - **2026-11-28 11:19 CT** — CodeRabbit on #50: Gradle 9 rejected a missing `:app`, and `git check-ignore` ignored tracked files. `include(":app")` is now conditional. The verifier uses `check-ignore --no-index` and runs `./gradlew help`. That step moved to the Flutter CI job. — Before the settings change, `./gradlew help` failed with `Configuring project ':app' without an existing directory is not allowed.` After it, the script printed `demo android gradle project ok` and `BUILD SUCCESSFUL`. — Push #50. Do not merge. The owner re-runs the CLI review.
 - **2026-11-28 09:49 CT** — Android Gradle root for `apps/demo` is in the tree: settings, root build file, 2G Gradle heap, wrapper properties, `gradlew`, and the wrapper jar. The repo gitignore no longer hides those two wrapper files. The app module is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #49 pull request. Next slice is the app module with application id `com.refugesite.demo`.
 - **2026-11-28 09:20 CT** — Applied CodeRabbit's two notes on #43. The handoff names PR #43 as the merge. The 09:13 reload sits in the 9:00–10:00 hour. — Review on PR #43. — Squash-merge #43 when this commit's CI is green.
@@ -51,7 +52,7 @@ Newest first.
 
 ## WIP
 
-- #49 / #50: Gradle root configures without an app module. `./gradlew help` passed. Not merged. The owner re-runs the CodeRabbit CLI review. Stacked pull requests stay open.
+- #49 / #50: Gradle root configures without an app module, and a symlinked `flutter` resolves to the SDK. Waiting on CI, then squash-merge. #52 is rebased onto main after that and is not merged.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
