@@ -11,7 +11,7 @@ Firebase Test Lab shuts down on 30 September 2027. The replacement is Developer 
 ## Mac, before `just ftl`
 
 - Cloud SDK **417 or newer**, then `gcloud auth login`. The runner reads `gcloud version` and stops when the major version is older than 417.
-- Android SDK (`ANDROID_HOME`) with build-tools, so `aapt dump badging` can read the package id.
+- Android SDK (`ANDROID_HOME`) with build-tools. The runner prefers `aapt2 dump packagename`. Legacy `aapt dump badging` still counts when it prints `package: name='...'` and exits 1 on a framework icon.
 - JDK 17. The app module compiles with Java 17. A newer JDK that still targets 17 is fine for the compile.
 - Flutter 3.47.7, the same version CI uses.
 - `dart pub global activate patrol_cli 4.8.0` and `$HOME/.pub-cache/bin` on `PATH`. That CLI matches `patrol` 4.10.0. The repo justfile already prepends that bin directory.
