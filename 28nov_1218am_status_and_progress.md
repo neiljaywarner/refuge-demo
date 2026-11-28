@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 17:12 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 17:16 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #93 includes the golf branch, including the tee-sheet bdd scenarios. Lakeside RSVPs still persist in Postgres. #82 is pull request #90, not merged and not deployed. Neil merges #90 first if it is open, then #93, and deploys. Do not merge from here. Do not tear the stack down.
+Grade stays C. #93 includes the golf branch and generated Lakeside RSVP scenarios. #82 is pull request #90, with generated tee-sheet scenarios, not merged and not deployed. Neil merges #90 first if it is open, then #93, and deploys. Do not merge from here. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 17:16 CT** — Added generated bdd_widget_test scenarios for Lakeside: RSVP, a move between Saturday pace groups, reload, and a missed server. The older patrol widget tests still pass. Not merged. Not deployed. — `flutter test apps/golfclub/test apps/runclub/test` printed `All tests passed!` (19). — Push and wait until #93 is mergeable. Do not merge. Do not deploy.
 - **2026-11-28 17:12 CT** — Added generated bdd_widget_test scenarios for the tee sheet: signup, the fourth player, the 409 message, reload, and a missed server. The older patrol widget tests still pass. Not merged. Not deployed. — `flutter test apps/golfclub/test` printed `All tests passed!` (9). — Wait for CI on #90. Do not merge. Do not deploy.
 - **2026-11-28 16:37 CT** — Merged golf `9f7f2dc` into the #83 branch. The only conflict was this handoff. The tee sheet still caps at 4, and `gradlew help` still retries a Maven Central 429. Not merged to main. Not deployed. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok` and `lakeside count matches db` (five signups `200 200 200 200 409`, race `409 200`). `flutter test apps/golfclub/test` passed (4). `flutter test apps/runclub/test` passed (6). Coverage ratchet printed 93.55% vs baseline 85. — Push and wait until #93 is mergeable. Do not merge. Do not deploy.
 
@@ -74,7 +75,7 @@ Newest first.
 
 ## WIP
 
-- #93 includes the golf branch, including the tee-sheet bdd scenarios. Not merged. Not deployed. Lakeside RSVPs stay in `apps/runclub` and the same `club_slots` tables. Do not merge from here.
+- #93 includes the golf branch and generated Lakeside RSVP scenarios. Not merged. Not deployed. RSVPs stay in `apps/runclub` and the same `club_slots` tables. Do not merge from here.
 - #82 is pull request #90. Not merged. Not deployed. Generated tee-sheet scenarios sit beside the older patrol widget tests. `gradlew help` still retries a Maven Central 429. Neil deploys after he merges.
 - #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` skips until `FTL_PROJECT_ID` and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT` are set. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
