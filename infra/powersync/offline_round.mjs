@@ -38,6 +38,23 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function waitForSecondClientSync(db) {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 90000);
+  try {
+    await db.waitForFirstSync(controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+  if (timedOut) {
+    throw new Error('second client first sync timed out');
+  }
+}
+
 async function openClient(filename) {
   const db = new PowerSyncDatabase({
     schema,
@@ -163,11 +180,11 @@ async function main() {
     }
 
     await connect(dbB, null, async () => {});
-    await dbB.waitForFirstSync();
+    await waitForSecondClientSync(dbB);
 
     let synced = null;
     for (let i = 0; i < 90; i += 1) {
-      synced = await dbB.get(
+      synced = await dbB.getOptional(
         'SELECT id, channel_name, body FROM maker_messages WHERE id = ?',
         [noteId],
       );

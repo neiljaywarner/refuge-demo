@@ -31,22 +31,27 @@ redact() {
   sed -E \
     -e 's#postgres(ql)?://[^[:space:]]+#postgresql://redacted#g' \
     -e 's#eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+#eyJ.redacted#g' \
-    -e 's#(PS_JWK_K|PASSWORD|TOKEN)=[^[:space:]]+#\1=redacted#g'
+    -e 's#(PS_JWK_K|PASSWORD(_ENC)?|TOKEN)=[^[:space:]]+#\1=redacted#g'
 }
 
 compose_cmd() {
   docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" --env-file "$TMP_ENV" "$@"
 }
 
-# Initdb answers once, stops, then starts for real. Require two successful
-# queries against the demo database so the proof does not race that restart.
+# Initdb answers on a socket-only temporary server, stops, then starts for
+# real. TCP with the superuser password answers only on the final server.
+# Two successes still guard the restart window.
 wait_for_postgres() {
   local ready=0
   local _
   for _ in $(seq 1 40); do
-    if compose_cmd exec -T postgres psql -U postgres -d refuge_demo -tAc 'SELECT 1' >/dev/null 2>&1; then
+    if compose_cmd exec -T postgres \
+      sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U postgres -d refuge_demo -tAc "SELECT 1"' \
+      >/dev/null 2>&1; then
       sleep 2
-      if compose_cmd exec -T postgres psql -U postgres -d refuge_demo -tAc 'SELECT 1' >/dev/null 2>&1; then
+      if compose_cmd exec -T postgres \
+        sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U postgres -d refuge_demo -tAc "SELECT 1"' \
+        >/dev/null 2>&1; then
         ready=1
         break
       fi
@@ -69,7 +74,7 @@ cleanup() {
     docker run --rm -v "$WORK:/work" node:22-bookworm rm -rf /work/node_modules >/dev/null 2>&1 || true
   fi
   rm -rf "$WORK" || true
-  rm -f "$TMP_ENV" "$CLIENT_ENV" || true
+  rm -f "$TMP_ENV" "${TMP_ENV}.next" "$CLIENT_ENV" || true
   exit "$exit_code"
 }
 trap cleanup EXIT
@@ -127,6 +132,25 @@ if [[ -z "${POWERSYNC_DB_PASSWORD:-}" || -z "${PS_JWK_K:-}" || -z "${REFUGE_DEMO
   echo "PowerSync proof is missing a required env key. Not printing values." >&2
   exit 1
 fi
+
+# ALTER ROLE keeps the raw password. The compose URIs use the encoded form
+# so reserved characters stay inside the password component.
+encoded_pw="$(
+  POWERSYNC_DB_PASSWORD="$POWERSYNC_DB_PASSWORD" python3 - <<'PY'
+import os
+import urllib.parse
+print(urllib.parse.quote(os.environ["POWERSYNC_DB_PASSWORD"], safe=""))
+PY
+)"
+grep -v '^POWERSYNC_DB_PASSWORD_ENC=' "$TMP_ENV" >"${TMP_ENV}.next"
+printf 'POWERSYNC_DB_PASSWORD_ENC=%s\n' "$encoded_pw" >>"${TMP_ENV}.next"
+mv "${TMP_ENV}.next" "$TMP_ENV"
+chmod 600 "$TMP_ENV"
+unset encoded_pw
+set -a
+# shellcheck disable=SC1090
+source "$TMP_ENV"
+set +a
 
 echo "==> Starting Postgres for the PowerSync proof (project ${PROJECT_NAME})"
 compose_cmd up -d postgres
