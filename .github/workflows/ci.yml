@@ -90,6 +90,7 @@ jobs:
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
           flutter test apps/demo/test
           (cd apps/demo && flutter build web --release --no-wasm-dry-run)
+          bash infra/scripts/verify_demo_web_fonts.sh apps/demo/build/web
 
   powersync-proof:
     runs-on: ubuntu-24.04

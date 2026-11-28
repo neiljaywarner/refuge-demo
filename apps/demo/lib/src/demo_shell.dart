@@ -84,7 +84,13 @@ class _DemoShellState extends State<DemoShell> {
           if (_snapshot.isOfflineFallback)
             const Padding(
               padding: EdgeInsets.all(12),
-              child: Text('Offline preview'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Offline preview'),
+                  Text('Sample data, nothing is saved.'),
+                ],
+              ),
             ),
           Expanded(child: _sectionBody(_snapshot)),
         ],
@@ -141,14 +147,11 @@ class _Home extends StatelessWidget {
         const Text('A calm place for fictional maker demos. No real members.'),
         if (post != null) ...[
           const SizedBox(height: 16),
-          Text(post.spaceName, style: Theme.of(context).textTheme.titleMedium),
-          Text(post.title),
-          Text(post.body),
+          _PostCard(post: post),
         ],
         if (call != null) ...[
           const SizedBox(height: 16),
-          Text(call.title),
-          Text(call.hostName),
+          _CallCard(call: call),
         ],
       ],
     );
@@ -166,9 +169,7 @@ class _Feed extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         for (final post in snapshot.posts) ...[
-          Text(post.title),
-          Text(post.spaceName),
-          Text(post.body),
+          _PostCard(post: post),
           const SizedBox(height: 12),
         ],
       ],
@@ -194,6 +195,108 @@ class _Profile extends StatelessWidget {
           const SizedBox(height: 12),
         ],
       ],
+    );
+  }
+}
+
+class _PostCard extends StatelessWidget {
+  const _PostCard({required this.post});
+
+  final DemoPost post;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => _PostDetail(post: post)),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              post.spaceName,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(post.title),
+            Text(post.body),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CallCard extends StatelessWidget {
+  const _CallCard({required this.call});
+
+  final DemoCall call;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => _CallDetail(call: call)),
+        );
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [Text(call.title), Text(call.hostName)],
+      ),
+    );
+  }
+}
+
+class _PostDetail extends StatelessWidget {
+  const _PostDetail({required this.post});
+
+  final DemoPost post;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(post.spaceName)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(post.title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(post.authorName),
+          Text(post.authorHandle),
+          const SizedBox(height: 16),
+          Text(post.body),
+        ],
+      ),
+    );
+  }
+}
+
+class _CallDetail extends StatelessWidget {
+  const _CallDetail({required this.call});
+
+  final DemoCall call;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Upcoming gathering')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(call.title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(call.hostName),
+          Text('Starts ${call.startsAt.toUtc().toIso8601String()}'),
+          const SizedBox(height: 16),
+          const Text(
+            'This is a sample upcoming gathering. Video calls are not in this demo yet.',
+          ),
+        ],
+      ),
     );
   }
 }

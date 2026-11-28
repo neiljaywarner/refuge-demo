@@ -136,6 +136,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Northstar Maker Collective'), findsWidgets);
   });
+
+  testWidgets('welcome copy does not ask visitors to sign in as a persona', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DemoApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Offline preview'), findsOneWidget);
+    expect(find.text('Sample data, nothing is saved.'), findsOneWidget);
+    expect(
+      find.textContaining('Sign in as any fictional persona'),
+      findsNothing,
+    );
+    expect(find.textContaining('There is no sign-in yet'), findsOneWidget);
+  });
+
+  testWidgets('tapping a fixture post opens a detail view', (tester) async {
+    await tester.pumpWidget(const DemoApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.text('Quiet workspace setup for weekend electronics projects'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('@maya_builds'), findsOneWidget);
+    expect(find.text('Maya Chen'), findsOneWidget);
+    expect(find.textContaining('There is no sign-in yet'), findsOneWidget);
+    expect(
+      find.textContaining('Sign in as any fictional persona'),
+      findsNothing,
+    );
+  });
 }
 
 const _liveBody = {
