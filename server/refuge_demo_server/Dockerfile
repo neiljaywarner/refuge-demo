@@ -4,7 +4,11 @@ WORKDIR /app
 COPY pubspec.yaml ./
 RUN dart pub get
 
-COPY . .
+# Copy only source and config directories so host `.dart_tool` paths never
+# overwrite the container's `/root/.pub-cache` package_config.json.
+COPY bin/ bin/
+COPY lib/ lib/
+COPY config/ config/
 RUN dart build cli --target bin/main.dart --output build
 RUN mv build/bundle/bin/main build/bundle/bin/server
 RUN mkdir -p config lib/src/generated
