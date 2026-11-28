@@ -18,4 +18,4 @@ Log line shape:
 
 `YYYY-MM-DD HH:MM CT — what changed — proof — next`
 
-Do not paste secrets, `.env` contents, tokens, emails, or the VPS address.
+Do not paste secrets, `.env` contents, PII, passwords, tokens, emails, or the VPS address.

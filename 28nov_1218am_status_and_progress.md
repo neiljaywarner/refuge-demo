@@ -1,10 +1,10 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 00:18 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`. PR: https://github.com/neiljaywarner/refuge-demo/pull/20
+Snapshot: **2026-11-28 00:38 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`. PR: https://github.com/neiljaywarner/refuge-demo/pull/20
 
 ## TLDR
 
-Phase 1 (the slice plan) is committed and open as PR **#20**. Execution has not started. Switching to Composer 2.5 (non-fast) is safe once that model reads this file and `.cursor/rules/` before editing. It should wait for Neil to say go, then run **S1** only. Neil merges. Do not merge, reboot, buy a bucket, touch DNS, or ship a BEMA logo.
+Overnight execution is in progress. Docs on PR **#20** (plan, rules, handoff, Neon and Carbon notes) are being committed, then squash-merged if CI is green. S1 is the live TLS check on the VPS: pull, `.env` mode 600, compose up, curl both demo hosts. Do not reboot, buy a bucket, touch DNS, or ship a BEMA logo.
 
 `main` is `be11494`. Already merged: #13 (hosting), #16 (wiki), #17 (isolation), #18 (fallback pages), #19 (`refuge_core` and the coverage ratchet at 85). Still open: live TLS, Flutter web client, backups, seed, reset, token mint, BEMA colors, Forgejo.
 
@@ -12,20 +12,25 @@ Phase 1 (the slice plan) is committed and open as PR **#20**. Execution has not 
 
 Newest first.
 
+- **2026-11-28 00:38 CT** — Go is given. Committing the overnight docs, then S1 on the VPS (pull, env mode 600, compose, curl). No reboot. — This handoff. — Squash-merge #20 if CI is green, then prove both HTTPS hosts.
+- **2026-11-28 00:35 CT** — Neil overrode "do not merge." The agent squash-merges each green PR on this repo and continues. Other repos stay unmerged. — Rules, plan, handoff, and the Neon paste. — Next slice can start from updated `main`.
+- **2026-11-28 00:34 CT** — Caffeinate 4 hours on Grok 4.7, not Composer 2.5. Landing target is S1 plus the neutral shell and a Maestro smoke. Super ($100) weekly pool size is unpublished (15x Plus, shared with Grok), so no honest percentage. — `gemini_4_neon.md` and `gemini_4_neon.txt`. — Neil can still override the model before sleep.
+- **2026-11-28 00:32 CT** — `gemini_4_neon.txt` is the paste-ready pre-execution review: plan main points, then questions. Post-deploy proof is Maestro MCP on the live demo hosts and on `refugedemo.web.app` after Firebase Hosting. Coverage target is 98–100% line, with real-world and error-path reports kept separate. — File at repo root. — Neil pastes it and returns answers. Carbon file stays post-execution.
+- **2026-11-28 00:27 CT** — Wrote `questions_for_carbon.md` for a short Gemini Carbon read-only review (P0–P2, answer in place). — File at repo root; no secrets. — Carbon reviews when scheduled; execution still waits for go on S1.
+- **2026-11-28 00:24 CT** — Plan rule now forbids all PII, passwords, tokens, and other secrets, including values the CI scan would miss. Guardrail and status-log rules match. — `docs/plans/cursor-takeover.md` — Still waiting for go on S1.
 - **2026-11-28 00:18 CT** — Wrote this handoff and always-on Cursor rules (status log, ticket-driven BDD, takeover guardrails). Plan pointer added. — Files on `docs/cursor-takeover-plan` / PR #20. — Wait for Neil to say go, then S1.
 - **2026-11-28 00:17 CT** — Phase 1 plan committed. Twelve slices, one PR each, 10 files or fewer, each with a verify command. — https://github.com/neiljaywarner/refuge-demo/pull/20 — Execution not started.
 - **2026-11-28 00:11 CT** — Takeover started. `git pull` on `~/dev/refuge-demo` was already `be11494`. Read wiki, ADRs, `infra/`, and issues #1, #3–#12, #15. — Local `main` matched `origin/main`. — Write the plan (done).
 
 ## WIP
 
-- PR #20 (`docs/cursor-takeover-plan`): plan, this status file, and `.cursor/rules/`. Unmerged.
-- No execution slice is in progress. S1 (VPS `docker compose up` and TLS curl) has not been run.
+- PR #20 (`docs/cursor-takeover-plan`): plan, rules, this handoff, Neon notes, Carbon questions. Commit in progress, then squash-merge if CI is green.
+- S1 started: VPS pull, confirm `.env` mode 600, `docker compose up -d`, curl both HTTPS hosts. Do not print `.env`.
 - Server on `main` already exposes `GET /status` and `GET /api/v1/snapshot`. `packages/refuge_ui` and `apps/` are not created yet.
 
 ## Waiting
 
-- Neil says **go** before S1. Phase 1 was a stop-and-show.
-- Neil merges #20, then each later slice. Agents do not merge.
+- CI on #20, then the squash-merge. Do not merge any other repo.
 - VPS reboot is pending. Ask before rebooting. Do not change root password, `ufw`, or `sshd`.
 - Off-box backup store: B2 or R2, undecided. S4 stubs the upload and does not buy a bucket.
 - BEMA logo permission on #7. S8 and S9 ship colors and a not-affiliated footer only.
@@ -53,7 +58,7 @@ Slice order for the next model:
 | S11 | Publish `refuge_core` and `refuge_ui` | Closes #15 | CI Pub HTTP 200 |
 | S12 | Point bemademo at the registry | Part of #15 | `flutter pub get` and `flutter test` |
 
-After each slice, post three lines (shipped, proof, next), prepend them here, and stop for the merge.
+After each slice, post three lines (shipped, proof, next), prepend them here, squash-merge the green PR, and continue.
 
 ## Milestones
 
@@ -68,7 +73,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | M4a | Workspace, coverage ratchet, `refuge_core` 0.1.0 (PR #19, part of #1) | 2026-11-27 23:52 | 2026-11-28 00:05 | Done on `main` (`be11494`) |
 | M4b | Plan the remaining slices (PR #20) | 2026-11-28 00:11 | 2026-11-28 00:17 | PR open, unmerged |
 | M4c | Handoff file and Cursor rules for Composer 2.5 | 2026-11-28 00:18 | 2026-11-28 00:18 | This file |
-| S1 | Live TLS for demo and bemademo | | | Waiting for go |
+| S1 | Live TLS for demo and bemademo | 2026-11-28 00:38 | | In progress |
 | S2–S3 | Flutter walking skeleton served on demo | | | Waiting on S1 and merges |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
@@ -77,11 +82,11 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 ## FAQ
 
-**Is it safe to switch to Composer 2.5 slow?** Yes. Use the non-fast Composer 2.5. Point it at this repo and tell it to read this file and `.cursor/rules/` first. PR #20 is the branch that contains the plan. S1 has not been approved yet.
+**Is it safe to switch to Composer 2.5 slow?** Mechanical slices only. Keep SSH, secrets, Firebase, and merges on Grok. Point any model at this file and `.cursor/rules/` first.
 
 **What if the new model only sees `main`?** The plan and this file live on `docs/cursor-takeover-plan` until #20 merges. Check out that branch or merge #20 before coding.
 
-**Can it start S1 immediately?** Only after Neil says go. S1 is SSH, `git pull`, confirm `.env` exists (`chmod 600`, never print it), `docker compose up -d`, then `curl -fsSI` both public HTTPS URLs, then comments on #5 and #6.
+**Can it start S1 immediately?** Go was given at 00:38 CT. S1 is SSH, `git pull`, confirm `.env` exists (`chmod 600`, never print it), `docker compose up -d`, then `curl -fsSI` both public HTTPS URLs, then comments on #5 and #6.
 
 **What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, and `refuge_core`. Do not redo PRs #13 and #16–#19.
 
@@ -105,4 +110,4 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 **A slice grows past 10 files.** Split it. Do not land the oversized PR.
 
-**Next model tries to merge, edit DNS, or add a logo.** Stop. Those are waiting on Neil.
+**Next model edits DNS, adds a logo, or merges a repo other than this one.** Stop. Merging a green PR on `neiljaywarner/refuge-demo` is expected.

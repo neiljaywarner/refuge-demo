@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Ticket-driven BDD
 
-Every behavior change names an open issue. Branch, commit, and PR body use `Part of #N` or `Closes #N`. One slice, one PR, 10 files or fewer. Neil merges. Do not merge.
+Every behavior change names an open issue. Branch, commit, and PR body use `Part of #N` or `Closes #N`. One slice, one PR, 10 files or fewer. When CI is green, squash-merge that PR on this repo and start the next slice from `main`. Do not wait for Neil. Do not merge any other repo. Do not force-push.
 
 Write the scenario first, then the code that makes it pass:
 
@@ -17,7 +17,7 @@ Feature: Neutral demo home
     Then I see "Northstar Maker Collective"
 ```
 
-UI: a `.feature` file plus `patrolWidgetTest`. Server and scripts: a `package:test` or a `verify_*.sh` script that fails before the change and passes after. Keep `tool/check_coverage_ratchet.dart` and `.coverage_baseline`. Never add a 100% coverage gate and never lower the baseline.
+UI: a `.feature` file, then `bdd_widget_test` or `patrolWidgetTest`. Server and scripts: `package:test` or `verify_*.sh`. After each deploy, run Maestro MCP against the live URL (`list_devices`, `inspect_screen`, `run`; web flows use `openLink`). Hosts: `demo.refugesite.com`, `bemademo.refugesite.com`, and `refugedemo.web.app` after Firebase Hosting. Target 98–100% line coverage at each major stage. Keep real-world coverage (widget, sociable, in-memory drift, patrol) separate from error-path coverage (mocktail or betamax). Do not lower a baseline. Generated files stay excluded.
 
 ```dart
 patrolWidgetTest('home shows the maker collective', ($) async {

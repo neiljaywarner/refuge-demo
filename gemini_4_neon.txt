@@ -1,0 +1,151 @@
+GEMINI 4 NEON — PRE-EXECUTION REVIEW
+Paste this whole file. Answer the questions at the end.
+This review does not deploy or edit DNS. The coding agent does squash-merge green PRs on this repo. Do not change production.
+
+============================================================
+MAIN POINTS OF THE PLAN
+============================================================
+
+Repo: neiljaywarner/refuge-demo (public, MIT).
+Plan file: docs/plans/cursor-takeover.md
+Handoff: 28nov_1218am_status_and_progress.md
+Open PR 20 holds the plan. The coding agent squash-merges each green PR on this repo and continues. It does not merge any other repo.
+main is be11494. Execution of the slices has not started.
+
+WHAT IS ALREADY ON MAIN
+- PR 13: VPS bootstrap, Caddyfile, compose, ops notes. Part of issue 3.
+- PR 16: wiki, ADR-001 through ADR-010, glossary. Closes issue 14.
+- PR 17: two Serverpod 4 containers, one Postgres 16, separate databases
+  and logins (refuge_demo and bema_demo). Closes issue 2.
+- PR 18: fallback HTML, Caddy routing proof, privacy CI. Part of issue 5.
+- PR 19: Dart workspace, coverage ratchet (baseline 85), refuge_core 0.1.0.
+  Part of issue 1.
+Server already has GET /status and GET /api/v1/snapshot.
+refuge_ui and apps/ do not exist yet.
+DNS for demo, bemademo, and pub already points at the VPS.
+Last check: port 443 was not accepting connections. TLS is not proven.
+
+SLICE ORDER (one PR each, 10 files or fewer)
+S1  Go live. ssh alias refuge-vps, git pull, .env mode 600 (never print
+    it), docker compose up for Caddy, Serverpod, and Postgres.
+    Prove https://demo.refugesite.com and https://bemademo.refugesite.com
+    with curl. Comment on issues 5 and 6. Do not close them until the
+    Flutter app is actually served.
+S2  Neutral Flutter web shell (home, feed, profile) calling the snapshot
+    API. Part of issue 1.
+S3  Serve that build on demo. Wire CI. Closes issue 1 if the README and
+    CI match the issue.
+S4  Nightly pg_dump per database plus a scratch restore test. Off-box
+    upload is a stub until B2 vs R2 is chosen. Do not buy a bucket.
+    Part of issue 4.
+S5  Fake personas and idempotent seed. Closes issue 8.
+S6  Per-app reset inside one transaction, plus a nightly timer.
+    Closes issue 9.
+S7  Persona login and rate-limited token mint (401, 200, 429, 403).
+    No Belong keys. Closes issue 10.
+S8  refuge_ui color tokens. Part of issue 7.
+S9  bemademo app, those colors, not-affiliated footer, no logo.
+    Part of issue 7.
+S10 Forgejo 15 LTS at pub.refugesite.com. Part of issue 15.
+S11 Publish refuge_core and refuge_ui. CI checks Pub HTTP 200.
+    Closes issue 15.
+S12 Point bemademo at that registry. Part of issue 15.
+
+HOW TO BUILD
+- One issue, one branch, one conventional commit, one PR.
+  Trailers: Part of #N or Closes #N.
+- Gherkin scenario first, then bdd_widget_test or patrolWidgetTest.
+- Server and scripts: package:test or verify_*.sh.
+- After a deploy, test the live URL with Maestro MCP before calling it done.
+  Web flows use url plus openLink. Order: list_devices, inspect_screen, run.
+  Screenshot only when the hierarchy is not enough.
+  Hosts to hit when they exist:
+    https://demo.refugesite.com
+    https://bemademo.refugesite.com
+    https://refugedemo.web.app after a Firebase Hosting deploy
+  Maestro MCP tools:
+    cheat_sheet, list_devices, inspect_screen, run, take_screenshot,
+    open_maestro_viewer,
+    list_cloud_devices, run_on_cloud, get_cloud_run_status, describe_cloud_run
+- Coverage Neil asked for, which replaces the old "no 100% gate":
+  98 to 100 percent line coverage at each major stage.
+  Keep reports separate.
+  Real-world: widget tests, sociable tests, in-memory drift, patrol.
+  Error paths: label them. mocktail, or betamax (pub.dev, MIT, VCR-style
+  HTTP record and replay). Do not use a GPL VCR port in this MIT repo.
+  PowerSync stays out of the product. The test equivalent is in-memory
+  drift plus recorded HTTP, not a PowerSync cluster.
+  Generated files stay excluded. Do not lower a baseline to go green.
+- Firebase: project id refugedemo is taken globally and is not on this
+  account. bemademo already exists. A new id refuge-demo-dev was proposed.
+  Email/password only. Do not touch Selah or the Belong production project.
+- BEMA: colors only. Background 222222, surface 2A2A2A, text FFFFFF,
+  accent DC2626. No logo until permission is recorded on issue 7.
+  Neutral demo stays unthemed.
+- Secrets, PII, and passwords never go in git, issues, or logs.
+- Do not edit DNS, the apex, or the wildcard.
+- Do not change the root password, ufw, or sshd. Ask before a reboot.
+- Do not buy anything. Auxano stays in its private repo.
+- Do not change the Belong production site until Bruce reviews.
+- questions_for_carbon.md is the post-execution review, not this file.
+
+ETA AND WHICH MODEL
+Use Grok 4.7 for the caffeinated session, not Composer 2.5.
+Composer is cheaper and more likely to touch the wrong Firebase project,
+print an env file, or edit DNS. Neil would rather spend the weekly pool.
+Caffeinate 4 hours.
+Expected landing: S1 live TLS, or a written blocker if the box wants a
+reboot, then the neutral Flutter shell and a Maestro smoke of whatever
+URL responds. Not seed, reset, token, BEMA, Forgejo, package 0.2, or a
+repo-wide 98 percent harness.
+The $100/month Super plan is 15x Plus, one weekly pool shared with Grok.
+Cursor does not publish that pool in tokens or dollars, so a true
+percentage is not available. A 4-hour Grok agent session is a large
+single-day draw and can empty a week that is already well used.
+Source: cursor.com/pricing and cursor.com/docs/models-and-pricing.
+
+LOCKED WORKING DEFAULTS (override if unsafe)
+- S1 first, then a thin neutral Flutter shell.
+- No full Refuge port tonight.
+- No new hostname.
+- One later BEMA-only feature: a fictional weekly reading prompt.
+- No package 0.2 publish until a real client exists.
+- Serverpod persona session remains the demo mint. Firebase email/password
+  is a separate project, not a second login on the skeleton tonight.
+
+============================================================
+QUESTIONS
+============================================================
+
+1. Is S1 still the right first step while port 443 was closed?
+
+2. Which behaviors are the smallest honest Refuge-like demo, and which
+   production behaviors stay out of this public repo?
+
+3. Does Firebase email/password on a new demo project conflict with the
+   Serverpod persona mint? Which one should ship first?
+
+4. Is the single BEMA feature (a fictional weekly reading prompt, colors
+   only, no logo) the right one?
+
+5. Are refuge_core 0.2 and refuge_ui enough, or is a third package
+   required before bemademo?
+
+6. Is the split coverage right: 98 to 100 percent lines, real-world
+   report separate from mocktail and betamax error paths, patrol and
+   Maestro measured on their own?
+
+7. After deploy, is Maestro-on-Chromium against the three public URLs
+   the right proof, with cloud devices only if no local browser exists?
+
+8. Where should the old-vs-new technique comparison and the prevented-bug
+   count be written so private Belong data never enters this public repo?
+
+9. What should later pick B2 vs R2, without buying a bucket now?
+
+10. What must the agent not do while Neil is away?
+    Confirm or cut: production, DNS, reboot, purchases, secrets, logo,
+    Auxano, merging any repo other than this one.
+
+Answer each number in a short paragraph.
+End with a 5-line "do this next" list.

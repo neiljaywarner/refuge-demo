@@ -1,6 +1,6 @@
 # Cursor takeover plan
 
-Checked out `main` at `be11494` after `git pull` (2026-11-28). This plan replaces the spike order in `status.md` and `27novminirefugedemospike.md` for the remaining work. Neil merges every PR. Execution is one slice at a time: open the PR, stop for the merge, then start the next slice from updated `main`.
+Checked out `main` at `be11494` after `git pull` (2026-11-28). This plan replaces the spike order in `status.md` and `27novminirefugedemospike.md` for the remaining work. The agent squash-merges each green PR on this repo, pulls `main`, and starts the next slice. Waiting for Neil to merge does not leave enough time. Do not merge any other repo, and do not force-push.
 
 Each slice is one feature branch, one conventional commit, and one PR of **10 files or fewer**. Commit trailers use `Part of #N` or `Closes #N`. No secrets, `.env` files, tokens, emails, or passwords in git or in issue comments.
 
@@ -22,10 +22,10 @@ Still missing: a live TLS deploy, a Flutter web client, backups, seed/reset/toke
 - DNS is done (Porkbun A records for `demo`, `bemademo`, `pub`, `auxanotemporarypoc`, `auxanobeta`). Do not edit DNS, the apex, or the wildcard. Do not buy anything.
 - Do not put Auxano code, compose, or write-ups in this public repo. `auxanotemporarypoc.refugesite.com` is a later Caddy vhost with its own compose project, network, and database, tracked in the private repo `neiljaywarner/auxano-guild-poc` (#66, #67).
 - CI stays green. Keep `tool/check_coverage_ratchet.dart` and `.coverage_baseline` (currently `85.0`). Never add a 100% coverage gate. Do not lower the baseline.
-- CI rejects the raw VPS address, personal emails, and home-directory paths. Do not add them to this repo.
+- CI rejects the raw VPS address, personal emails, home-directory paths, and common credential patterns. Do not add any PII, passwords, tokens, or other secrets to this repo, including values the CI scan would miss.
 - Off-box backups: Backblaze B2 vs Cloudflare R2 is undecided. Stub the upload. Do not create a bucket.
 - BEMA logo, cover, and wordmark stay out until a yes is recorded on #7. Colors only: background `#222222`, surface `#2A2A2A`, text `#FFFFFF`, accent `#DC2626`.
-- Stop only for a merge, a reboot, a purchase, a secret this session cannot create on the box, or a real design fork. Generating VPS-only secrets into `/opt/refuge-demo/.env` without printing them is allowed. Reading or echoing that file is not.
+- Stop only for a reboot, a purchase, a secret this session cannot create on the box, or a real design fork. A green PR on this repo is merged by the agent, not left waiting. Generating VPS-only secrets into `/opt/refuge-demo/.env` without printing them is allowed. Reading or echoing that file is not.
 
 ## Slice order
 
@@ -33,7 +33,7 @@ User order, which overrides ADR-010's "Forgejo before bemademo" sequencing: go l
 
 ### S1 — Go live (#5, #6, remaining #3)
 
-Ops on the VPS, not a product PR unless `docker compose up` fails because of a repo bug. If it fails that way, fix it in `fix/live-boot` (10 files or fewer, `Part of #5`) and stop for the merge before retrying.
+Ops on the VPS, not a product PR unless `docker compose up` fails because of a repo bug. If it fails that way, fix it in `fix/live-boot` (10 files or fewer, `Part of #5`), squash-merge it once CI is green, then retry.
 
 ```bash
 ssh refuge-vps 'cd /opt/refuge-demo && git pull --ff-only'
@@ -285,6 +285,6 @@ If pub get needs a token that cannot be provided without printing it, stop and s
 
 ## After each execution slice
 
-Three lines: what shipped, the proof (URL or command output), what is next. Then stop for the merge before the next slice.
+Three lines: what shipped, the proof (URL or command output), what is next. Squash-merge the green PR, pull `main`, then start the next slice.
 
 Prepend that same proof to the reverse-chronological log in `28nov_1218am_status_and_progress.md`, and refresh the TLDR, WIP, and Waiting sections in place. Follow `.cursor/rules/`.

@@ -5,12 +5,12 @@ alwaysApply: true
 
 # Takeover guardrails
 
-Follow `docs/plans/cursor-takeover.md` slice order. Stop after each PR for Neil to merge. Stop and ask before a reboot, a purchase, a secret you cannot create on the box, or a design fork.
+Follow `docs/plans/cursor-takeover.md` slice order. Squash-merge each green PR on this repo, pull `main`, then start the next slice. Waiting for Neil to merge stalls the night. Do not merge other repos. Stop and ask before a reboot, a purchase, a secret you cannot create on the box, or a design fork.
 
 - SSH alias `refuge-vps` only. Do not change the root password, `ufw`, or `sshd`.
 - DNS is already set. Do not edit DNS, the apex, or the wildcard.
 - Auxano stays in the private repo `neiljaywarner/auxano-guild-poc`. No Auxano code or notes here.
-- Never commit or print `.env`, tokens, passwords, or emails. `chmod 600` on the VPS env file.
+- Never commit or print `.env`, PII, passwords, tokens, or emails. `chmod 600` on the VPS env file. CI does not catch every secret.
 - BEMA work is colors only (`#222222`, `#2A2A2A`, `#FFFFFF`, `#DC2626`) until #7 records logo permission.
 - Off-box backup target is undecided. Stub B2/R2. Do not create a bucket.
 - CI must stay green, including the secret and origin-IP scan.
