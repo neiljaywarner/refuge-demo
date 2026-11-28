@@ -179,12 +179,18 @@ String? packageUploadRefusal(ApkBadging badging) {
   return null;
 }
 
-/// The rango/API 36 device when [device] is yogi/API 37 and [stderrText] rejected it.
+/// gcloud exit code for an unsupported device or API combination.
+const unsupportedDeviceExitCode = 18;
+
+/// The rango/API 36 device when yogi/API 37 was rejected.
 ///
-/// Permission errors do not switch devices. The fallback itself is not retried.
+/// A model-only message, an API-only message, or exit code
+/// [unsupportedDeviceExitCode] each count. Permission errors do not switch
+/// devices. The fallback itself is not retried.
 String? fallbackDeviceAfterRejection({
   required String device,
   required String stderrText,
+  int? exitCode,
 }) {
   if (device != primaryFtlDevice) {
     return null;
@@ -194,16 +200,52 @@ String? fallbackDeviceAfterRejection({
       lower.contains('storage.objects.create')) {
     return null;
   }
+  if (exitCode == unsupportedDeviceExitCode) {
+    return fallbackFtlDevice;
+  }
   final rejected =
       lower.contains('not found') ||
       lower.contains('invalid') ||
+      lower.contains('not a valid') ||
       lower.contains('unsupported') ||
+      lower.contains('not supported') ||
       lower.contains('does not exist') ||
       lower.contains('unrecognized') ||
       lower.contains('unavailable');
-  final mentionsYogi = lower.contains('yogi') && lower.contains('37');
-  if (rejected && mentionsYogi) {
+  final mentionsModel = lower.contains('yogi');
+  final mentionsApi = RegExp(
+    r'\b(?:api(?:\s+level)?|version)\s*37\b',
+  ).hasMatch(lower);
+  if (rejected && (mentionsModel || mentionsApi)) {
     return fallbackFtlDevice;
+  }
+  return null;
+}
+
+/// First [name] on [pathSegments], then [extraCandidates] when PATH has none.
+///
+/// [exists] decides whether a candidate is present so tests do not need a disk.
+String? firstExistingExecutable({
+  required String name,
+  required List<String> pathSegments,
+  List<String> extraCandidates = const [],
+  required bool Function(String path) exists,
+}) {
+  for (final segment in pathSegments) {
+    if (segment.isEmpty) {
+      continue;
+    }
+    final candidate = segment.endsWith('/')
+        ? '$segment$name'
+        : '$segment/$name';
+    if (exists(candidate)) {
+      return candidate;
+    }
+  }
+  for (final extra in extraCandidates) {
+    if (exists(extra)) {
+      return extra;
+    }
   }
   return null;
 }

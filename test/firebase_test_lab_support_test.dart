@@ -91,8 +91,58 @@ void main() {
         ),
         isNull,
       );
+      expect(
+        fallbackDeviceAfterRejection(
+          device: primaryFtlDevice,
+          stderrText: "'yogi' is not a valid model",
+        ),
+        fallbackFtlDevice,
+      );
+      expect(
+        fallbackDeviceAfterRejection(
+          device: primaryFtlDevice,
+          stderrText: 'version 37 is not supported',
+        ),
+        fallbackFtlDevice,
+      );
+      expect(
+        fallbackDeviceAfterRejection(
+          device: primaryFtlDevice,
+          stderrText: 'request failed',
+          exitCode: 18,
+        ),
+        fallbackFtlDevice,
+      );
+      expect(
+        fallbackDeviceAfterRejection(
+          device: primaryFtlDevice,
+          stderrText: 'DEADLINE_EXCEEDED while uploading results',
+          exitCode: 1,
+        ),
+        isNull,
+      );
     },
   );
+
+  test('PATH is searched before a fallback install path', () {
+    final found = firstExistingExecutable(
+      name: 'gcloud',
+      pathSegments: ['/usr/bin', '/custom/bin'],
+      extraCandidates: ['/home/google-cloud-sdk/bin/gcloud'],
+      exists: (path) =>
+          path == '/usr/bin/gcloud' ||
+          path == '/home/google-cloud-sdk/bin/gcloud',
+    );
+    expect(found, '/usr/bin/gcloud');
+
+    final fallback = firstExistingExecutable(
+      name: 'patrol',
+      pathSegments: ['/usr/bin'],
+      extraCandidates: ['/home/.pub-cache/bin/patrol'],
+      exists: (path) => path == '/home/.pub-cache/bin/patrol',
+    );
+    expect(fallback, '/home/.pub-cache/bin/patrol');
+  });
 
   test('gcloud older than 417 is refused', () {
     expect(gcloudMeetsMinimum('Google Cloud SDK 416.0.1'), isFalse);

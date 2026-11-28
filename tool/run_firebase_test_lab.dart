@@ -190,6 +190,7 @@ Future<void> main(List<String> args) async {
     final next = fallbackDeviceAfterRejection(
       device: device,
       stderrText: stderrText,
+      exitCode: result.exitCode,
     );
     if (next == null) {
       stderr.writeln('Test Lab run failed (${result.exitCode}).');
@@ -268,17 +269,12 @@ File? _firstExisting(String root, List<String> relativePaths) {
 }
 
 String? _resolveOnPath(String name, {List<String> extra = const []}) {
-  final candidates = <String>[
-    ...extra,
-    for (final segment in _pathSegments()) '$segment/$name',
-  ];
-  for (final candidate in candidates) {
-    final file = File(candidate);
-    if (file.existsSync()) {
-      return file.path;
-    }
-  }
-  return null;
+  return firstExistingExecutable(
+    name: name,
+    pathSegments: _pathSegments(),
+    extraCandidates: extra,
+    exists: (path) => File(path).existsSync(),
+  );
 }
 
 List<String> _pathSegments() {

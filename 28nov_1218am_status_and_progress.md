@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 12:45 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 12:50 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #55 is on main as `2bb9146`. `just ftl-dry` prints a yogi API 37 Test Lab command and does not call gcloud. That pull request is rebased onto main and is not merged. Do not tear the stack down.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #55 is on main as `2bb9146`. The Test Lab runner falls back to rango API 36 on a model-only rejection, an API-only rejection, or gcloud exit 18. That pull request is not merged. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 12:50 CT** — CodeRabbit on #57: a model-only or API-only rejection, and gcloud exit 18, now retry rango API 36. Executable lookup searches PATH before install paths. The Patrol milestone records the merge `2bb9146` at 12:40 CT. #57 stays open. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Push and wait for CI. Do not merge.
 - **2026-11-28 12:45 CT** — Squash-merged #55 as `2bb9146`. Rebased the Test Lab runner onto that main. One device: yogi API 37. Not merged. — `git log -1 --oneline origin/main` is `2bb9146`. — Wait for CI on #57. The owner runs the CodeRabbit CLI review. Do not merge #57.
 - **2026-11-28 12:32 CT** — Squash-merged #52 as `63ac07c`. Rebased the Patrol smoke onto that main. Host CI runs `flutter test apps/demo/test` so it does not load the device smoke. Not merged. — `git log -1 --oneline origin/main` is `63ac07c`. — Wait for CI on #55. The owner runs the CodeRabbit CLI review. Do not merge #55.
 - **2026-11-28 12:29 CT** — CodeRabbit on #52: the Kotlin block does not stop `./gradlew help`. CI run 46170799737 configured `:app` and printed `BUILD SUCCESSFUL`. Flutter applies `kotlin-android` when `android.builtInKotlin=false`. The verifier now reads `sdk.dir` from an existing `local.properties` before it gives up. — Self-test printed `android sdk.dir lookup ok`. — Wait for CI, then squash-merge #52 and rebase the Patrol pull request. Do not merge Patrol.
@@ -61,7 +62,7 @@ Newest first.
 
 ## WIP
 
-- #57: Test Lab runner rebased onto main (`2bb9146`). Not merged. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36. The owner runs the CodeRabbit CLI review.
+- #57: Test Lab runner. Fallback covers a model-only rejection, an API-only rejection, and gcloud exit 18. PATH is searched first. Not merged. Waiting on CI.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
@@ -129,7 +130,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | SP | Visible space and post (#42) | 2026-11-28 02:02 | 2026-11-28 09:22 | #43 merged as `f087d96`. |
 | AG | Demo Android Gradle root (#49) | 2026-11-28 09:49 | | Wrapper is in #50. Not merged. |
 | AA | Demo Android app module (#51) | 2026-11-28 09:51 | | Package id is in #52. Not merged. |
-| PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | | Wiring is in #55. Not merged. |
+| PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | 2026-11-28 12:40 | #55 merged as `2bb9146`. |
 | FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | | Dry-run prints the yogi command. Workflow is next. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
