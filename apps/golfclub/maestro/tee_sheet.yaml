@@ -1,0 +1,16 @@
+appId: https://refuge-golfclub-demo.web.app
+---
+- openLink: https://refuge-golfclub-demo.web.app
+- extendedWaitUntil:
+    visible: "Cedar Hollow Golf Club"
+    timeout: 30000
+- tapOn:
+    id: "signup-cedar-0820"
+- assertVisible: "Signed up"
+- openLink: https://refuge-golfclub-demo.web.app
+- extendedWaitUntil:
+    visible: "Signed up"
+    timeout: 30000
+- tapOn:
+    id: "signup-cedar-0820"
+- assertVisible: "Sign up"

@@ -1,0 +1,11 @@
+{
+    "name": "Cedar Hollow Golf Club",
+    "short_name": "Cedar Hollow",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F8FAFC",
+    "theme_color": "#2E7D32",
+    "description": "Shared demo tee sheet. Guest names are made up.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false
+}

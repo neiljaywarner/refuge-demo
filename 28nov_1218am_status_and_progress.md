@@ -1,14 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 14:41 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 16:20 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` is manual dispatch for yogi API 37 and skips when the Google values are empty. Do not tear the stack down.
+Grade stays C. #82 is a pull request, not merged and not deployed: the Cedar Hollow tee sheet signs up through Postgres with a server-enforced 4-player cap. Neil runs the VPS deploy and the Firebase hosting deploy. Do not start #83. Do not tear the stack down.
 
 ## Log
 
 Newest first.
+
+- **2026-11-28 16:20 CT** — #82 golf tee sheet is in a pull request. Not merged. Not deployed. Five signups on one slot returned 200, 200, 200, 200, then 409, and two racing signups stayed at 4. The golf web app reads and writes that sheet. Coverage stayed above the 85 baseline. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok`. Playwright against a local server passed the two-browser flow. `dart run tool/check_coverage_ratchet.dart` printed 93.55% vs baseline 85. — Neil merges, deploys the stack, then deploys Firebase hosting. Do not start #83.
 
 - **2026-11-28 14:41 CT** — Squash-merged #59 as `84ee7a0`. `.github/workflows/ftl.yml` is on main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. — `git ls-tree origin/main .github/workflows/ftl.yml` shows the file. CI run 46184432680 was green on head `b08d5c1`. — Stop. The owner still sets the Google values before a dispatched run.
 - **2026-11-28 14:06 CT** — Squash-merged #57 as `82f4814`. Rebased the manual Test Lab workflow onto that main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. Not merged. — `git log -1 --oneline origin/main` is `82f4814`. `bash infra/scripts/verify_ftl_workflow.sh` printed `demo firebase test lab workflow ok`. — Wait for CI on #59. Do not merge it.
@@ -67,6 +69,7 @@ Newest first.
 
 ## WIP
 
+- #82 is a pull request. Not merged. Not deployed. The tee sheet code is in `apps/golfclub`, `packages/refuge_core`, and the demo server. Neil deploys. Do not start #83.
 - #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` skips until `FTL_PROJECT_ID` and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT` are set. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
@@ -81,6 +84,7 @@ Newest first.
 
 ## Waiting
 
+- #82 is not merged and not deployed. Neil runs `bash /opt/refuge-demo/infra/scripts/deploy_stack.sh`, then from his Mac `flutter build web --release --no-wasm-dry-run --pwa-strategy=none` and `firebase deploy --only hosting --project ministry-demos` in `apps/golfclub`. Do not change live Firestore rules. Do not start #83.
 - Firebase Test Lab workflow is on main (`84ee7a0`). A dispatched run still needs a neutral GCP project, `FTL_PROJECT_ID`, and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT`. Those are not set. Do not invent them.
 - The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
 - Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
@@ -138,6 +142,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | 2026-11-28 12:40 | #55 merged as `2bb9146`. |
 | FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | 2026-11-28 14:06 | #57 merged as `82f4814`. |
 | FW | Manual Test Lab workflow (#58) | 2026-11-28 09:58 | 2026-11-28 14:41 | #59 merged as `84ee7a0`. |
+| GF | Live golf tee sheet (#82) | 2026-11-28 16:00 | | Pull request open. Not merged. Not deployed. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |

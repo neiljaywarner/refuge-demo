@@ -70,6 +70,39 @@ if grep -q '<!doctype html>' "${TMP_DIR}/fetched.wasm" 2>/dev/null; then
   exit 1
 fi
 
+echo "==> Checking club CORS stays on /api/v1/clubs and off the snapshot..."
+cors_headers="$(curl -fsSI -H "Host: demo.refugesite.com" \
+  -H "Origin: https://refuge-golfclub-demo.web.app" \
+  -H "Access-Control-Request-Method: POST" \
+  -X OPTIONS \
+  "${BASE_URL}/api/v1/clubs/cedar-hollow/slots/cedar-0750/signup" | tr -d '\r')"
+grep -qi '^HTTP/.* 204' <<<"$cors_headers"
+grep -qi '^Access-Control-Allow-Origin: https://refuge-golfclub-demo.web.app$' <<<"$cors_headers"
+grep -qi '^Access-Control-Allow-Methods:.*POST' <<<"$cors_headers"
+
+evil_headers="$(curl -sSI -H "Host: demo.refugesite.com" \
+  -H "Origin: https://evil.example" \
+  -X OPTIONS \
+  "${BASE_URL}/api/v1/clubs/cedar-hollow/slots" | tr -d '\r')"
+if grep -qi '^Access-Control-Allow-Origin:' <<<"$evil_headers"; then
+  echo "ERROR: club CORS allowed an unexpected origin" >&2
+  exit 1
+fi
+
+snap_headers="$(curl -sSI --max-time 3 -H "Host: demo.refugesite.com" \
+  -H "Origin: https://refuge-golfclub-demo.web.app" \
+  "${BASE_URL}/api/v1/snapshot" | tr -d '\r' || true)"
+if grep -qi '^Access-Control-Allow-Origin:' <<<"$snap_headers"; then
+  echo "ERROR: snapshot route gained a CORS allow-origin header" >&2
+  exit 1
+fi
+
+run_headers="$(curl -fsSI -H "Host: demo.refugesite.com" \
+  -H "Origin: https://refuge-runclub-demo.web.app" \
+  -X OPTIONS \
+  "${BASE_URL}/api/v1/clubs/cedar-hollow/slots" | tr -d '\r')"
+grep -qi '^Access-Control-Allow-Origin: https://refuge-runclub-demo.web.app$' <<<"$run_headers"
+
 echo "==> Checking bemademo.refugesite.com vhost routing..."
 bema_body="$(curl -fsS -H "Host: bemademo.refugesite.com" "${BASE_URL}/")"
 grep -q 'BEMA-Styled Refuge Demo' <<<"$bema_body"
