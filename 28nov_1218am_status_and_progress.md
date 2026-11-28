@@ -1,17 +1,20 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 16:34 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 16:37 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #83 is a pull request on the golf branch, not merged and not deployed: Lakeside pace-group RSVPs persist in Postgres and the count matches the database. #82 is still a pull request. Neil merges #82 first if it is open, deploys the stack, then deploys Firebase hosting for the run club. Do not merge from here. Do not tear the stack down.
+Grade stays C. #93 now includes the golf Gradle 429 retry from `9f7f2dc`. Lakeside RSVPs still persist in Postgres. #82 is pull request #90, not merged and not deployed. Neil merges #90 first if it is open, then #93, and deploys. Do not merge from here. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 16:37 CT** — Merged golf `9f7f2dc` into the #83 branch. The only conflict was this handoff. The tee sheet still caps at 4, and `gradlew help` still retries a Maven Central 429. Not merged to main. Not deployed. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok` and `lakeside count matches db` (five signups `200 200 200 200 409`, race `409 200`). `flutter test apps/golfclub/test` passed (4). `flutter test apps/runclub/test` passed (6). Coverage ratchet printed 93.55% vs baseline 85. — Push and wait until #93 is mergeable. Do not merge. Do not deploy.
+
 - **2026-11-28 16:34 CT** — #83 Lakeside RSVPs are in a pull request on the golf branch. Not merged. Not deployed. Saturday Easy RSVPs persist in Postgres, a second pace group on that run moves the guest, and the GET count matches the database. The web app shows Live, or Can't reach the server when the demo server does not answer. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok` and `lakeside count matches db`. `flutter test apps/runclub/test` passed (6). `dart run tool/check_coverage_ratchet.dart` printed 93.55% vs baseline 85. Playwright against a local server passed the two-browser flow. — Neil merges #82 if it is still open, then this pull request, deploys the stack, then Firebase hosting for refuge-runclub-demo. Do not merge from here. Do not change Firestore rules. Do not add DNS.
 
+- **2026-11-28 16:28 CT** — CI run 46196285782 failed packages-and-ratchet while resolving the Kotlin Gradle plugin: Maven Central returned 429. The golf tests had not started. `gradlew help` now retries that 429 three times. Not merged. Not deployed. — Job log https://github.com/neiljaywarner/refuge-demo/actions/runs/46196285782/job/141138151770. — Wait for CI on #90. Do not start #83.
 - **2026-11-28 16:20 CT** — #82 golf tee sheet is in a pull request. Not merged. Not deployed. Five signups on one slot returned 200, 200, 200, 200, then 409, and two racing signups stayed at 4. The golf web app reads and writes that sheet. Coverage stayed above the 85 baseline. — `bash infra/scripts/verify_club_slots.sh` printed `club slots round ok`. Playwright against a local server passed the two-browser flow. `dart run tool/check_coverage_ratchet.dart` printed 93.55% vs baseline 85. — Neil merges, deploys the stack, then deploys Firebase hosting. Do not start #83.
 
 - **2026-11-28 14:41 CT** — Squash-merged #59 as `84ee7a0`. `.github/workflows/ftl.yml` is on main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. — `git ls-tree origin/main .github/workflows/ftl.yml` shows the file. CI run 46184432680 was green on head `b08d5c1`. — Stop. The owner still sets the Google values before a dispatched run.
@@ -71,8 +74,8 @@ Newest first.
 
 ## WIP
 
-- #83 is a pull request on the golf branch. Not merged. Not deployed. Lakeside RSVPs are in `apps/runclub` and the same `club_slots` tables. Neil deploys. Do not merge from here.
-- #82 is a pull request. Not merged. Not deployed. The tee sheet code is in `apps/golfclub`, `packages/refuge_core`, and the demo server. Neil deploys.
+- #93 includes golf commit `9f7f2dc`. Not merged. Not deployed. Lakeside RSVPs stay in `apps/runclub` and the same `club_slots` tables. Do not merge from here.
+- #82 is pull request #90. Not merged. Not deployed. The tee sheet is unchanged. `gradlew help` retries a Maven Central 429. Neil deploys after he merges.
 - #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` skips until `FTL_PROJECT_ID` and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT` are set. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.

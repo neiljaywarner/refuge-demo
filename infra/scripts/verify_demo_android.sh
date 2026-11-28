@@ -262,7 +262,38 @@ cleanup_local_props() {
 }
 trap cleanup_local_props EXIT
 
+# Maven Central sometimes answers 429 while CI resolves the Kotlin plugin.
+# Retry only that response so a real Gradle failure still fails the job.
+run_gradle_help() {
+  local attempt log status
+  attempt=1
+  while [[ "$attempt" -le 4 ]]; do
+    log=$(mktemp)
+    status=0
+    if [[ "$attempt" -eq 1 ]]; then
+      (cd "$ANDROID_DIR" && ./gradlew help --no-daemon) >"$log" 2>&1 || status=$?
+    else
+      (cd "$ANDROID_DIR" && ./gradlew help --no-daemon --refresh-dependencies) >"$log" 2>&1 || status=$?
+    fi
+    cat "$log"
+    if [[ "$status" -eq 0 ]]; then
+      rm -f "$log"
+      return 0
+    fi
+    if [[ "$attempt" -lt 4 ]] && grep -q '429' "$log"; then
+      echo "Gradle dependency fetch returned 429; retry ${attempt} of 3" >&2
+      rm -f "$log"
+      sleep $((attempt * 20))
+      attempt=$((attempt + 1))
+      continue
+    fi
+    rm -f "$log"
+    return "$status"
+  done
+  return 1
+}
+
 echo "running gradlew help"
-(cd "$ANDROID_DIR" && ./gradlew help --no-daemon)
+run_gradle_help
 
 echo "demo android gradle project ok"
