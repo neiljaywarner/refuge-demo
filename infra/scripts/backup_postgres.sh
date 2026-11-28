@@ -40,9 +40,15 @@ PG_CONTAINER="${PG_CONTAINER:-$(docker ps -q --filter label=com.docker.compose.s
 [[ -n "${PG_CONTAINER}" ]] || { log "postgres container is not running"; false; }
 pg() { docker exec -i "${PG_CONTAINER}" "$@"; }
 
-# Exact per-table row counts for one database, as "schema.table<TAB>count".
+# Exact per-table row counts for database $1 as "schema.table<TAB>count".
+# If $2 is an exported snapshot id, counts are taken from that same snapshot as the dump.
 rowcounts() {
-  pg psql -U postgres -d "$1" -At -F $'\t' -c "
+  local pre="" post=""
+  if [[ -n "${2:-}" ]]; then
+    pre="BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET TRANSACTION SNAPSHOT '$2';"
+    post="COMMIT;"
+  fi
+  pg psql -U postgres -d "$1" -qAt -F $'\t' -v ON_ERROR_STOP=1 -c "${pre}
     select table_schema||'.'||table_name,
            (xpath('/row/c/text()', query_to_xml(
              format('select count(*) as c from %I.%I', table_schema, table_name),
@@ -50,27 +56,37 @@ rowcounts() {
     from information_schema.tables
     where table_type = 'BASE TABLE'
       and table_schema not in ('pg_catalog', 'information_schema')
-    order by 1;"
+    order by 1; ${post}"
 }
 
 rclone_run() {
-  # Credentials go in by variable NAME, so values never appear on a command line.
+  # Credentials go in by variable NAME (forwarded from this process's environment),
+  # so values never appear in `docker run` arguments or /proc/<pid>/cmdline.
   # shellcheck disable=SC2086
+  RCLONE_CONFIG_R2_ENDPOINT="${R2_ENDPOINT}" \
+  RCLONE_CONFIG_R2_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID}" \
+  RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY}" \
   docker run --rm ${RCLONE_DOCKER_ARGS} \
     -e RCLONE_CONFIG_R2_TYPE=s3 -e RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
-    -e RCLONE_CONFIG_R2_ENDPOINT="${R2_ENDPOINT}" \
-    -e RCLONE_CONFIG_R2_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID}" \
-    -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY}" \
+    -e RCLONE_CONFIG_R2_ENDPOINT \
+    -e RCLONE_CONFIG_R2_ACCESS_KEY_ID \
+    -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
     -e RCLONE_CONFIG_R2_ACL=private -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true \
     -v "${STAGING_DIR}:/data" "${RCLONE_IMAGE}" --contimeout 20s --timeout 2m --retries 2 --low-level-retries 3 "$@"
 }
 
-# Keep the newest $2 set directories under remote path $1 (names sort by date).
+# Keep the newest $2 date-named set directories under remote path $1.
+# Only YYYY-MM-DD names count toward retention and only they are ever deleted.
 prune() {
-  local path="$1" keep="$2" old
-  mapfile -t old < <(rclone_run lsf --dirs-only "R2:${R2_BUCKET}/${path}/" | sed 's#/$##' | sort | head -n "-${keep}")
+  local path="$1" keep="$2" listing d
+  local -a old
+  listing="$(rclone_run lsf --dirs-only "R2:${R2_BUCKET}/${path}/")" || {
+    # A missing weekly/ folder before the first Sunday is normal; any other failure is not.
+    rclone_run lsf "R2:${R2_BUCKET}/" >/dev/null || { log "cannot list ${path}"; return 1; }
+    listing=""
+  }
+  mapfile -t old < <(printf '%s\n' "${listing}" | sed 's#/$##' | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' | sort | head -n "-${keep}" || true)
   for d in "${old[@]}"; do
-    [[ "${d}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { log "skip unexpected name in ${path}"; continue; }
     log "pruning ${path}/${d}"
     rclone_run purge "R2:${R2_BUCKET}/${path}/${d}"
   done
@@ -89,8 +105,15 @@ mapfile -t DBS < <(pg psql -U postgres -d postgres -At -c \
 [[ ${#DBS[@]} -gt 0 ]] || { log "no databases found"; false; }
 for db in "${DBS[@]}"; do
   log "dumping ${db}"
-  pg pg_dump -U postgres -Fc -Z 6 "${db}" > "${WORK}/${db}.dump"
-  rowcounts "${db}" > "${WORK}/${db}.rowcounts.tsv"
+  # One exported snapshot feeds both pg_dump and the row counts, so the manifest
+  # matches the dump exactly even if the database is being written to.
+  coproc SNAP { docker exec -i "${PG_CONTAINER}" psql -U postgres -d "${db}" -qAt -v ON_ERROR_STOP=1; }
+  printf 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\nSELECT pg_export_snapshot();\n' >&"${SNAP[1]}"
+  read -r -t 30 SNAP_ID <&"${SNAP[0]}" || { log "could not export a snapshot for ${db}"; false; }
+  pg pg_dump -U postgres -Fc -Z 6 --snapshot="${SNAP_ID}" "${db}" > "${WORK}/${db}.dump"
+  rowcounts "${db}" "${SNAP_ID}" > "${WORK}/${db}.rowcounts.tsv"
+  printf 'ROLLBACK;\n\\q\n' >&"${SNAP[1]}"
+  wait "${SNAP_PID}" 2>/dev/null || true
   [[ -s "${WORK}/${db}.dump" ]] || { log "empty dump for ${db}"; false; }
 done
 printf '%s\n' "${DBS[@]}" > "${WORK}/DATABASES"

@@ -43,6 +43,7 @@ pg/weekly/2026-11-22/...   (Sunday's set, copied server-side)
 Design notes:
 
 - Dumps run **inside** the existing `postgres` container, so there is no host Postgres client and no exposed DB port. The container is found by its compose label, so the name can change.
+- Each database's dump and its row counts come from one exported Postgres snapshot, so the manifest matches the dump exactly even while the app is writing.
 - Retention is by **set count**, not file age: newest 7 under `daily/`, newest 4 under `weekly/`. A few missed nights never delete the last good copies. Pruning only runs after the new set uploaded and verified, and only touches directories named `YYYY-MM-DD`.
 - `rclone` runs as a pinned container image (`RCLONE_IMAGE`), configured by environment variable. Nothing is installed on the host, and credentials never appear on a command line.
 - Two newest local copies stay in `/opt/refuge-demo/backups/` for a fast restore. They are not the off-box copy.
@@ -106,7 +107,7 @@ It downloads the set, verifies `SHA256SUMS`, starts a throwaway `postgres:16-alp
 ### 2. Real recovery (server or volume lost)
 
 1. Provision the VPS and bring up the stack as in [`docs/ops.md`](../ops.md) so Postgres 16 is running with the same `.env` passwords.
-2. Download the set you want (newest is usually right) from R2 into a scratch folder, for example `rclone copy R2:<bucket>/pg/daily/<DATE> ./restore/` using the same pinned image and `R2_*` variables as the script. Check it: `cd restore && sha256sum -c SHA256SUMS`.
+2. Download the set you want (newest is usually right) from R2 into a scratch folder, for example `rclone copy R2:<bucket>/pg/daily/<DATE> ./restore/` using the same pinned image and `R2_*` variables as the script. Check it: `(cd restore && sha256sum -c SHA256SUMS)`.
 3. Restore roles, then each database (on a fresh volume the init script already created the demo databases, so `--clean --if-exists` replaces their contents):
 
    ```bash
@@ -121,6 +122,8 @@ It downloads the set, verifies `SHA256SUMS`, starts a throwaway `postgres:16-alp
 
 4. Restart the app containers, then PowerSync (its replication slot is not part of a dump; the publication is, and PowerSync recreates the slot on start). Compare row counts with `restore/<db>.rowcounts.tsv`.
 
+**Passwords:** the app secrets in `/opt/refuge-demo/.env` are deliberately **not** in this backup. Restoring `globals.sql.gz` brings back the *old* database role passwords, so the replacement `.env` must carry the **original** `*_DB_PASSWORD` values. Keep a copy of `.env` in Neil's password manager. If it is lost, reset the roles to the new `.env` values before starting the apps: `docker exec "$PG" psql -U postgres -c "ALTER ROLE refuge_demo_user PASSWORD '<new value>'"` (repeat for `bema_demo_user` and the PowerSync role).
+
 Do not restore over a live database that still has good data unless you mean to.
 
 ## Test evidence
@@ -131,7 +134,7 @@ Verified on the VPS on 2026-11-28 against a local S3-compatible target (same scr
 | :--- | :--- |
 | Manual backup | 3 databases + roles, set of about 35 KB (68 KB on disk), upload verified with `rclone check` (9 files match) |
 | Restore into scratch container | `PASS`: `bema_demo` 3 tables / 0 rows, `powersync_storage` 11 tables / 8 rows, `refuge_demo` 4 tables / 1 row, all matched the backup manifest **and** the live database; about 8 s end to end |
-| Retention | 10 consecutive dated sets: only the newest 7 daily and 4 weekly remained |
+| Retention | Dated sets uploaded in sequence: only the newest 7 daily and 4 weekly remained, and an unrelated stray folder in `daily/` was neither counted nor deleted |
 | Tamper test | one byte appended to a dump: checksum step failed, exit code 1, scratch container cleaned up |
 | Failure alerting | unreachable endpoint: script exited non-zero, `/fail` ping sent after `/start` |
 | Under systemd | `systemctl start refuge-backup.service` as user `deploy` finished `Result=success` |

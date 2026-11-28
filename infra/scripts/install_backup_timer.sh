@@ -22,8 +22,8 @@ install -m 0644 "${DEPLOY_DIR}/infra/systemd/refuge-backup.service" /etc/systemd
 install -m 0644 "${DEPLOY_DIR}/infra/systemd/refuge-backup.timer" /etc/systemd/system/
 systemctl daemon-reload
 
-if grep -q 'REPLACE_' "${ENV_FILE}"; then
-  echo "Timer installed but NOT enabled: ${ENV_FILE} still has placeholders."
+if grep -E -q '^R2_[A-Z_]+=.*REPLACE_' "${ENV_FILE}"; then
+  echo "Timer installed but NOT enabled: ${ENV_FILE} still has placeholder R2_* values."
   exit 0
 fi
 systemctl enable --now refuge-backup.timer

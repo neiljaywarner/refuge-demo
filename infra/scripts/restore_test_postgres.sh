@@ -21,7 +21,7 @@ NET="${SCRATCH}-net"
 TMP="$(mktemp -d /tmp/refuge-restore.XXXXXX)"
 
 log() { printf '%s restore-test: %s\n' "$(date -u +%FT%TZ)" "$*"; }
-cleanup() { docker rm -f "${SCRATCH}" >/dev/null 2>&1 || true; docker network rm "${NET}" >/dev/null 2>&1 || true; rm -rf "${TMP}"; }
+cleanup() { docker rm -f -v "${SCRATCH}" >/dev/null 2>&1 || true; docker network rm "${NET}" >/dev/null 2>&1 || true; rm -rf "${TMP}"; }
 trap cleanup EXIT
 trap 'log "FAIL (line $LINENO)"' ERR
 
@@ -32,11 +32,14 @@ else
   : "${R2_ENDPOINT:?}" "${R2_ACCESS_KEY_ID:?}" "${R2_SECRET_ACCESS_KEY:?}" "${R2_BUCKET:?}"
   rclone_run() {
     # shellcheck disable=SC2086
+    RCLONE_CONFIG_R2_ENDPOINT="${R2_ENDPOINT}" \
+    RCLONE_CONFIG_R2_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID}" \
+    RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY}" \
     docker run --rm ${RCLONE_DOCKER_ARGS} \
       -e RCLONE_CONFIG_R2_TYPE=s3 -e RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
-      -e RCLONE_CONFIG_R2_ENDPOINT="${R2_ENDPOINT}" \
-      -e RCLONE_CONFIG_R2_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID}" \
-      -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY}" \
+      -e RCLONE_CONFIG_R2_ENDPOINT \
+      -e RCLONE_CONFIG_R2_ACCESS_KEY_ID \
+      -e RCLONE_CONFIG_R2_SECRET_ACCESS_KEY \
       -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true \
       -v "${TMP}:/data" "${RCLONE_IMAGE}" --contimeout 20s --timeout 2m --retries 2 --low-level-retries 3 "$@"
   }
@@ -93,7 +96,7 @@ while read -r db <&3; do
       log "  ${db}: restored counts match LIVE database right now"
     else
       log "  ${db}: differs from live now (rows changed since the backup, or a real problem):"; diff -u "${TMP}/${db}.live.tsv" "${TMP}/${db}.restored.tsv" | head -20 || true
-      FAILED=2
+      [[ "${FAILED}" == "0" ]] && FAILED=2
     fi
   fi
 done 3< "${TMP}/DATABASES"
