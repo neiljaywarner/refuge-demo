@@ -1,0 +1,15 @@
+name: refuge_demo_server
+description: Isolated Serverpod 4 backend service for Refuge Demo and Bema Demo.
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  crypto: ^3.0.6
+  postgres: ^3.5.0
+  serverpod: ^4.1.2
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.5

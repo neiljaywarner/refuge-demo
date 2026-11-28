@@ -25,9 +25,9 @@ jobs:
 
       - name: Validate shell script syntax & shellcheck
         run: |
-          bash -n infra/scripts/*.sh
+          bash -n infra/scripts/*.sh infra/postgres/*.sh
           if command -v shellcheck >/dev/null 2>&1; then
-            shellcheck -S warning infra/scripts/*.sh
+            shellcheck -S warning infra/scripts/*.sh infra/postgres/*.sh
           fi
 
       - name: Validate Caddyfile with Caddy 2
@@ -36,3 +36,23 @@ jobs:
             -v "${GITHUB_WORKSPACE}/infra/Caddyfile:/etc/caddy/Caddyfile:ro" \
             caddy:2-alpine \
             caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  server-and-isolation:
+    runs-on: ubuntu-24.04
+    needs: [infra-validate]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.13.5"
+
+      - name: Analyze & format Serverpod 4 server
+        working-directory: server/refuge_demo_server
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed .
+          dart analyze --fatal-infos
+
+      - name: Verify Docker Postgres 16 & dual Serverpod 4 isolation
+        run: bash infra/scripts/verify_isolation.sh
