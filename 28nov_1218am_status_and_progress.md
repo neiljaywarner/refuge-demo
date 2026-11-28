@@ -67,7 +67,7 @@ Newest first.
 - Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
 - Private-app v2 stays a later ceiling. Private v2 code stays out of this repo until Neil names a private repo. Do not copy private source.
 - BEMA logo is still not allowed. bemademo keeps its own lower grade.
-- Auxano and the other unscored track stay public-safe and do not move tonight. See [demo-Readiness.md](demo-Readiness.md).
+- Private client work and the other unscored track stay public-safe and do not move tonight. See [demo-Readiness.md](demo-Readiness.md).
 - Reboot is done (00:45 CT). Do not reboot again unless this handoff says the box is stuck after that reboot.
 - Off-box backup store is undecided. Do not buy a bucket.
 - Forgejo admin token stays in `.env` on the box. Never print it.
@@ -75,7 +75,7 @@ Newest first.
 
 ## Summary
 
-Public MIT repo `neiljaywarner/refuge-demo`. Two hostnames on the existing RackNerd VPS: `demo.refugesite.com` (neutral) and `bemademo.refugesite.com` (BEMA colors later). `pub.refugesite.com` is for Forgejo. DNS A records for those names, plus the Auxano names, already point at the VPS. Auxano work stays in the private repo.
+Public MIT repo `neiljaywarner/refuge-demo`. Two hostnames on the existing RackNerd VPS: `demo.refugesite.com` (neutral) and `bemademo.refugesite.com` (BEMA colors later). `pub.refugesite.com` is for Forgejo. DNS A records for those names, plus a few reserved private-client hostnames, already point at the VPS. Private client work stays in a separate private repo.
 
 Slice order for the next model:
 
@@ -133,7 +133,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 **Why is bemademo after Forgejo in the ADRs but before it here?** Neil reordered the takeover: colors first (path dependency), registry in S10–S11, switch bemademo to the registry in S12.
 
-**What about Auxano?** Not in this repo. Private repo `neiljaywarner/auxano-guild-poc`, issues #66 and #67.
+**What about private client work?** Not in this repo. It is tracked in a separate private repo.
 
 ## Troubleshooting
 

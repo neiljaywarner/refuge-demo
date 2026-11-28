@@ -19,8 +19,8 @@ Still missing: a live TLS deploy, a Flutter web client, backups, seed/reset/toke
 ## Rules that bind every slice
 
 - SSH only as `refuge-vps` (key auth, root). Do not change the root password, `ufw`, or `sshd`. If a reboot is required, stop and ask.
-- DNS is done (Porkbun A records for `demo`, `bemademo`, `pub`, `auxanotemporarypoc`, `auxanobeta`). Do not edit DNS, the apex, or the wildcard. Do not buy anything.
-- Do not put Auxano code, compose, or write-ups in this public repo. `auxanotemporarypoc.refugesite.com` is a later Caddy vhost with its own compose project, network, and database, tracked in the private repo `neiljaywarner/auxano-guild-poc` (#66, #67).
+- DNS is done (Porkbun A records for `demo`, `bemademo`, and `pub`, among others). Do not edit DNS, the apex, or the wildcard. Do not buy anything.
+- Do not put private-client code, compose, or write-ups in this public repo. A later private-client Caddy vhost would use its own compose project, network, and database, tracked in a separate private repo.
 - CI stays green. Keep `tool/check_coverage_ratchet.dart` and `.coverage_baseline` (currently `85.0`). Never add a 100% coverage gate. Do not lower the baseline.
 - CI rejects the raw VPS address, personal emails, home-directory paths, and common credential patterns. Do not add any PII, passwords, tokens, or other secrets to this repo, including values the CI scan would miss.
 - Off-box backups: Backblaze B2 vs Cloudflare R2 is undecided. Stub the upload. Do not create a bucket.
@@ -280,7 +280,7 @@ If pub get needs a token that cannot be provided without printing it, stop and s
 
 - **#11** stays a Neil checklist. SSH and DNS are already done. This plan does not change passwords, `ufw`, `sshd`, RackNerd 2FA, or Porkbun. B2/R2 and the BEMA logo reply stay unchecked there.
 - **#12** stays open until the child issues above are actually closed.
-- **Auxano** is not a slice in this repo.
+- **Private client work** is not a slice in this repo.
 - **PowerSync, Redis, logo artwork, Belong production, and a second Postgres container** stay out, per ADR-003, ADR-004, and ADR-005.
 
 ## After each execution slice

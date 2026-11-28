@@ -41,4 +41,4 @@ Working decisions already locked so overnight work does not stall. Override them
 
 ## Do not do
 
-Production Belong site or Firebase. DNS, apex, or wildcard. Reboot. Purchases. Secrets, PII, or passwords in git. BEMA logo. Auxano in this repo. Merging any repo other than this one.
+Production Belong site or Firebase. DNS, apex, or wildcard. Reboot. Purchases. Secrets, PII, or passwords in git. BEMA logo. Private client work in this repo. Merging any repo other than this one.

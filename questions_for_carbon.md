@@ -29,4 +29,4 @@ Repo: `neiljaywarner/refuge-demo`. Evidence: `28nov_1218am_status_and_progress.m
 
 ## Out of scope
 
-New product work, DNS edits, a reboot, a bucket purchase, logo assets, Auxano, merging, and printing `.env`.
+New product work, DNS edits, a reboot, a bucket purchase, logo assets, private client work, merging, and printing `.env`.
