@@ -1,0 +1,139 @@
+import 'dart:convert';
+
+import 'package:demo/main.dart' as entry;
+import 'package:demo/src/demo_shell.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:patrol_finders/patrol_finders.dart';
+import 'package:refuge_core/refuge_core.dart';
+
+void main() {
+  patrolWidgetTest('Scenario: Shell shows the maker collective', ($) async {
+    await $.pumpWidgetAndSettle(const DemoApp());
+
+    expect($('Northstar Maker Collective'), findsWidgets);
+    expect($('Offline preview'), findsOneWidget);
+    expect($('Saturday Maker Show & Tell'), findsOneWidget);
+    expect(find.textContaining('BEMA'), findsNothing);
+    expect(find.textContaining('Discipleship'), findsNothing);
+  });
+
+  patrolWidgetTest('Scenario: Feed shows a placeholder post', ($) async {
+    await $.pumpWidgetAndSettle(const DemoApp());
+    await $('Feed').tap();
+
+    expect(
+      $('Quiet workspace setup for weekend electronics projects'),
+      findsOneWidget,
+    );
+    expect($('Show & Tell'), findsOneWidget);
+  });
+
+  patrolWidgetTest('Scenario: Profile shows a placeholder member', ($) async {
+    await $.pumpWidgetAndSettle(const DemoApp());
+    await $('Profile').tap();
+
+    expect($('Maya Chen'), findsOneWidget);
+    expect($('@maya_builds'), findsOneWidget);
+    expect($('Alex Rivera'), findsOneWidget);
+  });
+
+  testWidgets('shows a loading line before the snapshot arrives', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DemoApp());
+    expect(find.text('Loading the maker collective'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Loading the maker collective'), findsNothing);
+    expect(find.text('Northstar Maker Collective'), findsWidgets);
+  });
+
+  testWidgets('renders a live snapshot without the offline banner', (
+    tester,
+  ) async {
+    final client = RefugeDemoApiClient(
+      baseUrl: 'https://demo.refugesite.com',
+      flavor: DemoFlavor.demo,
+      httpClient: MockClient((request) async {
+        expect(
+          request.url.toString(),
+          'https://demo.refugesite.com/api/v1/snapshot',
+        );
+        return http.Response(jsonEncode(_liveBody), 200);
+      }),
+    );
+    addTearDown(client.dispose);
+
+    await tester.pumpWidget(DemoApp(client: client));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Live Demo'), findsOneWidget);
+    expect(find.text('Offline preview'), findsNothing);
+    expect(find.text('Weekly Meetup'), findsOneWidget);
+    expect(find.text('Taylor Reed'), findsOneWidget);
+
+    await tester.tap(find.text('Feed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hello from the live shell'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('@tester'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weekly Meetup'), findsOneWidget);
+
+    final context = tester.element(
+      find.text('Northstar Maker Collective').first,
+    );
+    final primary = Theme.of(context).colorScheme.primary;
+    expect(primary, isNot(const Color(0xFFDC2626)));
+    expect(primary, isNot(const Color(0xFF222222)));
+  });
+
+  testWidgets('main boots the neutral shell', (tester) async {
+    entry.main();
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.text('Northstar Maker Collective'), findsWidgets);
+  });
+}
+
+const _liveBody = {
+  'flavor': 'demo',
+  'displayName': 'Live Demo',
+  'personas': [
+    {
+      'id': 'p1',
+      'handle': '@tester',
+      'displayName': 'Taylor Reed',
+      'roleLabel': 'Member',
+      'avatarColor': '#0F766E',
+      'bio': 'Fictional bio',
+    },
+  ],
+  'posts': [
+    {
+      'id': 'post-1',
+      'authorId': 'p1',
+      'authorName': 'Taylor Reed',
+      'authorHandle': '@tester',
+      'spaceName': 'General',
+      'title': 'Hello from the live shell',
+      'body': 'Live DB post',
+      'createdAt': '2026-11-27T20:00:00Z',
+    },
+  ],
+  'calls': [
+    {
+      'id': 'call-1',
+      'title': 'Weekly Meetup',
+      'hostName': 'Taylor Reed',
+      'startsAt': '2026-11-30T19:00:00Z',
+      'roomCode': 'room-1',
+    },
+  ],
+};

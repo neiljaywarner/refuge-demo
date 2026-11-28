@@ -26,6 +26,23 @@ Open-source walking skeleton of the [Refuge](https://github.com/neiljaywarner/re
 
 Each demo runs in its own Serverpod 4 container and its own least-privilege PostgreSQL database and login — **never** sharing rows via a `tenant_slug` column. PowerSync offline sync and Redis remain off/deferred for the initial walking skeleton.
 
+## Run the neutral web client
+
+From a checkout of this repo, with the Flutter SDK installed:
+
+```bash
+cd apps/demo
+flutter run -d chrome
+```
+
+No env file is required. The shell calls `/api/v1/snapshot` on the same origin and, if that call fails, shows the offline maker-collective fixtures. Optional dummy name only (leave it empty; do not put a secret here):
+
+```bash
+DEMO_API_BASE_URL=
+```
+
+You should see **Northstar Maker Collective**, a placeholder feed, and a placeholder profile. BEMA colors and artwork are not part of this app.
+
 ---
 
 ## Repository Layout
