@@ -4,6 +4,12 @@ Feature: Neutral demo home
     When the home shell loads
     Then I see "Northstar Maker Collective"
 
+  Scenario: Home shows a space and a post
+    Given the demo flavor is neutral
+    When the home shell loads
+    Then I see the space "Show & Tell"
+    And I see "Quiet workspace setup for weekend electronics projects"
+
   Scenario: Feed shows a placeholder post
     Given the demo flavor is neutral
     When I open the feed

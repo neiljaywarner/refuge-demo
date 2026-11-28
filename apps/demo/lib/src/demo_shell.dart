@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 
@@ -41,7 +43,7 @@ enum _Section { home, feed, profile }
 class _DemoShellState extends State<DemoShell> {
   late final RefugeDemoApiClient _client;
   late final bool _ownsClient;
-  late final Future<DemoSnapshot> _snapshot;
+  late DemoSnapshot _snapshot;
   _Section _section = _Section.home;
 
   @override
@@ -51,7 +53,17 @@ class _DemoShellState extends State<DemoShell> {
     _client =
         widget.client ??
         RefugeDemoApiClient(baseUrl: '', flavor: DemoFlavor.demo);
-    _snapshot = _client.fetchSnapshot();
+    // The empty live snapshot used to leave this screen on the loading line.
+    // Show the fixture space and post first, then replace them if the server
+    // has rows.
+    _snapshot = fallbackSnapshot(DemoFlavor.demo);
+    unawaited(_loadSnapshot());
+  }
+
+  Future<void> _loadSnapshot() async {
+    final next = await _client.fetchSnapshot();
+    if (!mounted) return;
+    setState(() => _snapshot = next);
   }
 
   @override
@@ -66,25 +78,16 @@ class _DemoShellState extends State<DemoShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Northstar Maker Collective')),
-      body: FutureBuilder<DemoSnapshot>(
-        future: _snapshot,
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: Text('Loading the maker collective'));
-          }
-          final data = snapshot.data!;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (data.isOfflineFallback)
-                const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text('Offline preview'),
-                ),
-              Expanded(child: _sectionBody(data)),
-            ],
-          );
-        },
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_snapshot.isOfflineFallback)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text('Offline preview'),
+            ),
+          Expanded(child: _sectionBody(_snapshot)),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _section.index,
@@ -126,6 +129,7 @@ class _Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final call = snapshot.calls.isEmpty ? null : snapshot.calls.first;
+    final post = snapshot.posts.isEmpty ? null : snapshot.posts.first;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -135,6 +139,12 @@ class _Home extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         const Text('A calm place for fictional maker demos. No real members.'),
+        if (post != null) ...[
+          const SizedBox(height: 16),
+          Text(post.spaceName, style: Theme.of(context).textTheme.titleMedium),
+          Text(post.title),
+          Text(post.body),
+        ],
         if (call != null) ...[
           const SizedBox(height: 16),
           Text(call.title),

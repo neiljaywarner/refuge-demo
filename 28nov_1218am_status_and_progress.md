@@ -1,15 +1,19 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 01:49 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 09:20 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #35 is squash-merged and #34 is closed. Live `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 423c53b0-4a9e-4bbe-ad85-19635e3b411c`. That does not replace TLS or the shell. Morning target is still A- on demo.refugesite.com (spaces, post, direct message, reload). Caffeinate is running for 8 hours. The clock now has actuals; hours from 2:00am say not yet.
+Grade stays C. A visitor on the live demo home sees the space Show & Tell and the post "Quiet workspace setup for weekend electronics projects". A reload shows the same text. The first paint is no longer stuck on the loading line. #43 is open for #42. CI on that PR is green. CodeRabbit reviewed it and the two notes are applied. A- still needs a new post, a direct message, and a reload of those rows. Do not tear the stack down. The ticket rule now says to create issues with the GitHub MCP server. That edit is local and uncommitted.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 09:20 CT** — Applied CodeRabbit's two notes on #43. The handoff names PR #43 as the merge. The 09:13 reload sits in the 9:00–10:00 hour. — Review on PR #43. — Squash-merge #43 when this commit's CI is green.
+- **2026-11-28 09:13 CT** — The live home shows the space Show & Tell and the post "Quiet workspace setup for weekend electronics projects" on first paint. A reload shows the same text. Grade stays C. PowerSync and Postgres stayed up. — Screenshot of the demo host. The served `main.dart.js` hash matches the #43 build. — Request CodeRabbit on #43, then squash-merge. Direct messages are next after that merge.
+- **2026-11-28 09:13 CT** — Ticket rule now says to create issues with the GitHub MCP server, not the GitHub web form. #42 is already open, so no new issue. Not committed. — `.cursor/rules/ticket-bdd.mdc`. https://github.com/neiljaywarner/refuge-demo/issues/42 — Keep showing one space and one post on the live home. Do not commit this rule edit in this pass.
+- **2026-11-28 02:02 CT** — Opened #42. The live home paints "Loading the maker collective", then the offline shell. A visitor sees a call and a host, not a space or a post. GET /api/v1/snapshot is an empty demo payload. Grade stays C. — https://github.com/neiljaywarner/refuge-demo/issues/42 — Failing test, then show one space and one post. Do not tear the stack down.
 - **2026-11-28 01:49 CT** — Squash-merged #35 as `77ab381` and closed #34. Grade stays C. The stack stayed up. — Live `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 423c53b0-4a9e-4bbe-ad85-19635e3b411c` on run 46122721883. — Next night work is spaces and posts. Do not tear the stack down.
 - **2026-11-28 01:45 CT** — CodeRabbit reviewed #35. Applied the five notes: TCP readiness, encoded password in the compose URIs, `getOptional`, a first-sync deadline, and a 1GB slot WAL cap. The live database reloaded that cap. Postgres was not recreated. Grade stays C. — Review on PR #35. `SHOW` source is the configuration file, value 1024. — Wait for CI on this commit, then squash-merge #35. Do not tear the stack down.
 - **2026-11-28 01:31 CT** — CI `powersync-proof` passed. The script waits until the demo database answers twice, so the init restart no longer fails the proof. Grade stays C. — `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0` on run 46121403904. — Request CodeRabbit on the stable HEAD, then squash-merge #35. Do not tear the stack down.
@@ -45,9 +49,11 @@ Newest first.
 
 ## WIP
 
+- Ticket rule: create issues with the GitHub MCP server, not the GitHub web form. Local edit only. Not committed. #42 already covers the live space and post, so no new issue.
+- #42 is on the live host: Show & Tell and one post. #43 is not merged. Grade stays C. A- still needs a new post, a direct message, and a reload of those rows.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
-- `clock_hours_plan.md` has an Actual section. 12:00–1:00 is filled from this log. 1:00–2:00 is in progress. 2:00–9:00 say not yet. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
-- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `77ab381`.
+- `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
+- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `77ab381` until #43 merges.
 - Appendix AV and Appendix M are in [status.md](status.md). Marionette is not connected and does not block A-.
 - A- sits above B+ in [demo-Readiness.md](demo-Readiness.md). Not met. Night order is in [stretch_goals.md](stretch_goals.md): spaces and posts, direct messages, seed, PowerSync proof, tests.
 - Click path is [9:30am_check.md](9:30am_check.md): the demo host, then the grade here, then the gitignored questions note. That note is not pasted into this file.
@@ -57,6 +63,7 @@ Newest first.
 
 ## Waiting
 
+- The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
 - Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
 - Private-app v2 stays a later ceiling. Private v2 code stays out of this repo until Neil names a private repo. Do not copy private source.
 - BEMA logo is still not allowed. bemademo keeps its own lower grade.
@@ -106,6 +113,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | S2 | Neutral Flutter shell on main (#22) | 2026-11-28 00:47 | 2026-11-28 00:56 | Done. Not served on the host yet. |
 | S3 | Serve the shell on the demo host (#24, closes #1) | 2026-11-28 00:56 | 2026-11-28 01:02 | Done. Live demo host shows the shell. |
 | PS | Self-hosted PowerSync proof (#35, closes #34) | 2026-11-28 01:16 | 2026-11-28 01:49 | Done. One offline write, second client read. |
+| SP | Visible space and post (#42) | 2026-11-28 02:02 | | Live host shows the space and post. #43 not merged. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
