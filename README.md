@@ -10,9 +10,14 @@ Open-source walking skeleton of the [Refuge](https://github.com/neiljaywarner/re
 
 | Resource | Purpose |
 | :--- | :--- |
-| **[`status.md`](./status.md)** | Live sprint tracker, milestones, GitHub issues queue, and reverse-chronological progress log |
-| **[`27novminirefugedemospike.md`](./27novminirefugedemospike.md)** | Master execution plan, architecture snapshot, FAQ, and troubleshooting guide |
-| **[`docs/wiki/Home.md`](./docs/wiki/Home.md)** | Full documentation hub (Non-Technical Tour, Technical Architecture, **Caddy vs. Nginx vs. Cloudflare**, **9 ADRs**, and **Glossary**) |
+| **[`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md)** | Living Saturday PM execution hub: TL;DR, reverse-chronological log, milestones, next 7 slices, FAQ, troubleshooting, Appendix A (CI + all MCP tools), and Appendix M (manual/visual checklist) |
+| **[`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md)** | Readiness grades & roadmaps across all 6 tracks (`demo`, `salesdemo`, `bemademo`, `golfclub`, `runclub`, Cohort Guild contract) |
+| **[`refuge_packages_status.md`](./refuge_packages_status.md)** | Status, target SemVer, Forgejo `pub.refugesite.com` (`#15`) readiness, ETAs & next 3 actions for every Refuge package/module |
+| **[`status.md`](./status.md)** | Live sprint tracker, milestones, priority GitHub issues queue, and reverse-chronological progress log |
+| **[`28nov_1218am_status_and_progress.md`](./28nov_1218am_status_and_progress.md)** | Chronological takeover handoff log |
+| **[`AGENTS.md`](./AGENTS.md)** | Repo engineering guidelines, MCP-first GitHub/Maestro/Marionette/Patrol/Dart workflows & ticket-driven BDD rules |
+| **[`27novminirefugedemospike.md`](./27novminirefugedemospike.md)** | Master spike execution plan, architecture snapshot, FAQ, and troubleshooting guide |
+| **[`docs/wiki/Home.md`](./docs/wiki/Home.md)** | Full documentation hub (Non-Technical Tour, Technical Architecture, **Caddy vs. Nginx vs. Cloudflare**, **10 ADRs**, Backups, and **Glossary**) |
 | **[`docs/ops.md`](./docs/ops.md)** | VPS bootstrap, deploy, SSH hardening, and operational commands |
 
 ---
