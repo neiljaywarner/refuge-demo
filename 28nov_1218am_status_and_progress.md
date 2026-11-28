@@ -1,12 +1,12 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 00:56 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 00:58 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
 **Grade C-.** Both demo hosts return HTTP/2 200 with a valid certificate, and the neutral shell is on `main`, but the live pages are still the placeholder HTML. Next bump is **C** when that shell is served and a Maestro smoke sees "Northstar Maker Collective". Then **C+** when seed, reset, and token tests are written.
 
-Overnight window is 1:00am–9:00am CT. The authorized reboot is done. S1 and S2 are done. S3 is next (publish the web build). Do not reboot again, buy a bucket, touch DNS, or ship a BEMA logo. Do not change the root password, `ufw`, or `sshd`. Local schedule notes, still uncommitted: `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`, `stretch_goals.md`.
+Overnight window is 1:00am–9:00am CT. The authorized reboot is done. S1 and S2 are done. S3 is next (publish the web build). Neil overrode ADR-005: a self-hosted PowerSync proof is in scope as soon as the shell can run. Do not reboot again, buy a bucket, touch DNS, or ship a BEMA logo. Do not change the root password, `ufw`, or `sshd`. Local schedule notes, still uncommitted: `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`, `stretch_goals.md`.
 
 `main` is `82ff5fb`. Already merged: #13, #16, #17, #18, #19, #20 (the slice plan), #21 (TLS proof), #22 (neutral shell). Still open: serving the shell, backups, seed, reset, token mint, BEMA colors, Forgejo.
 
@@ -14,6 +14,7 @@ Overnight window is 1:00am–9:00am CT. The authorized reboot is done. S1 and S2
 
 Newest first.
 
+- **2026-11-28 00:58 CT** — Corrected `stretch_goals.md`. The finished ceiling had put a PowerSync service on the do-not list and reduced it to a note after Forgejo. Neil wants the offline-first proof tonight: self-hosted, one table, one offline write, a second read. No cloud account. — `stretch_goals.md` item 1. — Serve the shell (S3), and keep the sync proof moving.
 - **2026-11-28 00:56 CT** — S2 landed. Neutral shell (home, feed, profile) is on `main` as #22 (`82ff5fb`). `flutter test` 6 passed, `apps/demo/lib` line coverage 75/75, `flutter build web` succeeded. CI green. Live hosts still serve the placeholder until S3. — PR #22. — Publish the build on the demo host.
 - **2026-11-28 00:51 CT** — S1 is up after the reboot. Compose healthy. Both hosts HTTP/2 200. `/status` ok for both flavors. Maestro web flow saw the placeholder pages (demo waiting line, bemademo not-affiliated line). Comments on #3, #5, and #6. PR #20 squash-merged as `f6d5c08`. Grade moves to C-. — `curl -fsSI` exit 0; Maestro run success. — S2 neutral Flutter shell.
 - **2026-11-28 00:50 CT** — Wrote the 1:00am–9:00am clock, the 9:30am glance, and the 1:00pm resume. Grade D was the score before the TLS recheck. — `clock_hours_plan.md`, `9:30am_check.md`, `1pm_resume.md`. — S1 recheck after the reboot.
