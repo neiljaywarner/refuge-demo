@@ -27,3 +27,6 @@ patrol:
   app_name: Northstar Maker Collective
   android:
     package_name: com.refugesite.demo
+
+flutter:
+  uses-material-design: true

@@ -35,5 +35,6 @@ patrol-android:
 # Build the neutral web client and copy it onto the demo docroot.
 build-demo-web:
     cd apps/demo && flutter build web
+    bash infra/scripts/verify_demo_web_fonts.sh
     mkdir -p sites/demo
     cp -R apps/demo/build/web/. sites/demo/
