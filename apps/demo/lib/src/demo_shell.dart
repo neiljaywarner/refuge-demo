@@ -7,6 +7,7 @@ import 'package:refuge_core/refuge_core.dart';
 import 'browser_storage_stub.dart'
     if (dart.library.js_interop) 'browser_storage_web.dart'
     as browser_storage;
+import 'demo_keys.dart';
 
 /// Persistence adapter for visitor-created demo items across browser reloads.
 class DemoLocalStore {
@@ -197,7 +198,12 @@ class _DemoShellState extends State<DemoShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Northstar Maker Collective')),
+      appBar: AppBar(
+        title: const Text(
+          'Northstar Maker Collective',
+          key: DemoKeys.collectiveTitle,
+        ),
+      ),
       body: _sectionBody(_snapshot),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _section.index,
@@ -205,13 +211,16 @@ class _DemoShellState extends State<DemoShell> {
           setState(() => _section = _Section.values[index]);
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
           NavigationDestination(
-            icon: Icon(Icons.dynamic_feed_outlined),
+            icon: Icon(Icons.home_outlined, key: DemoKeys.homeTab),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.dynamic_feed_outlined, key: DemoKeys.feedTab),
             label: 'Feed',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
+            icon: Icon(Icons.person_outline, key: DemoKeys.profileTab),
             label: 'Profile',
           ),
         ],
@@ -330,7 +339,7 @@ class _Home extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TextField(
-                    key: const ValueKey('composer.postInput'),
+                    key: DemoKeys.postInput,
                     controller: postController,
                     minLines: 1,
                     maxLines: 2,
@@ -347,7 +356,7 @@ class _Home extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton.icon(
-                      key: const ValueKey('composer.postSubmit'),
+                      key: DemoKeys.postSubmit,
                       onPressed: onSubmitPost,
                       icon: const Icon(Icons.send_outlined),
                       label: const Text('Post update'),
@@ -465,6 +474,7 @@ class _PostCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
+      key: DemoKeys.postCard(post.id),
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -513,6 +523,7 @@ class _CallCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      key: DemoKeys.callCard(call.id),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         dense: true,

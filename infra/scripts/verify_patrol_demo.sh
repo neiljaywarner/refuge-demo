@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Feature: Patrol home smoke
-# Scenario: The app launches on the maker collective
+# Feature: Demo shell journeys
+# Scenario: Visitor reads the featured Show & Tell post
 #   Given the demo flavor is neutral
 #   When the Patrol home smoke runs
-#   Then I see "Northstar Maker Collective"
+#   Then it runs the three maker-collective journeys
 #
 # This script checks the wiring. A device run is `just patrol-android`.
 
@@ -14,6 +14,11 @@ PUBSPEC="${ROOT_DIR}/apps/demo/pubspec.yaml"
 GRADLE="${ROOT_DIR}/apps/demo/android/app/build.gradle.kts"
 NATIVE_TEST="${ROOT_DIR}/apps/demo/android/app/src/androidTest/java/com/refugesite/demo/MainActivityTest.java"
 DART_TEST="${ROOT_DIR}/apps/demo/integration_test/home_smoke_test.dart"
+JOURNEYS="${ROOT_DIR}/apps/demo/integration_test/journeys/maker_collective_journeys.dart"
+ROBOT="${ROOT_DIR}/apps/demo/integration_test/robots/demo_shell_robot.dart"
+WIDGET_FEATURE="${ROOT_DIR}/apps/demo/test/journeys/maker_journeys.feature"
+WIDGET_TEST="${ROOT_DIR}/apps/demo/test/journeys/maker_journeys_test.dart"
+DART_TEST_CONFIG="${ROOT_DIR}/dart_test.yaml"
 FEATURE="${ROOT_DIR}/apps/demo/integration_test/home_smoke.feature"
 JUSTFILE="${ROOT_DIR}/justfile"
 
@@ -29,6 +34,11 @@ require_file "$PUBSPEC"
 require_file "$GRADLE"
 require_file "$NATIVE_TEST"
 require_file "$DART_TEST"
+require_file "$JOURNEYS"
+require_file "$ROBOT"
+require_file "$WIDGET_FEATURE"
+require_file "$WIDGET_TEST"
+require_file "$DART_TEST_CONFIG"
 require_file "$FEATURE"
 require_file "$JUSTFILE"
 
@@ -67,13 +77,39 @@ if ! grep -q 'PatrolJUnitRunner' "$NATIVE_TEST"; then
   exit 1
 fi
 
-if ! grep -q "patrolTest(" "$DART_TEST"; then
-  echo "home smoke test does not call patrolTest" >&2
+if ! grep -q 'registerMakerCollectiveJourneys' "$DART_TEST"; then
+  echo "home smoke test does not register the journeys" >&2
   exit 1
 fi
 
-if ! grep -q 'Northstar Maker Collective' "$DART_TEST"; then
-  echo "home smoke test does not look for the maker collective" >&2
+journey_count="$(grep -c 'patrolTest(' "$JOURNEYS")"
+if [[ "$journey_count" -lt 3 ]]; then
+  echo "expected at least 3 patrol journeys, found ${journey_count}" >&2
+  exit 1
+fi
+
+if ! grep -q -F "tags: const ['journey'" "$JOURNEYS"; then
+  echo "patrol journeys are missing the journey tag" >&2
+  exit 1
+fi
+
+if ! grep -q 'DemoShellRobot' "$ROBOT"; then
+  echo "demo shell robot is missing" >&2
+  exit 1
+fi
+
+if ! grep -q 'journey:' "$DART_TEST_CONFIG"; then
+  echo "dart_test.yaml does not declare the journey tag" >&2
+  exit 1
+fi
+
+if ! grep -q 'Northstar Maker Collective' "$WIDGET_FEATURE"; then
+  echo "journey feature does not name the maker collective" >&2
+  exit 1
+fi
+
+if ! grep -q 'patrolWidgetTest(' "$WIDGET_TEST"; then
+  echo "fast journey tests do not call patrolWidgetTest" >&2
   exit 1
 fi
 
