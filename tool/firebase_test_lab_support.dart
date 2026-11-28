@@ -213,9 +213,9 @@ String? fallbackDeviceAfterRejection({
       lower.contains('unrecognized') ||
       lower.contains('unavailable');
   final mentionsModel = lower.contains('yogi');
-  final mentionsApi = RegExp(
-    r'\b(?:api(?:\s+level)?|version)\s*37\b',
-  ).hasMatch(lower);
+  final mentionsApi =
+      RegExp(r'\b(?:api(?:\s+level)?|version)\s*37\b').hasMatch(lower) ||
+      RegExp("['\"]37['\"]").hasMatch(lower);
   if (rejected && (mentionsModel || mentionsApi)) {
     return fallbackFtlDevice;
   }
@@ -225,11 +225,14 @@ String? fallbackDeviceAfterRejection({
 /// First [name] on [pathSegments], then [extraCandidates] when PATH has none.
 ///
 /// [exists] decides whether a candidate is present so tests do not need a disk.
+/// When [currentDirectory] is set, a relative hit is returned as an absolute
+/// path so a later process can use another working directory.
 String? firstExistingExecutable({
   required String name,
   required List<String> pathSegments,
   List<String> extraCandidates = const [],
   required bool Function(String path) exists,
+  String? currentDirectory,
 }) {
   for (final segment in pathSegments) {
     if (segment.isEmpty) {
@@ -239,15 +242,51 @@ String? firstExistingExecutable({
         ? '$segment$name'
         : '$segment/$name';
     if (exists(candidate)) {
-      return candidate;
+      return _absoluteExecutable(candidate, currentDirectory);
     }
   }
   for (final extra in extraCandidates) {
     if (exists(extra)) {
-      return extra;
+      return _absoluteExecutable(extra, currentDirectory);
     }
   }
   return null;
+}
+
+/// Absolute form of [path]. Relative paths join [currentDirectory].
+String _absoluteExecutable(String path, String? currentDirectory) {
+  if (currentDirectory == null || currentDirectory.isEmpty) {
+    return path;
+  }
+  if (path.startsWith('/') || RegExp(r'^[A-Za-z]:[\\/]').hasMatch(path)) {
+    return _collapsePath(path);
+  }
+  final base = currentDirectory.endsWith('/')
+      ? currentDirectory.substring(0, currentDirectory.length - 1)
+      : currentDirectory;
+  return _collapsePath('$base/$path');
+}
+
+/// Drops `.` and `..` segments from [path].
+String _collapsePath(String path) {
+  final absolute = path.startsWith('/');
+  final parts = <String>[];
+  for (final part in path.split('/')) {
+    if (part.isEmpty || part == '.') {
+      continue;
+    }
+    if (part == '..') {
+      if (parts.isNotEmpty && parts.last != '..') {
+        parts.removeLast();
+      } else if (!absolute) {
+        parts.add('..');
+      }
+      continue;
+    }
+    parts.add(part);
+  }
+  final joined = parts.join('/');
+  return absolute ? '/$joined' : joined;
 }
 
 /// Whether [versionOutput] from `gcloud version` is major [minimumGcloudMajor] or newer.

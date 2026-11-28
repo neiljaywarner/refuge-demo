@@ -108,6 +108,13 @@ void main() {
       expect(
         fallbackDeviceAfterRejection(
           device: primaryFtlDevice,
+          stderrText: "VersionNotFoundError: '37' is not a valid OS version",
+        ),
+        fallbackFtlDevice,
+      );
+      expect(
+        fallbackDeviceAfterRejection(
+          device: primaryFtlDevice,
           stderrText: 'request failed',
           exitCode: 18,
         ),
@@ -142,6 +149,15 @@ void main() {
       exists: (path) => path == '/home/.pub-cache/bin/patrol',
     );
     expect(fallback, '/home/.pub-cache/bin/patrol');
+
+    final relative = firstExistingExecutable(
+      name: 'patrol',
+      pathSegments: ['./bin'],
+      extraCandidates: const ['/opt/homebrew/bin/patrol'],
+      currentDirectory: '/repo',
+      exists: (path) => path == './bin/patrol',
+    );
+    expect(relative, '/repo/bin/patrol');
   });
 
   test('gcloud older than 417 is refused', () {

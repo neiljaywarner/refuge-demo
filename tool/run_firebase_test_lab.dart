@@ -273,6 +273,7 @@ String? _resolveOnPath(String name, {List<String> extra = const []}) {
     name: name,
     pathSegments: _pathSegments(),
     extraCandidates: extra,
+    currentDirectory: Directory.current.path,
     exists: (path) => File(path).existsSync(),
   );
 }
