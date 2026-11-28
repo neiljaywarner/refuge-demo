@@ -1,0 +1,5 @@
+/// Shared domain models, seed helpers, and API client for Refuge demos.
+library;
+
+export 'src/api_client.dart';
+export 'src/models.dart';

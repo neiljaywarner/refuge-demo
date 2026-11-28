@@ -10,7 +10,7 @@ import 'package:serverpod/serverpod.dart';
 /// carry the walking-skeleton traffic without generated `.spy.yaml` models.
 class DemoProtocol extends DatabaseSerializationManager {
   @override
-  Table? getTableForType(Type t) => null;
+  Table<dynamic>? getTableForType(Type t) => null;
 
   @override
   List<sp_protocol.TableDefinition> getTargetTableDefinitions() => const [];
