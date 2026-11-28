@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 01:26 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 01:31 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. The self-hosted PowerSync proof passed: one offline maker message, and a second client read the same row. That does not replace TLS or the shell. Morning target is still A- on demo.refugesite.com (spaces, post, direct message, reload). Caffeinate is running for 8 hours. The clock now has actuals; hours from 2:00am say not yet.
+Grade stays C. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0`. The live command already printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. That does not replace TLS or the shell. Morning target is still A- on demo.refugesite.com (spaces, post, direct message, reload). CodeRabbit is requested again on #35 now that the HEAD is stable. Caffeinate is running for 8 hours. The clock now has actuals; hours from 2:00am say not yet.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 01:31 CT** — CI `powersync-proof` passed. The script waits until the demo database answers twice, so the init restart no longer fails the proof. Grade stays C. — `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0` on run 46121403904. — Request CodeRabbit on the stable HEAD, then squash-merge #35. Do not tear the stack down.
 - **2026-11-28 01:26 CT** — CI also printed `powersync round ok`, then failed while deleting root-owned npm files. Cleanup now keeps the proof's exit code. — PR #35. — Wait for that CI run and CodeRabbit before squash-merge.
 - **2026-11-28 01:21 CT** — Self-hosted PowerSync proof passed against the demo Postgres. One offline `maker_messages` write, then a second client read the same row. Postgres was recreated so `wal_level` is logical; the data volume stayed. Caddy and both app servers stayed up. Grade stays C. — `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. — Open the #34 PR. CodeRabbit before squash-merge. Do not tear the stack down.
 - **2026-11-28 01:18 CT** — Wake lock pid 23373 was killed (exit 143). Another 8-hour `caffeinate -dims -t 28800` is running as pid 24236. — `pgrep -lf caffeinate`. — Leave that one running.
@@ -48,12 +49,13 @@ Newest first.
 - Appendix AV and Appendix M are in [status.md](status.md). Marionette is not connected and does not block A-.
 - A- sits above B+ in [demo-Readiness.md](demo-Readiness.md). Not met. Night order is in [stretch_goals.md](stretch_goals.md): spaces and posts, direct messages, seed, PowerSync proof, tests.
 - Click path is [9:30am_check.md](9:30am_check.md): the demo host, then the grade here, then the gitignored questions note. That note is not pasted into this file.
-- #34 proof passed. Command: `bash infra/scripts/verify_powersync.sh --live`. Note `c3d21541-2457-4d04-99ef-352565d89150`. PowerSync is healthy beside Postgres. Do not tear the stack down. The ephemeral CI command is `bash infra/scripts/verify_powersync.sh`.
-- Bedtime grade stays C. The sync proof does not replace TLS or the shell. PowerSync is self-hosted. No cloud. No purchase.
+- #34 proof passed on the box and in CI. Live command: `bash infra/scripts/verify_powersync.sh --live`, note `c3d21541-2457-4d04-99ef-352565d89150`. CI command: `bash infra/scripts/verify_powersync.sh`, note `9df80f54-6f5a-48ce-9765-2e3e4f8266e0`, run 46121403904. PowerSync is healthy beside Postgres. Do not tear the stack down.
+- Squash-merge of #35 waits on the CodeRabbit review requested on this HEAD. Auto-review is off. Grade stays C. The sync proof does not replace TLS or the shell. PowerSync is self-hosted. No cloud. No purchase.
 - No reboot, no bucket, no DNS edits. Do not change the root password, `ufw`, or `sshd`.
 
 ## Waiting
 
+- CodeRabbit review of #35, then squash-merge. CI is already green for the proof.
 - Sales page only after spaces, posts, direct messages, seed, the PowerSync proof, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves.
 - Private-app v2 stays a later ceiling. Private v2 code stays out of this repo until Neil names a private repo. Do not copy private source.
 - BEMA logo is still not allowed. bemademo keeps its own lower grade.
