@@ -1,6 +1,6 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 11:24 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 11:25 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
@@ -10,6 +10,7 @@ Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one po
 
 Newest first.
 
+- **2026-11-28 11:25 CT** — Shellcheck SC2034 rejected an unused `link` local in the flutter symlink self-test. That name is gone. — CI run 46170303257, job infra-validate. — Push and wait for a green run, then squash-merge #50.
 - **2026-11-28 11:24 CT** — CodeRabbit on #50: a symlinked `flutter` was resolved from the link's directory. The verifier now follows `readlink` before taking the SDK parent, including relative links, and still accepts a direct executable. — Self-test printed `flutter sdk path resolution ok`. With `FLUTTER_ROOT` unset and `flutter` a symlink, `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Wait for CI, then squash-merge #50. Rebase #52 onto main. Do not merge #52.
 - **2026-11-28 11:19 CT** — CodeRabbit on #50: Gradle 9 rejected a missing `:app`, and `git check-ignore` ignored tracked files. `include(":app")` is now conditional. The verifier uses `check-ignore --no-index` and runs `./gradlew help`. That step moved to the Flutter CI job. — Before the settings change, `./gradlew help` failed with `Configuring project ':app' without an existing directory is not allowed.` After it, the script printed `demo android gradle project ok` and `BUILD SUCCESSFUL`. — Push #50. Do not merge. The owner re-runs the CLI review.
 - **2026-11-28 09:49 CT** — Android Gradle root for `apps/demo` is in the tree: settings, root build file, 2G Gradle heap, wrapper properties, `gradlew`, and the wrapper jar. The repo gitignore no longer hides those two wrapper files. The app module is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #49 pull request. Next slice is the app module with application id `com.refugesite.demo`.

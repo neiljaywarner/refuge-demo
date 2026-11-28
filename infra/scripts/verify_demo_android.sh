@@ -48,7 +48,7 @@ flutter_sdk_from_executable() {
 }
 
 selftest_flutter_sdk_from_executable() {
-  local tmp sdk link resolved
+  local tmp sdk resolved
   tmp="$(mktemp -d)"
   sdk="${tmp}/opt/flutter"
   mkdir -p "${sdk}/bin" "${tmp}/usr/local/bin"
