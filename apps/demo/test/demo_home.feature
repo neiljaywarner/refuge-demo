@@ -19,3 +19,10 @@ Feature: Neutral demo home
     Given the demo flavor is neutral
     When I open the profile
     Then I see "Maya Chen"
+
+  Scenario: Visitor writes a post in Show & Tell and keeps it after reload
+    Given the demo flavor is neutral
+    When I write "Weekend CNC enclosure test fit" in "Show & Tell"
+    And I reload the demo shell
+    Then I see "Weekend CNC enclosure test fit"
+    And I see "Quiet workspace setup for weekend electronics projects"

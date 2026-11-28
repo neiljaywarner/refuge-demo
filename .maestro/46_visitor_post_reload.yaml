@@ -1,0 +1,22 @@
+url: https://demo.refugesite.com
+---
+- openLink: https://demo.refugesite.com
+- extendedWaitUntil:
+    visible: ".*Northstar Maker Collective.*"
+    timeout: 20000
+- tapOn: ".*Share a note in Show & Tell.*"
+- inputText: "Weekend CNC enclosure test fit"
+- tapOn: ".*Post update.*"
+- extendedWaitUntil:
+    visible: ".*Weekend CNC enclosure test fit.*"
+    timeout: 10000
+- takeScreenshot: 46_before_reload
+- openLink: https://demo.refugesite.com
+- extendedWaitUntil:
+    visible: ".*Northstar Maker Collective.*"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: ".*Weekend CNC enclosure test fit.*"
+    timeout: 10000
+- assertVisible: ".*Quiet workspace setup for weekend electronics projects.*"
+- takeScreenshot: 46_after_reload

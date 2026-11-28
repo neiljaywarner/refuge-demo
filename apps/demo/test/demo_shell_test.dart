@@ -144,7 +144,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Offline preview'), findsOneWidget);
-    expect(find.text('Sample data, nothing is saved.'), findsOneWidget);
+    expect(
+      find.text('Sample data, saved in this browser only.'),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('Sign in as any fictional persona'),
       findsNothing,
@@ -169,6 +172,79 @@ void main() {
       findsNothing,
     );
   });
+
+  patrolWidgetTest(
+    'Scenario: Visitor writes a post in Show & Tell and keeps it after reload',
+    ($) async {
+      final store = DemoLocalStore.memory();
+      await $.pumpWidgetAndSettle(
+        DemoApp(key: const ValueKey('session-1'), store: store),
+      );
+
+      final input = find.byKey(const ValueKey('composer.postInput'));
+      expect(input, findsOneWidget);
+
+      // Blank/whitespace input is ignored without adding empty cards.
+      await $.tester.enterText(input, '   ');
+      await $(const ValueKey('composer.postSubmit')).tap();
+      expect(store.loadVisitorPosts(), isEmpty);
+
+      await $.tester.enterText(input, 'Weekend CNC enclosure test fit');
+      await $(const ValueKey('composer.postSubmit')).tap();
+
+      expect($('Weekend CNC enclosure test fit'), findsOneWidget);
+      expect(
+        $('Quiet workspace setup for weekend electronics projects'),
+        findsOneWidget,
+      );
+
+      // Simulate full page reload with an async server snapshot arriving late.
+      final lateClient = RefugeDemoApiClient(
+        baseUrl: 'https://demo.refugesite.com',
+        flavor: DemoFlavor.demo,
+        httpClient: MockClient(
+          (_) async => http.Response(jsonEncode(_liveBody), 200),
+        ),
+      );
+      addTearDown(lateClient.dispose);
+
+      await $.pumpWidgetAndSettle(
+        DemoApp(
+          key: const ValueKey('session-2'),
+          client: lateClient,
+          store: store,
+        ),
+      );
+      expect($('Weekend CNC enclosure test fit'), findsOneWidget);
+      expect($('Show & Tell'), findsOneWidget);
+      expect($('Hello from the live shell'), findsNothing);
+
+      // Feed also lists the persisted visitor post after reload.
+      await $('Feed').tap();
+      expect($('Weekend CNC enclosure test fit'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'recovers cleanly from malformed storage and narrow mobile width',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final store = DemoLocalStore.memory({
+        'refuge_demo_posts_v1': '{corrupt-json',
+      });
+      expect(store.loadVisitorPosts(), isEmpty);
+
+      await tester.pumpWidget(DemoApp(store: store));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Show & Tell'), findsOneWidget);
+      expect(find.byKey(const ValueKey('composer.postInput')), findsOneWidget);
+    },
+  );
 }
 
 const _liveBody = {
