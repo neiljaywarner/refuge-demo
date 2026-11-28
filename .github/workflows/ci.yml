@@ -12,14 +12,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Reject tracked secrets or .env files
+      - name: Reject tracked secrets, PII, local paths & origin IPs
         run: |
           if git ls-files | grep -E '(^|/)\.env(\.|$)' | grep -v '\.env\.example$'; then
             echo "ERROR: Tracked .env file detected!" >&2
             exit 1
           fi
-          if git grep -nE 'AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----' -- ':!docs/'; then
+          if git grep -nE 'AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIzaSy[0-9A-Za-z_-]{33}|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----' -- ':!docs/' ':!.github/workflows/ci.yml'; then
             echo "ERROR: Potential credential material committed!" >&2
+            exit 1
+          fi
+          if git grep -nEi '(/Users/|@[a-z0-9._+-]*(gmail|yahoo|icloud|outlook|proton|hotmail)\.com|belongonthespectrum|ngrrkarvghtlvhzokgmu|racknerd_refuge|grokbot|56091JEBF|58221JEBF|107\.174\.)' -- ':!.github/workflows/ci.yml'; then
+            echo "ERROR: Private machine path, personal email, internal ID, or raw origin IP detected!" >&2
             exit 1
           fi
 
@@ -36,6 +40,9 @@ jobs:
             -v "${GITHUB_WORKSPACE}/infra/Caddyfile:/etc/caddy/Caddyfile:ro" \
             caddy:2-alpine \
             caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+      - name: Verify Caddy vhost routing, no-cache headers & WASM handling
+        run: bash infra/scripts/verify_caddy_routing.sh
 
   server-and-isolation:
     runs-on: ubuntu-24.04
