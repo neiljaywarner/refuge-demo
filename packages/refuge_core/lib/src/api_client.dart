@@ -149,8 +149,9 @@ DemoSnapshot fallbackSnapshot(DemoFlavor flavor) {
         spaceName: 'Show & Tell',
         title: 'Quiet workspace setup for weekend electronics projects',
         body:
-            'Welcome to the neutral Refuge demo! Sign in as any fictional '
-            'persona above to filter topics or draft a sample post.',
+            'Welcome to the neutral Refuge demo. This is sample data so you '
+            'can see a space and a post. There is no sign-in yet, and nothing '
+            'you do here is saved.',
         createdAt: DateTime.utc(2026, 11, 27, 18, 0),
       ),
       DemoPost(

@@ -302,6 +302,13 @@ class _Home extends StatelessWidget {
                         ),
                     ],
                   ),
+                  if (snapshot.isOfflineFallback) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Sample data, saved in this browser only.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   const Text(
                     'A calm place for fictional maker demos. No real members.',
@@ -369,40 +376,11 @@ class _Home extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            for (final post in displayedPosts) ...[
-              Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(post.title, style: theme.textTheme.titleSmall),
-                      const SizedBox(height: 4),
-                      Text(post.body),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${post.authorName} · ${post.authorHandle}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            for (final post in displayedPosts) _PostCard(post: post),
           ],
           if (call != null) ...[
             const SizedBox(height: 8),
-            Card(
-              child: ListTile(
-                dense: true,
-                leading: const Icon(Icons.videocam_outlined),
-                title: Text(call.title),
-                subtitle: Text(call.hostName),
-              ),
-            ),
+            _CallCard(call: call),
           ],
         ],
       ),
@@ -417,32 +395,11 @@ class _Feed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         for (final post in snapshot.posts)
-          Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(post.title, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(
-                    post.spaceName,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(post.body),
-                ],
-              ),
-            ),
-          ),
+          _PostCard(post: post, showSpaceName: true),
       ],
     );
   }
@@ -494,6 +451,130 @@ class _Profile extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _PostCard extends StatelessWidget {
+  const _PostCard({required this.post, this.showSpaceName = false});
+
+  final DemoPost post;
+  final bool showSpaceName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => _PostDetail(post: post)),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (showSpaceName) ...[
+                Text(
+                  post.spaceName,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+              ],
+              Text(post.title, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(post.body),
+              const SizedBox(height: 6),
+              Text(
+                '${post.authorName} · ${post.authorHandle}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CallCard extends StatelessWidget {
+  const _CallCard({required this.call});
+
+  final DemoCall call;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        dense: true,
+        leading: const Icon(Icons.videocam_outlined),
+        title: Text(call.title),
+        subtitle: Text(call.hostName),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => _CallDetail(call: call)),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PostDetail extends StatelessWidget {
+  const _PostDetail({required this.post});
+
+  final DemoPost post;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(post.spaceName)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(post.title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(post.authorName),
+          Text(post.authorHandle),
+          const SizedBox(height: 16),
+          Text(post.body),
+        ],
+      ),
+    );
+  }
+}
+
+class _CallDetail extends StatelessWidget {
+  const _CallDetail({required this.call});
+
+  final DemoCall call;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Upcoming gathering')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(call.title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(call.hostName),
+          Text('Starts ${call.startsAt.toUtc().toIso8601String()}'),
+          const SizedBox(height: 16),
+          const Text(
+            'This is a sample upcoming gathering. Video calls are not in this demo yet.',
+          ),
+        ],
+      ),
     );
   }
 }

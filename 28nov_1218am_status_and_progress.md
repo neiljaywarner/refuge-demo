@@ -1,15 +1,33 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 09:20 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 14:41 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. A visitor on the live demo home sees the space Show & Tell and the post "Quiet workspace setup for weekend electronics projects". A reload shows the same text. The first paint is no longer stuck on the loading line. #43 is open for #42. CI on that PR is green. CodeRabbit reviewed it and the two notes are applied. A- still needs a new post, a direct message, and a reload of those rows. Do not tear the stack down. The ticket rule now says to create issues with the GitHub MCP server. That edit is local and uncommitted.
+Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` is manual dispatch for yogi API 37 and skips when the Google values are empty. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 14:41 CT** — Squash-merged #59 as `84ee7a0`. `.github/workflows/ftl.yml` is on main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. — `git ls-tree origin/main .github/workflows/ftl.yml` shows the file. CI run 46184432680 was green on head `b08d5c1`. — Stop. The owner still sets the Google values before a dispatched run.
+- **2026-11-28 14:06 CT** — Squash-merged #57 as `82f4814`. Rebased the manual Test Lab workflow onto that main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. Not merged. — `git log -1 --oneline origin/main` is `82f4814`. `bash infra/scripts/verify_ftl_workflow.sh` printed `demo firebase test lab workflow ok`. — Wait for CI on #59. Do not merge it.
+- **2026-11-28 13:59 CT** — CodeRabbit on #57: joining a relative PATH entry no longer deletes `..`, so a symlink parent stays intact. Lookup skips a PATH file that is not executable and continues. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Wait for CI, then squash-merge #57. Rebase the workflow pull request and do not merge it.
+- **2026-11-28 13:33 CT** — CodeRabbit on #57: `'37' is not a valid OS version` now retries rango API 36. A relative PATH hit is returned as an absolute path so `patrol` still resolves when the build runs inside `apps/demo`. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Push and wait for CI. Do not merge.
+- **2026-11-28 12:50 CT** — CodeRabbit on #57: a model-only or API-only rejection, and gcloud exit 18, now retry rango API 36. Executable lookup searches PATH before install paths. The Patrol milestone records the merge `2bb9146` at 12:40 CT. #57 stays open. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Push and wait for CI. Do not merge.
+- **2026-11-28 12:45 CT** — Squash-merged #55 as `2bb9146`. Rebased the Test Lab runner onto that main. One device: yogi API 37. Not merged. — `git log -1 --oneline origin/main` is `2bb9146`. — Wait for CI on #57. The owner runs the CodeRabbit CLI review. Do not merge #57.
+- **2026-11-28 12:32 CT** — Squash-merged #52 as `63ac07c`. Rebased the Patrol smoke onto that main. Host CI runs `flutter test apps/demo/test` so it does not load the device smoke. Not merged. — `git log -1 --oneline origin/main` is `63ac07c`. — Wait for CI on #55. The owner runs the CodeRabbit CLI review. Do not merge #55.
+- **2026-11-28 12:29 CT** — CodeRabbit on #52: the Kotlin block does not stop `./gradlew help`. CI run 46170799737 configured `:app` and printed `BUILD SUCCESSFUL`. Flutter applies `kotlin-android` when `android.builtInKotlin=false`. The verifier now reads `sdk.dir` from an existing `local.properties` before it gives up. — Self-test printed `android sdk.dir lookup ok`. — Wait for CI, then squash-merge #52 and rebase the Patrol pull request. Do not merge Patrol.
+- **2026-11-28 11:30 CT** — Squash-merged #50 as `73003ac`. Rebased #52 onto that main. The app module checks stay in the verifier next to `./gradlew help`. #52 is not merged. — `git log -1 --oneline origin/main` is `73003ac`. — Wait for CI on #52. The owner runs the CodeRabbit CLI review before any later merge.
+- **2026-11-28 11:25 CT** — Shellcheck SC2034 rejected an unused `link` local in the flutter symlink self-test. That name is gone. — CI run 46170303257, job infra-validate. — Push and wait for a green run, then squash-merge #50.
+- **2026-11-28 11:24 CT** — CodeRabbit on #50: a symlinked `flutter` was resolved from the link's directory. The verifier now follows `readlink` before taking the SDK parent, including relative links, and still accepts a direct executable. — Self-test printed `flutter sdk path resolution ok`. With `FLUTTER_ROOT` unset and `flutter` a symlink, `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Wait for CI, then squash-merge #50. Rebase #52 onto main. Do not merge #52.
+- **2026-11-28 11:19 CT** — CodeRabbit on #50: Gradle 9 rejected a missing `:app`, and `git check-ignore` ignored tracked files. `include(":app")` is now conditional. The verifier uses `check-ignore --no-index` and runs `./gradlew help`. That step moved to the Flutter CI job. — Before the settings change, `./gradlew help` failed with `Configuring project ':app' without an existing directory is not allowed.` After it, the script printed `demo android gradle project ok` and `BUILD SUCCESSFUL`. — Push #50. Do not merge. The owner re-runs the CLI review.
+- **2026-11-28 10:00 CT** — CI `flutter test apps/demo` loaded the Patrol smoke and died with "Unkown platform". The host job now runs `flutter test apps/demo/test`. The device smoke stays on `just patrol-android`. — Run 46162322197, job packages-and-ratchet. — Push this fix on #55, then cherry-pick it onto #57 and #59.
+- **2026-11-28 09:58 CT** — Manual Firebase Test Lab workflow. Dispatch only. It skips with a clear message when `FTL_PROJECT_ID` or both auth methods are empty, and that skip exits 0. Workload Identity is preferred. The service-account secret is the fallback. Patrol CLI 4.8.0 and `just ftl` run only after the gate. — `bash infra/scripts/verify_ftl_workflow.sh` printed `demo firebase test lab workflow ok`. — Open the #58 pull request. The owner still has to create the neutral GCP project and the GitHub variables.
+- **2026-11-28 09:57 CT** — Firebase Test Lab runner for the demo smoke. `just ftl-dry` prints the yogi API 37 command with the orchestrator and does not call gcloud. `just ftl-build` refuses to build until `FTL_PROJECT_ID` is set (exit 64). A rejected yogi/37 run retries rango/36 once. The device-platform backend is present and refuses to run. Guide is `docs/firebase_test_lab.md`. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (8). `just ftl-dry` with `FTL_PROJECT_ID=neutral-demo` printed the gcloud command and `Dry-run: did not call patrol or gcloud.` — Open the #56 pull request. Next is the manual workflow.
+- **2026-11-28 09:55 CT** — Patrol 4.10 is on the demo app: runner, orchestrator, `MainActivityTest`, and one home smoke that looks for Northstar Maker Collective. `just patrol-doctor` and `just patrol-android` are in the justfile. Widget tests still pass on `patrol_finders` 3.x. No device run in this environment. — `bash infra/scripts/verify_patrol_demo.sh` printed `demo patrol smoke wiring ok`. `flutter test` in `apps/demo` printed `All tests passed!` (8). — Open the #54 pull request on top of #52. Next is the Test Lab runner.
+- **2026-11-28 09:51 CT** — Android app module for `apps/demo`: application id and namespace `com.refugesite.demo`, launcher `MainActivity`, label Northstar Maker Collective. No launcher PNGs. Patrol is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #51 pull request on top of #50. Next is Patrol.
+- **2026-11-28 09:49 CT** — Android Gradle root for `apps/demo` is in the tree: settings, root build file, 2G Gradle heap, wrapper properties, `gradlew`, and the wrapper jar. The repo gitignore no longer hides those two wrapper files. The app module is not in this slice. — `bash infra/scripts/verify_demo_android.sh` printed `demo android gradle project ok`. — Open the #49 pull request. Next slice is the app module with application id `com.refugesite.demo`.
 - **2026-11-28 09:20 CT** — Applied CodeRabbit's two notes on #43. The handoff names PR #43 as the merge. The 09:13 reload sits in the 9:00–10:00 hour. — Review on PR #43. — Squash-merge #43 when this commit's CI is green.
 - **2026-11-28 09:13 CT** — The live home shows the space Show & Tell and the post "Quiet workspace setup for weekend electronics projects" on first paint. A reload shows the same text. Grade stays C. PowerSync and Postgres stayed up. — Screenshot of the demo host. The served `main.dart.js` hash matches the #43 build. — Request CodeRabbit on #43, then squash-merge. Direct messages are next after that merge.
 - **2026-11-28 09:13 CT** — Ticket rule now says to create issues with the GitHub MCP server, not the GitHub web form. #42 is already open, so no new issue. Not committed. — `.cursor/rules/ticket-bdd.mdc`. https://github.com/neiljaywarner/refuge-demo/issues/42 — Keep showing one space and one post on the live home. Do not commit this rule edit in this pass.
@@ -49,11 +67,11 @@ Newest first.
 
 ## WIP
 
-- Ticket rule: create issues with the GitHub MCP server, not the GitHub web form. Local edit only. Not committed. #42 already covers the live space and post, so no new issue.
-- #42 is on the live host: Show & Tell and one post. #43 is not merged. Grade stays C. A- still needs a new post, a direct message, and a reload of those rows.
+- #59 is on main as `84ee7a0`. `.github/workflows/ftl.yml` skips until `FTL_PROJECT_ID` and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT` are set. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
+- #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
-- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `77ab381` until #43 merges.
+- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. #43 is on main as `f087d96`.
 - Appendix AV and Appendix M are in [status.md](status.md). Marionette is not connected and does not block A-.
 - A- sits above B+ in [demo-Readiness.md](demo-Readiness.md). Not met. Night order is in [stretch_goals.md](stretch_goals.md): spaces and posts, direct messages, seed, PowerSync proof, tests.
 - Click path is [9:30am_check.md](9:30am_check.md): the demo host, then the grade here, then the gitignored questions note. That note is not pasted into this file.
@@ -63,11 +81,12 @@ Newest first.
 
 ## Waiting
 
+- Firebase Test Lab workflow is on main (`84ee7a0`). A dispatched run still needs a neutral GCP project, `FTL_PROJECT_ID`, and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT`. Those are not set. Do not invent them.
 - The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
 - Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
 - Private-app v2 stays a later ceiling. Private v2 code stays out of this repo until Neil names a private repo. Do not copy private source.
 - BEMA logo is still not allowed. bemademo keeps its own lower grade.
-- Auxano and the other unscored track stay public-safe and do not move tonight. See [demo-Readiness.md](demo-Readiness.md).
+- Private client work and the other unscored track stay public-safe and do not move tonight. See [demo-Readiness.md](demo-Readiness.md).
 - Reboot is done (00:45 CT). Do not reboot again unless this handoff says the box is stuck after that reboot.
 - Off-box backup store is undecided. Do not buy a bucket.
 - Forgejo admin token stays in `.env` on the box. Never print it.
@@ -75,7 +94,7 @@ Newest first.
 
 ## Summary
 
-Public MIT repo `neiljaywarner/refuge-demo`. Two hostnames on the existing RackNerd VPS: `demo.refugesite.com` (neutral) and `bemademo.refugesite.com` (BEMA colors later). `pub.refugesite.com` is for Forgejo. DNS A records for those names, plus the Auxano names, already point at the VPS. Auxano work stays in the private repo.
+Public MIT repo `neiljaywarner/refuge-demo`. Two hostnames on the existing RackNerd VPS: `demo.refugesite.com` (neutral) and `bemademo.refugesite.com` (BEMA colors later). `pub.refugesite.com` is for Forgejo. DNS A records for those names, plus a few reserved private-client hostnames, already point at the VPS. Private client work stays in a separate private repo.
 
 Slice order for the next model:
 
@@ -113,7 +132,12 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | S2 | Neutral Flutter shell on main (#22) | 2026-11-28 00:47 | 2026-11-28 00:56 | Done. Not served on the host yet. |
 | S3 | Serve the shell on the demo host (#24, closes #1) | 2026-11-28 00:56 | 2026-11-28 01:02 | Done. Live demo host shows the shell. |
 | PS | Self-hosted PowerSync proof (#35, closes #34) | 2026-11-28 01:16 | 2026-11-28 01:49 | Done. One offline write, second client read. |
-| SP | Visible space and post (#42) | 2026-11-28 02:02 | | Live host shows the space and post. #43 not merged. |
+| SP | Visible space and post (#42) | 2026-11-28 02:02 | 2026-11-28 09:22 | #43 merged as `f087d96`. |
+| AG | Demo Android Gradle root (#49) | 2026-11-28 09:49 | 2026-11-28 11:28 | #50 merged as `73003ac`. |
+| AA | Demo Android app module (#51) | 2026-11-28 09:51 | 2026-11-28 12:35 | #52 merged as `63ac07c`. |
+| PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | 2026-11-28 12:40 | #55 merged as `2bb9146`. |
+| FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | 2026-11-28 14:06 | #57 merged as `82f4814`. |
+| FW | Manual Test Lab workflow (#58) | 2026-11-28 09:58 | 2026-11-28 14:41 | #59 merged as `84ee7a0`. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
@@ -133,7 +157,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 **Why is bemademo after Forgejo in the ADRs but before it here?** Neil reordered the takeover: colors first (path dependency), registry in S10–S11, switch bemademo to the registry in S12.
 
-**What about Auxano?** Not in this repo. Private repo `neiljaywarner/auxano-guild-poc`, issues #66 and #67.
+**What about private client work?** Not in this repo. It is tracked in a separate private repo.
 
 ## Troubleshooting
 
@@ -148,5 +172,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 **Coverage ratchet fails.** Add tests or drop untested lines. Do not lower `.coverage_baseline`. Do not set a 100% gate. The CI job on `main` runs `dart test` for `refuge_core` and does not yet invoke the ratchet; S3 wires the ratchet in without a 100% gate.
 
 **A slice grows past 10 files.** Split it. Do not land the oversized PR.
+
+**`flutter build apk` says it cannot find `gradlew`.** The repo gitignore used to hide `apps/demo/android/gradlew` and the wrapper jar. Those two paths are un-ignored. Do not delete the negation lines at the bottom of the Android section in `.gitignore`.
 
 **Next model edits DNS, adds a logo, or merges a repo other than this one.** Stop. Merging a green PR on `neiljaywarner/refuge-demo` is expected.

@@ -39,3 +39,8 @@ demo.refugesite.com {
 bemademo.refugesite.com {
 	import spa_site /srv/sites/bemademo bema-demo-server:8082
 }
+
+salesdemo.refugesite.com {
+	encode zstd gzip
+	reverse_proxy salesdemo:80
+}

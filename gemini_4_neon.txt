@@ -85,7 +85,7 @@ HOW TO BUILD
 - Secrets, PII, and passwords never go in git, issues, or logs.
 - Do not edit DNS, the apex, or the wildcard.
 - Do not change the root password, ufw, or sshd. Ask before a reboot.
-- Do not buy anything. Auxano stays in its private repo.
+- Do not buy anything. Private client work stays in its own private repo.
 - Do not change the Belong production site until Bruce reviews.
 - questions_for_carbon.md is the post-execution review, not this file.
 
@@ -145,7 +145,7 @@ QUESTIONS
 
 10. What must the agent not do while Neil is away?
     Confirm or cut: production, DNS, reboot, purchases, secrets, logo,
-    Auxano, merging any repo other than this one.
+    private client work, merging any repo other than this one.
 
 Answer each number in a short paragraph.
 End with a 5-line "do this next" list.
