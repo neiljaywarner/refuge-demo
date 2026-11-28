@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:test/test.dart';
 
 import '../tool/firebase_test_lab_support.dart';
@@ -75,6 +77,49 @@ void main() {
 
     expect(name, demoAndroidPackageId);
   });
+
+  test('aapt2 that cannot start falls through to legacy aapt', () async {
+    final calls = <String>[];
+    final refusal = await packageRefusalFromAaptProbes(
+      apkPath: 'app.apk',
+      aapt2: '/sdk/aapt2',
+      aapt: '/sdk/aapt',
+      run: (executable, arguments) async {
+        calls.add(executable);
+        if (executable.endsWith('aapt2')) {
+          throw ProcessException(executable, arguments, 'Permission denied');
+        }
+        return ProcessResult(
+          0,
+          1,
+          "package: name='com.refugesite.demo' versionCode='1'\n",
+          "AndroidManifest.xml:32: ERROR getting 'android:icon' attribute\n",
+        );
+      },
+    );
+
+    expect(calls, ['/sdk/aapt2', '/sdk/aapt']);
+    expect(refusal, isNull);
+  });
+
+  test(
+    'neither aapt probe yields a package so the upload is refused',
+    () async {
+      final refusal = await packageRefusalFromAaptProbes(
+        apkPath: 'app.apk',
+        aapt2: '/sdk/aapt2',
+        aapt: '/sdk/aapt',
+        run: (executable, arguments) async {
+          if (executable.endsWith('aapt2')) {
+            throw ProcessException(executable, arguments, 'Permission denied');
+          }
+          return ProcessResult(0, 1, '', 'not a package');
+        },
+      );
+
+      expect(refusal, isNotNull);
+    },
+  );
 
   test('a dump with no package line is not a package', () {
     expect(

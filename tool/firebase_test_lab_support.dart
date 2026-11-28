@@ -5,6 +5,8 @@
 /// is Developer Device Platform (`gcloud beta device-run`).
 library;
 
+import 'dart:io';
+
 /// Pixel 11 Pro Fold on API 37. This is the only device a normal run requests.
 const primaryFtlDevice = 'model=yogi,version=37,locale=en,orientation=portrait';
 
@@ -188,6 +190,54 @@ String? packageNameFromAaptDump({
     }
   }
   return parseAaptBadging('$stdout\n$stderr')?.packageName;
+}
+
+/// Starts one aapt binary. Throws [ProcessException] when it cannot start.
+typedef AaptProcessRunner =
+    Future<ProcessResult> Function(String executable, List<String> arguments);
+
+/// Upload refusal after probing aapt2, then legacy aapt.
+///
+/// A [ProcessException] from aapt2 is ignored so legacy aapt can still read
+/// the package. Null means the package is [demoAndroidPackageId].
+Future<String?> packageRefusalFromAaptProbes({
+  required String apkPath,
+  String? aapt2,
+  String? aapt,
+  required AaptProcessRunner run,
+}) async {
+  if (aapt2 != null) {
+    try {
+      final result = await run(aapt2, ['dump', 'packagename', apkPath]);
+      final name = packageNameFromAaptDump(
+        exitCode: result.exitCode,
+        stdout: result.stdout.toString(),
+        stderr: result.stderr.toString(),
+      );
+      if (name != null) {
+        return packageUploadRefusal(ApkBadging(packageName: name));
+      }
+    } on ProcessException {
+      // aapt2 is present but cannot start. Legacy aapt may still work.
+    }
+  }
+  if (aapt != null) {
+    try {
+      final result = await run(aapt, ['dump', 'badging', apkPath]);
+      final name = packageNameFromAaptDump(
+        exitCode: result.exitCode,
+        stdout: result.stdout.toString(),
+        stderr: result.stderr.toString(),
+      );
+      if (name != null) {
+        return packageUploadRefusal(ApkBadging(packageName: name));
+      }
+      return 'aapt dump badging failed (${result.exitCode}).';
+    } on ProcessException {
+      return 'aapt dump badging failed (could not start).';
+    }
+  }
+  return 'aapt2 dump packagename failed.';
 }
 
 /// One application id, which is what `aapt2 dump packagename` prints.

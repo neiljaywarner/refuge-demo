@@ -220,38 +220,12 @@ Future<String?> _packageRefusal(File apk) async {
   if (tools == null) {
     return 'aapt not found. Set ANDROID_HOME and install Android build-tools.';
   }
-  if (tools.aapt2 != null) {
-    final result = await Process.run(tools.aapt2!, [
-      'dump',
-      'packagename',
-      apk.path,
-    ]);
-    final name = packageNameFromAaptDump(
-      exitCode: result.exitCode,
-      stdout: result.stdout.toString(),
-      stderr: result.stderr.toString(),
-    );
-    if (name != null) {
-      return packageUploadRefusal(ApkBadging(packageName: name));
-    }
-  }
-  if (tools.aapt != null) {
-    final result = await Process.run(tools.aapt!, [
-      'dump',
-      'badging',
-      apk.path,
-    ]);
-    final name = packageNameFromAaptDump(
-      exitCode: result.exitCode,
-      stdout: result.stdout.toString(),
-      stderr: result.stderr.toString(),
-    );
-    if (name != null) {
-      return packageUploadRefusal(ApkBadging(packageName: name));
-    }
-    return 'aapt dump badging failed (${result.exitCode}).';
-  }
-  return 'aapt2 dump packagename failed.';
+  return packageRefusalFromAaptProbes(
+    apkPath: apk.path,
+    aapt2: tools.aapt2,
+    aapt: tools.aapt,
+    run: Process.run,
+  );
 }
 
 class _AaptBinaries {
