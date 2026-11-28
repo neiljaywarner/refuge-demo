@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:demo/main.dart' as entry;
@@ -20,6 +21,40 @@ void main() {
     expect(find.textContaining('Discipleship'), findsNothing);
   });
 
+  patrolWidgetTest('Scenario: Home shows a space and a post', ($) async {
+    await $.pumpWidgetAndSettle(const DemoApp());
+
+    expect($('Show & Tell'), findsOneWidget);
+    expect(
+      $('Quiet workspace setup for weekend electronics projects'),
+      findsOneWidget,
+    );
+    expect(find.text('Loading the maker collective'), findsNothing);
+  });
+
+  testWidgets('shows a space and a post before the snapshot returns', (
+    tester,
+  ) async {
+    final client = RefugeDemoApiClient(
+      baseUrl: 'https://demo.refugesite.com',
+      flavor: DemoFlavor.demo,
+      httpClient: MockClient((request) => Completer<http.Response>().future),
+    );
+    addTearDown(client.dispose);
+
+    await tester.pumpWidget(DemoApp(client: client));
+    await tester.pump();
+
+    expect(find.text('Show & Tell'), findsOneWidget);
+    expect(
+      find.text('Quiet workspace setup for weekend electronics projects'),
+      findsOneWidget,
+    );
+    expect(find.text('Loading the maker collective'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   patrolWidgetTest('Scenario: Feed shows a placeholder post', ($) async {
     await $.pumpWidgetAndSettle(const DemoApp());
     await $('Feed').tap();
@@ -40,14 +75,15 @@ void main() {
     expect($('Alex Rivera'), findsOneWidget);
   });
 
-  testWidgets('shows a loading line before the snapshot arrives', (
+  testWidgets('shows the maker collective before the snapshot arrives', (
     tester,
   ) async {
     await tester.pumpWidget(const DemoApp());
-    expect(find.text('Loading the maker collective'), findsOneWidget);
-    await tester.pumpAndSettle();
     expect(find.text('Loading the maker collective'), findsNothing);
     expect(find.text('Northstar Maker Collective'), findsWidgets);
+    expect(find.text('Show & Tell'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Show & Tell'), findsOneWidget);
   });
 
   testWidgets('renders a live snapshot without the offline banner', (

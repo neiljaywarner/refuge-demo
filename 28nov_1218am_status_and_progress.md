@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 01:49 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 02:02 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #35 is squash-merged and #34 is closed. Live `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 423c53b0-4a9e-4bbe-ad85-19635e3b411c`. That does not replace TLS or the shell. Morning target is still A- on demo.refugesite.com (spaces, post, direct message, reload). Caffeinate is running for 8 hours. The clock now has actuals; hours from 2:00am say not yet.
+Grade stays C. #42 is open: the live home must show one space and one post. The first paint is "Loading the maker collective". After the empty snapshot, the offline shell shows a call and a host, not a space or a post. #35 is on main as `77ab381` and #34 is closed. Do not tear the stack down. Morning target is still A- (space, post, direct message, reload).
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 02:02 CT** — Opened #42. The live home paints "Loading the maker collective", then the offline shell. A visitor sees a call and a host, not a space or a post. GET /api/v1/snapshot is an empty demo payload. Grade stays C. — https://github.com/neiljaywarner/refuge-demo/issues/42 — Failing test, then show one space and one post. Do not tear the stack down.
 - **2026-11-28 01:49 CT** — Squash-merged #35 as `77ab381` and closed #34. Grade stays C. The stack stayed up. — Live `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 423c53b0-4a9e-4bbe-ad85-19635e3b411c` on run 46122721883. — Next night work is spaces and posts. Do not tear the stack down.
 - **2026-11-28 01:45 CT** — CodeRabbit reviewed #35. Applied the five notes: TCP readiness, encoded password in the compose URIs, `getOptional`, a first-sync deadline, and a 1GB slot WAL cap. The live database reloaded that cap. Postgres was not recreated. Grade stays C. — Review on PR #35. `SHOW` source is the configuration file, value 1024. — Wait for CI on this commit, then squash-merge #35. Do not tear the stack down.
 - **2026-11-28 01:31 CT** — CI `powersync-proof` passed. The script waits until the demo database answers twice, so the init restart no longer fails the proof. Grade stays C. — `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0` on run 46121403904. — Request CodeRabbit on the stable HEAD, then squash-merge #35. Do not tear the stack down.
@@ -45,9 +46,10 @@ Newest first.
 
 ## WIP
 
+- #42 is in progress. The neutral home must show one space and one post without staying on the loading line. Grade stays C until that is true on the live host.
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
-- `clock_hours_plan.md` has an Actual section. 12:00–1:00 is filled from this log. 1:00–2:00 is in progress. 2:00–9:00 say not yet. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
-- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `77ab381`.
+- `clock_hours_plan.md` has an Actual section. 12:00–1:00 is filled from this log. 1:00–2:00 records the PowerSync merge. 2:00–3:00 is in progress on #42. 3:00–9:00 say not yet. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
+- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `77ab381` until #42 merges.
 - Appendix AV and Appendix M are in [status.md](status.md). Marionette is not connected and does not block A-.
 - A- sits above B+ in [demo-Readiness.md](demo-Readiness.md). Not met. Night order is in [stretch_goals.md](stretch_goals.md): spaces and posts, direct messages, seed, PowerSync proof, tests.
 - Click path is [9:30am_check.md](9:30am_check.md): the demo host, then the grade here, then the gitignored questions note. That note is not pasted into this file.
@@ -106,6 +108,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | S2 | Neutral Flutter shell on main (#22) | 2026-11-28 00:47 | 2026-11-28 00:56 | Done. Not served on the host yet. |
 | S3 | Serve the shell on the demo host (#24, closes #1) | 2026-11-28 00:56 | 2026-11-28 01:02 | Done. Live demo host shows the shell. |
 | PS | Self-hosted PowerSync proof (#35, closes #34) | 2026-11-28 01:16 | 2026-11-28 01:49 | Done. One offline write, second client read. |
+| SP | Visible space and post (#42) | 2026-11-28 02:02 | | In progress. Live home has no space or post yet. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
