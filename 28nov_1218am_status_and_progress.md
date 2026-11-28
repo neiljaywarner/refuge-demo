@@ -1,15 +1,16 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 01:45 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 01:49 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0`. The live command already printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. CodeRabbit reviewed #35. The five notes are in the branch and CI has to pass again before squash-merge. That does not replace TLS or the shell. Morning target is still A- on demo.refugesite.com (spaces, post, direct message, reload). Caffeinate is running for 8 hours. The clock now has actuals; hours from 2:00am say not yet.
+Grade stays C. #35 is squash-merged and #34 is closed. Live `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 423c53b0-4a9e-4bbe-ad85-19635e3b411c`. That does not replace TLS or the shell. Morning target is still A- on demo.refugesite.com (spaces, post, direct message, reload). Caffeinate is running for 8 hours. The clock now has actuals; hours from 2:00am say not yet.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 01:49 CT** — Squash-merged #35 as `77ab381` and closed #34. Grade stays C. The stack stayed up. — Live `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. CI `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 423c53b0-4a9e-4bbe-ad85-19635e3b411c` on run 46122721883. — Next night work is spaces and posts. Do not tear the stack down.
 - **2026-11-28 01:45 CT** — CodeRabbit reviewed #35. Applied the five notes: TCP readiness, encoded password in the compose URIs, `getOptional`, a first-sync deadline, and a 1GB slot WAL cap. The live database reloaded that cap. Postgres was not recreated. Grade stays C. — Review on PR #35. `SHOW` source is the configuration file, value 1024. — Wait for CI on this commit, then squash-merge #35. Do not tear the stack down.
 - **2026-11-28 01:31 CT** — CI `powersync-proof` passed. The script waits until the demo database answers twice, so the init restart no longer fails the proof. Grade stays C. — `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0` on run 46121403904. — Request CodeRabbit on the stable HEAD, then squash-merge #35. Do not tear the stack down.
 - **2026-11-28 01:26 CT** — CI also printed `powersync round ok`, then failed while deleting root-owned npm files. Cleanup now keeps the proof's exit code. — PR #35. — Wait for that CI run and CodeRabbit before squash-merge.
@@ -46,18 +47,17 @@ Newest first.
 
 - Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
 - `clock_hours_plan.md` has an Actual section. 12:00–1:00 is filled from this log. 1:00–2:00 is in progress. 2:00–9:00 say not yet. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
-- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `2419623`.
+- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. `main` is `77ab381`.
 - Appendix AV and Appendix M are in [status.md](status.md). Marionette is not connected and does not block A-.
 - A- sits above B+ in [demo-Readiness.md](demo-Readiness.md). Not met. Night order is in [stretch_goals.md](stretch_goals.md): spaces and posts, direct messages, seed, PowerSync proof, tests.
 - Click path is [9:30am_check.md](9:30am_check.md): the demo host, then the grade here, then the gitignored questions note. That note is not pasted into this file.
-- #34 proof passed on the box and in CI. Live command: `bash infra/scripts/verify_powersync.sh --live`, note `c3d21541-2457-4d04-99ef-352565d89150`. CI command: `bash infra/scripts/verify_powersync.sh`, note `9df80f54-6f5a-48ce-9765-2e3e4f8266e0`, run 46121403904. PowerSync is healthy beside Postgres. Do not tear the stack down.
-- CodeRabbit reviewed #35. The five notes are applied. Squash-merge waits on the next green CI. The live slot WAL cap is 1GB without a Postgres recreate. Grade stays C. The sync proof does not replace TLS or the shell. PowerSync is self-hosted. No cloud. No purchase.
+- #34 is closed. #35 is on `main` as `77ab381`. Live command: `bash infra/scripts/verify_powersync.sh --live`, note `c3d21541-2457-4d04-99ef-352565d89150`. CI command: `bash infra/scripts/verify_powersync.sh`, note `423c53b0-4a9e-4bbe-ad85-19635e3b411c`, run 46122721883. PowerSync is healthy beside Postgres. The slot WAL cap is 1GB. Do not tear the stack down.
+- Grade stays C. The sync proof does not replace TLS or the shell. PowerSync is self-hosted. No cloud. No purchase.
 - No reboot, no bucket, no DNS edits. Do not change the root password, `ufw`, or `sshd`.
 
 ## Waiting
 
-- Green CI on the CodeRabbit fixes, then squash-merge #35.
-- Sales page only after spaces, posts, direct messages, seed, the PowerSync proof, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves.
+- Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
 - Private-app v2 stays a later ceiling. Private v2 code stays out of this repo until Neil names a private repo. Do not copy private source.
 - BEMA logo is still not allowed. bemademo keeps its own lower grade.
 - Auxano and the other unscored track stay public-safe and do not move tonight. See [demo-Readiness.md](demo-Readiness.md).
@@ -105,6 +105,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | S1 | Live TLS for demo and bemademo | 2026-11-28 00:38 | 2026-11-28 00:47 | Done. HTTP/2 200 both hosts. Placeholder HTML. |
 | S2 | Neutral Flutter shell on main (#22) | 2026-11-28 00:47 | 2026-11-28 00:56 | Done. Not served on the host yet. |
 | S3 | Serve the shell on the demo host (#24, closes #1) | 2026-11-28 00:56 | 2026-11-28 01:02 | Done. Live demo host shows the shell. |
+| PS | Self-hosted PowerSync proof (#35, closes #34) | 2026-11-28 01:16 | 2026-11-28 01:49 | Done. One offline write, second client read. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
