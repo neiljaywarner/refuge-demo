@@ -10,6 +10,7 @@ Grade stays C. #89 is on main as `9cd6885`. #92 (Closes #91) is the three Patrol
 
 Newest first.
 
+- **2026-11-28 18:28 CT** — Rebase CI run 46206312731 failed in `packages-and-ratchet` while Gradle fetched Kotlin from Maven (HTTP 429). Infra, PowerSync, and the server job passed. Repushed to rerun. — Job log for 141169770657. — Wait for the new run. Do not merge.
 - **2026-11-28 18:24 CT** — Rebased #92 onto main after #89 (`9cd6885`). Conflict was only the status log. Tool files stayed as merged. Not merged. — `git rebase origin/main`. — Push and wait for CI. Do not merge.
 - **2026-11-28 17:44 CT** — Squash-merged #89 as `9cd6885`. CodeRabbit on `0e319a4` was clean and CI was green. `gh workflow run ftl.yml --ref main` returned HTTP 403, so no Test Lab run was started. — `gh pr view 89` state MERGED, merge `9cd6885`. — Stop. The owner dispatches `ftl.yml` on main.
 - **2026-11-28 16:36 CT** — Opened #92 for the three Patrol journeys (10 files, Closes #91). CodeRabbit CLI on `f6f2901` was clean. Not merged. — https://github.com/neiljaywarner/refuge-demo/pull/92 — Rebase onto main after #89.
@@ -90,7 +91,7 @@ Newest first.
 
 ## Waiting
 
-- #92 stays open until CI on the rebase is green. Do not merge it. The CodeRabbit CLI review of `f6f2901` was clean.
+- #92 stays open until the rerun after the Maven 429 is green. Do not merge it. The CodeRabbit CLI review of `f6f2901` was clean.
 - `ftl.yml` is on main. This token cannot dispatch it (HTTP 403). The owner runs `gh workflow run ftl.yml --ref main`.
 - A dispatched Test Lab run authenticated and built. It stopped on the aapt package check. The framework launcher icon stays. Do not add launcher PNGs for this failure.
 - The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
