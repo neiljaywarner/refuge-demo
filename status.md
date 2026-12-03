@@ -6,7 +6,7 @@
 
 ---
 
-## 0. LIVE WIP TL;DR (Active In-Flight Work — Never Wonder)
+## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
 | Field | Live Status at `2026-12-03 01:08 CT` |
 | :--- | :--- |
@@ -55,7 +55,7 @@
 | **3** | `#38`, `#40` | Sync cross-linked status hubs & eliminate broken links to untracked notes | `IN-PROGRESS` | Docs Hub PR via GitHub MCP |
 | **4** | `#60`, `#31` | `$49/mo` proposed pricing, `Coming soon` snackbar, honest roadmap across `salesdemo` & `demo` | `OPEN` | Package constants + cross-repo PRs |
 | **5** | `#82`, `#87`, `#83` | Live golf tee sheet & run club pace RSVPs on shared Serverpod/PG backend + live status chip | `OPEN` | `#82` -> `#87` -> `#83` |
-| **6** | `#85`, `#86`, `#4`/`PR #73`, `#45`, `#88`/`PR #89` | Trim `/status` DB fields, 15m uptime workflow, R2 backups, pin PowerSync image, fix `aapt2` | `OPEN` | Review/merge PRs `#73`, `#89` & small follow-up PRs |
+| **6** | `#85`, `#86`, `#4`, `#45` | Trim `/status` DB fields, 15m uptime workflow, verify R2 provisioning, pin PowerSync image | `OPEN` | Backup tooling (#73) and `aapt2` fix (#89) are already merged. |
 | **7** | `#61`–`#70`, `#76`–`#81`, `#15` | Multi-tenant spaces templates, ADR-011 PowerSync topology, BEMA forge app, Forgejo `pub.refugesite.com` | `OPEN` | Freeze `#62` schema -> `#63` models |
 | **Stretch** | Post-B+ Stretch Gate | Neutral Golf-Club community showcase, Course module + Mux stub, GetStream huddle stub | `LOCKED (Wait for B+)` | Starts only after `#48` live Maestro proof |
 

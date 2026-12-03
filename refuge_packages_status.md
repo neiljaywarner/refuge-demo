@@ -29,7 +29,7 @@
 | **`refuge_courses`** *(Course Syllabus, Progress & Reflections)* | `packages/refuge_courses` *(Post-B+ Stretch)* | **PENDING** | `0.1.0` | Needs scaffold | No | Cohort Guild (`#76`, `#80`, `#81`), Stretch Course Showcase | Today Post-B+ (`~30m` stub module) |
 | **`refuge_mux`** *(Mux VOD Adapter + Safe Unkeyed Stub)* | `packages/refuge_mux` *(or `apps/demo` adapter -> extract)* | **PENDING** | `0.1.0` | Needs scaffold + `verify_mux_module.sh` | No | `bemademo`, Cohort Guild (`#80`), Stretch Showcase | Today Post-B+ (`~30m` stub + verifier) |
 | **`refuge_stream_call`** *(GetStream Realtime Audio/Video Huddle)* | `packages/refuge_stream_call` *(or adapter -> extract)* | **PENDING** | `0.1.0` | Needs scaffold + `verify_stream_module.sh` | No | `demo` (`#30`), `bemademo` (`#70`), Cohort Guild, Stretch | Today Post-B+ (`~30m` stub + verifier) |
-| **`refuge_testing` & Ops** *(Ratchet, Patrol, Marionette, Maestro, Uptime)* | `tool/`, `.maestro/`, `.github/workflows/`, `infra/scripts/` | **NEARLY DONE** | Infra v1 | `docs/firebase_test_lab.md` + CI docs | Repo tooling | All apps in monorepo + live URLs | Nearly complete (`PR #89` + `#86` left) |
+| **`refuge_testing` & Ops** *(Ratchet, Patrol, Marionette, Maestro, Uptime)* | `tool/`, `.maestro/`, `.github/workflows/`, `infra/scripts/` | **NEARLY DONE** | Infra v1 | `docs/firebase_test_lab.md` + CI docs | Repo tooling | All apps in monorepo + live URLs | Nearly complete (`#86` remains; #89 merged) |
 
 ---
 
@@ -58,11 +58,11 @@
 - **What Is Built Today:**
   - Visitor browser-local persistence (`DemoLocalStore` over `window.localStorage` / in-memory fallback) for posts (`#46`).
   - Self-hosted PowerSync Open Edition verified on VPS Postgres 16 with `maker_messages` round-trip proof (`#35`) and 1 GB WAL slot cap.
-  - R2 off-box Postgres backup + scratch restore scripts (`PR #73`, tested locally, awaiting R2 bucket credentials).
+  - R2 off-box Postgres backup + scratch restore scripts (#73 merged; R2 provisioning and live off-box proof not verified here).
 - **ETA:** `#48` DM persistence **today**; multi-table Postgres + PowerSync sync streams (`#64`) **next sprint**.
 - **Next 3 Tasks:**
   1. Extend `DemoLocalStore` with `refuge_demo_dms_v1` for `#48` Grade B+.
-  2. Pin PowerSync Docker image digest/tag instead of `:latest` (`#45`) and merge `PR #73` once R2 keys exist.
+  2. Pin the PowerSync Docker image (`#45`); verify R2 backups when provisioned, using the merged #73 tooling.
   3. Implement multi-table `tenant_config`, `spaces`, and `posts` PowerSync sync streams (`#64`).
 
 ### D. `refuge_clubs` — Shared Club Slots & Live Status (`#82`, `#83`, `#87`) — **WIP**
@@ -116,8 +116,8 @@
 ### J. `refuge_testing` & Release Quality (`tool/`, `.maestro/`, `integration_test/`) — **NEARLY DONE**
 - **What Works Today:**
   - LCOV coverage ratchet (`97.44% >= 85.00%`), `dart analyze --fatal-infos`, 4 GitHub CI jobs (`infra-validate`, `server-and-isolation`, `packages-and-ratchet`, `powersync-proof`), Patrol `4.10.0` Android harness, Marionette `0.7.0` live web inspector, and Maestro headless chromium/mobile E2E flows.
-- **ETA:** Complete baseline today upon PR `#89` merge + `#86` uptime workflow.
+- **Remaining baseline item:** `#86` uptime workflow; PR #89 is merged.
 - **Next 3 Tasks:**
-  1. Land PR `#89` (`#88`, `aapt2 dump packagename` fallback) so `just ftl` / `.github/workflows/ftl.yml` finishes cloud Firebase Test Lab runs end-to-end.
+  1. Validate a configured Firebase Test Lab run with the `aapt2` fix from merged PR #89.
   2. Expand `.maestro/` web + Pixel 9a suite (`#26`) covering `#47`, `#48`, `salesdemo` (`#60`), and clubs (`#82`/`#83`).
   3. Ship `.github/workflows/uptime.yml` (`#86`) polling all 6 demo URLs every 15 minutes.

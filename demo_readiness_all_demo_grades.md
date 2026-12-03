@@ -29,7 +29,7 @@
 | **3. BEMA Study Group Demo** | Faith/study-group showcase on shared forge architecture | [`https://bemademo.refugesite.com`](https://bemademo.refugesite.com) *(fallback `.web.app` active)* | `refuge-demo` (`bema_demo` DB + `infra/sites/bemademo` placeholder; fallback in `refuge` PR `#997`) | **D** *(VPS)* / **C** *(fallback)* | **B** *(on Forge)* | Pending `#61`–`#65`, `#70` | Placeholder HTML on VPS; awaits `#6`/`#7`/`#8`/`#70` BEMA tenant pack, PowerSync web WASM, permission for logo `#7` |
 | **4. Golf Club Demo** *(Cedar Hollow Golf Club)* | Interactive league tee-sheet club vertical + Stretch multi-space demo | [`https://refuge-golfclub-demo.web.app`](https://refuge-golfclub-demo.web.app) | `neiljaywarner/refuge-club-demos` (`golfclub/` -> moving to `apps/golfclub`) | **C-** | **B+** | Tonight (`#82`, `#87`) / Post-B+ Stretch | Hardcoded in-memory list (`teeTimes`); reload wipes signups; needs `#82` Serverpod/PG shared backend + `#87` honest live-status chip |
 | **5. Running Club Demo** *(Lakeside Run Club)* | Pace-group RSVPs club vertical sharing club backend | [`https://refuge-runclub-demo.web.app`](https://refuge-runclub-demo.web.app) | `neiljaywarner/refuge-club-demos` (`runclub/` -> moving to `apps/runclub`) | **C-** | **B+** | Tonight (`#83`) if `#82` lands first | Hardcoded `runs` list (`PaceGroup`); reload wipes RSVPs; depends directly on `#82` club endpoints + `#87` live-status chip |
-| **6. Cohort & Course Guild Track** *(Auxano Guild Schema & Modules)* | Multi-tenant course + cohort + video + reflection community | *(Private client repo; public forge contract in `#61`–`#81`)* | Private app repo + shared forge contract (`#62`, `#76`–`#81`) | **Unscored** *(Schema C+)* | **A** Architecture Locked | Pending `#62`, `#76`–`#81` | Requires ADR-011 PowerSync decision (`#78`), Firebase UID -> JWKS (`#77`), `author_only` privacy (`#76`), opaque `mux_playback_id` (`#80`), pack `#81` |
+| **6. Cohort & Course Guild Track** *(Guild Schema & Modules)* | Multi-tenant course + cohort + video + reflection community | *(Private client repo; public forge contract in `#61`–`#81`)* | Private app repo + shared forge contract (`#62`, `#76`–`#81`) | **Unscored** *(Schema C+)* | **A** Architecture Locked | Pending `#62`, `#76`–`#81` | Requires ADR-011 PowerSync decision (`#78`), Firebase UID -> JWKS (`#77`), `author_only` privacy (`#76`), opaque `mux_playback_id` (`#80`), pack `#81` |
 
 ---
 
@@ -119,7 +119,7 @@
 
 ---
 
-## 7. Cohort & Course Guild Track (Auxano Architecture Contract — `#61`–`#62`, `#76`–`#81`)
+## 7. Cohort & Course Guild Track (Guild Architecture Contract — `#61`–`#62`, `#76`–`#81`)
 
 - **Hosting & Repo Boundary:** Application code stays strictly in its private repository. Public `refuge-demo` defines **only the tenant-neutral shared contract, JSON Schema, module stubs, and package interfaces**. Zero private client copy, emails, or proprietary UX flows enter `refuge_core`.
 - **Current Track State:** **Unscored publicly (`Schema Drafted — C+ architecture readiness`)**.
@@ -127,7 +127,7 @@
   1. **Multi-tenant Cost & Sync Decision (`#78`, ADR-011):** Document **one Cloud SQL / Postgres instance, one database per tenant**, and finalize PowerSync Open Edition topology (per-tenant OE service vs parameterized multi-connector rules) ensuring zero cross-tenant sync.
   2. **Identity Contract (`#77`):** Firebase `uid` == `member_roles.user_id` == `space_members.user_id` == asymmetric-JWKS PowerSync JWT `sub`; DB role table is always authoritative over client claims.
   3. **Author-Only Reflections (`#76`):** Post-level `author_only` privacy enforced on Serverpod upload AND PowerSync sync streams (second learner receives zero rows) AND excluded from PostHog analytics.
-  4. **Role Aliases & Pack Isolation (`#79`, `#81`):** Keep 4 core roles (`owner`, `admin`, `moderator`, `member`), support tenant pack label aliases (`educator`, `facilitator`, `learner`), and keep `tenants/auxano-guild/template.json` strictly outside `packages/refuge_core`.
+  4. **Role Aliases & Pack Isolation (`#79`, `#81`):** Keep 4 core roles (`owner`, `admin`, `moderator`, `member`), support tenant pack label aliases (`educator`, `facilitator`, `learner`), and keep private tenant templates outside `packages/refuge_core`.
   5. **Opaque Media Metadata (`#80`):** Allow optional `mux_playback_id` and `scripture_refs[]` on post/session metadata while keeping Mux SDK completely outside `refuge_core`.
   6. **Composable Modules (`refuge_courses`, `refuge_mux`, `refuge_stream_call`):** Interactive UI/playback stubs + verify scripts built behind neutral interfaces after B+ gate so any guild/cohort demo can adopt them once API keys are configured.
 

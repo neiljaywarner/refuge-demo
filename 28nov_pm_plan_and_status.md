@@ -177,7 +177,7 @@ Use these tools instead of terminal `git push`/`pull`/`fetch` or GitHub web form
 48. `update_pull_request_branch` — Merge `base` into PR `head` cleanly on GitHub.
 
 ### A3. Maestro MCP Server Tools (All 10 Tools + CLI E2E Runner)
-Always start with `list_devices`, then `inspect_screen`, then `run` (`url` + `openLink` for web flows; `appId` + `launchApp` for mobile). Note: when `maestro` MCP tools are unmounted in the active runtime, execute the identical workflow with `~/.maestro/bin/maestro` CLI (`--test-output-dir` outside git):
+Always start with `list_devices`, then `inspect_screen`, then `run` (`url` + `openLink` for web flows; `appId` + `launchApp` for mobile). If Maestro MCP is unavailable, use the `maestro` CLI on PATH (`--test-output-dir` outside git):
 1. `list_devices` — List available local devices (`chromium`, `pixel_9a`, `pixel_6`, `medium_phone`).
 2. `inspect_screen` — Dump the current view hierarchy (`ui_schema` + `elements`) before authoring selectors.
 3. `take_screenshot` — Capture a visual screenshot of the connected screen.

@@ -10,7 +10,7 @@
 - `https://demo.refugesite.com` is at **Grade B** (`PR #84` / `67ce03a`, Closes `#46`, squash-merged and live). Visitors can write a post in `Show & Tell`, reload without losing it (`DemoLocalStore`), and open post/gathering detail screens with crisp Material Icons (`#74`), verified via live Maestro screenshots.
 - Self-hosted PowerSync OE round-trip proof (`#35`, Closes `#34`) is merged and healthy beside Postgres (`1 GB` WAL cap).
 - `https://salesdemo.refugesite.com` is live with its Caddy vhost committed (`PR #75`, `#36`).
-- Android Gradle/`:app`, Patrol `4.10.0` smoke, Firebase Test Lab runner + manual `.github/workflows/ftl.yml` (`#50`–`#59`) are on `main` (`PR #89` open for `aapt2` `#88`).
+- Android Gradle/`:app`, Patrol `4.10.0` smoke, Firebase Test Lab runner + manual `.github/workflows/ftl.yml` (`#50`–`#59`) are on `main`, including the merged #89 package check for #88.
 
 ## Strict Evening Execution Order
 
@@ -23,7 +23,7 @@ Start each item only after the previous gate passes. Do not rip out TLS, the neu
    - **Neutral Golf-Club Community Showcase (`Fairway Oaks Golf Club`):** Accessible via workspace switcher / `?demo=golf` with 3 neutral spaces, 3 member personas, and zero private-app source copied (alongside the shared Postgres club backend track `#82` -> `#87` -> `#83`, observing `#83`'s `7:00 PM CT` cut rule if `#82` isn't live).
    - **Course, Mux & GetStream Modules:** Env-driven adapters with interactive UI stubs and shell verifiers (`verify_mux_module.sh`, `verify_stream_module.sh`) since `MUX_*` and `DEMO_STREAM_API_KEY` are unset on the VPS (zero paid accounts, zero keys printed or committed).
 5. **Grade A- & Portfolio Follow-Ups:**
-   - `#60` (`$49/mo` proposed copy & `Coming soon` snackbar aligned between `salesdemo` & `demo`), `#85` (`/status` DB-field trim), `#86` (15-minute uptime workflow), `PR #89` (`aapt2` fix), `PR #73` (R2 backups once bucket keys exist), `#15` (Forgejo `pub.refugesite.com`), and `#61`–`#81` (multi-tenant spaces contract + BEMA forge tenant `#70`).
+   - `#60` (`$49/mo` proposed copy & `Coming soon` snackbar aligned between `salesdemo` & `demo`), `#85` (`/status` DB-field trim), `#86` (15-minute uptime workflow), R2 provisioning and live backup proof following merged #73, `#15` (Forgejo `pub.refugesite.com`), and `#61`–`#81` (multi-tenant spaces contract + BEMA forge tenant `#70`).
 
 ## Guardrails
 

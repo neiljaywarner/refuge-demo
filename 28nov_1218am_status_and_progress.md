@@ -19,6 +19,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-03 01:17 CT** — Addressed CodeRabbit feedback on #96: generalized private identifiers and local paths and corrected stale merge instructions. — Privacy scan clean; original nine-file scope retained. — Wait for fresh CI and review on the updated head.
 - **2026-12-03 01:08 CT** — Reconciled docs PR #96 with `main` for #101; kept the nine-file docs slice and preserved the README backup links, Android/Test Lab records, and Patrol history. — Verified against `af10a21`. — Wait for fresh CI and CodeRabbit review before squash-merge.
 - **2026-12-03 00:58 CT** — #73 merged as `af10a21`, adding R2 backup and restore tooling. — [Backup runbook](docs/wiki/Backups.md). — Tooling merge does not verify live R2 provisioning.
 - **2026-12-03 00:53 CT** — #92 merged as `2ca1334` with three demo-shell Patrol journeys. — Commit on `main`. — This is test coverage, not new live-grade evidence.
@@ -86,7 +87,7 @@ Newest first.
 - **2026-11-28 00:24 CT** — Plan rule now forbids all PII, passwords, tokens, and other secrets, including values the CI scan would miss. Guardrail and status-log rules match. — `docs/plans/cursor-takeover.md` — Still waiting for go on S1.
 - **2026-11-28 00:18 CT** — Wrote this handoff and always-on Cursor rules (status log, ticket-driven BDD, takeover guardrails). Plan pointer added. — Files on `docs/cursor-takeover-plan` / PR #20. — Wait for Neil to say go, then S1.
 - **2026-11-28 00:17 CT** — Phase 1 plan committed. Twelve slices, one PR each, 10 files or fewer, each with a verify command. — https://github.com/neiljaywarner/refuge-demo/pull/20 — Execution not started.
-- **2026-11-28 00:11 CT** — Takeover started. `git pull` on `~/dev/refuge-demo` was already `be11494`. Read wiki, ADRs, `infra/`, and issues #1, #3–#12, #15. — Local `main` matched `origin/main`. — Write the plan (done).
+- **2026-11-28 00:11 CT** — Takeover started. The local checkout was already at `be11494`. Read wiki, ADRs, `infra/`, and issues #1, #3–#12, #15. — Local `main` matched `origin/main`. — Write the plan (done).
 
 ## WIP
 
