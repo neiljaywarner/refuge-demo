@@ -32,8 +32,21 @@ patrol-doctor:
 patrol-android:
     cd apps/demo && patrol test --target integration_test/home_smoke_test.dart
 
+# Print the Firebase Test Lab command. Does not call gcloud.
+ftl-dry:
+    dart run tool/run_firebase_test_lab.dart --dry-run
+
+# Build the Patrol APK pair and check the demo package id.
+ftl-build:
+    dart run tool/run_firebase_test_lab.dart --build-only
+
+# Build, check the package id, and run one device on Firebase Test Lab.
+ftl:
+    dart run tool/run_firebase_test_lab.dart
+
 # Build the neutral web client and copy it onto the demo docroot.
 build-demo-web:
     cd apps/demo && flutter build web
+    bash infra/scripts/verify_demo_web_fonts.sh
     mkdir -p sites/demo
     cp -R apps/demo/build/web/. sites/demo/

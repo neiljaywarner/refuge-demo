@@ -11,6 +11,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  marionette_flutter: ^0.7.0
   patrol: 4.10.0
   refuge_core:
     path: ../../packages/refuge_core
@@ -27,3 +28,6 @@ patrol:
   app_name: Northstar Maker Collective
   android:
     package_name: com.refugesite.demo
+
+flutter:
+  uses-material-design: true

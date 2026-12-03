@@ -1,11 +1,3 @@
-import 'package:demo/src/demo_shell.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:patrol/patrol.dart';
+import 'journeys/maker_collective_journeys.dart';
 
-void main() {
-  patrolTest('Scenario: The app launches on the maker collective', ($) async {
-    await $.pumpWidgetAndSettle(const DemoApp());
-
-    expect($('Northstar Maker Collective'), findsOneWidget);
-  });
-}
+void main() => registerMakerCollectiveJourneys();
