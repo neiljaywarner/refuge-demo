@@ -1,16 +1,20 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 17:44 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+Snapshot: **2026-11-28 18:24 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
 
 ## TLDR
 
-Grade stays C. #43 is on main (`f087d96`): the home shows Show & Tell and one post. #89 is on main as `9cd6885`. The package check reads the newest `aapt2` and, separately, the newest legacy `aapt`. Dispatch of `ftl.yml` was refused (HTTP 403). Do not tear the stack down.
+Grade stays C. #89 is on main as `9cd6885`. #92 (Closes #91) is the three Patrol journeys, rebased onto that main. Do not merge #92. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-11-28 18:28 CT** — Rebase CI run 46206312731 failed in `packages-and-ratchet` while Gradle fetched Kotlin from Maven (HTTP 429). Infra, PowerSync, and the server job passed. Repushed to rerun. — Job log for 141169770657. — Wait for the new run. Do not merge.
+- **2026-11-28 18:24 CT** — Rebased #92 onto main after #89 (`9cd6885`). Conflict was only the status log. Tool files stayed as merged. Not merged. — `git rebase origin/main`. — Push and wait for CI. Do not merge.
 - **2026-11-28 17:44 CT** — Squash-merged #89 as `9cd6885`. CodeRabbit on `0e319a4` was clean and CI was green. `gh workflow run ftl.yml --ref main` returned HTTP 403, so no Test Lab run was started. — `gh pr view 89` state MERGED, merge `9cd6885`. — Stop. The owner dispatches `ftl.yml` on main.
+- **2026-11-28 16:36 CT** — Opened #92 for the three Patrol journeys (10 files, Closes #91). CodeRabbit CLI on `f6f2901` was clean. Not merged. — https://github.com/neiljaywarner/refuge-demo/pull/92 — Rebase onto main after #89.
+- **2026-11-28 16:33 CT** — Three Patrol journeys share one robot: featured post and gathering, feed and profile, and the Show & Tell note that survives a fresh shell. The existing Test Lab target registers them. — `flutter test apps/demo/test` printed `All tests passed!` (15). `bash infra/scripts/verify_patrol_demo.sh` printed `demo patrol smoke wiring ok`. — Open the #91 pull request. Do not merge it.
 - **2026-11-28 16:28 CT** — CodeRabbit on #88: `aapt2` and legacy `aapt` are chosen independently. A newer build-tools directory that has only `aapt2` no longer hides `aapt` in an older directory. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (15). — Push and wait for CI. Do not merge. The next CLI review slot is about 17:10 CT.
 - **2026-11-28 16:21 CT** — CodeRabbit on #88: an aapt2 binary that cannot start no longer kills the runner. That probe's `ProcessException` falls through to legacy aapt. Neither probe yielding a package still refuses the upload. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (14). — Push and wait for CI. Do not merge. The owner re-runs the CodeRabbit CLI review.
 - **2026-11-28 16:13 CT** — #88: the package check prefers `aapt2 dump packagename` and still reads `package: name='com.refugesite.demo'` when legacy aapt exits 1. The built APK icon is framework drawable `0x01080093` from `@android:drawable/sym_def_app_icon` (merged manifest line 32). No mipmap files. #74 did not change that manifest. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (12). — Open the pull request. Do not merge. The owner runs the CodeRabbit CLI review.
@@ -71,6 +75,7 @@ Newest first.
 
 ## WIP
 
+- #92 (Closes #91) is the three Patrol journeys, rebased onto main after #89. Do not merge it. Screenshots and LCOV are later issues.
 - #89 is on main as `9cd6885`. The package check prefers the newest aapt2 and, separately, the newest legacy aapt. Workflow dispatch from this token was HTTP 403. The Android manifest stays on the framework icon.
 - #59 is on main as `84ee7a0`. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
 - #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
@@ -86,6 +91,7 @@ Newest first.
 
 ## Waiting
 
+- #92 stays open until the rerun after the Maven 429 is green. Do not merge it. The CodeRabbit CLI review of `f6f2901` was clean.
 - `ftl.yml` is on main. This token cannot dispatch it (HTTP 403). The owner runs `gh workflow run ftl.yml --ref main`.
 - A dispatched Test Lab run authenticated and built. It stopped on the aapt package check. The framework launcher icon stays. Do not add launcher PNGs for this failure.
 - The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
@@ -145,6 +151,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | 2026-11-28 14:06 | #57 merged as `82f4814`. |
 | FW | Manual Test Lab workflow (#58) | 2026-11-28 09:58 | 2026-11-28 14:41 | #59 merged as `84ee7a0`. |
 | AP | aapt package check (#88) | 2026-11-28 16:12 | 2026-11-28 17:44 | #89 merged as `9cd6885`. |
+| PJ | Demo Patrol journeys (#91, PR #92) | 2026-11-28 16:33 | | Rebased onto `9cd6885`. Not merged. |
 | S4 | Backups and restore test | | | Waiting |
 | S5–S7 | Seed, reset, protected token | | | Waiting |
 | S8–S9 | BEMA colors, no logo | | | Waiting |
