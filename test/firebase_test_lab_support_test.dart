@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:test/test.dart';
 
 import '../tool/firebase_test_lab_support.dart';
@@ -52,6 +54,95 @@ void main() {
   test('an empty results bucket is omitted', () {
     expect(normalizeResultsBucket('  '), isNull);
     expect(normalizeResultsBucket(null), isNull);
+  });
+
+  test('aapt2 dump packagename is the demo package', () {
+    final name = packageNameFromAaptDump(
+      exitCode: 0,
+      stdout: 'com.refugesite.demo\n',
+    );
+
+    expect(name, demoAndroidPackageId);
+    expect(packageUploadRefusal(ApkBadging(packageName: name!)), isNull);
+  });
+
+  test('legacy aapt package line counts when badging exits 1', () {
+    final name = packageNameFromAaptDump(
+      exitCode: 1,
+      stdout: "package: name='com.refugesite.demo' versionCode='1'\n",
+      stderr:
+          "AndroidManifest.xml:32: ERROR getting 'android:icon' attribute: "
+          'attribute value reference does not exist\n',
+    );
+
+    expect(name, demoAndroidPackageId);
+  });
+
+  test('newest aapt2 does not hide an older aapt', () {
+    final picked = pickAaptBinaries(
+      ['/sdk/build-tools/35.0.0', '/sdk/build-tools/36.0.0'],
+      exists: (path) =>
+          path == '/sdk/build-tools/36.0.0/aapt2' ||
+          path == '/sdk/build-tools/35.0.0/aapt',
+    );
+
+    expect(picked?.aapt2, '/sdk/build-tools/36.0.0/aapt2');
+    expect(picked?.aapt, '/sdk/build-tools/35.0.0/aapt');
+  });
+
+  test('aapt2 that cannot start falls through to legacy aapt', () async {
+    final calls = <String>[];
+    final refusal = await packageRefusalFromAaptProbes(
+      apkPath: 'app.apk',
+      aapt2: '/sdk/aapt2',
+      aapt: '/sdk/aapt',
+      run: (executable, arguments) async {
+        calls.add(executable);
+        if (executable.endsWith('aapt2')) {
+          throw ProcessException(executable, arguments, 'Permission denied');
+        }
+        return ProcessResult(
+          0,
+          1,
+          "package: name='com.refugesite.demo' versionCode='1'\n",
+          "AndroidManifest.xml:32: ERROR getting 'android:icon' attribute\n",
+        );
+      },
+    );
+
+    expect(calls, ['/sdk/aapt2', '/sdk/aapt']);
+    expect(refusal, isNull);
+  });
+
+  test(
+    'neither aapt probe yields a package so the upload is refused',
+    () async {
+      final refusal = await packageRefusalFromAaptProbes(
+        apkPath: 'app.apk',
+        aapt2: '/sdk/aapt2',
+        aapt: '/sdk/aapt',
+        run: (executable, arguments) async {
+          if (executable.endsWith('aapt2')) {
+            throw ProcessException(executable, arguments, 'Permission denied');
+          }
+          return ProcessResult(0, 1, '', 'not a package');
+        },
+      );
+
+      expect(refusal, isNotNull);
+    },
+  );
+
+  test('a dump with no package line is not a package', () {
+    expect(
+      packageNameFromAaptDump(
+        exitCode: 1,
+        stderr:
+            "AndroidManifest.xml:32: ERROR getting 'android:icon' attribute: "
+            'attribute value reference does not exist\n',
+      ),
+      isNull,
+    );
   });
 
   test('upload is refused unless the package id is the demo app', () {

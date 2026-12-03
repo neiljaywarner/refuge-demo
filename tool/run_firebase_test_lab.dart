@@ -216,22 +216,19 @@ String _testApkPlaceholder() =>
     'apps/demo/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk';
 
 Future<String?> _packageRefusal(File apk) async {
-  final aapt = _resolveAapt();
-  if (aapt == null) {
+  final tools = _resolveAaptBinaries();
+  if (tools == null) {
     return 'aapt not found. Set ANDROID_HOME and install Android build-tools.';
   }
-  final result = await Process.run(aapt, ['dump', 'badging', apk.path]);
-  if (result.exitCode != 0) {
-    return 'aapt dump badging failed (${result.exitCode}).';
-  }
-  final badging = parseAaptBadging(result.stdout.toString());
-  if (badging == null) {
-    return 'Could not parse aapt dump badging output.';
-  }
-  return packageUploadRefusal(badging);
+  return packageRefusalFromAaptProbes(
+    apkPath: apk.path,
+    aapt2: tools.aapt2,
+    aapt: tools.aapt,
+    run: Process.run,
+  );
 }
 
-String? _resolveAapt() {
+AaptBinaries? _resolveAaptBinaries() {
   final sdk =
       Platform.environment['ANDROID_HOME'] ??
       Platform.environment['ANDROID_SDK_ROOT'];
@@ -242,20 +239,12 @@ String? _resolveAapt() {
   if (!buildTools.existsSync()) {
     return null;
   }
-  final versions =
-      buildTools
-          .listSync()
-          .whereType<Directory>()
-          .map((dir) => dir.path)
-          .toList()
-        ..sort((a, b) => b.compareTo(a));
-  for (final dir in versions) {
-    final candidate = File('$dir/aapt');
-    if (candidate.existsSync()) {
-      return candidate.path;
-    }
-  }
-  return null;
+  final versions = buildTools
+      .listSync()
+      .whereType<Directory>()
+      .map((dir) => dir.path)
+      .toList();
+  return pickAaptBinaries(versions, exists: (path) => File(path).existsSync());
 }
 
 File? _firstExisting(String root, List<String> relativePaths) {

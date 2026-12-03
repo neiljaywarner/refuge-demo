@@ -2,20 +2,19 @@
 
 > **Cross-Linked Tracked Docs:** [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 >
-> **Last Updated:** `2026-11-28 16:57 CT` (`America/Chicago`) · **Repository:** [`neiljaywarner/refuge-demo`](https://github.com/neiljaywarner/refuge-demo) · **HEAD (`main`):** `67ce03a` (PR `#84`, Closes `#46`)
+> **Last Updated:** `2026-12-03 01:08 CT` · **Base checked:** `af10a21` (`main`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Active In-Flight Work — Never Wonder)
 
-| Field | Live Status at `2026-11-28 16:57 CT` |
+| Field | Live Status at `2026-12-03 01:08 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` merged & live; visitor posts survive reload; Maestro desktop & mobile screenshots verified) |
-| **Actively Happening Right Now** | Opening **Docs Hub PR** (`9 <= 10` files: `status.md`, `stretch_goals.md`, `28nov_pm_plan_and_status.md`, `demo_readiness_all_demo_grades.md`, `refuge_packages_status.md`, `28nov_1218am_status_and_progress.md`, `README.md`, `AGENTS.md`, `.cursor/rules/ticket-bdd.mdc`) via GitHub MCP (`Part of #38`, `Closes #40`) |
-| **Open PRs Watching CI / Review** | `Docs Hub PR` (`#38`, `#40`, opening now) · `PR #73` (`#4` R2 backups waiting on bucket keys) · `PR #89` (`#88` Test Lab `aapt2` fix) |
+| **Actively Happening Right Now** | Docs hub PR #96 reconciled with `main` for #101; remains a nine-file docs slice. |
+| **Open PRs Watching CI / Review** | #96: fresh CI and CodeRabbit review before squash-merge. |
 | **Next Up (Priority Queue)** | **1.** Squash-merge Docs Hub PR when CI greens -> **2.** **`#47`** (second space `Workshop Notes` + 3 seeded people) -> **3.** **`#48`** (persistent Direct Messages -> **Grade B+**) -> **4.** Post-B+ Stretch (`Fairway Oaks` golf community + `Course` / `Mux` / `GetStream` stubs) |
 | **Recent Cross-Repo Actions** | Updated global `GEMINI.md` + repo rules (`status.md` `LIVE WIP TL;DR` rule + Dart 3.10+ `=>`/dot-shorthand/`HookWidget` idioms); filed Dart LOC/token issues (`#95`, `refuge#1040`, `refuge-club-demos#4`, `refuge-salesdemo#8`, plus workspace tracker issues) |
-| **Session & Context Status** | Context ~41% remaining; untracked local takeover prompt saved at `5pm_fresh_session_takeover_prompt.md` for seamless fresh-window continuation |
 
 ---
 
@@ -26,9 +25,9 @@
   1. **`#47`:** Render second space (`Workshop Notes`) and 3 seeded fictional people (`Maya Chen`, `Alex Rivera`, `Priya Nair`) on first paint.
   2. **`#48`:** Add persistent Direct Messages card surviving browser reload (`DemoDirectMessage` + `DemoLocalStore`) + full B+ Maestro proof.
 - **Portfolio & Platform Expansion:** See [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) for all 6 demo tracks (`demo`, `salesdemo`, `bemademo`, `golfclub`, `runclub`, Cohort Guild contract) and [`refuge_packages_status.md`](./refuge_packages_status.md) for SemVer/Forgejo readiness across all Refuge modules (`refuge_core`, `refuge_ui`, `refuge_clubs`, `refuge_courses`, `refuge_mux`, `refuge_stream_call`, etc.).
-- **Open Infrastructure / Cross-Track Work (`PR #73`, `PR #89`, `#60`–`#88`):**
-  - `PR #73` (`#4`): Nightly Postgres backups to Cloudflare R2 + restore test (waiting on R2 bucket keys).
-  - `PR #89` (`#88`): Test Lab package-name `aapt2` fix.
+- **Infrastructure / Cross-Track Work:**
+  - `PR #73` (`#4`): Backup and restore tooling merged as `af10a21`; live R2 provisioning was not verified here.
+  - `PR #89` (`#88`): Test Lab package-name `aapt2` fix merged as `9cd6885`.
   - `#60`–`#87`: Salesdemo `$49/mo` honesty alignment, multi-tenant spaces schema (`#61`–`#81`), shared club backend (`#82`, `#83`, `#87`), `/status` trimming (`#85`), and 15-minute uptime checks (`#86`).
 
 ---

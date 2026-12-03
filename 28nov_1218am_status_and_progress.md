@@ -2,19 +2,37 @@
 
 > **Cross-Linked Docs:** [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-11-28 16:57 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-03 01:08 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-**Grade moves C -> B.** PR `#84` (`Closes #46`) is squash-merged on `main` (`67ce03a`) and live on `https://demo.refugesite.com`: visitors write posts in `Show & Tell`, open post/gathering detail views (`#74`), and reload without losing their posts (verified via Maestro desktop & mobile screenshots). Next up for **Grade B+**: `#47` (second space + 3 seeded people) and `#48` (direct message surviving reload). Portfolio readiness & package status live in [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) and [`refuge_packages_status.md`](./refuge_packages_status.md). Do not tear the stack down.
+The last verified live marketing grade is **B**: PR #84 (`67ce03a`, closes #46)
+shipped a Show & Tell post that survived reload. The earlier Grade C assessment
+predated that proof. No live demo was re-tested during this docs reconciliation.
+The documented B+ gate remains #47 and #48.
+
+On `main`, #89 (`9cd6885`) fixed the Android package check, #92 (`2ca1334`)
+landed three Patrol journeys, and #73 (`af10a21`) landed backup and restore
+tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 ## Log
 
 Newest first.
 
+- **2026-12-03 01:08 CT** — Reconciled docs PR #96 with `main` for #101; kept the nine-file docs slice and preserved the README backup links, Android/Test Lab records, and Patrol history. — Verified against `af10a21`. — Wait for fresh CI and CodeRabbit review before squash-merge.
+- **2026-12-03 00:58 CT** — #73 merged as `af10a21`, adding R2 backup and restore tooling. — [Backup runbook](docs/wiki/Backups.md). — Tooling merge does not verify live R2 provisioning.
+- **2026-12-03 00:53 CT** — #92 merged as `2ca1334` with three demo-shell Patrol journeys. — Commit on `main`. — This is test coverage, not new live-grade evidence.
+- **2026-11-28 18:28 CT** — Rebase CI run 46206312731 failed in `packages-and-ratchet` while Gradle fetched Kotlin from Maven (HTTP 429). Infra, PowerSync, and the server job passed. Repushed to rerun. — Job log for 141169770657. — Wait for the new run. Do not merge.
+- **2026-11-28 18:24 CT** — Rebased #92 onto main after #89 (`9cd6885`). Conflict was only the status log. Tool files stayed as merged. Not merged. — `git rebase origin/main`. — Push and wait for CI. Do not merge.
+- **2026-11-28 17:44 CT** — Squash-merged #89 as `9cd6885`. CodeRabbit on `0e319a4` was clean and CI was green. `gh workflow run ftl.yml --ref main` returned HTTP 403, so no Test Lab run was started. — `gh pr view 89` state MERGED, merge `9cd6885`. — Stop. The owner dispatches `ftl.yml` on main.
 - **2026-11-28 16:57 CT** — **5:00 PM sync, Never-Wonder `status.md` `LIVE WIP TL;DR` rule, `stretch_goals.md` refresh & cross-repo Dart LOC/token issues.** Updated `GEMINI.md`, `AGENTS.md`, and `.cursor/rules/ticket-bdd.mdc`; added `## 0. LIVE WIP TL;DR` to `status.md`; refreshed [`stretch_goals.md`](./stretch_goals.md) for 5:00 PM CT; filed Dart LOC/token issues (`refuge-demo#95`, `refuge#1040`, `refuge-club-demos#4`, `refuge-salesdemo#8`); created local `5pm_fresh_session_takeover_prompt.md` and pushed Docs Hub PR (`9 <= 10` files, `Part of #38, Closes #40`). — Issue creations + local link/privacy verification. — Squash-merge Docs Hub PR, then `#47` -> `#48` (Grade B+) -> Stretch.
 - **2026-11-28 16:42 CT** — **Merged `#46` screenshot verified & portfolio hubs synced.** Visually inspected `46_after_reload.png` from merged live `#84` deployment (`Weekend CNC enclosure test fit` persisted cleanly above welcome post with crisp Material icons). Added [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) and [`refuge_packages_status.md`](./refuge_packages_status.md), updated [`status.md`](./status.md), [`README.md`](./README.md), and [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md), and verified VPS `/tmp` has zero leftover deploy `.tgz` tarballs. — Maestro screenshot on merged `#84` + `ls /tmp` on VPS. — Push docs hub PR via GitHub MCP, then execute `#47` -> `#48` for Grade B+.
+- **2026-11-28 16:36 CT** — Opened #92 for the three Patrol journeys (10 files, Closes #91). CodeRabbit CLI on `f6f2901` was clean. Not merged. — https://github.com/neiljaywarner/refuge-demo/pull/92 — Rebase onto main after #89.
+- **2026-11-28 16:33 CT** — Three Patrol journeys share one robot: featured post and gathering, feed and profile, and the Show & Tell note that survives a fresh shell. The existing Test Lab target registers them. — `flutter test apps/demo/test` printed `All tests passed!` (15). `bash infra/scripts/verify_patrol_demo.sh` printed `demo patrol smoke wiring ok`. — Open the #91 pull request. Do not merge it.
+- **2026-11-28 16:28 CT** — CodeRabbit on #88: `aapt2` and legacy `aapt` are chosen independently. A newer build-tools directory that has only `aapt2` no longer hides `aapt` in an older directory. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (15). — Push and wait for CI. Do not merge. The next CLI review slot is about 17:10 CT.
+- **2026-11-28 16:21 CT** — CodeRabbit on #88: an aapt2 binary that cannot start no longer kills the runner. That probe's `ProcessException` falls through to legacy aapt. Neither probe yielding a package still refuses the upload. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (14). — Push and wait for CI. Do not merge. The owner re-runs the CodeRabbit CLI review.
 - **2026-11-28 16:15 CT** — **Grade moves C -> B.** Squash-merged PR `#84` (`67ce03a`, `Closes #46`) after green 4-job CI and CodeRabbit review; deployed merged `#46` + `#74` Material icons web bundle to `refuge-vps:/opt/refuge-demo/sites/demo`. Added complete GitHub (48) & Maestro (10) MCP tool inventories in `28nov_pm_plan_and_status.md` and rules; all remote Git operations strictly use GitHub MCP tools (`create_branch`, `push_files`, `create_pull_request`, `merge_pull_request`). — PR `#84` (`67ce03a`), Maestro desktop & mobile screenshots green. — Verify merged `#46` live Maestro run, then `#47`.
+- **2026-11-28 16:13 CT** — #88: the package check prefers `aapt2 dump packagename` and still reads `package: name='com.refugesite.demo'` when legacy aapt exits 1. The built APK icon is framework drawable `0x01080093` from `@android:drawable/sym_def_app_icon` (merged manifest line 32). No mipmap files. #74 did not change that manifest. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (12). — Open the pull request. Do not merge. The owner runs the CodeRabbit CLI review.
 - **2026-11-28 14:41 CT** — Squash-merged #59 as `84ee7a0`. `.github/workflows/ftl.yml` is on main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. — `git ls-tree origin/main .github/workflows/ftl.yml` shows the file. CI run 46184432680 was green on head `b08d5c1`. — Stop. The owner still sets the Google values before a dispatched run.
 - **2026-11-28 14:06 CT** — Squash-merged #57 as `82f4814`. Rebased the manual Test Lab workflow onto that main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. Not merged. — `git log -1 --oneline origin/main` is `82f4814`. `bash infra/scripts/verify_ftl_workflow.sh` printed `demo firebase test lab workflow ok`. — Wait for CI on #59. Do not merge it.
 - **2026-11-28 13:59 CT** — CodeRabbit on #57: joining a relative PATH entry no longer deletes `..`, so a symlink parent stays intact. Lookup skips a PATH file that is not executable and continues. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (9). — Wait for CI, then squash-merge #57. Rebase the workflow pull request and do not merge it.
@@ -42,8 +60,8 @@ Newest first.
 - **2026-11-28 01:31 CT** — CI `powersync-proof` passed. The script waits until the demo database answers twice, so the init restart no longer fails the proof. Grade stays C. — `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0` on run 46121403904. — Request CodeRabbit on the stable HEAD, then squash-merge #35. Do not tear the stack down.
 - **2026-11-28 01:26 CT** — CI also printed `powersync round ok`, then failed while deleting root-owned npm files. Cleanup now keeps the proof's exit code. — PR #35. — Wait for that CI run and CodeRabbit before squash-merge.
 - **2026-11-28 01:21 CT** — Self-hosted PowerSync proof passed against the demo Postgres. One offline `maker_messages` write, then a second client read the same row. Postgres was recreated so `wal_level` is logical; the data volume stayed. Caddy and both app servers stayed up. Grade stays C. — `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. — Open the #34 PR. CodeRabbit before squash-merge. Do not tear the stack down.
-- **2026-11-28 01:18 CT** — Wake lock pid 23373 was killed (exit 143). Another 8-hour `caffeinate -dims -t 28800` is running as pid 24236. — `pgrep -lf caffeinate`. — Leave that one running.
 - **2026-11-28 01:18 CT** — Sales page cutoff is 9:45am CT wherever the night was told to stop that page at 8:00am CT. It may be built only after the neutral demo is live (space, post, direct message, reload) and only before 9:45am CT, and only if salesdemo.refugesite.com resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. — `stretch_goals.md`, `clock_hours_plan.md`, Waiting and the 01:04 and 01:12 lines in this file. `9:30am_check.md`, `1pm_resume.md`, and `demo-Readiness.md` had no sales-page time. — Keep building the neutral demo.
+- **2026-11-28 01:18 CT** — Wake lock pid 23373 was killed (exit 143). Another 8-hour `caffeinate -dims -t 28800` is running as pid 24236. — `pgrep -lf caffeinate`. — Leave that one running.
 - **2026-11-28 01:18 CT** — The shell-tied 8-hour caffeinate (pid 23373) exited. The one still running is pid 24236, `caffeinate -dims -t 28800`, parent pid 1, so a shell abort does not stop it. — `pgrep -lf caffeinate`. — Leave this one running.
 - **2026-11-28 01:17 CT** — The first 8-hour caffeinate (pid 21620) had already exited. Started another: pid 23373, `caffeinate -dims -t 28800`. — `pgrep -lf caffeinate`. — Leave it running. Stay on the A- loop.
 - **2026-11-28 01:16 CT** — Opened #34 for the required self-hosted PowerSync proof. One `maker_messages` row, one offline write, a second client read, demo token only, no cloud account. Grade stays C. This does not replace TLS or the thin shell. — https://github.com/neiljaywarner/refuge-demo/issues/34 — Run `bash infra/scripts/verify_powersync.sh`.
@@ -72,24 +90,46 @@ Newest first.
 
 ## WIP
 
-- `28nov_pm_plan_and_status.md`, `demo_readiness_all_demo_grades.md`, and `refuge_packages_status.md` are synced with `status.md` and `README.md`.
-- `#47` (second space + 3 seeded people) and `#48` (direct message + reload) are the immediate code slices to complete **Grade B+**.
-- `#59` is on main as `84ee7a0` (`.github/workflows/ftl.yml`), and `PR #89` (`#88`) adds the `aapt2` package fallback.
-- `PR #73` (`#4`) holds the Cloudflare R2 backup scripts awaiting R2 bucket credentials.
+- Docs hub #96 reconciled with `main`; the updated PR is awaiting fresh CI and CodeRabbit review.
+- The Saturday demo plan records #47 (second space and three seeded people) and
+  #48 (direct message and reload) as the B+ gate. See the [portfolio grades](demo_readiness_all_demo_grades.md)
+  and [sprint tracker](status.md) for the documented scope.
+- Main includes #59's manual Test Lab workflow and #89's package-name fix. The
+  Android manifest still uses the framework icon; no launcher PNGs were added.
 
 ## Waiting
 
-- Firebase Test Lab workflow is on main (`84ee7a0`). A dispatched run still needs a neutral GCP project, `FTL_PROJECT_ID`, and either Workload Identity vars or `FIREBASE_SERVICE_ACCOUNT`. Those are not set. Do not invent them.
-- Private-app v2 stays a later ceiling. Private source code stays out of this repo. Do not copy private source.
-- BEMA logo is still not allowed (`#7`). `bemademo` keeps its own lower grade until `#70` lands.
-- Off-box backup R2 credentials are undecided (`PR #73`). Do not buy a bucket.
-- Forgejo admin token & `DEMO_STREAM_API_KEY` stay in `.env` on the box (never printed).
+- #96: fresh CI and CodeRabbit review before squash-merge.
+- Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
+  dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
+- R2 backup provisioning and live off-box proof are separate from #73's tooling merge.
+  See the [backup runbook](docs/wiki/Backups.md). Do not buy a bucket.
+- The BEMA logo remains permission-gated (#7); private client source stays out of this repo.
+- Forgejo and demo service keys stay in `.env` on the VPS and are never printed.
 
 ## Summary
 
-Public MIT repo `neiljaywarner/refuge-demo`. Two primary demo hostnames on the existing RackNerd VPS: `https://demo.refugesite.com` (neutral, **Grade B**) and `https://bemademo.refugesite.com` (placeholder awaiting BEMA forge pack `#70`), plus `https://salesdemo.refugesite.com` (`#75`). `pub.refugesite.com` (`#15`) is the planned Forgejo 15 LTS private `pub.dev` registry.
+Public MIT repo `neiljaywarner/refuge-demo`. Two hostnames on the existing RackNerd VPS: `demo.refugesite.com` (neutral) and `bemademo.refugesite.com` (BEMA colors later). `pub.refugesite.com` is for Forgejo. DNS A records for those names, plus a few reserved private-client hostnames, already point at the VPS. Private client work stays in a separate private repo.
 
-See [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md) for current Slice Order, Milestones, FAQ, Troubleshooting, Appendix A (Automated + all MCP Tool Lists), and Appendix M (Manual/Visual Checklist).
+See the [Saturday PM plan](28nov_pm_plan_and_status.md) for updated status hubs,
+milestones, and verification checklists. The original slice order follows for reference:
+
+| Slice | Work | Issue | Verify |
+| --- | --- | --- | --- |
+| S1 | Go live: `ssh refuge-vps`, pull, `.env` mode 600, `docker compose up -d`, curl both sites | #5 #6 #3 | `curl -fsSI` both HTTPS URLs |
+| S2 | Neutral Flutter shell | Part of #1 | `flutter test` and `flutter build web` in `apps/demo` |
+| S3 | Serve that build on demo; CI runs the ratchet | Closes #1 | routing script, then live curl shows the shell |
+| S4 | Nightly `pg_dump` and a scratch restore; off-box stub | Part of #4 | `verify_backup_restore.sh` |
+| S5 | Fake personas, idempotent seed | Closes #8 | `verify_seed.sh` |
+| S6 | Per-app transactional reset | Closes #9 | `verify_reset.sh` |
+| S7 | Persona token mint, 401/200/429/403 | Closes #10 | `dart test test/token_route_test.dart` |
+| S8 | `refuge_ui` color tokens | Part of #7 | `dart test packages/refuge_ui` |
+| S9 | `apps/bemademo` colors and disclaimer, no logo | Part of #7 | `flutter test` and `flutter build web` |
+| S10 | Forgejo 15 vhost | Part of #15 | `caddy validate` |
+| S11 | Publish `refuge_core` and `refuge_ui` | Closes #15 | CI Pub HTTP 200 |
+| S12 | Point bemademo at the registry | Part of #15 | `flutter pub get` and `flutter test` |
+
+After each slice, post three lines (shipped, proof, next), prepend them here, squash-merge the green PR, and continue.
 
 ## Milestones
 
@@ -97,17 +137,64 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 | ID | Milestone | Start | End | State |
 | --- | --- | --- | --- | --- |
-| M1–M4 | Bootstrap, Wiki, Dual Serverpod isolation, Fallback HTML, `refuge_core 0.1.0` | 2026-11-27 23:08 | 2026-11-28 00:42 | Done (`#13`–`#20`) |
-| S1–S3 | Live TLS + Neutral Flutter shell on `demo.refugesite.com` (**Grade C**) | 2026-11-28 00:38 | 2026-11-28 01:02 | Done (`#21`–`#25`, Closes `#1`) |
-| PS | Self-hosted PowerSync proof (`#35`, Closes `#34`) | 2026-11-28 01:16 | 2026-11-28 01:49 | Done |
-| SP | Visible `Show & Tell` space and welcome post (`#43`) | 2026-11-28 02:02 | 2026-11-28 09:22 | Done (`f087d96`) |
-| M-Mob | Redaction, Android `:app`, Patrol `4.10.0`, FTL workflow, Material icons, `salesdemo` vhost | 2026-11-28 09:49 | 2026-11-28 14:41 | Done (`#44`–`#75`) |
+| M1 | VPS bootstrap, Caddyfile, infra CI (PR #13, part of #3) | 2026-11-27 23:08 | 2026-11-27 23:12 | Done |
+| M1b | Wiki, ADRs, glossary (PR #16, closes #14) | 2026-11-27 23:17 | 2026-11-27 23:25 | Done |
+| M2 | Dual Serverpod containers and isolated Postgres (PR #17, closes #2) | 2026-11-27 23:12 | 2026-11-27 23:46 | Done |
+| M3 | Demo vhost fallback, routing proof, privacy CI (PR #18, part of #5) | 2026-11-27 23:46 | 2026-11-27 23:52 | Done |
+| M4a | Workspace, coverage ratchet, `refuge_core` 0.1.0 (PR #19, part of #1) | 2026-11-27 23:52 | 2026-11-28 00:05 | Done on `main` (`be11494`) |
+| M4b | Plan the remaining slices (PR #20) | 2026-11-28 00:11 | 2026-11-28 00:42 | Squash-merged (`f6d5c08`) |
+| M4c | Handoff file and Cursor rules | 2026-11-28 00:18 | 2026-11-28 00:42 | On `main` with #20 |
+| S1 | Live TLS for demo and bemademo | 2026-11-28 00:38 | 2026-11-28 00:47 | Done. HTTP/2 200 both hosts. Placeholder HTML. |
+| S2 | Neutral Flutter shell on main (#22) | 2026-11-28 00:47 | 2026-11-28 00:56 | Done. Not served on the host yet. |
+| S3 | Serve the shell on the demo host (#24, closes #1) | 2026-11-28 00:56 | 2026-11-28 01:02 | Done. Live demo host shows the shell. |
+| PS | Self-hosted PowerSync proof (#35, closes #34) | 2026-11-28 01:16 | 2026-11-28 01:49 | Done. One offline write, second client read. |
+| SP | Visible space and post (#42) | 2026-11-28 02:02 | 2026-11-28 09:22 | #43 merged as `f087d96`. |
+| AG | Demo Android Gradle root (#49) | 2026-11-28 09:49 | 2026-11-28 11:28 | #50 merged as `73003ac`. |
+| AA | Demo Android app module (#51) | 2026-11-28 09:51 | 2026-11-28 12:35 | #52 merged as `63ac07c`. |
+| PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | 2026-11-28 12:40 | #55 merged as `2bb9146`. |
+| FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | 2026-11-28 14:06 | #57 merged as `82f4814`. |
+| FW | Manual Test Lab workflow (#58) | 2026-11-28 09:58 | 2026-11-28 14:41 | #59 merged as `84ee7a0`. |
 | M-46 | **Grade B:** Visitor post + reload persistence (`PR #84`, Closes `#46`) | 2026-11-28 09:53 | 2026-11-28 16:15 | Done (`67ce03a`) |
-| M-47 | Second space + 3 seeded people (`#47`) | 2026-11-28 16:42 | | In Progress |
-| M-48 | **Grade B+:** Direct message + reload (`#48`) | | | Pending |
+| AP | aapt package check (#88) | 2026-11-28 16:12 | 2026-11-28 17:44 | #89 merged as `9cd6885`. |
+| PJ | Demo Patrol journeys (#91, PR #92) | 2026-11-28 16:33 | 2026-12-03 00:53 | #92 merged as `2ca1334`. |
+| S4 | Backups and restore test | | 2026-12-03 00:58 | #73 tooling merged; live off-box proof not verified here. |
+| S5–S7 | Seed, reset, protected token | | | Waiting |
+| S8–S9 | BEMA colors, no logo | | | Waiting |
+| S10–S12 | Forgejo pub registry, then bemademo consumes it | | | Waiting |
+
+## FAQ
+
+**Is it safe to switch to Composer 2.5 slow?** Mechanical slices only. Keep SSH, secrets, Firebase, and merges on Grok. Point any model at this file and `.cursor/rules/` first.
+
+**What if the new model only sees `main`?** The plan and this file are on `main` as of #20 (`f6d5c08`).
+
+**Can it start S1 immediately?** S1 is done. Both HTTPS hosts returned HTTP/2 200 after the reboot. `.env` stayed mode 600 and was not printed.
+
+**What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, `refuge_core`, live TLS, and the neutral shell served on the demo host (#22, #24). bemademo is still the placeholder. Do not redo PRs #13 and #16–#24.
+
+**Where does BDD fit?** New behavior gets a Gherkin scenario and a `patrolWidgetTest` or a verify script in the same PR as the code. Ticket number goes in the commit.
+
+**Why is bemademo after Forgejo in the ADRs but before it here?** Neil reordered the takeover: colors first (path dependency), registry in S10–S11, switch bemademo to the registry in S12.
+
+**What about private client work?** Not in this repo. It is tracked in a separate private repo.
 
 ## Troubleshooting
 
-- **Remote Git operations:** NEVER use terminal `git push`/`pull`/`fetch` or open web forms — always use **`github` MCP tools** (`create_branch`, `push_files`, `create_pull_request`, `merge_pull_request`, `get_file_contents`, etc.).
-- **Broken markdown links in CI / GitHub (`#40`):** Link solely to committed tracked files; keep untracked local notes referenced in backticks only.
-- **CI fails the secret / origin-IP grep:** Never include local machine paths, personal emails, private client/church identifiers, or raw IPs in any committed file.
+**A Markdown link points to a local note.** Link only to tracked files; use
+backticks for the names of untracked notes.
+
+**`git pull` says already up to date but the plan file is missing.** Pull `main`. The plan landed in #20 (`f6d5c08`).
+
+**CI fails the secret / origin-IP grep.** Remove the VPS address, email addresses, and home-directory paths from the diff. Issue text on GitHub can mention the public IP; this repo's files cannot.
+
+**`docker compose up` exits on a missing variable.** `/opt/refuge-demo/.env` is missing or a required key is empty. Create it on the VPS from `infra/.env.example` with generated values. Do not print the file. Do not commit it.
+
+**HTTPS curl fails certificate checks.** Confirm the Caddy container is running and ports 80 and 443 answer. Read `docker compose logs caddy`. Do not change `ufw` or `sshd`. If the box wants a reboot, stop and ask Neil.
+
+**Coverage ratchet fails.** Add tests or drop untested lines. Do not lower `.coverage_baseline`. Do not set a 100% gate. The CI job on `main` runs `dart test` for `refuge_core` and does not yet invoke the ratchet; S3 wires the ratchet in without a 100% gate.
+
+**A slice grows past 10 files.** Split it. Do not land the oversized PR.
+
+**`flutter build apk` says it cannot find `gradlew`.** The repo gitignore used to hide `apps/demo/android/gradlew` and the wrapper jar. Those two paths are un-ignored. Do not delete the negation lines at the bottom of the Android section in `.gitignore`.
+
+**Next model edits DNS, adds a logo, or merges a repo other than this one.** Stop. Merging a green PR on `neiljaywarner/refuge-demo` is expected.

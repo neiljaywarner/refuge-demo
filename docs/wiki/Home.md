@@ -20,3 +20,4 @@ Whether you are a non-technical stakeholder checking how the demo stays safe, or
 ### Operations & Live Project Status
 - **[Live Sprint Status (`status.md`)](../../status.md)** & **[27 Nov Spike Plan](../../27novminirefugedemospike.md)**
 - **[VPS Operations Runbook (`docs/ops.md`)](../ops.md)**
+- **[Backups: nightly Postgres to Cloudflare R2](./Backups.md)** — What is saved, how often, what it costs ($0 at our size), RPO/RTO, one-time Cloudflare setup, and how to restore. Written for business and technical readers.

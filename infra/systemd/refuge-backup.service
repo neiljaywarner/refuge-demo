@@ -1,0 +1,18 @@
+[Unit]
+Description=Nightly Postgres backup to Cloudflare R2 (refuge-demo)
+Documentation=https://github.com/neiljaywarner/refuge-demo/blob/main/docs/wiki/Backups.md
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# deploy is in the docker group; the credentials file stays root-only because
+# systemd reads EnvironmentFile as root before dropping privileges.
+User=deploy
+Group=docker
+EnvironmentFile=/etc/refuge-demo/backup.env
+ExecStart=/opt/refuge-demo/infra/scripts/backup_postgres.sh
+TimeoutStartSec=1h
+Nice=10
+IOSchedulingClass=idle
