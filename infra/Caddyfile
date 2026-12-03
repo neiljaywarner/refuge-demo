@@ -8,6 +8,27 @@
 		-Server
 	}
 
+	# Club sheet only. The snapshot and status routes stay same-origin.
+	@club_cors {
+		path_regexp ^/api/v1/clubs(?:/|$)
+		header_regexp Origin ^https://refuge-(golfclub|runclub)-demo\.web\.app$
+	}
+	header @club_cors {
+		defer
+		Access-Control-Allow-Origin "{http.request.header.Origin}"
+		Access-Control-Allow-Methods "GET, POST, DELETE, OPTIONS"
+		Access-Control-Allow-Headers "Content-Type"
+		Access-Control-Max-Age "600"
+		Vary "Origin"
+	}
+	@club_preflight {
+		path_regexp ^/api/v1/clubs(?:/|$)
+		method OPTIONS
+	}
+	handle @club_preflight {
+		respond "" 204
+	}
+
 	root * {args[0]}
 
 	@bootstrap path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /manifest.json /version.json
