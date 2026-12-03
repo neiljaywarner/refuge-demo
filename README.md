@@ -14,6 +14,7 @@ Open-source walking skeleton of the [Refuge](https://github.com/neiljaywarner/re
 | **[`27novminirefugedemospike.md`](./27novminirefugedemospike.md)** | Master execution plan, architecture snapshot, FAQ, and troubleshooting guide |
 | **[`docs/wiki/Home.md`](./docs/wiki/Home.md)** | Full documentation hub (Non-Technical Tour, Technical Architecture, **Caddy vs. Nginx vs. Cloudflare**, **9 ADRs**, and **Glossary**) |
 | **[`docs/ops.md`](./docs/ops.md)** | VPS bootstrap, deploy, SSH hardening, and operational commands |
+| **[`docs/wiki/Backups.md`](./docs/wiki/Backups.md)** | Nightly off-box Postgres backups to Cloudflare R2: scope, cost, RPO/RTO, setup, and tested restore |
 
 ---
 
@@ -52,7 +53,7 @@ You should see **Northstar Maker Collective**, a placeholder feed, and a placeho
 ├── .coderabbit.yaml         # CodeRabbit config (excludes generated files)
 ├── .github/workflows/ci.yml # Automated secret checks, Caddy validation, Docker isolation & tests
 ├── docs/                    # Ops runbooks & full Wiki (ADRs, Glossary, Caddy comparison)
-├── infra/                   # Caddyfile, compose.yaml, .env.example (names only), PG init & scripts
+├── infra/                   # Caddyfile, compose.yaml, .env.example (names only), PG init, scripts, backup timer (see infra/README.md)
 ├── packages/                # Shared Dart/Flutter packages (coming in #1)
 ├── apps/                    # demo & bemademo Flutter Web clients (coming in #1 & #7)
 └── server/                  # Self-hosted Serverpod 4 backend (coming in #2)
