@@ -60,7 +60,8 @@ curl -fsS "${base}refuge_core/RefugeDemoApiClient-class.html" \
   | grep -F '<title>RefugeDemoApiClient class'
 curl -fsS -o /dev/null -w '%{content_type}\n' "${base}static-assets/styles.css" \
   | grep -F 'text/css'
-curl -fsS -o /dev/null "${base}static-assets/docs.dart.js"
+curl -fsS -o /dev/null -w '%{content_type}\n' "${base}static-assets/docs.dart.js" \
+  | grep -F 'javascript'
 curl -fsS "${base}index.json" | python3 -m json.tool >/dev/null
 ```
 
