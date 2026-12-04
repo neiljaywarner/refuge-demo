@@ -6,6 +6,8 @@ import 'package:postgres/postgres.dart' as pg;
 import 'package:serverpod/protocol.dart' as sp_protocol;
 import 'package:serverpod/serverpod.dart';
 
+import 'club_slots.dart';
+
 /// Minimal [DatabaseSerializationManager] used while explicit REST/HTTP routes
 /// carry the walking-skeleton traffic without generated `.spy.yaml` models.
 class DemoProtocol extends DatabaseSerializationManager {
@@ -266,9 +268,13 @@ Future<void> run(List<String> args) async {
   final config = AppRuntimeConfig.fromEnv();
   final pool = config.openPool();
   await ensureDemoSchema(pool);
+  if (config.flavor == 'demo') await ensureClubSchema(pool);
 
   final pod = Serverpod(args, DemoProtocol(), DemoEndpoints());
   pod.webServer.addRoute(StatusRoute(config, pool), '/status');
   pod.webServer.addRoute(SnapshotRoute(config, pool), '/api/v1/snapshot');
+  if (config.flavor == 'demo') {
+    pod.webServer.addRoute(ClubApiRoute(pool), '/api/v1/clubs/**');
+  }
   await pod.start();
 }
