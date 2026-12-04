@@ -8,7 +8,8 @@ import 'dart:io';
 /// or `--token` and stages each package in a temporary directory where
 /// `resolution: workspace` is stripped, `publish_to:` is set to the target
 /// registry URL, and internal path dependencies are rewritten to `hosted:`
-/// before running `dart pub publish --force`.
+/// before running `dart pub publish --force` (or `flutter pub publish --force`
+/// for Flutter packages).
 Future<void> main(List<String> args) async {
   if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
     _printUsage();
@@ -91,7 +92,7 @@ Future<void> _publishAll({
 
 /// Stages [pkgDir] in a temporary directory, rewrites its `pubspec.yaml` for
 /// standalone publishing, registers [token] with `dart pub token add`, and
-/// runs `dart pub publish --force`.
+/// runs `dart pub publish --force` (or `flutter pub publish --force`).
 Future<void> _publishPackage({
   required String pkgDir,
   required String baseUrl,
@@ -107,10 +108,10 @@ Future<void> _publishPackage({
   try {
     await _copyDirectory(sourceDir, tempDir);
     final pubspecFile = File('${tempDir.path}/pubspec.yaml');
-    final rewritten = _rewritePubspecForPublish(
-      await pubspecFile.readAsString(),
-      baseUrl: baseUrl,
-    );
+    final rawPubspec = await pubspecFile.readAsString();
+    final isFlutter = rawPubspec.contains('sdk: flutter') ||
+        rawPubspec.contains('\n  flutter:');
+    final rewritten = _rewritePubspecForPublish(rawPubspec, baseUrl: baseUrl);
     await pubspecFile.writeAsString(rewritten);
 
     final tokenResult = await Process.run(
@@ -128,8 +129,9 @@ Future<void> _publishPackage({
       );
     }
 
+    final pubTool = isFlutter ? 'flutter' : 'dart';
     final pubResult = await Process.run(
-      'dart',
+      pubTool,
       ['pub', 'publish', '--force'],
       workingDirectory: tempDir.path,
       environment: {...Platform.environment, 'FORGEJO_PUB_TOKEN': token},
@@ -143,7 +145,7 @@ Future<void> _publishPackage({
         return;
       }
       throw ProcessException(
-        'dart',
+        pubTool,
         ['pub', 'publish', '--force'],
         output,
         pubResult.exitCode,

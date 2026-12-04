@@ -114,9 +114,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
         with:
-          sdk: "3.13.5"
+          flutter-version: "3.47.7"
+          cache: true
 
       - name: Prove Forgejo 15 private Pub publish & auth
         run: bash infra/scripts/verify_forgejo_pub.sh
