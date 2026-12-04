@@ -62,6 +62,7 @@ class DemoShellRobot {
     await $(DemoKeys.profileTab).tap();
     expect($('Maya Chen'), findsOneWidget);
     expect($('Alex Rivera'), findsOneWidget);
+    expect($('Priya Nair'), findsOneWidget);
     expect($('@maya_builds'), findsOneWidget);
     expect($('@alex_river'), findsOneWidget);
 

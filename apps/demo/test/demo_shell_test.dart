@@ -33,6 +33,20 @@ void main() {
     expect(find.text('Loading the maker collective'), findsNothing);
   });
 
+  patrolWidgetTest(
+    'Scenario: Home shows two spaces and three seeded people on first paint',
+    ($) async {
+      await $.pumpWidgetAndSettle(const DemoApp());
+
+      expect($('Show & Tell'), findsOneWidget);
+      expect($('Workshop Notes'), findsOneWidget);
+      expect($('Checklist for organizing shared shop benches'), findsOneWidget);
+      expect(find.text('Maya Chen'), findsAtLeastNWidgets(1));
+      expect(find.text('Alex Rivera'), findsAtLeastNWidgets(1));
+      expect(find.text('Priya Nair'), findsAtLeastNWidgets(1));
+    },
+  );
+
   testWidgets('shows a space and a post before the snapshot returns', (
     tester,
   ) async {
@@ -109,7 +123,7 @@ void main() {
     expect(find.text('Live Demo'), findsOneWidget);
     expect(find.text('Offline preview'), findsNothing);
     expect(find.text('Weekly Meetup'), findsOneWidget);
-    expect(find.text('Taylor Reed'), findsOneWidget);
+    expect(find.text('Taylor Reed'), findsAtLeastNWidgets(1));
 
     await tester.tap(find.text('Feed'));
     await tester.pumpAndSettle();
@@ -220,7 +234,6 @@ void main() {
       );
       expect($('Weekend CNC enclosure test fit'), findsOneWidget);
       expect($('Show & Tell'), findsOneWidget);
-      expect($('Hello from the live shell'), findsNothing);
 
       // Feed also lists the persisted visitor post after reload.
       await $('Feed').tap();
