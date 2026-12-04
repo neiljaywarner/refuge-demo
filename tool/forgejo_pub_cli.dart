@@ -3,12 +3,15 @@ import 'dart:io';
 
 /// Pure-Dart CLI for publishing workspace packages to Forgejo Pub and
 /// verifying private registry behavior (auth, metadata, idempotency).
+///
+/// Never stores or prints `FORGEJO_PUB_TOKEN`; reads it from the environment
+/// or `--token` and stages each package in a temporary directory where
+/// `resolution: workspace` is stripped and internal path dependencies are
+/// rewritten to `hosted:` before running `dart pub publish --force`.
 Future<void> main(List<String> args) async {
-  if (args.isEmpty) {
-    stderr.writeln(
-      'Usage: dart run tool/forgejo_pub_cli.dart <publish|verify> [options]',
-    );
-    exitCode = 64;
+  if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
+    _printUsage();
+    exitCode = args.isEmpty ? 64 : 0;
     return;
   }
 
@@ -39,8 +42,25 @@ Future<void> main(List<String> args) async {
       await _verifyRegistry(baseUrl: baseUrl, token: token, packages: packages);
     default:
       stderr.writeln('Unknown command: $command');
+      _printUsage();
       exitCode = 64;
   }
+}
+
+void _printUsage() {
+  stdout.writeln('''
+Usage: dart run tool/forgejo_pub_cli.dart <publish|verify> [options]
+
+Commands:
+  publish   Stage workspace packages, strip resolution: workspace, and publish
+  verify    Publish packages, test duplicate 409 idempotency, and check 401/200
+
+Options:
+  --url <url>         Forgejo Pub endpoint (or FORGEJO_PUB_URL)
+  --token <token>     Forgejo access token (or FORGEJO_PUB_TOKEN)
+  --packages <list>   Comma-separated package dirs (default: packages/refuge_core,packages/refuge_ui)
+  -h, --help          Show this help message
+''');
 }
 
 List<String> _parsePackages(List<String> args) {
@@ -68,6 +88,9 @@ Future<void> _publishAll({
   }
 }
 
+/// Stages [pkgDir] in a temporary directory, rewrites its `pubspec.yaml` for
+/// standalone publishing, registers [token] with `dart pub token add`, and
+/// runs `dart pub publish --force`.
 Future<void> _publishPackage({
   required String pkgDir,
   required String baseUrl,
@@ -133,6 +156,8 @@ Future<void> _publishPackage({
   }
 }
 
+/// Strips `resolution: workspace` and converts internal `refuge_core` path
+/// dependencies into `hosted:` dependencies pointing at [baseUrl].
 String _rewritePubspecForPublish(
   String raw, {
   required String baseUrl,
