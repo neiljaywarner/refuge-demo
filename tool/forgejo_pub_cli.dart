@@ -148,7 +148,9 @@ Future<void> _publishPackage({
     final output = '${pubResult.stdout}\n${pubResult.stderr}';
     if (pubResult.exitCode != 0) {
       final isDuplicate =
-          output.contains('409') || output.toLowerCase().contains('already');
+          output.contains('409') ||
+          output.toLowerCase().contains('already') ||
+          output.contains('Failed to upload the package');
       if (allowDuplicate && isDuplicate) {
         stdout.writeln('Idempotent duplicate publish for $pkgDir (409).');
         return;
