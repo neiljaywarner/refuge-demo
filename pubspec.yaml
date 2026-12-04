@@ -10,6 +10,7 @@ environment:
 # package consumption from Forgejo (`pub.refugesite.com`, ADR-010).
 workspace:
   - packages/refuge_core
+  - packages/refuge_ui
   - apps/demo
 
 dev_dependencies:
