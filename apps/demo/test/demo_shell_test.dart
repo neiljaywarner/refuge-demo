@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:demo/main.dart' as entry;
+import 'package:demo/src/demo_keys.dart';
 import 'package:demo/src/demo_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,9 +160,11 @@ void main() {
     await tester.pumpWidget(const DemoApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.text('Quiet workspace setup for weekend electronics projects'),
+    final postTitle = find.text(
+      'Quiet workspace setup for weekend electronics projects',
     );
+    await tester.ensureVisible(postTitle);
+    await tester.tap(postTitle);
     await tester.pumpAndSettle();
 
     expect(find.text('@maya_builds'), findsOneWidget);
@@ -222,6 +225,37 @@ void main() {
       // Feed also lists the persisted visitor post after reload.
       await $('Feed').tap();
       expect($('Weekend CNC enclosure test fit'), findsOneWidget);
+    },
+  );
+
+  patrolWidgetTest(
+    'Scenario: Visitor sends a direct message to a seeded person and keeps it after reload',
+    ($) async {
+      final store = DemoLocalStore.memory();
+      await $.pumpWidgetAndSettle(
+        DemoApp(key: const ValueKey('dm-session-1'), store: store),
+      );
+
+      await $(DemoKeys.dmRecipient('demo-p2')).scrollTo();
+      await $(DemoKeys.dmRecipient('demo-p2')).tap();
+      await $(DemoKeys.dmInput).scrollTo();
+      await $.tester.enterText(
+        find.byKey(DemoKeys.dmInput),
+        'Can I borrow the laser jig on Saturday?',
+      );
+      await $(DemoKeys.dmSubmit).scrollTo();
+      await $(DemoKeys.dmSubmit).tap();
+
+      expect($('Can I borrow the laser jig on Saturday?'), findsOneWidget);
+      expect(find.text('To Alex Rivera'), findsAtLeastNWidgets(1));
+
+      await $.pumpWidgetAndSettle(
+        DemoApp(key: const ValueKey('dm-session-2'), store: store),
+      );
+      await $(DemoKeys.dmSubmit).scrollTo();
+      expect($('Can I borrow the laser jig on Saturday?'), findsOneWidget);
+      expect(find.text('To Alex Rivera'), findsAtLeastNWidgets(1));
+      expect(store.loadDirectMessages().single.body, contains('laser jig'));
     },
   );
 

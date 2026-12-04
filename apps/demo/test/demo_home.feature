@@ -26,3 +26,9 @@ Feature: Neutral demo home
     And I reload the demo shell
     Then I see "Weekend CNC enclosure test fit"
     And I see "Quiet workspace setup for weekend electronics projects"
+
+  Scenario: Visitor sends a direct message to a seeded person and keeps it after reload
+    Given the demo flavor is neutral
+    When I send a direct message to "Alex Rivera" saying "Can I borrow the laser jig on Saturday?"
+    And I reload the demo shell
+    Then I see "Can I borrow the laser jig on Saturday?"

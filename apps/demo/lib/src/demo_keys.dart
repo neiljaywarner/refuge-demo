@@ -20,6 +20,16 @@ abstract final class DemoKeys {
   /// Show & Tell submit button. Same value the shell already uses.
   static const postSubmit = ValueKey<String>('composer.postSubmit');
 
+  /// Direct message compose field.
+  static const dmInput = ValueKey<String>('dm.messageInput');
+
+  /// Direct message send button.
+  static const dmSubmit = ValueKey<String>('dm.messageSubmit');
+
+  /// Recipient chip for persona [id].
+  static ValueKey<String> dmRecipient(String personaId) =>
+      ValueKey<String>('dm.recipient.$personaId');
+
   /// Card for the post [id].
   static ValueKey<String> postCard(String id) =>
       ValueKey<String>('post-card-$id');

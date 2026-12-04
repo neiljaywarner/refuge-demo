@@ -63,6 +63,32 @@ void main() {
     });
   });
 
+  group('DemoDirectMessage', () {
+    test('round-trips JSON and falls back on invalid createdAt', () {
+      final original = DemoDirectMessage(
+        id: 'dm-1',
+        recipientId: 'demo-p2',
+        recipientName: 'Alex Rivera',
+        body: 'Can I borrow the laser jig on Saturday?',
+        createdAt: DateTime.utc(2026, 11, 28, 12, 30),
+      );
+      final restored = DemoDirectMessage.fromJson(original.toJson());
+      expect(restored.id, original.id);
+      expect(restored.recipientId, original.recipientId);
+      expect(restored.recipientName, original.recipientName);
+      expect(restored.body, original.body);
+      expect(restored.createdAt, original.createdAt);
+
+      final missingFields = DemoDirectMessage.fromJson(<String, dynamic>{});
+      expect(missingFields.id, '');
+      expect(missingFields.body, '');
+      expect(
+        missingFields.createdAt,
+        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      );
+    });
+  });
+
   group('RefugeDemoApiClient', () {
     test('parses live snapshot response cleanly', () async {
       final client = RefugeDemoApiClient(
