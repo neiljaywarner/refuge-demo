@@ -1,0 +1,33 @@
+---
+description: Format, analyze, and test gates, 10-file PRs, dirty checkouts, status shape
+alwaysApply: true
+---
+
+# Demo gates
+
+Run `just status` before opening more of the tree. One slice, one PR.
+
+## Commands
+
+- `just format` runs `dart format --output=none --set-exit-if-changed` on `packages/refuge_core`, `server/refuge_demo_server`, `tool`, and `apps/demo`. It does not rewrite files.
+- `just analyze` runs `dart analyze --fatal-infos` on `packages/refuge_core`, `tool`, `test`, and `server/refuge_demo_server`. CI still analyzes `apps/demo` on Flutter 3.47.7. A newer local SDK fails that path on `deprecated_member_use` for `package:flutter/material.dart`. Do not "fix" those imports in a gates PR.
+- `just test` runs `dart test packages/refuge_core`, `dart test test/firebase_test_lab_support_test.dart`, and `flutter test apps/demo/test`.
+- On a fresh worktree, run `dart pub get` at the repo root and inside `server/refuge_demo_server` once before analyze or test.
+
+`just check` is the older combined recipe. Prefer the split targets so a format miss is not hidden behind a long test run.
+
+## PR and git
+
+- 10 files or fewer per PR.
+- Do not edit, stash, checkout, reset, or commit a dirty owner checkout. If the tree you were handed is dirty, leave it and use a fresh worktree off `origin/main`.
+- Do not push to another agent's feature branch.
+
+## Status shape
+
+When the slice still fits in the file cap, update `3dec_status.md`. Keep existing track sections. Refresh only:
+
+- TLDR
+- Now: grade, last updated (`America/Chicago`), WIP, waiting on, ETA, start, end
+- Next 3 mini-milestones
+
+If adding the status file would pass 10 files, put that same block in the PR body.

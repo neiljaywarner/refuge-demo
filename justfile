@@ -5,6 +5,37 @@ export PATH := env_var("HOME") + "/.pub-cache/bin:" + env_var("PATH")
 default:
     @just --list
 
+# Paths match CI packages-and-ratchet plus the server tree `just check` already formats.
+# Verify formatting. Does not rewrite files.
+format:
+    dart format --output=none --set-exit-if-changed packages/refuge_core server/refuge_demo_server tool apps/demo
+
+# Static analysis. Infos fail the command.
+# `apps/demo` stays on the CI job (Flutter 3.47.7). A newer local SDK reports
+# deprecated_member_use infos for package:flutter/material.dart and fails --fatal-infos.
+analyze:
+    dart analyze --fatal-infos packages/refuge_core tool test
+    cd server/refuge_demo_server && dart analyze --fatal-infos
+
+# Tests the packages CI job already runs for the workspace and the demo app.
+test:
+    dart test packages/refuge_core
+    dart test test/firebase_test_lab_support_test.dart
+    flutter test apps/demo/test
+
+# What to read first. Prints the live hub head so the rest of the tree can wait.
+status:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "Gates: just format && just analyze && just test"
+    if [[ -f 3dec_status.md ]]; then
+      echo "--- 3dec_status.md (first 70 lines) ---"
+      sed -n '1,70p' 3dec_status.md
+    else
+      echo "--- status.md (first 40 lines) ---"
+      sed -n '1,40p' status.md
+    fi
+
 # Format, analyze, and run workspace tests + coverage ratchet
 check:
     dart format --output=none --set-exit-if-changed packages server/refuge_demo_server tool
