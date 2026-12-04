@@ -5,12 +5,12 @@
 
 ## Now
 - Grade: **B** (B+ pending CI + merge + deploy)
-- Last updated: 2026-12-03T23:50:00-06:00
-- WIP: Polling CI on **#107** / **#108**
-- Waiting on: GitHub Actions green on both PRs
-- ETA: ~15–25m after CI green for owner merge + deploy
+- Last updated: 2026-12-03T23:55:00-06:00
+- WIP: —
+- Waiting on: Owner squash-merge **#107** + **#108** and deploy `demo.refugesite.com`
+- ETA: B+ on live URL after deploy (~15m owner-side)
 - Start: 2026-12-03T23:36:00-06:00
-- End: —
+- End: 2026-12-03T23:55:00-06:00
 
 ## Next 3 mini-milestones
 1. Open **#47** PR (Workshop Notes + Maya/Alex/Priya on first paint) with widget/core tests green locally.
@@ -30,7 +30,7 @@
 - **End:** —
 - **Last updated:** 2026-12-03T23:50:00-06:00
 - **PR URLs:** [#107](https://github.com/neiljaywarner/refuge-demo/pull/107) (`#47`, 7 files), [#108](https://github.com/neiljaywarner/refuge-demo/pull/108) (`#48`, 6 files)
-- **CI:** polling
+- **CI:** **green** on [#107](https://github.com/neiljaywarner/refuge-demo/pull/107) and [#108](https://github.com/neiljaywarner/refuge-demo/pull/108) (4/4 jobs each, CodeRabbit skipped)
 
 ### refuge-powersync-demo M1–M5 (Agent 3)
 Owned by Agent 3. Public MIT repo **does not exist yet**. **M1a**–**M5** queued after **M0b** live publish. Zero Supabase, zero MongoDB; Postgres-backed PowerSync OE + pure-Dart gateway per issue **#101** blueprint.
