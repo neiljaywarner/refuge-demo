@@ -19,10 +19,12 @@ Future<void> main(List<String> args) async {
 
   final command = args.first;
   final rest = args.sublist(1);
-  final baseUrl = _argValue(rest, '--url') ??
+  final baseUrl =
+      _argValue(rest, '--url') ??
       Platform.environment['FORGEJO_PUB_URL'] ??
       'https://pub.refugesite.com/api/packages/refuge/pub';
-  final token = _argValue(rest, '--token') ??
+  final token =
+      _argValue(rest, '--token') ??
       Platform.environment['FORGEJO_PUB_TOKEN'] ??
       '';
   final packages = _parsePackages(rest);
@@ -107,9 +109,16 @@ Future<void> _publishPackage({
   final tempDir = await Directory.systemTemp.createTemp('refuge_pub_stage_');
   try {
     await _copyDirectory(sourceDir, tempDir);
+    final stagedLicense = File('${tempDir.path}/LICENSE');
+    final rootLicense = File('LICENSE');
+    if (!stagedLicense.existsSync() && rootLicense.existsSync()) {
+      await rootLicense.copy(stagedLicense.path);
+    }
+
     final pubspecFile = File('${tempDir.path}/pubspec.yaml');
     final rawPubspec = await pubspecFile.readAsString();
-    final isFlutter = rawPubspec.contains('sdk: flutter') ||
+    final isFlutter =
+        rawPubspec.contains('sdk: flutter') ||
         rawPubspec.contains('\n  flutter:');
     final rewritten = _rewritePubspecForPublish(rawPubspec, baseUrl: baseUrl);
     await pubspecFile.writeAsString(rewritten);
@@ -161,10 +170,7 @@ Future<void> _publishPackage({
 
 /// Strips `resolution: workspace`, rewrites `publish_to:` to [baseUrl], and
 /// converts internal `refuge_core` path dependencies into `hosted:` deps.
-String _rewritePubspecForPublish(
-  String raw, {
-  required String baseUrl,
-}) {
+String _rewritePubspecForPublish(String raw, {required String baseUrl}) {
   final lines = LineSplitter.split(raw).toList();
   final out = <String>[];
   var inDeps = false;
