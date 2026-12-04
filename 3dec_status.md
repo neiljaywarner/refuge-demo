@@ -4,11 +4,11 @@
 Grade **B**. M0a is merged. Agent 1 is landing M0b on PR #106 (format plus the valid CodeRabbit notes) and appending `pub.refugesite.com` on the VPS; squash-merge waits on 5/5 CI. PR #96 had no textual conflicts and was behind `main` (last red check was a Maven 429); `origin/main` is merged there and the PR stays open. Agent 2 is implementing #47/#48. Agent 3 has not created `refuge-powersync-demo`. Next ship is #106 once CI is green, about 20 minutes after the push.
 
 ## Now
-- Grade: B — `demo.refugesite.com` is live with one space; #47/#48 and the live pub publish are not done
-- Last updated: 2026-12-03T23:41:48-06:00
-- WIP: M0b fixes on PR #106, VPS append for `pub.refugesite.com`, PR #96 refreshed onto `main`
-- Waiting on: CI for #106 and #96
-- ETA: ~20m for #106 5/5, then squash-merge; live publish in the same window if Forgejo becomes healthy
+- Grade: B — `demo.refugesite.com` is live with one space; #47/#48 and the package publish are not done
+- Last updated: 2026-12-03T23:46:00-06:00
+- WIP: privacy-gate fix on PR #106; Forgejo is up at `pub.refugesite.com` (health 200); package publish not finished; PR #96 CI running
+- Waiting on: CI for #106 and #96, then the live package publish
+- ETA: ~20m for #106 5/5 after this push, then squash-merge
 - Start: 2026-12-03T23:34:00-06:00
 - End: in progress
 
@@ -25,13 +25,13 @@ Grade **B**. M0a is merged. Agent 1 is landing M0b on PR #106 (format plus the v
 - ETA: ~20m to 5/5, then squash-merge
 - Start: 2026-12-03T23:34:00-06:00
 - End: in progress
-- Last updated: 2026-12-03T23:41:48-06:00
+- Last updated: 2026-12-03T23:46:00-06:00
 - Files / PRs: PR #106 (8 files with this status note). PR #96 https://github.com/neiljaywarner/refuge-demo/pull/96 — no conflict markers; merge commit brings in `main` (`730231c` and dartdoc `#105`); not merged
-- CI: #106 was 4/5 (only `packages-and-ratchet` / `dart format`) before this push. #96 `packages-and-ratchet` failed on Maven HTTP 429 while resolving the Flutter Gradle plugin, not on a merge conflict
+- CI: first push of this note failed `infra-validate` because a local checkout path matched the privacy gate. That path is removed in the follow-up. VPS: Caddy backup `Caddyfile.bak.20261204054324`, pub vhost appended, Forgejo 15 healthy, `https://pub.refugesite.com/api/healthz` is 200, `https://demo.refugesite.com/` stayed 200. `GET /sync/stream` stayed 404 (PowerSync `PSYNC_S2002`), which was already the baseline before the append. #96 `packages-and-ratchet` previously failed on Maven HTTP 429; a fresh run is in progress. Do not merge #96.
 
 ### Demo grade #47 / #48 (Composer)
 - **Grade:** B (B+ pending both features + CI)
-- **WIP:** `#47` branch `feat/47-workshop-notes-people` in `/Users/neil/dev/refuge-demo-47c`
+- **WIP:** `#47` branch `feat/47-workshop-notes-people`
 - **Waiting on:** —
 - **ETA:** first PR ~20m after local tests pass
 - **Start:** 2026-12-03T23:36:00-06:00
