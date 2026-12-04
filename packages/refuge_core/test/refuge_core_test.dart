@@ -45,6 +45,21 @@ void main() {
       expect(empty.initials, '?');
     });
 
+    test('demo fallback has two spaces and three seeded personas', () {
+      final snapshot = fallbackSnapshot(DemoFlavor.demo);
+      final spaceNames = snapshot.posts.map((p) => p.spaceName).toSet();
+      expect(spaceNames.length, greaterThanOrEqualTo(2));
+      expect(spaceNames, containsAll(['Show & Tell', 'Workshop Notes']));
+      expect(snapshot.personas.length, greaterThanOrEqualTo(3));
+      final names = snapshot.personas.map((p) => p.displayName).toSet();
+      expect(names, containsAll(['Maya Chen', 'Alex Rivera', 'Priya Nair']));
+      final priya = snapshot.personas.firstWhere(
+        (p) => p.displayName == 'Priya Nair',
+      );
+      expect(priya.id, 'demo-p3');
+      expect(priya.handle, '@priya_makes');
+    });
+
     test('prependPost adds new post at index 0 immutably', () {
       final base = fallbackSnapshot(DemoFlavor.demo);
       final added = DemoPost(
