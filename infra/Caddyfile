@@ -44,3 +44,11 @@ salesdemo.refugesite.com {
 	encode zstd gzip
 	reverse_proxy salesdemo:80
 }
+
+pub.refugesite.com {
+	encode zstd gzip
+	request_body {
+		max_size 64MB
+	}
+	reverse_proxy forgejo:3000
+}

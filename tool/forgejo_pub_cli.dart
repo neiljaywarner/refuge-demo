@@ -1,0 +1,236 @@
+import 'dart:convert';
+import 'dart:io';
+
+/// Pure-Dart CLI for publishing workspace packages to Forgejo Pub and
+/// verifying private registry behavior (auth, metadata, idempotency).
+Future<void> main(List<String> args) async {
+  if (args.isEmpty) {
+    stderr.writeln(
+      'Usage: dart run tool/forgejo_pub_cli.dart <publish|verify> [options]',
+    );
+    exitCode = 64;
+    return;
+  }
+
+  final command = args.first;
+  final rest = args.sublist(1);
+  final baseUrl = _argValue(rest, '--url') ??
+      Platform.environment['FORGEJO_PUB_URL'] ??
+      'https://pub.refugesite.com/api/packages/refuge/pub';
+  final token = _argValue(rest, '--token') ??
+      Platform.environment['FORGEJO_PUB_TOKEN'] ??
+      '';
+  final packages = _parsePackages(rest);
+
+  switch (command) {
+    case 'publish':
+      if (token.isEmpty) {
+        stderr.writeln('FORGEJO_PUB_TOKEN or --token is required for publish.');
+        exitCode = 64;
+        return;
+      }
+      await _publishAll(baseUrl: baseUrl, token: token, packages: packages);
+    case 'verify':
+      if (token.isEmpty) {
+        stderr.writeln('FORGEJO_PUB_TOKEN or --token is required for verify.');
+        exitCode = 64;
+        return;
+      }
+      await _verifyRegistry(baseUrl: baseUrl, token: token, packages: packages);
+    default:
+      stderr.writeln('Unknown command: $command');
+      exitCode = 64;
+  }
+}
+
+List<String> _parsePackages(List<String> args) {
+  final raw = _argValue(args, '--packages');
+  if (raw == null || raw.trim().isEmpty) {
+    return ['packages/refuge_core', 'packages/refuge_ui'];
+  }
+  return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+}
+
+String? _argValue(List<String> args, String flag) {
+  for (var i = 0; i < args.length - 1; i++) {
+    if (args[i] == flag) return args[i + 1];
+  }
+  return null;
+}
+
+Future<void> _publishAll({
+  required String baseUrl,
+  required String token,
+  required List<String> packages,
+}) async {
+  for (final pkgDir in packages) {
+    await _publishPackage(pkgDir: pkgDir, baseUrl: baseUrl, token: token);
+  }
+}
+
+Future<void> _publishPackage({
+  required String pkgDir,
+  required String baseUrl,
+  required String token,
+  bool allowDuplicate = false,
+}) async {
+  final sourceDir = Directory(pkgDir);
+  if (!sourceDir.existsSync()) {
+    throw StateError('Package directory not found: $pkgDir');
+  }
+
+  final tempDir = await Directory.systemTemp.createTemp('refuge_pub_stage_');
+  try {
+    await _copyDirectory(sourceDir, tempDir);
+    final pubspecFile = File('${tempDir.path}/pubspec.yaml');
+    final rewritten = _rewritePubspecForPublish(
+      await pubspecFile.readAsString(),
+      baseUrl: baseUrl,
+    );
+    await pubspecFile.writeAsString(rewritten);
+
+    final tokenResult = await Process.run(
+      'dart',
+      ['pub', 'token', 'add', baseUrl, '--env-var=FORGEJO_PUB_TOKEN'],
+      workingDirectory: tempDir.path,
+      environment: {...Platform.environment, 'FORGEJO_PUB_TOKEN': token},
+    );
+    if (tokenResult.exitCode != 0) {
+      throw ProcessException(
+        'dart',
+        ['pub', 'token', 'add'],
+        '${tokenResult.stdout}\n${tokenResult.stderr}',
+        tokenResult.exitCode,
+      );
+    }
+
+    final pubResult = await Process.run(
+      'dart',
+      ['pub', 'publish', '--force'],
+      workingDirectory: tempDir.path,
+      environment: {...Platform.environment, 'FORGEJO_PUB_TOKEN': token},
+    );
+    final output = '${pubResult.stdout}\n${pubResult.stderr}';
+    if (pubResult.exitCode != 0) {
+      final isDuplicate =
+          output.contains('409') || output.toLowerCase().contains('already');
+      if (allowDuplicate && isDuplicate) {
+        stdout.writeln('Idempotent duplicate publish for $pkgDir (409).');
+        return;
+      }
+      throw ProcessException(
+        'dart',
+        ['pub', 'publish', '--force'],
+        output,
+        pubResult.exitCode,
+      );
+    }
+    stdout.writeln('Published $pkgDir to $baseUrl');
+  } finally {
+    if (tempDir.existsSync()) {
+      await tempDir.delete(recursive: true);
+    }
+  }
+}
+
+String _rewritePubspecForPublish(
+  String raw, {
+  required String baseUrl,
+}) {
+  final lines = LineSplitter.split(raw).toList();
+  final out = <String>[];
+  var inDeps = false;
+  var skipPathLine = false;
+
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
+    final trimmed = line.trim();
+
+    if (trimmed.startsWith('resolution:')) {
+      continue;
+    }
+
+    if (trimmed == 'dependencies:' || trimmed == 'dev_dependencies:') {
+      inDeps = true;
+      out.add(line);
+      continue;
+    }
+    if (inDeps && line.isNotEmpty && !line.startsWith(' ')) {
+      inDeps = false;
+    }
+
+    if (skipPathLine) {
+      if (trimmed.startsWith('path:')) {
+        skipPathLine = false;
+        continue;
+      }
+      skipPathLine = false;
+    }
+
+    if (inDeps && trimmed == 'refuge_core:') {
+      out.add(line);
+      out.add('    hosted: $baseUrl');
+      out.add('    version: ^0.1.0');
+      skipPathLine = true;
+      continue;
+    }
+
+    out.add(line);
+  }
+  return '${out.join('\n')}\n';
+}
+
+Future<void> _copyDirectory(Directory src, Directory dst) async {
+  await for (final entity in src.list(recursive: false)) {
+    final name = entity.uri.pathSegments.where((s) => s.isNotEmpty).last;
+    if (name == '.dart_tool' || name == 'build') continue;
+    final targetPath = '${dst.path}/$name';
+    if (entity is Directory) {
+      final subDst = await Directory(targetPath).create(recursive: true);
+      await _copyDirectory(entity, subDst);
+    } else if (entity is File) {
+      await entity.copy(targetPath);
+    }
+  }
+}
+
+Future<void> _verifyRegistry({
+  required String baseUrl,
+  required String token,
+  required List<String> packages,
+}) async {
+  await _publishAll(baseUrl: baseUrl, token: token, packages: packages);
+  await _publishPackage(
+    pkgDir: packages.first,
+    baseUrl: baseUrl,
+    token: token,
+    allowDuplicate: true,
+  );
+
+  final pkgName = packages.first.split('/').last;
+  final metaUri = Uri.parse('$baseUrl/api/packages/$pkgName');
+  final client = HttpClient();
+  try {
+    final anonReq = await client.getUrl(metaUri);
+    final anonRes = await anonReq.close();
+    await anonRes.drain<void>();
+    if (anonRes.statusCode != 401 && anonRes.statusCode != 403) {
+      throw StateError(
+        'Expected 401/403 for anonymous request to $metaUri, got ${anonRes.statusCode}',
+      );
+    }
+
+    final authReq = await client.getUrl(metaUri);
+    authReq.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+    final authRes = await authReq.close();
+    await authRes.drain<void>();
+    if (authRes.statusCode != 200) {
+      throw StateError(
+        'Expected 200 for authenticated request to $metaUri, got ${authRes.statusCode}',
+      );
+    }
+    stdout.writeln('Verified $metaUri (anon=${anonRes.statusCode}, auth=200)');
+  } finally {
+    client.close(force: true);
+  }
+}
