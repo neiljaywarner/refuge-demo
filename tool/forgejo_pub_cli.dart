@@ -6,8 +6,9 @@ import 'dart:io';
 ///
 /// Never stores or prints `FORGEJO_PUB_TOKEN`; reads it from the environment
 /// or `--token` and stages each package in a temporary directory where
-/// `resolution: workspace` is stripped and internal path dependencies are
-/// rewritten to `hosted:` before running `dart pub publish --force`.
+/// `resolution: workspace` is stripped, `publish_to:` is set to the target
+/// registry URL, and internal path dependencies are rewritten to `hosted:`
+/// before running `dart pub publish --force`.
 Future<void> main(List<String> args) async {
   if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
     _printUsage();
@@ -156,8 +157,8 @@ Future<void> _publishPackage({
   }
 }
 
-/// Strips `resolution: workspace` and converts internal `refuge_core` path
-/// dependencies into `hosted:` dependencies pointing at [baseUrl].
+/// Strips `resolution: workspace`, rewrites `publish_to:` to [baseUrl], and
+/// converts internal `refuge_core` path dependencies into `hosted:` deps.
 String _rewritePubspecForPublish(
   String raw, {
   required String baseUrl,
@@ -172,6 +173,11 @@ String _rewritePubspecForPublish(
     final trimmed = line.trim();
 
     if (trimmed.startsWith('resolution:')) {
+      continue;
+    }
+
+    if (trimmed.startsWith('publish_to:')) {
+      out.add('publish_to: $baseUrl');
       continue;
     }
 
