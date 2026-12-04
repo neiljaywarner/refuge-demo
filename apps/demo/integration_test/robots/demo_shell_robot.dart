@@ -25,6 +25,7 @@ class DemoShellRobot {
       findsOneWidget,
     );
 
+    await $(DemoKeys.postCard('demo-post-1')).scrollTo();
     await $(DemoKeys.postCard('demo-post-1')).tap();
     expect($('Maya Chen'), findsOneWidget);
     expect($('@maya_builds'), findsOneWidget);
