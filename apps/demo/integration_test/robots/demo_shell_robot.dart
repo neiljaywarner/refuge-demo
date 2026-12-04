@@ -25,6 +25,7 @@ class DemoShellRobot {
       findsOneWidget,
     );
 
+    await $(DemoKeys.postCard('demo-post-1')).scrollTo();
     await $(DemoKeys.postCard('demo-post-1')).tap();
     expect($('Maya Chen'), findsOneWidget);
     expect($('@maya_builds'), findsOneWidget);
@@ -61,6 +62,7 @@ class DemoShellRobot {
     await $(DemoKeys.profileTab).tap();
     expect($('Maya Chen'), findsOneWidget);
     expect($('Alex Rivera'), findsOneWidget);
+    expect($('Priya Nair'), findsOneWidget);
     expect($('@maya_builds'), findsOneWidget);
     expect($('@alex_river'), findsOneWidget);
 
