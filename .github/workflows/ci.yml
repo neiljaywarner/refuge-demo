@@ -106,3 +106,18 @@ jobs:
 
       - name: Prove one offline PowerSync round
         run: bash infra/scripts/verify_powersync.sh
+
+  forgejo-pub-proof:
+    runs-on: ubuntu-24.04
+    needs: [infra-validate]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.7"
+          cache: true
+
+      - name: Prove Forgejo 15 private Pub publish & auth
+        run: bash infra/scripts/verify_forgejo_pub.sh
