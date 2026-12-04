@@ -259,18 +259,19 @@ class _Home extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final call = snapshot.calls.isEmpty ? null : snapshot.calls.first;
-    final showAndTellPosts = [
-      for (final post in snapshot.posts)
-        if (post.spaceName == 'Show & Tell') post,
-    ];
-    final displayedSpaceName = showAndTellPosts.isNotEmpty
-        ? 'Show & Tell'
-        : (snapshot.posts.isEmpty ? null : snapshot.posts.first.spaceName);
-    final displayedPosts = showAndTellPosts.isNotEmpty
-        ? showAndTellPosts
-        : (snapshot.posts.isEmpty
-              ? const <DemoPost>[]
-              : [snapshot.posts.first]);
+    final spaceOrder = <String>[];
+    for (final post in snapshot.posts) {
+      if (!spaceOrder.contains(post.spaceName)) {
+        spaceOrder.add(post.spaceName);
+      }
+    }
+    if (spaceOrder.remove('Show & Tell')) {
+      spaceOrder.insert(0, 'Show & Tell');
+    }
+    final postsBySpace = <String, List<DemoPost>>{};
+    for (final post in snapshot.posts) {
+      postsBySpace.putIfAbsent(post.spaceName, () => []).add(post);
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
@@ -366,7 +367,35 @@ class _Home extends StatelessWidget {
               ),
             ),
           ),
-          if (displayedSpaceName != null) ...[
+          if (snapshot.personas.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Members', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final persona in snapshot.personas) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircleAvatar(child: Text(persona.initials)),
+                          const SizedBox(height: 4),
+                          Text(
+                            persona.displayName,
+                            style: theme.textTheme.labelSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          for (final spaceName in spaceOrder) ...[
             const SizedBox(height: 12),
             Row(
               children: [
@@ -377,15 +406,13 @@ class _Home extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    displayedSpaceName,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                  child: Text(spaceName, style: theme.textTheme.titleMedium),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            for (final post in displayedPosts) _PostCard(post: post),
+            for (final post in postsBySpace[spaceName] ?? const <DemoPost>[])
+              _PostCard(post: post),
           ],
           if (call != null) ...[
             const SizedBox(height: 8),

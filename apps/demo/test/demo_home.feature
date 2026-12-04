@@ -10,6 +10,15 @@ Feature: Neutral demo home
     Then I see the space "Show & Tell"
     And I see "Quiet workspace setup for weekend electronics projects"
 
+  Scenario: Home shows two spaces and three seeded people on first paint
+    Given the demo flavor is neutral
+    When the home shell loads
+    Then I see the space "Show & Tell"
+    And I see the space "Workshop Notes"
+    And I see "Maya Chen"
+    And I see "Alex Rivera"
+    And I see "Priya Nair"
+
   Scenario: Feed shows a placeholder post
     Given the demo flavor is neutral
     When I open the feed
