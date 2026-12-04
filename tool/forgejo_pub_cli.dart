@@ -36,7 +36,12 @@ Future<void> main(List<String> args) async {
         exitCode = 64;
         return;
       }
-      await _publishAll(baseUrl: baseUrl, token: token, packages: packages);
+      await _publishAll(
+        baseUrl: baseUrl,
+        token: token,
+        packages: packages,
+        allowDuplicate: true,
+      );
     case 'verify':
       if (token.isEmpty) {
         stderr.writeln('FORGEJO_PUB_TOKEN or --token is required for verify.');
@@ -72,7 +77,11 @@ List<String> _parsePackages(List<String> args) {
   if (raw == null || raw.trim().isEmpty) {
     return ['packages/refuge_core', 'packages/refuge_ui'];
   }
-  return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+  return raw
+      .split(',')
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
 }
 
 String? _argValue(List<String> args, String flag) {
@@ -86,10 +95,23 @@ Future<void> _publishAll({
   required String baseUrl,
   required String token,
   required List<String> packages,
+  bool allowDuplicate = false,
 }) async {
   for (final pkgDir in packages) {
-    await _publishPackage(pkgDir: pkgDir, baseUrl: baseUrl, token: token);
+    await _publishPackage(
+      pkgDir: pkgDir,
+      baseUrl: baseUrl,
+      token: token,
+      allowDuplicate: allowDuplicate,
+    );
   }
+}
+
+/// True only for a confirmed duplicate version (HTTP 409 or an explicit
+/// "already" message). Generic upload failures are not duplicates.
+bool _isDuplicatePublish(String output) {
+  final lower = output.toLowerCase();
+  return output.contains('409') || lower.contains('already');
 }
 
 /// Stages [pkgDir] in a temporary directory, rewrites its `pubspec.yaml` for
@@ -107,6 +129,11 @@ Future<void> _publishPackage({
   }
 
   final tempDir = await Directory.systemTemp.createTemp('refuge_pub_stage_');
+  // Isolated from the operator's pub credentials. `token add` would otherwise
+  // replace a saved token for [baseUrl] in the default PUB_CACHE.
+  final credentialCache = await Directory.systemTemp.createTemp(
+    'refuge_pub_credentials_',
+  );
   try {
     await _copyDirectory(sourceDir, tempDir);
     final stagedLicense = File('${tempDir.path}/LICENSE');
@@ -123,11 +150,17 @@ Future<void> _publishPackage({
     final rewritten = _rewritePubspecForPublish(rawPubspec, baseUrl: baseUrl);
     await pubspecFile.writeAsString(rewritten);
 
+    final publishEnv = {
+      ...Platform.environment,
+      'FORGEJO_PUB_TOKEN': token,
+      'PUB_CACHE': credentialCache.path,
+    };
+
     final tokenResult = await Process.run(
       'dart',
       ['pub', 'token', 'add', baseUrl, '--env-var=FORGEJO_PUB_TOKEN'],
       workingDirectory: tempDir.path,
-      environment: {...Platform.environment, 'FORGEJO_PUB_TOKEN': token},
+      environment: publishEnv,
     );
     if (tokenResult.exitCode != 0) {
       throw ProcessException(
@@ -143,15 +176,11 @@ Future<void> _publishPackage({
       pubTool,
       ['pub', 'publish', '--force'],
       workingDirectory: tempDir.path,
-      environment: {...Platform.environment, 'FORGEJO_PUB_TOKEN': token},
+      environment: publishEnv,
     );
     final output = '${pubResult.stdout}\n${pubResult.stderr}';
     if (pubResult.exitCode != 0) {
-      final isDuplicate =
-          output.contains('409') ||
-          output.toLowerCase().contains('already') ||
-          output.contains('Failed to upload the package');
-      if (allowDuplicate && isDuplicate) {
+      if (allowDuplicate && _isDuplicatePublish(output)) {
         stdout.writeln('Idempotent duplicate publish for $pkgDir (409).');
         return;
       }
@@ -167,6 +196,9 @@ Future<void> _publishPackage({
     if (tempDir.existsSync()) {
       await tempDir.delete(recursive: true);
     }
+    if (credentialCache.existsSync()) {
+      await credentialCache.delete(recursive: true);
+    }
   }
 }
 
@@ -174,6 +206,9 @@ Future<void> _publishPackage({
 /// converts internal `refuge_core` path dependencies into `hosted:` deps.
 String _rewritePubspecForPublish(String raw, {required String baseUrl}) {
   final lines = LineSplitter.split(raw).toList();
+  final hasPublishTo = lines.any(
+    (line) => line.trim().startsWith('publish_to:'),
+  );
   final out = <String>[];
   var inDeps = false;
   var skipPathLine = false;
@@ -183,6 +218,12 @@ String _rewritePubspecForPublish(String raw, {required String baseUrl}) {
     final trimmed = line.trim();
 
     if (trimmed.startsWith('resolution:')) {
+      continue;
+    }
+
+    if (trimmed.startsWith('name:') && !hasPublishTo) {
+      out.add(line);
+      out.add('publish_to: $baseUrl');
       continue;
     }
 
@@ -218,6 +259,9 @@ String _rewritePubspecForPublish(String raw, {required String baseUrl}) {
 
     out.add(line);
   }
+  if (!out.any((line) => line.trim().startsWith('publish_to:'))) {
+    out.insert(0, 'publish_to: $baseUrl');
+  }
   return '${out.join('\n')}\n';
 }
 
@@ -248,29 +292,34 @@ Future<void> _verifyRegistry({
     allowDuplicate: true,
   );
 
-  final pkgName = packages.first.split('/').last;
-  final metaUri = Uri.parse('$baseUrl/api/packages/$pkgName');
   final client = HttpClient();
   try {
-    final anonReq = await client.getUrl(metaUri);
-    final anonRes = await anonReq.close();
-    await anonRes.drain<void>();
-    if (anonRes.statusCode != 401 && anonRes.statusCode != 403) {
-      throw StateError(
-        'Expected 401/403 for anonymous request to $metaUri, got ${anonRes.statusCode}',
-      );
-    }
+    for (final pkgDir in packages) {
+      final pkgName = pkgDir.split('/').last;
+      final metaUri = Uri.parse('$baseUrl/api/packages/$pkgName');
 
-    final authReq = await client.getUrl(metaUri);
-    authReq.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-    final authRes = await authReq.close();
-    await authRes.drain<void>();
-    if (authRes.statusCode != 200) {
-      throw StateError(
-        'Expected 200 for authenticated request to $metaUri, got ${authRes.statusCode}',
+      final anonReq = await client.getUrl(metaUri);
+      final anonRes = await anonReq.close();
+      await anonRes.drain<void>();
+      if (anonRes.statusCode != 401 && anonRes.statusCode != 403) {
+        throw StateError(
+          'Expected 401/403 for anonymous request to $metaUri, got ${anonRes.statusCode}',
+        );
+      }
+
+      final authReq = await client.getUrl(metaUri);
+      authReq.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      final authRes = await authReq.close();
+      await authRes.drain<void>();
+      if (authRes.statusCode != 200) {
+        throw StateError(
+          'Expected 200 for authenticated request to $metaUri, got ${authRes.statusCode}',
+        );
+      }
+      stdout.writeln(
+        'Verified $metaUri (anon=${anonRes.statusCode}, auth=200)',
       );
     }
-    stdout.writeln('Verified $metaUri (anon=${anonRes.statusCode}, auth=200)');
   } finally {
     client.close(force: true);
   }
