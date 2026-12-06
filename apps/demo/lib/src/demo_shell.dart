@@ -19,6 +19,7 @@ class DemoLocalStore {
     : _backing = initial ?? <String, String>{};
 
   static const _postsKey = 'refuge_demo_posts_v1';
+  static const _dmsKey = 'refuge_demo_dms_v1';
 
   final Map<String, String>? _backing;
 
@@ -69,6 +70,30 @@ class DemoLocalStore {
         },
     ]);
     _write(_postsKey, encoded);
+  }
+
+  /// Loads visitor-authored direct messages saved in this store.
+  List<DemoDirectMessage> loadDirectMessages() {
+    final raw = _read(_dmsKey);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List<dynamic>) return const [];
+      return [
+        for (final item in decoded.whereType<Map<String, dynamic>>())
+          DemoDirectMessage.fromJson(item),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Persists visitor-authored direct messages cleanly as JSON.
+  void saveDirectMessages(List<DemoDirectMessage> messages) {
+    final encoded = jsonEncode([
+      for (final message in messages) message.toJson(),
+    ]);
+    _write(_dmsKey, encoded);
   }
 }
 
@@ -121,8 +146,11 @@ class _DemoShellState extends State<DemoShell> {
   late final bool _ownsClient;
   late final DemoLocalStore _store;
   late final TextEditingController _postController;
+  late final TextEditingController _dmController;
   late DemoSnapshot _snapshot;
   List<DemoPost> _visitorPosts = const [];
+  List<DemoDirectMessage> _directMessages = const [];
+  String? _dmRecipientId;
   _Section _section = _Section.home;
 
   @override
@@ -134,10 +162,15 @@ class _DemoShellState extends State<DemoShell> {
         RefugeDemoApiClient(baseUrl: '', flavor: DemoFlavor.demo);
     _store = widget.store ?? DemoLocalStore.browser();
     _postController = TextEditingController();
+    _dmController = TextEditingController();
     _visitorPosts = _store.loadVisitorPosts();
+    _directMessages = _store.loadDirectMessages();
     // Show the fixture space and post first, then replace them if the server
     // returns live rows while keeping visitor-authored posts pinned on top.
     _snapshot = _withVisitorPosts(fallbackSnapshot(DemoFlavor.demo));
+    if (_snapshot.personas.isNotEmpty) {
+      _dmRecipientId = _snapshot.personas.first.id;
+    }
     unawaited(_loadSnapshot());
   }
 
@@ -161,7 +194,12 @@ class _DemoShellState extends State<DemoShell> {
   Future<void> _loadSnapshot() async {
     final next = await _client.fetchSnapshot();
     if (!mounted) return;
-    setState(() => _snapshot = _withVisitorPosts(next));
+    setState(() {
+      _snapshot = _withVisitorPosts(next);
+      if (_dmRecipientId == null && _snapshot.personas.isNotEmpty) {
+        _dmRecipientId = _snapshot.personas.first.id;
+      }
+    });
   }
 
   void _submitVisitorPost() {
@@ -186,9 +224,30 @@ class _DemoShellState extends State<DemoShell> {
     });
   }
 
+  void _submitDirectMessage() {
+    final body = _dmController.text.trim();
+    final recipientId = _dmRecipientId;
+    if (body.isEmpty || recipientId == null) return;
+    final recipient = _snapshot.personas.firstWhere(
+      (persona) => persona.id == recipientId,
+    );
+    final message = DemoDirectMessage(
+      id: 'dm-${DateTime.now().microsecondsSinceEpoch}',
+      recipientId: recipient.id,
+      recipientName: recipient.displayName,
+      body: body,
+      createdAt: DateTime.now().toUtc(),
+    );
+    final updated = [message, ..._directMessages];
+    _store.saveDirectMessages(updated);
+    _dmController.clear();
+    setState(() => _directMessages = updated);
+  }
+
   @override
   void dispose() {
     _postController.dispose();
+    _dmController.dispose();
     if (_ownsClient) {
       _client.dispose();
     }
@@ -235,6 +294,11 @@ class _DemoShellState extends State<DemoShell> {
           snapshot: data,
           postController: _postController,
           onSubmitPost: _submitVisitorPost,
+          dmController: _dmController,
+          directMessages: _directMessages,
+          dmRecipientId: _dmRecipientId,
+          onDmRecipientChanged: (id) => setState(() => _dmRecipientId = id),
+          onSubmitDirectMessage: _submitDirectMessage,
         );
       case _Section.feed:
         return _Feed(snapshot: data);
@@ -249,28 +313,39 @@ class _Home extends StatelessWidget {
     required this.snapshot,
     required this.postController,
     required this.onSubmitPost,
+    required this.dmController,
+    required this.directMessages,
+    required this.dmRecipientId,
+    required this.onDmRecipientChanged,
+    required this.onSubmitDirectMessage,
   });
 
   final DemoSnapshot snapshot;
   final TextEditingController postController;
   final VoidCallback onSubmitPost;
+  final TextEditingController dmController;
+  final List<DemoDirectMessage> directMessages;
+  final String? dmRecipientId;
+  final ValueChanged<String> onDmRecipientChanged;
+  final VoidCallback onSubmitDirectMessage;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final call = snapshot.calls.isEmpty ? null : snapshot.calls.first;
-    final showAndTellPosts = [
-      for (final post in snapshot.posts)
-        if (post.spaceName == 'Show & Tell') post,
-    ];
-    final displayedSpaceName = showAndTellPosts.isNotEmpty
-        ? 'Show & Tell'
-        : (snapshot.posts.isEmpty ? null : snapshot.posts.first.spaceName);
-    final displayedPosts = showAndTellPosts.isNotEmpty
-        ? showAndTellPosts
-        : (snapshot.posts.isEmpty
-              ? const <DemoPost>[]
-              : [snapshot.posts.first]);
+    final spaceOrder = <String>[];
+    for (final post in snapshot.posts) {
+      if (!spaceOrder.contains(post.spaceName)) {
+        spaceOrder.add(post.spaceName);
+      }
+    }
+    if (spaceOrder.remove('Show & Tell')) {
+      spaceOrder.insert(0, 'Show & Tell');
+    }
+    final postsBySpace = <String, List<DemoPost>>{};
+    for (final post in snapshot.posts) {
+      postsBySpace.putIfAbsent(post.spaceName, () => []).add(post);
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
@@ -366,7 +441,105 @@ class _Home extends StatelessWidget {
               ),
             ),
           ),
-          if (displayedSpaceName != null) ...[
+          if (snapshot.personas.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Members', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final persona in snapshot.personas) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircleAvatar(child: Text(persona.initials)),
+                          const SizedBox(height: 4),
+                          Text(
+                            persona.displayName,
+                            style: theme.textTheme.labelSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Direct Messages', style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Write a direct message',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final persona in snapshot.personas)
+                          ChoiceChip(
+                            key: DemoKeys.dmRecipient(persona.id),
+                            label: Text('To ${persona.displayName}'),
+                            selected: dmRecipientId == persona.id,
+                            onSelected: (_) => onDmRecipientChanged(persona.id),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      key: DemoKeys.dmInput,
+                      controller: dmController,
+                      minLines: 1,
+                      maxLines: 2,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => onSubmitDirectMessage(),
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        labelText: 'Message',
+                        hintText: 'Say hello to a fictional member...',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.icon(
+                        key: DemoKeys.dmSubmit,
+                        onPressed: onSubmitDirectMessage,
+                        icon: const Icon(Icons.mail_outline),
+                        label: const Text('Send message'),
+                      ),
+                    ),
+                    for (final message in directMessages) ...[
+                      const SizedBox(height: 8),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(message.body),
+                        subtitle: Text('To ${message.recipientName}'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+          for (final spaceName in spaceOrder) ...[
             const SizedBox(height: 12),
             Row(
               children: [
@@ -377,15 +550,13 @@ class _Home extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    displayedSpaceName,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                  child: Text(spaceName, style: theme.textTheme.titleMedium),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            for (final post in displayedPosts) _PostCard(post: post),
+            for (final post in postsBySpace[spaceName] ?? const <DemoPost>[])
+              _PostCard(post: post),
           ],
           if (call != null) ...[
             const SizedBox(height: 8),
