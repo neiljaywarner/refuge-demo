@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'forgejo_pub_support.dart';
+
 /// Pure-Dart CLI for publishing workspace packages to Forgejo Pub and
 /// verifying private registry behavior (auth, metadata, idempotency).
 ///
@@ -107,13 +109,6 @@ Future<void> _publishAll({
   }
 }
 
-/// True only for a confirmed duplicate version (HTTP 409 or an explicit
-/// "already" message). Generic upload failures are not duplicates.
-bool _isDuplicatePublish(String output) {
-  final lower = output.toLowerCase();
-  return output.contains('409') || lower.contains('already');
-}
-
 /// Stages [pkgDir] in a temporary directory, rewrites its `pubspec.yaml` for
 /// standalone publishing, registers [token] with `dart pub token add`, and
 /// runs `dart pub publish --force` (or `flutter pub publish --force`).
@@ -147,7 +142,7 @@ Future<void> _publishPackage({
     final isFlutter =
         rawPubspec.contains('sdk: flutter') ||
         rawPubspec.contains('\n  flutter:');
-    final rewritten = _rewritePubspecForPublish(rawPubspec, baseUrl: baseUrl);
+    final rewritten = rewritePubspecForPublish(rawPubspec, baseUrl: baseUrl);
     await pubspecFile.writeAsString(rewritten);
 
     final publishEnv = {
@@ -180,8 +175,21 @@ Future<void> _publishPackage({
     );
     final output = '${pubResult.stdout}\n${pubResult.stderr}';
     if (pubResult.exitCode != 0) {
-      if (allowDuplicate && _isDuplicatePublish(output)) {
-        stdout.writeln('Idempotent duplicate publish for $pkgDir (409).');
+      final identity = readPubspecIdentity(rawPubspec);
+      final listed =
+          allowDuplicate &&
+          await _versionAlreadyListed(
+            baseUrl: baseUrl,
+            token: token,
+            packageName: identity.name,
+            version: identity.version,
+          );
+      if (allowDuplicate &&
+          forgejoFailureIsIdempotentDuplicate(
+            output,
+            versionAlreadyListed: listed,
+          )) {
+        stdout.writeln('Idempotent duplicate publish for $pkgDir.');
         return;
       }
       throw ProcessException(
@@ -202,67 +210,46 @@ Future<void> _publishPackage({
   }
 }
 
-/// Strips `resolution: workspace`, rewrites `publish_to:` to [baseUrl], and
-/// converts internal `refuge_core` path dependencies into `hosted:` deps.
-String _rewritePubspecForPublish(String raw, {required String baseUrl}) {
-  final lines = LineSplitter.split(raw).toList();
-  final hasPublishTo = lines.any(
-    (line) => line.trim().startsWith('publish_to:'),
-  );
-  final out = <String>[];
-  var inDeps = false;
-  var skipPathLine = false;
-
-  for (var i = 0; i < lines.length; i++) {
-    final line = lines[i];
-    final trimmed = line.trim();
-
-    if (trimmed.startsWith('resolution:')) {
-      continue;
-    }
-
-    if (trimmed.startsWith('name:') && !hasPublishTo) {
-      out.add(line);
-      out.add('publish_to: $baseUrl');
-      continue;
-    }
-
-    if (trimmed.startsWith('publish_to:')) {
-      out.add('publish_to: $baseUrl');
-      continue;
-    }
-
-    if (trimmed == 'dependencies:' || trimmed == 'dev_dependencies:') {
-      inDeps = true;
-      out.add(line);
-      continue;
-    }
-    if (inDeps && line.isNotEmpty && !line.startsWith(' ')) {
-      inDeps = false;
-    }
-
-    if (skipPathLine) {
-      if (trimmed.startsWith('path:')) {
-        skipPathLine = false;
-        continue;
-      }
-      skipPathLine = false;
-    }
-
-    if (inDeps && trimmed == 'refuge_core:') {
-      out.add(line);
-      out.add('    hosted: $baseUrl');
-      out.add('    version: ^0.1.0');
-      skipPathLine = true;
-      continue;
-    }
-
-    out.add(line);
+Future<bool> _versionAlreadyListed({
+  required String baseUrl,
+  required String token,
+  required String packageName,
+  required String version,
+}) async {
+  final client = HttpClient();
+  client.connectionTimeout = const Duration(seconds: 15);
+  try {
+    final versionUri = forgejoPackageVersionUri(baseUrl, packageName, version);
+    if (await _authedStatus(client, versionUri, token) == 200) return true;
+    final metaUri = forgejoPackageMetadataUri(baseUrl, packageName);
+    final meta = await _authedGet(client, metaUri, token);
+    if (meta.status != 200) return false;
+    return meta.body.contains(version);
+  } on SocketException {
+    return false;
+  } on HttpException {
+    return false;
+  } finally {
+    client.close(force: true);
   }
-  if (!out.any((line) => line.trim().startsWith('publish_to:'))) {
-    out.insert(0, 'publish_to: $baseUrl');
-  }
-  return '${out.join('\n')}\n';
+}
+
+Future<int> _authedStatus(HttpClient client, Uri uri, String token) async {
+  final loaded = await _authedGet(client, uri, token);
+  return loaded.status;
+}
+
+Future<({int status, String body})> _authedGet(
+  HttpClient client,
+  Uri uri,
+  String token,
+) async {
+  final request = await client.getUrl(uri);
+  request.followRedirects = false;
+  request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+  final response = await request.close().timeout(const Duration(seconds: 15));
+  final body = await response.transform(utf8.decoder).join();
+  return (status: response.statusCode, body: body);
 }
 
 Future<void> _copyDirectory(Directory src, Directory dst) async {
@@ -295,8 +282,10 @@ Future<void> _verifyRegistry({
   final client = HttpClient();
   try {
     for (final pkgDir in packages) {
-      final pkgName = pkgDir.split('/').last;
-      final metaUri = Uri.parse('$baseUrl/api/packages/$pkgName');
+      final pkgName = readPubspecIdentity(
+        File('$pkgDir/pubspec.yaml').readAsStringSync(),
+      ).name;
+      final metaUri = forgejoPackageMetadataUri(baseUrl, pkgName);
 
       final anonReq = await client.getUrl(metaUri);
       final anonRes = await anonReq.close();

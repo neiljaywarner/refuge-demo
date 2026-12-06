@@ -58,7 +58,7 @@ FORGEJO_PUB_TOKEN=... bash infra/scripts/publish_packages_to_forgejo.sh
 - `--token <token>` (defaults to `FORGEJO_PUB_TOKEN`)
 - `--packages <dir1,dir2>` (defaults to `packages/refuge_core,packages/refuge_ui`)
 
-It stages each package into a temp directory, strips `resolution: workspace`, rewrites internal path deps to `hosted:`, inserts `publish_to:` when a package omits it, and publishes. Re-publishing an existing version is treated as success so a later package still publishes; any other upload failure still fails the command. The CLI registers the token in a temporary `PUB_CACHE` (not the operator's saved pub credentials) and deletes that cache in `try / finally`.
+It stages each package into a temp directory, strips `resolution: workspace`, rewrites internal path deps to `hosted:`, inserts `publish_to:` when a package omits it, and publishes. Re-publishing an existing version is treated as success when the client says the version already exists, or when it prints only `Failed to upload the package` and a registry read shows that version is already listed. Any other upload failure still fails the command. The CLI registers the token in a temporary `PUB_CACHE` (not the operator's saved pub credentials) and deletes that cache in `try / finally`.
 
 ## Live VPS Safe-Append Runbook (`refuge-vps`)
 1. Back up `/opt/refuge-demo/infra/Caddyfile` (`cp /opt/refuge-demo/infra/Caddyfile /opt/refuge-demo/infra/Caddyfile.bak.$(date +%Y%m%d%H%M%S)`).
