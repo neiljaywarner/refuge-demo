@@ -147,6 +147,26 @@ services:
       timeout: 3s
       retries: 15
 
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:15
+    restart: unless-stopped
+    environment:
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
+      FORGEJO__packages__ENABLED: "true"
+      FORGEJO__server__ROOT_URL: https://pub.refugesite.com/
+    volumes:
+      - forgejo_data:/data
+    networks:
+      - web_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -173,5 +193,6 @@ networks:
 
 volumes:
   pg_data:
+  forgejo_data:
   caddy_data:
   caddy_config:
