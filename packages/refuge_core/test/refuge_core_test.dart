@@ -45,6 +45,21 @@ void main() {
       expect(empty.initials, '?');
     });
 
+    test('demo fallback has two spaces and three seeded personas', () {
+      final snapshot = fallbackSnapshot(DemoFlavor.demo);
+      final spaceNames = snapshot.posts.map((p) => p.spaceName).toSet();
+      expect(spaceNames.length, greaterThanOrEqualTo(2));
+      expect(spaceNames, containsAll(['Show & Tell', 'Workshop Notes']));
+      expect(snapshot.personas.length, greaterThanOrEqualTo(3));
+      final names = snapshot.personas.map((p) => p.displayName).toSet();
+      expect(names, containsAll(['Maya Chen', 'Alex Rivera', 'Priya Nair']));
+      final priya = snapshot.personas.firstWhere(
+        (p) => p.displayName == 'Priya Nair',
+      );
+      expect(priya.id, 'demo-p3');
+      expect(priya.handle, '@priya_makes');
+    });
+
     test('prependPost adds new post at index 0 immutably', () {
       final base = fallbackSnapshot(DemoFlavor.demo);
       final added = DemoPost(
@@ -60,6 +75,32 @@ void main() {
       final updated = base.prependPost(added);
       expect(updated.posts.length, base.posts.length + 1);
       expect(updated.posts.first.id, 'new-1');
+    });
+  });
+
+  group('DemoDirectMessage', () {
+    test('round-trips JSON and falls back on invalid createdAt', () {
+      final original = DemoDirectMessage(
+        id: 'dm-1',
+        recipientId: 'demo-p2',
+        recipientName: 'Alex Rivera',
+        body: 'Can I borrow the laser jig on Saturday?',
+        createdAt: DateTime.utc(2026, 11, 28, 12, 30),
+      );
+      final restored = DemoDirectMessage.fromJson(original.toJson());
+      expect(restored.id, original.id);
+      expect(restored.recipientId, original.recipientId);
+      expect(restored.recipientName, original.recipientName);
+      expect(restored.body, original.body);
+      expect(restored.createdAt, original.createdAt);
+
+      final missingFields = DemoDirectMessage.fromJson(<String, dynamic>{});
+      expect(missingFields.id, '');
+      expect(missingFields.body, '');
+      expect(
+        missingFields.createdAt,
+        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      );
     });
   });
 
