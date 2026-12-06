@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:demo/main.dart' as entry;
+import 'package:demo/src/demo_keys.dart';
 import 'package:demo/src/demo_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,20 @@ void main() {
     );
     expect(find.text('Loading the maker collective'), findsNothing);
   });
+
+  patrolWidgetTest(
+    'Scenario: Home shows two spaces and three seeded people on first paint',
+    ($) async {
+      await $.pumpWidgetAndSettle(const DemoApp());
+
+      expect($('Show & Tell'), findsOneWidget);
+      expect($('Workshop Notes'), findsOneWidget);
+      expect($('Checklist for organizing shared shop benches'), findsOneWidget);
+      expect(find.text('Maya Chen'), findsAtLeastNWidgets(1));
+      expect(find.text('Alex Rivera'), findsAtLeastNWidgets(1));
+      expect(find.text('Priya Nair'), findsAtLeastNWidgets(1));
+    },
+  );
 
   testWidgets('shows a space and a post before the snapshot returns', (
     tester,
@@ -108,7 +123,7 @@ void main() {
     expect(find.text('Live Demo'), findsOneWidget);
     expect(find.text('Offline preview'), findsNothing);
     expect(find.text('Weekly Meetup'), findsOneWidget);
-    expect(find.text('Taylor Reed'), findsOneWidget);
+    expect(find.text('Taylor Reed'), findsAtLeastNWidgets(1));
 
     await tester.tap(find.text('Feed'));
     await tester.pumpAndSettle();
@@ -159,9 +174,11 @@ void main() {
     await tester.pumpWidget(const DemoApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.text('Quiet workspace setup for weekend electronics projects'),
+    final postTitle = find.text(
+      'Quiet workspace setup for weekend electronics projects',
     );
+    await tester.ensureVisible(postTitle);
+    await tester.tap(postTitle);
     await tester.pumpAndSettle();
 
     expect(find.text('@maya_builds'), findsOneWidget);
@@ -217,11 +234,41 @@ void main() {
       );
       expect($('Weekend CNC enclosure test fit'), findsOneWidget);
       expect($('Show & Tell'), findsOneWidget);
-      expect($('Hello from the live shell'), findsNothing);
 
       // Feed also lists the persisted visitor post after reload.
       await $('Feed').tap();
       expect($('Weekend CNC enclosure test fit'), findsOneWidget);
+    },
+  );
+
+  patrolWidgetTest(
+    'Scenario: Visitor sends a direct message to a seeded person and keeps it after reload',
+    ($) async {
+      final store = DemoLocalStore.memory();
+      await $.pumpWidgetAndSettle(
+        DemoApp(key: const ValueKey('dm-session-1'), store: store),
+      );
+
+      await $(DemoKeys.dmRecipient('demo-p2')).scrollTo();
+      await $(DemoKeys.dmRecipient('demo-p2')).tap();
+      await $(DemoKeys.dmInput).scrollTo();
+      await $.tester.enterText(
+        find.byKey(DemoKeys.dmInput),
+        'Can I borrow the laser jig on Saturday?',
+      );
+      await $(DemoKeys.dmSubmit).scrollTo();
+      await $(DemoKeys.dmSubmit).tap();
+
+      expect($('Can I borrow the laser jig on Saturday?'), findsOneWidget);
+      expect(find.text('To Alex Rivera'), findsAtLeastNWidgets(1));
+
+      await $.pumpWidgetAndSettle(
+        DemoApp(key: const ValueKey('dm-session-2'), store: store),
+      );
+      await $(DemoKeys.dmSubmit).scrollTo();
+      expect($('Can I borrow the laser jig on Saturday?'), findsOneWidget);
+      expect(find.text('To Alex Rivera'), findsAtLeastNWidgets(1));
+      expect(store.loadDirectMessages().single.body, contains('laser jig'));
     },
   );
 

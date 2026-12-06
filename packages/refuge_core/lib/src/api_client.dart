@@ -135,6 +135,14 @@ DemoSnapshot fallbackSnapshot(DemoFlavor flavor) {
       avatarHex: '#2563EB',
       bio: 'Fictional woodworker testing calm community spaces.',
     ),
+    DemoPersona(
+      id: 'demo-p3',
+      handle: '@priya_makes',
+      displayName: 'Priya Nair',
+      roleLabel: 'Member',
+      avatarHex: '#7C3AED',
+      bio: 'Fictional textile maker sharing loom and dye experiments.',
+    ),
   ];
   return DemoSnapshot(
     flavor: flavor,

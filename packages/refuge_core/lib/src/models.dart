@@ -133,6 +133,55 @@ class DemoPost {
   final DateTime createdAt;
 }
 
+/// Visitor-authored direct message to a fictional seeded persona.
+class DemoDirectMessage {
+  /// Creates a [DemoDirectMessage].
+  const DemoDirectMessage({
+    required this.id,
+    required this.recipientId,
+    required this.recipientName,
+    required this.body,
+    required this.createdAt,
+  });
+
+  /// Deserializes a [DemoDirectMessage] from browser `localStorage` JSON.
+  factory DemoDirectMessage.fromJson(Map<String, dynamic> json) {
+    return DemoDirectMessage(
+      id: (json['id'] ?? '').toString(),
+      recipientId: (json['recipientId'] ?? '').toString(),
+      recipientName: (json['recipientName'] ?? '').toString(),
+      body: (json['body'] ?? '').toString(),
+      createdAt:
+          DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
+          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    );
+  }
+
+  /// Stable message identifier.
+  final String id;
+
+  /// Target persona ID.
+  final String recipientId;
+
+  /// Cached display name for the recipient at send time.
+  final String recipientName;
+
+  /// Message body text.
+  final String body;
+
+  /// Creation timestamp in UTC.
+  final DateTime createdAt;
+
+  /// Serializes this message for `DemoLocalStore` persistence.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'recipientId': recipientId,
+    'recipientName': recipientName,
+    'body': body,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+  };
+}
+
 /// Sample upcoming group call card displayed in the demo.
 class DemoCall {
   /// Creates a [DemoCall].
