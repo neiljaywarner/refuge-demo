@@ -24,7 +24,7 @@
 
 | Demo / Track | Purpose | Live URL(s) | Source Repo / Runtime | Current Grade | Next Milestone Grade | ETA to Next Grade | Primary Blockers / Issues |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **1. Refuge Core Demo** *(Northstar Maker Collective)* | Business partner **"sell from"** live community platform demo | [`https://demo.refugesite.com`](https://demo.refugesite.com) | `neiljaywarner/refuge-demo` (`apps/demo` + Serverpod + PG 16 + PowerSync) | **B** | **B+** | Today (`~17:15 CT`) | Ship `#47` (second space + 3 people) & `#48` (DM + reload) + Maestro proof |
+| **1. Refuge Core Demo** *(Northstar Maker Collective)* | Business partner **"sell from"** live community platform demo | [`https://demo.refugesite.com`](https://demo.refugesite.com) | `neiljaywarner/refuge-demo` (`apps/demo` + Serverpod + PG 16 + PowerSync) | **B** | **B+** | After a demo redeploy | #107 and #108 are on main. Live B+ waits on that redeploy and a check. |
 | **2. Refuge Sales & Marketing Site** | Business partner **"sell with"** pitch, pricing & roadmap site | [`https://salesdemo.refugesite.com`](https://salesdemo.refugesite.com) | `neiljaywarner/refuge-salesdemo` (Node static + Jaspr + Caddy) | **C+ / B-** | **B+** | Today (after `#60` PR + deploy) | `#60`: replace `Pricing TBD` with proposed `$49/mo`, `Coming soon` snackbar, fix `/waitlist` 404, move DMs/events from `Now` to `Soon` |
 | **3. BEMA Study Group Demo** | Faith/study-group showcase on shared forge architecture | [`https://bemademo.refugesite.com`](https://bemademo.refugesite.com) *(fallback `.web.app` active)* | `refuge-demo` (`bema_demo` DB + `infra/sites/bemademo` placeholder; fallback in `refuge` PR `#997`) | **D** *(VPS)* / **C** *(fallback)* | **B** *(on Forge)* | Pending `#61`–`#65`, `#70` | Placeholder HTML on VPS; awaits `#6`/`#7`/`#8`/`#70` BEMA tenant pack, PowerSync web WASM, permission for logo `#7` |
 | **4. Golf Club Demo** *(Cedar Hollow Golf Club)* | Interactive league tee-sheet club vertical + Stretch multi-space demo | [`https://refuge-golfclub-demo.web.app`](https://refuge-golfclub-demo.web.app) | `neiljaywarner/refuge-club-demos` (`golfclub/` -> moving to `apps/golfclub`) | **C-** | **B+** | Tonight (`#82`, `#87`) / Post-B+ Stretch | Hardcoded in-memory list (`teeTimes`); reload wipes signups; needs `#82` Serverpod/PG shared backend + `#87` honest live-status chip |
@@ -43,9 +43,9 @@
   - Tap-to-open detail screens for posts and gatherings (`#74`).
   - Visitor-authored posts persist across browser reloads via `DemoLocalStore` (`window.localStorage`) and are verified by Maestro screenshots on the live host.
 - **How to Raise Grade:**
-  - **B -> B+ (Next 2 PRs today):**
-    1. **`#47`:** Add second seeded space (`Workshop Notes`) and 3 seeded fictional people (`Maya Chen`, `Alex Rivera`, `Priya Nair`) visible on first paint.
-    2. **`#48`:** Add persistent Direct Messages card (`DemoDirectMessage` in `refuge_core` + `DemoLocalStore`), Maestro-verified desktop & mobile screenshots.
+  - **B -> B+:**
+    1. **Merged in git:** #107 (`#47`, Workshop Notes and three seeded members) and #108 (`#48`, a direct message that survives reload) are on main.
+    2. **Still outstanding:** redeploy the demo and check it on desktop and mobile. This docs change does not deploy, so the live grade stays **B**.
   - **B+ -> A-:**
     1. **`#60` / `#31`:** Surface aligned `$49/mo` proposed pricing & `Coming soon` pilot button without cluttering the feed.
     2. **`#85`:** Trim `database` & `dbUser` from public `/status` JSON while preserving DB health probe.

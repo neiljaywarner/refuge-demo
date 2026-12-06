@@ -16,9 +16,9 @@
 
 Start each item only after the previous gate passes. Do not rip out TLS, the neutral shell, PowerSync, or CI tests. Do not lower the `.coverage_baseline` (`85.00%`).
 
-1. **Docs Hub PR (`Part of #38, Closes #40`):** Squash-merge the cross-linked PM status/grade/package docs PR (`<= 10` files) once all 4 CI jobs pass.
-2. **Issue `#47`:** Render a second seeded space (`Workshop Notes`) and three seeded fictional people (`Maya Chen`, `Alex Rivera`, `Priya Nair`) on first paint on `https://demo.refugesite.com`, with BDD test first + live Maestro screenshot proof.
-3. **Issue `#48` (Completes Grade B+):** Add 1 persistent Direct Message flow surviving browser reload (`DemoDirectMessage` + `DemoLocalStore`), deploy, pass desktop (`1280x900`) and mobile (`390x844`) Maestro live proofs showing all B+ criteria together. Keep default `/` free of courses, billing, video, or logos.
+1. **Docs Hub PR (`Part of #38, Closes #40`):** Squash-merge the cross-linked PM status/grade/package docs PR once CI is green and the review is clean. About 10 files is a review habit, not a hard cap.
+2. **Issue `#47`:** Merged as #107. Workshop Notes and three seeded members are on main. The live host has not been redeployed, so this is not a live grade change.
+3. **Issue `#48`:** Merged as #108. A direct message that survives reload is on main. Grade B+ still needs a demo redeploy and desktop (`1280x900`) plus mobile (`390x844`) checks. This docs change does not deploy. Keep default `/` free of courses, billing, video, or logos.
 4. **Post-B+ Stretch (ONLY after `#47` + `#48` are live on `demo.refugesite.com` and Maestro-passed):**
    - **Neutral Golf-Club Community Showcase (`Fairway Oaks Golf Club`):** Accessible via workspace switcher / `?demo=golf` with 3 neutral spaces, 3 member personas, and zero private-app source copied (alongside the shared Postgres club backend track `#82` -> `#87` -> `#83`, observing `#83`'s `7:00 PM CT` cut rule if `#82` isn't live).
    - **Course, Mux & GetStream Modules:** Env-driven adapters with interactive UI stubs and shell verifiers (`verify_mux_module.sh`, `verify_stream_module.sh`) since `MUX_*` and `DEMO_STREAM_API_KEY` are unset on the VPS (zero paid accounts, zero keys printed or committed).

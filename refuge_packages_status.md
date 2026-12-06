@@ -42,7 +42,7 @@
 - **What Is Missing for Forgejo Readiness:** `0.1.0` `README.md` & `CHANGELOG.md` exist in `packages/refuge_core/` and need `0.2.0` updates once `#47`/`#48`/`#60`/`#82` models land (`#63` also replaces/deprecates hard-coded `DemoFlavor`).
 - **ETA:** Core `0.2.0` models complete today; Forgejo publish upon `#15`.
 - **Next 3 Tasks:**
-  1. Add 3rd seeded persona (`Priya Nair`, `#47`) and `DemoDirectMessage` (`#48`) with `100%` test coverage.
+  1. `#47` and `#48` are on main as #107 and #108. Do not rebuild them here. The live check is still open because the demo has not been redeployed.
   2. Add `ClubSlot`/`ClubSignup`/`ClubApiClient` (`#82`) and `proposed_offer.dart` (`#60`).
   3. Update `packages/refuge_core/README.md`, `CHANGELOG.md`, and SemVer `0.2.0` metadata ready for `pub.refugesite.com`.
 
@@ -50,7 +50,7 @@
 - **Purpose:** Single source of truth for versioned Forge packages consumed cleanly by `apps/bemademo`, `apps/golfclub`, `apps/runclub`, and external partner repositories.
 - **ETA:** ~3–4 hours once `pub` DNS `A` record is verified and post-B+ priority shifts to infra.
 - **Next 3 Tasks:**
-  1. Verify/add `pub.refugesite.com` DNS record and Caddy reverse proxy block.
+  1. Verify the `pub.refugesite.com` record. If it is missing, request it from the owner. Do not edit DNS. Then confirm the Caddy reverse-proxy block.
   2. Add Forgejo 15 LTS container in `infra/compose.yml` + `verify_forgejo_pub.sh` CI proof.
   3. Publish `refuge_core 0.2.0` & `refuge_ui 0.1.0` with signed token instructions in `docs/ops.md`.
 
@@ -59,9 +59,9 @@
   - Visitor browser-local persistence (`DemoLocalStore` over `window.localStorage` / in-memory fallback) for posts (`#46`).
   - Self-hosted PowerSync Open Edition verified on VPS Postgres 16 with `maker_messages` round-trip proof (`#35`) and 1 GB WAL slot cap.
   - R2 off-box Postgres backup + scratch restore scripts (#73 merged; R2 provisioning and live off-box proof not verified here).
-- **ETA:** `#48` DM persistence **today**; multi-table Postgres + PowerSync sync streams (`#64`) **next sprint**.
+- **ETA:** `#48` is on main as #108. The live check waits on a demo redeploy. Multi-table Postgres + PowerSync sync streams (`#64`) are **next sprint**.
 - **Next 3 Tasks:**
-  1. Extend `DemoLocalStore` with `refuge_demo_dms_v1` for `#48` Grade B+.
+  1. Leave the #108 direct-message store in place. The live B+ check is still open because the demo has not been redeployed.
   2. Pin the PowerSync Docker image (`#45`); verify R2 backups when provisioned, using the merged #73 tooling.
   3. Implement multi-table `tenant_config`, `spaces`, and `posts` PowerSync sync streams (`#64`).
 

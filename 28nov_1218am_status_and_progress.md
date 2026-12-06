@@ -2,7 +2,7 @@
 
 > **Cross-Linked Docs:** [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-03 01:08 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-06 15:08 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
@@ -19,6 +19,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-06 15:08 CT** — Applied the docs-hub review on #96. File-count wording now matches in the ticket rule, `AGENTS.md`, and this handoff. #107 and #108 are on main; the live B+ check stays open because the demo has not been redeployed. The pub DNS step asks the owner for a missing record. — Doc diff only. — The owner re-runs the CLI review. Do not deploy.
 - **2026-12-06 13:55 CT** — Merged current main into #96. #107 and #108 are already on main. Earlier privacy fixes stay in place. This docs pull request does not deploy. — `git merge-tree` against main was clean before this merge. — Wait for CI, then one CodeRabbit review.
 - **2026-12-03 01:17 CT** — Addressed CodeRabbit feedback on #96: generalized private identifiers and local paths and corrected stale merge instructions. — Privacy scan clean; original nine-file scope retained. — Wait for fresh CI and review on the updated head.
 - **2026-12-03 01:08 CT** — Reconciled docs PR #96 with `main` for #101; kept the nine-file docs slice and preserved the README backup links, Android/Test Lab records, and Patrol history. — Verified against `af10a21`. — Wait for fresh CI and CodeRabbit review before squash-merge.
@@ -92,14 +93,14 @@ Newest first.
 
 ## WIP
 
-- Docs hub #96 is merged with current main and is waiting on CI plus one CodeRabbit review. It does not deploy.
-- #107 and #108 are on main. See the [portfolio grades](demo_readiness_all_demo_grades.md) and [sprint tracker](status.md) for the documented scope. This pull request does not re-grade the live host.
+- Docs hub #96 has the review fixes. The owner re-runs the CLI review. This pull request does not deploy.
+- #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
 - Main includes #59's manual Test Lab workflow and #89's package-name fix. The
   Android manifest still uses the framework icon; no launcher PNGs were added.
 
 ## Waiting
 
-- #96: CI on the merge with current main, then one CodeRabbit review before squash-merge. Do not deploy.
+- #96: the owner re-runs the CLI review. Do not deploy. Live B+ stays open until the demo is redeployed.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
 - R2 backup provisioning and live off-box proof are separate from #73's tooling merge.
@@ -193,7 +194,7 @@ backticks for the names of untracked notes.
 
 **Coverage ratchet fails.** Add tests or drop untested lines. Do not lower `.coverage_baseline`. Do not set a 100% gate. The CI job on `main` runs `dart test` for `refuge_core` and does not yet invoke the ratchet; S3 wires the ratchet in without a 100% gate.
 
-**A slice grows past 10 files.** Split it. Do not land the oversized PR.
+**A slice grows past about 10 files.** About 10 files is a review habit, not a hard cap. The goal is a readable, focused pull request. Do not split a change that already reads as one unit. Split it when it mixes unrelated work.
 
 **`flutter build apk` says it cannot find `gradlew`.** The repo gitignore used to hide `apps/demo/android/gradlew` and the wrapper jar. Those two paths are un-ignored. Do not delete the negation lines at the bottom of the Android section in `.gitignore`.
 

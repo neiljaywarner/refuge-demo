@@ -12,8 +12,8 @@
 
 - **Current Marketing Grade:** **B** (`#46` squash-merged on `main` as `67ce03a` via PR `#84` and live on `https://demo.refugesite.com`). Visitors can write a post in `Show & Tell`, tap any post or gathering for details, and reload the browser without losing their post.
 - **Immediate Next Goal (Grade B+):**
-  1. **Issue `#47`** — Show a second space (`Workshop Notes`) and three seeded fictional people (`Maya Chen`, `Alex Rivera`, `Priya Nair`) on first paint + Maestro proof.
-  2. **Issue `#48`** — Send one direct message to a seeded person that survives reload + full B+ Maestro proof.
+  1. **Merged in git:** `#47` is on main as #107 (Workshop Notes and three seeded members). `#48` is on main as #108 (a direct message that survives reload).
+  2. **Still outstanding:** redeploy the demo and run the live B+ check. This docs change does not deploy, so the live grade stays **B**.
 - **What Also Landed on `main` Today:** `#43` (`f087d96`, Show & Tell + seeded post), `#44` (`367cc24`, redaction), `#50`/`#52` (`73003ac`, `63ac07c`, Android Gradle + `com.refugesite.demo`), `#55` (`2bb9146`, Patrol `4.10.0` smoke), `#57`/`#59` (`82f4814`, `84ee7a0`, Firebase Test Lab runner + manual workflow), `#75` (`2aa2e57`, `salesdemo` Caddy vhost), `#74` (`9bda4ee`, Material Icons + post/call detail pages), and `#84` (`67ce03a`, closes `#46`).
 - **Stretch Gate (Strictly After B+ Live + Maestro Pass):**
   1. Neutral Golf-Club demo community (`Fairway Oaks Golf Club`, zero private source copied).
@@ -47,8 +47,8 @@
 | **M-Mob** | Redaction, Android `:app`, Patrol `4.10.0`, FTL runner/workflow, Material icons, detail views, `salesdemo` Caddy vhost | `#44`, `#50`, `#52`, `#55`, `#57`, `#59`, `#74`, `#75` | `09:30` | `14:41` | **COMPLETE** | Landed on `main` (`b613219`) |
 | **M-46** | **Grade B:** `Show & Tell` post composer + reload persistence + Marionette/Semantics + Maestro live proof | `#46` / PR `#84` | `09:53` | `16:15` | **COMPLETE** | Squash-merged (`67ce03a`); Maestro desktop & mobile screenshots green |
 | **M-Docs** | Sync cross-linked Saturday PM docs, portfolio grades (`demo_readiness_all_demo_grades.md`) & module statuses (`refuge_packages_status.md`) | Part of `#38`, Closes `#40` | `2026-11-28 16:38` | | **IN-PROGRESS** | #96 reconciled; fresh CI and review pending |
-| **M-47** | Second space (`Workshop Notes`) + 3 seeded people (`Maya Chen`, `Alex Rivera`, `Priya Nair`) + Maestro proof | `#47` | `~16:45` | `~17:10` | **IN-PROGRESS** | Starting BDD tests next |
-| **M-48** | **Grade B+:** 1 direct message to seeded person surviving reload + full B+ Maestro proof | `#48` | `~17:10` | `~17:40` | **PENDING** | Starts immediately after `#47` merges |
+| **M-47** | Workshop Notes + three seeded members | `#47` / #107 | `2026-12-03` | `2026-12-03` | **MERGED** | On main. Live redeploy has not happened. |
+| **M-48** | Direct message surviving reload | `#48` / #108 | `2026-12-03` | `2026-12-03` | **MERGED** | On main. Live B+ check is still open. |
 | **M-Golf** | Stretch 1: Neutral Golf-Club community (`Fairway Oaks Golf Club`) via switcher/`?demo=golf` | New MCP issue | | | **LOCKED (B+ Gate)** | Starts only after Grade B+ live + Maestro pass |
 | **M-CourseMux** | Stretch 2: Course syllabus/progress + Mux playback adapter/stub + `verify_mux_module.sh` | New MCP issue | | | **LOCKED (B+ Gate)** | `MUX_*` unset -> interactive stub |
 | **M-Stream** | Stretch 3: GetStream Zoom/Discord-like huddle stage adapter/stub + `verify_stream_module.sh` | New MCP issue | | | **LOCKED (B+ Gate)** | `DEMO_STREAM_*` empty -> interactive stage stub |
@@ -60,8 +60,8 @@
 | Order | Slice | Target Issue | ETA (CT) | Scope & Done When |
 | :---: | :--- | :---: | :---: | :--- |
 | **1** | **Cross-Linked Docs, Grades & Packages Hub** | `Part of #38`, `Closes #40` | `17:02` | Push `28nov_pm_plan_and_status.md`, `demo_readiness_all_demo_grades.md`, `refuge_packages_status.md`, `status.md`, `28nov_1218am_status_and_progress.md`, `README.md`, `AGENTS.md`, `stretch_goals.md`, `.cursor/rules/ticket-bdd.mdc` (`9 <= 10` files) via GitHub MCP |
-| **2** | **Second Space + 3 Seeded People** | `#47` | `17:25` | Add `Priya Nair` in `refuge_core`, render 2 spaces (`Show & Tell`, `Workshop Notes`) + 3 members on first paint, GitHub MCP branch/push/PR, deploy, Maestro screenshot proof, squash-merge |
-| **3** | **Direct Message + Reload (`Grade B+`)** | `#48` | `17:55` | `DemoDirectMessage` model + `DemoLocalStore` + DM card on Home, GitHub MCP branch/push/PR, deploy, Maestro desktop & mobile full B+ screenshot proof, squash-merge |
+| **2** | **Live check of Workshop Notes** | `#47` / #107 | after redeploy | Code is on main. Outstanding work is a demo redeploy and a live screenshot. This docs change does not deploy. |
+| **3** | **Live check of the direct message (`Grade B+`)** | `#48` / #108 | after redeploy | Code is on main. Outstanding work is the same redeploy plus the desktop and mobile B+ check. |
 | **4** | **Stretch 1: Neutral Golf-Club Community** | New (MCP) | `18:25` | `Fairway Oaks Golf Club` (`?demo=golf` / switcher), 3 club spaces, 3 club personas, reload-persistent posts/DMs, zero private code, Maestro screenshot |
 | **5** | **Stretch 2: Course Module + Mux Stub** | New (MCP) | `18:50` | 3-lesson cohort syllabus + completion persistence + env-driven `MuxLessonAdapter` stub + `verify_mux_module.sh`, Maestro proof |
 | **6** | **Stretch 3: GetStream Realtime Huddle Stub** | New (MCP) | `19:15` | Env-driven `StreamCallAdapter` huddle stage (join/leave, mute, speaker tile, watch-together card) + `verify_stream_module.sh`, Maestro proof |
@@ -74,8 +74,8 @@
 | Item | Status | Condition to End |
 | :--- | :--- | :--- |
 | **Docs, Grades & Packages Hub PR (`#38` / `#40`)** | `IN-PROGRESS` | Reconciled in #96; fresh CI and CodeRabbit review green before squash-merge |
-| **`#47` Second space + 3 seeded people** | `WIP` | PR merged via `github:merge_pull_request`, deployed to VPS `sites/demo`, Maestro screenshot green |
-| **`#48` Direct message + reload (`Grade B+`)** | `QUEUED` | `#47` merged -> implement `#48`, deploy, Maestro B+ proof green, squash-merged |
+| **`#47` Workshop Notes + three seeded members** | `MERGED` | #107 is on main. Live check ends after the demo is redeployed and a screenshot passes. |
+| **`#48` Direct message + reload (`Grade B+`)** | `MERGED` | #108 is on main. Live B+ check is still open. This docs change does not deploy. |
 | **Stretch (Golf / Course / Mux / Stream)** | `LOCKED` | Grade B+ live on `https://demo.refugesite.com` AND Maestro-passed |
 | **Live Mux / GetStream credentials** | `NOT CONFIGURED` | Keys unset in VPS `.env`; modules ship with safe env adapters + interactive stubs (zero purchases) |
 
@@ -212,7 +212,7 @@ Complementing in-repo `patrol: 4.10.0` (`apps/demo/integration_test/home_smoke_t
 | **M1. Live Domain Health** | `demo`, `bemademo`, `salesdemo` | `curl -fsSI` all three `https://*.refugesite.com` hosts | All return HTTP/2 200 with valid TLS; zero errors | **PASS** (`16:00 CT`, HTTP/2 200 all 3 hosts) |
 | **M2. First Paint & Tone** | `https://demo.refugesite.com` | Hard-load on desktop (`1280x900`) & phone width (`390x844`) | Never stuck on loading text; calm teal (`#0F766E`) Material 3 cards; crisp Material icons; zero clipping | **PASS** (`16:00 CT` Maestro desktop & mobile screenshots inspected) |
 | **M3. Visitor Post + Reload (`#46`, Grade B)** | `https://demo.refugesite.com` | Write post in `Show & Tell` composer -> tap `Post update` -> reload browser -> tap post/call for detail screen | New post persists beside `"Quiet workspace setup..."` after full reload; detail pages open cleanly | **PASS (B)** — PR `#84` merged (`67ce03a`); Maestro desktop & mobile verified |
-| **M4. Two Spaces + Three People (`#47`)** | `https://demo.refugesite.com` | Load Home -> inspect Spaces (`Show & Tell`, `Workshop Notes`) & Members (`Maya Chen`, `Alex Rivera`, `Priya Nair`) | Lived-in community on first paint; zero empty tabs or horizontal clipping on 390px mobile | **IN-PROGRESS (`#47`)** |
-| **M5. Direct Message + Reload (`#48`, Grade B+)** | `https://demo.refugesite.com` | Pick a seeded person -> enter DM -> tap `Send message` -> reload browser | Sent message persists clearly after reload; default `/` has zero courses/billing/video/logo | **PENDING (`#48`)** |
+| **M4. Two Spaces + Three People (`#47`)** | `https://demo.refugesite.com` | Load Home -> inspect Spaces (`Show & Tell`, `Workshop Notes`) and the three seeded members | Lived-in community on first paint; zero empty tabs or horizontal clipping on 390px mobile | **CODE ON MAIN (`#107`).** Live check not run. Demo has not been redeployed. |
+| **M5. Direct Message + Reload (`#48`, Grade B+)** | `https://demo.refugesite.com` | Pick a seeded member -> enter DM -> tap `Send message` -> reload browser | Sent message persists clearly after reload; default `/` has zero courses/billing/video/logo | **CODE ON MAIN (`#108`).** Live B+ check not run. |
 | **M6. Stretch: Golf Club (`?demo=golf`)** | `https://demo.refugesite.com/?demo=golf` | Switch to `Fairway Oaks Golf Club` -> browse 3 spaces -> post & reload | Forest-green theme, neutral club content, zero private source copied | **LOCKED (Wait for B+)** |
 | **M7. Stretch: Course / Mux / GetStream (`?demo=modules`)** | `https://demo.refugesite.com/?demo=modules` | Switch to `Modules Lab` -> toggle lesson video stub & completion -> join/mute/leave huddle stub | Explicit `"Demo Stub"` badges, zero crashes or mic/cam permission traps, reload keeps progress | **LOCKED (Wait for B+)** |
