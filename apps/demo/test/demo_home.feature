@@ -10,6 +10,15 @@ Feature: Neutral demo home
     Then I see the space "Show & Tell"
     And I see "Quiet workspace setup for weekend electronics projects"
 
+  Scenario: Home shows two spaces and three seeded people on first paint
+    Given the demo flavor is neutral
+    When the home shell loads
+    Then I see the space "Show & Tell"
+    And I see the space "Workshop Notes"
+    And I see "Maya Chen"
+    And I see "Alex Rivera"
+    And I see "Priya Nair"
+
   Scenario: Feed shows a placeholder post
     Given the demo flavor is neutral
     When I open the feed
@@ -26,3 +35,9 @@ Feature: Neutral demo home
     And I reload the demo shell
     Then I see "Weekend CNC enclosure test fit"
     And I see "Quiet workspace setup for weekend electronics projects"
+
+  Scenario: Visitor sends a direct message to a seeded person and keeps it after reload
+    Given the demo flavor is neutral
+    When I send a direct message to "Alex Rivera" saying "Can I borrow the laser jig on Saturday?"
+    And I reload the demo shell
+    Then I see "Can I borrow the laser jig on Saturday?"
