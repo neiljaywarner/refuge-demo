@@ -9,7 +9,7 @@ Snapshot: **2026-12-03 01:08 CT**. Update this file in place. Newest log line go
 The last verified live marketing grade is **B**: PR #84 (`67ce03a`, closes #46)
 shipped a Show & Tell post that survived reload. The earlier Grade C assessment
 predated that proof. No live demo was re-tested during this docs reconciliation.
-The documented B+ gate remains #47 and #48.
+#107 and #108 are on `main` (#47 and #48). This docs pull request does not deploy and does not re-check the live host.
 
 On `main`, #89 (`9cd6885`) fixed the Android package check, #92 (`2ca1334`)
 landed three Patrol journeys, and #73 (`af10a21`) landed backup and restore
@@ -19,6 +19,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-06 13:55 CT** — Merged current main into #96. #107 and #108 are already on main. Earlier privacy fixes stay in place. This docs pull request does not deploy. — `git merge-tree` against main was clean before this merge. — Wait for CI, then one CodeRabbit review.
 - **2026-12-03 01:17 CT** — Addressed CodeRabbit feedback on #96: generalized private identifiers and local paths and corrected stale merge instructions. — Privacy scan clean; original nine-file scope retained. — Wait for fresh CI and review on the updated head.
 - **2026-12-03 01:08 CT** — Reconciled docs PR #96 with `main` for #101; kept the nine-file docs slice and preserved the README backup links, Android/Test Lab records, and Patrol history. — Verified against `af10a21`. — Wait for fresh CI and CodeRabbit review before squash-merge.
 - **2026-12-03 00:58 CT** — #73 merged as `af10a21`, adding R2 backup and restore tooling. — [Backup runbook](docs/wiki/Backups.md). — Tooling merge does not verify live R2 provisioning.
@@ -91,16 +92,14 @@ Newest first.
 
 ## WIP
 
-- Docs hub #96 reconciled with `main`; the updated PR is awaiting fresh CI and CodeRabbit review.
-- The Saturday demo plan records #47 (second space and three seeded people) and
-  #48 (direct message and reload) as the B+ gate. See the [portfolio grades](demo_readiness_all_demo_grades.md)
-  and [sprint tracker](status.md) for the documented scope.
+- Docs hub #96 is merged with current main and is waiting on CI plus one CodeRabbit review. It does not deploy.
+- #107 and #108 are on main. See the [portfolio grades](demo_readiness_all_demo_grades.md) and [sprint tracker](status.md) for the documented scope. This pull request does not re-grade the live host.
 - Main includes #59's manual Test Lab workflow and #89's package-name fix. The
   Android manifest still uses the framework icon; no launcher PNGs were added.
 
 ## Waiting
 
-- #96: fresh CI and CodeRabbit review before squash-merge.
+- #96: CI on the merge with current main, then one CodeRabbit review before squash-merge. Do not deploy.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
 - R2 backup provisioning and live off-box proof are separate from #73's tooling merge.
