@@ -18,16 +18,16 @@ Run `just status` before opening more of the tree. One slice, one PR.
 
 ## PR and git
 
-- 10 files or fewer per PR.
+- About 10 files is a review habit, not a hard cap. Do not split a pull request that already reads as one change. Split it only when it mixes unrelated work.
 - Do not edit, stash, checkout, reset, or commit a dirty owner checkout. If the tree you were handed is dirty, leave it and use a fresh worktree off `origin/main`.
 - Do not push to another agent's feature branch.
 
 ## Status shape
 
-When the slice still fits in the file cap, update `3dec_status.md`. Keep existing track sections. Refresh only:
+When the slice is still one readable change, update `3dec_status.md`. Keep existing track sections. Refresh only:
 
 - TLDR
 - Now: grade, last updated (`America/Chicago`), WIP, waiting on, ETA, start, end
 - Next 3 mini-milestones
 
-If adding the status file would pass 10 files, put that same block in the PR body.
+If a status file would mix an unrelated change into the pull request, put that same block in the PR body.

@@ -43,3 +43,6 @@ Owned by Agent 3. Public MIT repo **does not exist yet**. **M1a**–**M5** queue
 | **`pub.refugesite.com` (`#15`)** | M0a done / M0b WIP | A | 75% | Agent 1: `PR #106` format + merge + VPS append |
 | **`refuge-powersync-demo`** | Pre-M1 | A | 0% | Agent 3: M1–M5 |
 | **`salesdemo.refugesite.com`** | B- | B+ | 65% | Pricing copy + PR #6 threads |
+
+## Gates
+- 2026-12-06 13:55 CT — `just format`, `just analyze`, `just test`, and `just status` are in the justfile. About 10 files is a review habit, not a hard cap. — The recipes are the diff in `justfile` and `.cursor/rules/demo-gates.mdc`. — This pull request does not deploy.

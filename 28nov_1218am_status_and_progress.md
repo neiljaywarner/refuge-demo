@@ -4,12 +4,13 @@ Snapshot: **2026-11-28 18:24 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-Grade stays C. #89 is on main as `9cd6885`. #92 (Closes #91) is the three Patrol journeys, rebased onto that main. Do not merge #92. Do not tear the stack down.
+#110 adds `just format`, `just analyze`, `just test`, and `just status`. About 10 files is a review habit, not a hard cap. This pull request does not deploy. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-12-06 13:55 CT** — #110 kept main's status hub where the add/add conflict was, and recorded the split just gates. The new gates rule treats file count as a review habit. — `git merge origin/main` conflicted only on `3dec_status.md`. — Wait for CI. Do not deploy.
 - **2026-11-28 18:28 CT** — Rebase CI run 46206312731 failed in `packages-and-ratchet` while Gradle fetched Kotlin from Maven (HTTP 429). Infra, PowerSync, and the server job passed. Repushed to rerun. — Job log for 141169770657. — Wait for the new run. Do not merge.
 - **2026-11-28 18:24 CT** — Rebased #92 onto main after #89 (`9cd6885`). Conflict was only the status log. Tool files stayed as merged. Not merged. — `git rebase origin/main`. — Push and wait for CI. Do not merge.
 - **2026-11-28 17:44 CT** — Squash-merged #89 as `9cd6885`. CodeRabbit on `0e319a4` was clean and CI was green. `gh workflow run ftl.yml --ref main` returned HTTP 403, so no Test Lab run was started. — `gh pr view 89` state MERGED, merge `9cd6885`. — Stop. The owner dispatches `ftl.yml` on main.
@@ -75,6 +76,7 @@ Newest first.
 
 ## WIP
 
+- #110 is the split just gates (`format`, `analyze`, `test`, `status`). File count is a review habit. This pull request does not deploy.
 - #92 (Closes #91) is the three Patrol journeys, rebased onto main after #89. Do not merge it. Screenshots and LCOV are later issues.
 - #89 is on main as `9cd6885`. The package check prefers the newest aapt2 and, separately, the newest legacy aapt. Workflow dispatch from this token was HTTP 403. The Android manifest stays on the framework icon.
 - #59 is on main as `84ee7a0`. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
@@ -91,6 +93,7 @@ Newest first.
 
 ## Waiting
 
+- CI on #110, then one CodeRabbit review after the repo's hourly review slot is free. Do not deploy.
 - #92 stays open until the rerun after the Maven 429 is green. Do not merge it. The CodeRabbit CLI review of `f6f2901` was clean.
 - `ftl.yml` is on main. This token cannot dispatch it (HTTP 403). The owner runs `gh workflow run ftl.yml --ref main`.
 - A dispatched Test Lab run authenticated and built. It stopped on the aapt package check. The framework launcher icon stays. Do not add launcher PNGs for this failure.
