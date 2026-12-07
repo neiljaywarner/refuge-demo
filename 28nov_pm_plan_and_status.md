@@ -93,7 +93,7 @@
 2. **How do we keep unsandboxed terminal commands from prompting repeatedly?**
    Always invoke `ssh`, `scp`, `flutter`, and `maestro` as **single standalone commands** (never chained with `&&`, `;`, `||`, or `cd ... &&`) and reuse identical file paths like `/tmp/demo-web.tgz` so prefix approvals match cleanly.
 3. **How do we deploy `apps/demo` web updates safely to `https://demo.refugesite.com`?**
-   Build locally (`flutter build web --release --no-wasm-dry-run`), pack `/tmp/demo-web.tgz` with `COPYFILE_DISABLE=1 tar`, `scp` to `refuge-vps`, and extract into `/opt/refuge-demo/sites/demo`. Do **not** recreate containers or run `git pull` on `refuge-vps`.
+   Fetch `main` and confirm the checkout contains `#107` (`a54ae87`, Workshop Notes) and `#108` (`ba2d9b2`, the reload-persistent direct message) before the Flutter release build. Then build locally (`flutter build web --release --no-wasm-dry-run`), pack `/tmp/demo-web.tgz` with `COPYFILE_DISABLE=1 tar`, `scp` to `refuge-vps`, and extract into `/opt/refuge-demo/sites/demo`. Do **not** recreate containers or run `git pull` on `refuge-vps`.
 4. **Why is `Northstar Maker Collective` kept free of courses/video on default `/`?**
    The B+ bar forbids courses, billing, video, or logos on the core Northstar demo. Stretch communities/modules live behind an explicit top-bar switcher pill and URL query (`?demo=golf`, `?demo=modules`) so `/` always stays pure B+.
 
@@ -120,7 +120,7 @@
 ### A1. CI Pipeline, Unit/Widget Tests, Coverage Ratchet & Verify Scripts
 | Verification | Command / Trigger | Passing Condition |
 | --- | --- | --- |
-| **CI Privacy & Secret Scan** | `.github/workflows/ci.yml` (`infra-validate`) | 0 matches for `.env`, tokens, PII, local paths, raw origin IPs |
+| **CI Privacy & Secret Scan** | `.github/workflows/ci.yml` (`infra-validate`) | Credential-pattern grep excludes `docs/` and `.github/workflows/ci.yml` and matches only specific key shapes. It is not a complete privacy check. A separate check rejects tracked `.env` files except `.env.example`. Another grep flags a home-directory prefix, listed email domains, and one origin-IP prefix, and that grep does not exclude `docs/`. |
 | **Shell Syntax & Patrol / FTL / Android** | `bash infra/scripts/verify_patrol_demo.sh`, `verify_ftl_workflow.sh`, `verify_demo_android.sh`, `verify_caddy_routing.sh` | All exit 0 |
 | **Web Icon Font Check** | `bash infra/scripts/verify_demo_web_fonts.sh apps/demo/build/web` | `FontManifest.json` ships `MaterialIcons-Regular.otf` |
 | **Dart Formatting & Analysis** | `dart:analyze_files` MCP + `dart format --output=none --set-exit-if-changed` | 0 diagnostics / 0 formatting diffs |
