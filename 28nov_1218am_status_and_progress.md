@@ -1,23 +1,47 @@
 # Refuge-demo status and progress
 
-Snapshot: **2026-11-28 18:24 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/`. Plan: `docs/plans/cursor-takeover.md`.
+> **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
+
+Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-#106 (Closes #15) fixes Forgejo verify idempotency and does not deploy. #107 and #108 are on main. #96 is the docs hub waiting on one review. #90, #93, and #103 overlap, so they stay open. Do not deploy. Do not tear the stack down.
+#96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
+
+On `main` through Dec 6: `#106` (`46c8d83`, closes `#15` Forgejo 15 private Pub registry/CLI/CI), `#103` (`9cf76b0`, shared Postgres club booking backend with `x-club-guest` isolation), `#110` (`5a06b96`, split `just format`/`analyze`/`test`/`status` gates), `#116` (`2b69394`, CodeRabbit generated-file filters), `#107` (`#47`), and `#108` (`#48`). `#109`, `#93`, and `#90` are closed as superseded (`#90`/`#93` branches preserved for extraction). `#96` fixes remaining docs-hub review findings (`Closes #40`) without deploying; `#115` (`Part of #114`, Dart style enforcement) queues next. Do not deploy. Do not tear the stack down.
+
+The last verified live marketing grade is **B**: PR #84 (`67ce03a`, closes #46)
+shipped a Show & Tell post that survived reload. The earlier Grade C assessment
+predated that proof. No live demo was re-tested during this docs reconciliation.
+#107 and #108 are on `main` (#47 and #48). This docs pull request does not deploy and does not re-check the live host.
+
+On `main`, #89 (`9cd6885`) fixed the Android package check, #92 (`2ca1334`)
+landed three Patrol journeys, and #73 (`af10a21`) landed backup and restore
+tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 ## Log
 
 Newest first.
 
-- **2026-12-06 13:55 CT** — #106 verify treats a second publish as success only when that version is already listed. A generic upload failure still fails when the version is absent. Merged main; the status hub conflict kept the copy already on main and refreshed the M0b note. — `dart test test/forgejo_pub_cli_test.dart` printed `All tests passed!` (7). The generic-failure case failed before the registry-listed rule. — Wait for CI. Do not deploy.
+- **2026-12-06 22:49 CT** — #96 on `150b86d`: the package note no longer asks for a new Forgejo service or verify script. The privacy-scan row says the credential grep excludes `docs/` and is not a complete check. The demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already a tracked link, so that list was left as written. — Read `infra/compose.yaml`, `infra/scripts/verify_forgejo_pub.sh`, and the CI credential grep before editing. — One push. Do not request a review. Do not merge. Do not deploy.
+- **2026-12-06 22:36 CT** — Reconciled `#96` over `#110` (`5a06b96`) and `#116` (`2b69394`) after `#106` (`46c8d83`, closes `#15`) and `#103` (`9cf76b0`) merged and `#109`/`#93`/`#90` closed superseded. Applied remaining review accuracy fixes (`infra/compose.yaml`, tracked notes list, fallback host wording, Club Vertical B+ rubric, CI jobs list, and superseding `docs/plans/cursor-takeover.md` file-count limit). — GitHub MCP merge & status verification; no deploy. — Wait for CI on `#96`, then squash-merge (`Closes #40`) before reconciling `#115`.
+- **2026-12-06 20:47 CT** — #96: five CLI notes in one commit, and main through #106 and #103 is merged so the branch is not conflicted. The live table date is Dec 6. The ratchet command passes `--lcov coverage/refuge_core.lcov`. The ticket rule and stretch goals use the same file-count rule of thumb. `refuge_ui` 0.1.0 is recorded as already in the tree. — Doc diff. The package files and the CI ratchet line were read before the wording changed. — One push, then one review. Do not deploy.
+- **2026-12-06 15:08 CT** — Applied the docs-hub review on #96. File-count wording now matches in the ticket rule, `AGENTS.md`, and this handoff. #107 and #108 are on main; the live B+ check stays open because the demo has not been redeployed. The pub DNS step asks the owner for a missing record. — Doc diff only. — The owner re-runs the CLI review. Do not deploy.
+- **2026-12-06 13:55 CT** — Merged current main into #96. #107 and #108 are already on main. Earlier privacy fixes stay in place. This docs pull request does not deploy. — `git merge-tree` against main was clean before this merge. — Wait for CI, then one CodeRabbit review.
+- **2026-12-03 01:17 CT** — Addressed CodeRabbit feedback on #96: generalized private identifiers and local paths and corrected stale merge instructions. — Privacy scan clean; original nine-file scope retained. — Wait for fresh CI and review on the updated head.
+- **2026-12-03 01:08 CT** — Reconciled docs PR #96 with `main` for #101; kept the nine-file docs slice and preserved the README backup links, Android/Test Lab records, and Patrol history. — Verified against `af10a21`. — Wait for fresh CI and CodeRabbit review before squash-merge.
+- **2026-12-03 00:58 CT** — #73 merged as `af10a21`, adding R2 backup and restore tooling. — [Backup runbook](docs/wiki/Backups.md). — Tooling merge does not verify live R2 provisioning.
+- **2026-12-03 00:53 CT** — #92 merged as `2ca1334` with three demo-shell Patrol journeys. — Commit on `main`. — This is test coverage, not new live-grade evidence.
 - **2026-11-28 18:28 CT** — Rebase CI run 46206312731 failed in `packages-and-ratchet` while Gradle fetched Kotlin from Maven (HTTP 429). Infra, PowerSync, and the server job passed. Repushed to rerun. — Job log for 141169770657. — Wait for the new run. Do not merge.
 - **2026-11-28 18:24 CT** — Rebased #92 onto main after #89 (`9cd6885`). Conflict was only the status log. Tool files stayed as merged. Not merged. — `git rebase origin/main`. — Push and wait for CI. Do not merge.
 - **2026-11-28 17:44 CT** — Squash-merged #89 as `9cd6885`. CodeRabbit on `0e319a4` was clean and CI was green. `gh workflow run ftl.yml --ref main` returned HTTP 403, so no Test Lab run was started. — `gh pr view 89` state MERGED, merge `9cd6885`. — Stop. The owner dispatches `ftl.yml` on main.
+- **2026-11-28 16:57 CT** — **5:00 PM sync, Never-Wonder `status.md` `LIVE WIP TL;DR` rule, `stretch_goals.md` refresh & cross-repo Dart LOC/token issues.** Updated `GEMINI.md`, `AGENTS.md`, and `.cursor/rules/ticket-bdd.mdc`; added `## 0. LIVE WIP TL;DR` to `status.md`; refreshed [`stretch_goals.md`](./stretch_goals.md) for 5:00 PM CT; filed Dart LOC/token issues (`refuge-demo#95`, `refuge#1040`, `refuge-club-demos#4`, `refuge-salesdemo#8`); created local `5pm_fresh_session_takeover_prompt.md` and pushed Docs Hub PR (`9 <= 10` files, `Part of #38, Closes #40`). — Issue creations + local link/privacy verification. — Squash-merge Docs Hub PR, then `#47` -> `#48` (Grade B+) -> Stretch.
+- **2026-11-28 16:42 CT** — **Merged `#46` screenshot verified & portfolio hubs synced.** Visually inspected `46_after_reload.png` from merged live `#84` deployment (`Weekend CNC enclosure test fit` persisted cleanly above welcome post with crisp Material icons). Added [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) and [`refuge_packages_status.md`](./refuge_packages_status.md), updated [`status.md`](./status.md), [`README.md`](./README.md), and [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md), and verified VPS `/tmp` has zero leftover deploy `.tgz` tarballs. — Maestro screenshot on merged `#84` + `ls /tmp` on VPS. — Push docs hub PR via GitHub MCP, then execute `#47` -> `#48` for Grade B+.
 - **2026-11-28 16:36 CT** — Opened #92 for the three Patrol journeys (10 files, Closes #91). CodeRabbit CLI on `f6f2901` was clean. Not merged. — https://github.com/neiljaywarner/refuge-demo/pull/92 — Rebase onto main after #89.
 - **2026-11-28 16:33 CT** — Three Patrol journeys share one robot: featured post and gathering, feed and profile, and the Show & Tell note that survives a fresh shell. The existing Test Lab target registers them. — `flutter test apps/demo/test` printed `All tests passed!` (15). `bash infra/scripts/verify_patrol_demo.sh` printed `demo patrol smoke wiring ok`. — Open the #91 pull request. Do not merge it.
 - **2026-11-28 16:28 CT** — CodeRabbit on #88: `aapt2` and legacy `aapt` are chosen independently. A newer build-tools directory that has only `aapt2` no longer hides `aapt` in an older directory. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (15). — Push and wait for CI. Do not merge. The next CLI review slot is about 17:10 CT.
 - **2026-11-28 16:21 CT** — CodeRabbit on #88: an aapt2 binary that cannot start no longer kills the runner. That probe's `ProcessException` falls through to legacy aapt. Neither probe yielding a package still refuses the upload. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (14). — Push and wait for CI. Do not merge. The owner re-runs the CodeRabbit CLI review.
+- **2026-11-28 16:15 CT** — **Grade moves C -> B.** Squash-merged PR `#84` (`67ce03a`, `Closes #46`) after green 4-job CI and CodeRabbit review; deployed merged `#46` + `#74` Material icons web bundle to `refuge-vps:/opt/refuge-demo/sites/demo`. Added complete GitHub (48) & Maestro (10) MCP tool inventories in `28nov_pm_plan_and_status.md` and rules; all remote Git operations strictly use GitHub MCP tools (`create_branch`, `push_files`, `create_pull_request`, `merge_pull_request`). — PR `#84` (`67ce03a`), Maestro desktop & mobile screenshots green. — Verify merged `#46` live Maestro run, then `#47`.
 - **2026-11-28 16:13 CT** — #88: the package check prefers `aapt2 dump packagename` and still reads `package: name='com.refugesite.demo'` when legacy aapt exits 1. The built APK icon is framework drawable `0x01080093` from `@android:drawable/sym_def_app_icon` (merged manifest line 32). No mipmap files. #74 did not change that manifest. — `dart test test/firebase_test_lab_support_test.dart` printed `All tests passed!` (12). — Open the pull request. Do not merge. The owner runs the CodeRabbit CLI review.
 - **2026-11-28 14:41 CT** — Squash-merged #59 as `84ee7a0`. `.github/workflows/ftl.yml` is on main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. — `git ls-tree origin/main .github/workflows/ftl.yml` shows the file. CI run 46184432680 was green on head `b08d5c1`. — Stop. The owner still sets the Google values before a dispatched run.
 - **2026-11-28 14:06 CT** — Squash-merged #57 as `82f4814`. Rebased the manual Test Lab workflow onto that main. Dispatch only, one device yogi API 37, rango API 36 if that device is rejected. Not merged. — `git log -1 --oneline origin/main` is `82f4814`. `bash infra/scripts/verify_ftl_workflow.sh` printed `demo firebase test lab workflow ok`. — Wait for CI on #59. Do not merge it.
@@ -46,8 +70,8 @@ Newest first.
 - **2026-11-28 01:31 CT** — CI `powersync-proof` passed. The script waits until the demo database answers twice, so the init restart no longer fails the proof. Grade stays C. — `bash infra/scripts/verify_powersync.sh` printed `powersync round ok 9df80f54-6f5a-48ce-9765-2e3e4f8266e0` on run 46121403904. — Request CodeRabbit on the stable HEAD, then squash-merge #35. Do not tear the stack down.
 - **2026-11-28 01:26 CT** — CI also printed `powersync round ok`, then failed while deleting root-owned npm files. Cleanup now keeps the proof's exit code. — PR #35. — Wait for that CI run and CodeRabbit before squash-merge.
 - **2026-11-28 01:21 CT** — Self-hosted PowerSync proof passed against the demo Postgres. One offline `maker_messages` write, then a second client read the same row. Postgres was recreated so `wal_level` is logical; the data volume stayed. Caddy and both app servers stayed up. Grade stays C. — `bash infra/scripts/verify_powersync.sh --live` printed `powersync round ok c3d21541-2457-4d04-99ef-352565d89150`. — Open the #34 PR. CodeRabbit before squash-merge. Do not tear the stack down.
-- **2026-11-28 01:18 CT** — Wake lock pid 23373 was killed (exit 143). Another 8-hour `caffeinate -dims -t 28800` is running as pid 24236. — `pgrep -lf caffeinate`. — Leave that one running.
 - **2026-11-28 01:18 CT** — Sales page cutoff is 9:45am CT wherever the night was told to stop that page at 8:00am CT. It may be built only after the neutral demo is live (space, post, direct message, reload) and only before 9:45am CT, and only if salesdemo.refugesite.com resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. — `stretch_goals.md`, `clock_hours_plan.md`, Waiting and the 01:04 and 01:12 lines in this file. `9:30am_check.md`, `1pm_resume.md`, and `demo-Readiness.md` had no sales-page time. — Keep building the neutral demo.
+- **2026-11-28 01:18 CT** — Wake lock pid 23373 was killed (exit 143). Another 8-hour `caffeinate -dims -t 28800` is running as pid 24236. — `pgrep -lf caffeinate`. — Leave that one running.
 - **2026-11-28 01:18 CT** — The shell-tied 8-hour caffeinate (pid 23373) exited. The one still running is pid 24236, `caffeinate -dims -t 28800`, parent pid 1, so a shell abort does not stop it. — `pgrep -lf caffeinate`. — Leave this one running.
 - **2026-11-28 01:17 CT** — The first 8-hour caffeinate (pid 21620) had already exited. Started another: pid 23373, `caffeinate -dims -t 28800`. — `pgrep -lf caffeinate`. — Leave it running. Stay on the A- loop.
 - **2026-11-28 01:16 CT** — Opened #34 for the required self-hosted PowerSync proof. One `maker_messages` row, one offline write, a second client read, demo token only, no cloud account. Grade stays C. This does not replace TLS or the thin shell. — https://github.com/neiljaywarner/refuge-demo/issues/34 — Run `bash infra/scripts/verify_powersync.sh`.
@@ -72,46 +96,32 @@ Newest first.
 - **2026-11-28 00:24 CT** — Plan rule now forbids all PII, passwords, tokens, and other secrets, including values the CI scan would miss. Guardrail and status-log rules match. — `docs/plans/cursor-takeover.md` — Still waiting for go on S1.
 - **2026-11-28 00:18 CT** — Wrote this handoff and always-on Cursor rules (status log, ticket-driven BDD, takeover guardrails). Plan pointer added. — Files on `docs/cursor-takeover-plan` / PR #20. — Wait for Neil to say go, then S1.
 - **2026-11-28 00:17 CT** — Phase 1 plan committed. Twelve slices, one PR each, 10 files or fewer, each with a verify command. — https://github.com/neiljaywarner/refuge-demo/pull/20 — Execution not started.
-- **2026-11-28 00:11 CT** — Takeover started. `git pull` on `~/dev/refuge-demo` was already `be11494`. Read wiki, ADRs, `infra/`, and issues #1, #3–#12, #15. — Local `main` matched `origin/main`. — Write the plan (done).
+- **2026-11-28 00:11 CT** — Takeover started. The local checkout was already at `be11494`. Read wiki, ADRs, `infra/`, and issues #1, #3–#12, #15. — Local `main` matched `origin/main`. — Write the plan (done).
 
 ## WIP
 
-- #106 (Closes #15) is the Forgejo pub CLI. The verify step now checks the registry before treating a generic upload failure as a duplicate. This pull request does not deploy.
-- #92 (Closes #91) is the three Patrol journeys, rebased onto main after #89. Do not merge it. Screenshots and LCOV are later issues.
-- #89 is on main as `9cd6885`. The package check prefers the newest aapt2 and, separately, the newest legacy aapt. Workflow dispatch from this token was HTTP 403. The Android manifest stays on the framework icon.
-- #59 is on main as `84ee7a0`. One device: Pixel 11 Pro Fold (`yogi`, API 37). Fallback only if that version fails: `rango` API 36.
-- #43 is on main (`f087d96`). Grade stays C. A- still needs a new post, a direct message, and a reload of those rows. Another session owns #46, #47, and #48. Do not edit those branches.
-- Caffeinate is running for 8 hours (pid 24236, `caffeinate -dims -t 28800`). Pid 23373 was killed. The earlier pid 21620 had already exited.
-- `clock_hours_plan.md` has an Actual section through 10:00. 1:00–2:00 records the PowerSync merge. 2:00–3:00 records #43. 3:00–9:00 record the wait. 9:00–10:00 records the live space and post at 09:13. The earlier plan stays below that section. `9:30am_check.md` points at Actual.
-- Bedtime grade is C. The demo shell is served. The Maestro text assert failed on the canvas. bemademo is still the placeholder and keeps a lower grade. S1–S3 are done. #1 is closed. #43 is on main as `f087d96`.
-- Appendix AV and Appendix M are in [status.md](status.md). Marionette is not connected and does not block A-.
-- A- sits above B+ in [demo-Readiness.md](demo-Readiness.md). Not met. Night order is in [stretch_goals.md](stretch_goals.md): spaces and posts, direct messages, seed, PowerSync proof, tests.
-- Click path is [9:30am_check.md](9:30am_check.md): the demo host, then the grade here, then the gitignored questions note. That note is not pasted into this file.
-- #34 is closed. #35 is on `main` as `77ab381`. Live command: `bash infra/scripts/verify_powersync.sh --live`, note `c3d21541-2457-4d04-99ef-352565d89150`. CI command: `bash infra/scripts/verify_powersync.sh`, note `423c53b0-4a9e-4bbe-ad85-19635e3b411c`, run 46122721883. PowerSync is healthy beside Postgres. The slot WAL cap is 1GB. Do not tear the stack down.
-- Grade stays C. The sync proof does not replace TLS or the shell. PowerSync is self-hosted. No cloud. No purchase.
-- No reboot, no bucket, no DNS edits. Do not change the root password, `ufw`, or `sshd`.
+- Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
+- #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
+- Main includes #59's manual Test Lab workflow and #89's package-name fix. The
+  Android manifest still uses the framework icon; no launcher PNGs were added.
 
 ## Waiting
 
-- CI on #106, then one CodeRabbit review. Do not deploy and do not reload the live proxy from this pull request.
-- #92 stays open until the rerun after the Maven 429 is green. Do not merge it. The CodeRabbit CLI review of `f6f2901` was clean.
-- `ftl.yml` is on main. This token cannot dispatch it (HTTP 403). The owner runs `gh workflow run ftl.yml --ref main`.
-- A dispatched Test Lab run authenticated and built. It stopped on the aapt package check. The framework launcher icon stays. Do not add launcher PNGs for this failure.
-- The ticket-rule edit stays uncommitted until asked. Do not push or deploy it in this pass.
-- Sales page only after spaces, posts, direct messages, seed, and tests are live, and only before 9:45am CT, and only if `salesdemo.refugesite.com` resolves. Neil registers it. Do not add DNS. Do not deploy until it resolves. The PowerSync proof is done.
-- Private-app v2 stays a later ceiling. Private v2 code stays out of this repo until Neil names a private repo. Do not copy private source.
-- BEMA logo is still not allowed. bemademo keeps its own lower grade.
-- Private client work and the other unscored track stay public-safe and do not move tonight. See [demo-Readiness.md](demo-Readiness.md).
-- Reboot is done (00:45 CT). Do not reboot again unless this handoff says the box is stuck after that reboot.
-- Off-box backup store is undecided. Do not buy a bucket.
-- Forgejo admin token stays in `.env` on the box. Never print it.
-- Marionette is not connected. It does not block the A- work.
+- #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
+- Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
+  dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
+- R2 backup provisioning and live off-box proof are separate from #73's tooling merge.
+  See the [backup runbook](docs/wiki/Backups.md). Do not buy a bucket.
+- Live VPS `pub.refugesite.com` safe-append and initial publish are separate from `#106`'s repo/CI merge (`docs/private_pub_registry.md`).
+- The BEMA logo remains permission-gated (#7); private client source stays out of this repo.
+- Forgejo and demo service keys stay in `.env` on the VPS and are never printed.
 
 ## Summary
 
 Public MIT repo `neiljaywarner/refuge-demo`. Two hostnames on the existing RackNerd VPS: `demo.refugesite.com` (neutral) and `bemademo.refugesite.com` (BEMA colors later). `pub.refugesite.com` is for Forgejo. DNS A records for those names, plus a few reserved private-client hostnames, already point at the VPS. Private client work stays in a separate private repo.
 
-Slice order for the next model:
+See the [Saturday PM plan](28nov_pm_plan_and_status.md) for updated status hubs,
+milestones, and verification checklists. The original slice order follows for reference:
 
 | Slice | Work | Issue | Verify |
 | --- | --- | --- | --- |
@@ -153,12 +163,15 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | PT | Demo Patrol smoke (#54) | 2026-11-28 09:55 | 2026-11-28 12:40 | #55 merged as `2bb9146`. |
 | FTL | Demo Test Lab runner (#56) | 2026-11-28 09:57 | 2026-11-28 14:06 | #57 merged as `82f4814`. |
 | FW | Manual Test Lab workflow (#58) | 2026-11-28 09:58 | 2026-11-28 14:41 | #59 merged as `84ee7a0`. |
+| M-46 | **Grade B:** Visitor post + reload persistence (`PR #84`, Closes `#46`) | 2026-11-28 09:53 | 2026-11-28 16:15 | Done (`67ce03a`) |
 | AP | aapt package check (#88) | 2026-11-28 16:12 | 2026-11-28 17:44 | #89 merged as `9cd6885`. |
-| PJ | Demo Patrol journeys (#91, PR #92) | 2026-11-28 16:33 | | Rebased onto `9cd6885`. Not merged. |
-| S4 | Backups and restore test | | | Waiting |
-| S5–S7 | Seed, reset, protected token | | | Waiting |
-| S8–S9 | BEMA colors, no logo | | | Waiting |
-| S10–S12 | Forgejo pub registry, then bemademo consumes it | | | Waiting |
+| PJ | Demo Patrol journeys (#91, PR #92) | 2026-11-28 16:33 | 2026-12-03 00:53 | #92 merged as `2ca1334`. |
+| S4 | Backups and restore test | | 2026-12-03 00:58 | #73 tooling merged; live off-box proof not verified here. |
+| M-47 / M-48 | Workshop Notes (#47) + persistent DMs (#48) | 2026-12-03 | 2026-12-04 | #107 (`a54ae87`) & #108 (`ba2d9b2`) merged; deploy pending. |
+| S10–S11 | Forgejo 15 private Pub registry + `refuge_ui 0.1.0` | 2026-12-03 | 2026-12-06 | #102 (`730231c`) & #106 (`46c8d83`, closes #15) merged; VPS append pending. |
+| C1 | Shared club backend (`#82`, `#83`) | 2026-12-03 | 2026-12-06 | #103 (`9cf76b0`) merged; `#90`/`#93` closed superseded. |
+| DX | Split `just` gates & CodeRabbit generated filters | 2026-12-04 | 2026-12-06 | #110 (`5a06b96`) & #116 (`2b69394`) merged. |
+| S5–S9, S12 | Seed, reset, token, BEMA app, Forgejo registry publish & consume | | | Waiting |
 
 ## FAQ
 
@@ -168,7 +181,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 **Can it start S1 immediately?** S1 is done. Both HTTPS hosts returned HTTP/2 200 after the reboot. `.env` stayed mode 600 and was not printed.
 
-**What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, `refuge_core`, live TLS, and the neutral shell served on the demo host (#22, #24). bemademo is still the placeholder. Do not redo PRs #13 and #16–#24.
+**What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, `refuge_core`, `refuge_ui`, Forgejo CI/CLI (`#106`), club backend (`#103`), `#47`/`#48` on `main`, live TLS, and the neutral shell served on `demo.refugesite.com`. `bemademo` still serves the placeholder. Do not redo PRs `#13` and `#16`–`#24`.
 
 **Where does BDD fit?** New behavior gets a Gherkin scenario and a `patrolWidgetTest` or a verify script in the same PR as the code. Ticket number goes in the commit.
 
@@ -177,6 +190,9 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 **What about private client work?** Not in this repo. It is tracked in a separate private repo.
 
 ## Troubleshooting
+
+**A Markdown link points to a local note.** Link only to tracked files; use
+backticks for the names of untracked notes.
 
 **`git pull` says already up to date but the plan file is missing.** Pull `main`. The plan landed in #20 (`f6d5c08`).
 
@@ -188,7 +204,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 **Coverage ratchet fails.** Add tests or drop untested lines. Do not lower `.coverage_baseline`. Do not set a 100% gate. The CI job on `main` runs `dart test` for `refuge_core` and does not yet invoke the ratchet; S3 wires the ratchet in without a 100% gate.
 
-**A slice grows past 10 files.** Split it. Do not land the oversized PR.
+**A slice grows past about 10 files.** About 10 files per pull request is a rule of thumb. Readable, reviewable pull requests are the goal. A cohesive larger pull request is allowed when its description states the reason. Split a slice that mixes unrelated work. (This supersedes the older hard 10-file limit in `docs/plans/cursor-takeover.md`.)
 
 **`flutter build apk` says it cannot find `gradlew`.** The repo gitignore used to hide `apps/demo/android/gradlew` and the wrapper jar. Those two paths are un-ignored. Do not delete the negation lines at the bottom of the Android section in `.gitignore`.
 
