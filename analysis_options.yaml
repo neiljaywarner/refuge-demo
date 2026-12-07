@@ -1,5 +1,8 @@
 include: package:lints/recommended.yaml
 
+formatter:
+  page_width: 100
+
 analyzer:
   language:
     strict-casts: true
@@ -15,6 +18,7 @@ linter:
   rules:
     avoid_print: true
     prefer_const_constructors: true
+    prefer_expression_function_bodies: true
     prefer_final_locals: true
     public_member_api_docs: true
     unawaited_futures: true

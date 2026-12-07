@@ -8,6 +8,12 @@ reviews:
     enabled: false
     auto_incremental_review: false
     drafts: false
+  path_instructions:
+    - path: "**/*.dart"
+      instructions: |
+        Flag a function or method whose body is a single expression but is not an expression body.
+        Flag a type-qualified name that can be a Dart 3.10 dot shorthand in that context, such as MainAxisAlignment.center instead of .center.
+        Flag any line longer than 100 characters.
   path_filters:
     - "!**/*.g.dart"
     - "!**/*.freezed.dart"

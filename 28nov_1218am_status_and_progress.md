@@ -4,12 +4,13 @@ Snapshot: **2026-11-28 18:24 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-#106 (Closes #15) fixes Forgejo verify idempotency and does not deploy. #107 and #108 are on main. #96 is the docs hub waiting on one review. #90, #93, and #103 overlap, so they stay open. Do not deploy. Do not tear the stack down.
+Dart style enforcement is in a draft pull request for issue #114: 100-character lines, expression bodies, and dot shorthands. CI formats only changed Dart files until the apply pass. #96 and #110 stay open. This does not deploy. Do not tear the stack down.
 
 ## Log
 
 Newest first.
 
+- **2026-12-06 20:40 CT** — Opened the Dart style enforcement draft for #114. Formatter width is 100, expression bodies are on, and CI formats only changed Dart files. The repo-wide apply pass waits. — `bash infra/scripts/verify_dart_style_rules.sh` printed `dart style enforcement wiring ok`. — Do not request a review. Do not deploy.
 - **2026-12-06 13:55 CT** — #106 verify treats a second publish as success only when that version is already listed. A generic upload failure still fails when the version is absent. Merged main; the status hub conflict kept the copy already on main and refreshed the M0b note. — `dart test test/forgejo_pub_cli_test.dart` printed `All tests passed!` (7). The generic-failure case failed before the registry-listed rule. — Wait for CI. Do not deploy.
 - **2026-11-28 18:28 CT** — Rebase CI run 46206312731 failed in `packages-and-ratchet` while Gradle fetched Kotlin from Maven (HTTP 429). Infra, PowerSync, and the server job passed. Repushed to rerun. — Job log for 141169770657. — Wait for the new run. Do not merge.
 - **2026-11-28 18:24 CT** — Rebased #92 onto main after #89 (`9cd6885`). Conflict was only the status log. Tool files stayed as merged. Not merged. — `git rebase origin/main`. — Push and wait for CI. Do not merge.
@@ -76,6 +77,7 @@ Newest first.
 
 ## WIP
 
+- #114 enforcement is a draft. The apply pass that runs `dart format` across the repo waits. #96 and #110 stay untouched. This does not deploy.
 - #106 (Closes #15) is the Forgejo pub CLI. The verify step now checks the registry before treating a generic upload failure as a duplicate. This pull request does not deploy.
 - #92 (Closes #91) is the three Patrol journeys, rebased onto main after #89. Do not merge it. Screenshots and LCOV are later issues.
 - #89 is on main as `9cd6885`. The package check prefers the newest aapt2 and, separately, the newest legacy aapt. Workflow dispatch from this token was HTTP 403. The Android manifest stays on the framework icon.
@@ -93,6 +95,7 @@ Newest first.
 
 ## Waiting
 
+- The #114 apply pass waits until #96 and #110 merge, or until the owner asks. Do not request a CodeRabbit review from this change. Do not deploy.
 - CI on #106, then one CodeRabbit review. Do not deploy and do not reload the live proxy from this pull request.
 - #92 stays open until the rerun after the Maven 429 is green. Do not merge it. The CodeRabbit CLI review of `f6f2901` was clean.
 - `ftl.yml` is on main. This token cannot dispatch it (HTTP 403). The owner runs `gh workflow run ftl.yml --ref main`.
