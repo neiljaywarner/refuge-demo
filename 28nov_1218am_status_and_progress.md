@@ -2,9 +2,11 @@
 
 > **Cross-Linked Docs:** [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-06 15:08 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-06 20:47 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
+
+#96 has the five CLI notes in one commit: the Dec 6 live table, the ratchet `--lcov` flag, the file-count rule of thumb, and `refuge_ui` 0.1.0 already in the tree. Main through #106 and #103 is merged into this branch. This pull request does not deploy. Next is CI and one review.
 
 The last verified live marketing grade is **B**: PR #84 (`67ce03a`, closes #46)
 shipped a Show & Tell post that survived reload. The earlier Grade C assessment
@@ -19,6 +21,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-06 20:47 CT** — #96: five CLI notes in one commit, and main through #106 and #103 is merged so the branch is not conflicted. The live table date is Dec 6. The ratchet command passes `--lcov coverage/refuge_core.lcov`. The ticket rule and stretch goals use the same file-count rule of thumb. `refuge_ui` 0.1.0 is recorded as already in the tree. — Doc diff. The package files and the CI ratchet line were read before the wording changed. — One push, then one review. Do not deploy.
 - **2026-12-06 15:08 CT** — Applied the docs-hub review on #96. File-count wording now matches in the ticket rule, `AGENTS.md`, and this handoff. #107 and #108 are on main; the live B+ check stays open because the demo has not been redeployed. The pub DNS step asks the owner for a missing record. — Doc diff only. — The owner re-runs the CLI review. Do not deploy.
 - **2026-12-06 13:55 CT** — Merged current main into #96. #107 and #108 are already on main. Earlier privacy fixes stay in place. This docs pull request does not deploy. — `git merge-tree` against main was clean before this merge. — Wait for CI, then one CodeRabbit review.
 - **2026-12-03 01:17 CT** — Addressed CodeRabbit feedback on #96: generalized private identifiers and local paths and corrected stale merge instructions. — Privacy scan clean; original nine-file scope retained. — Wait for fresh CI and review on the updated head.
@@ -93,14 +96,14 @@ Newest first.
 
 ## WIP
 
-- Docs hub #96 has the review fixes. The owner re-runs the CLI review. This pull request does not deploy.
+- Docs hub #96 has the five CLI notes in one commit. Waiting on CI and one review. This pull request does not deploy.
 - #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
 - Main includes #59's manual Test Lab workflow and #89's package-name fix. The
   Android manifest still uses the framework icon; no launcher PNGs were added.
 
 ## Waiting
 
-- #96: the owner re-runs the CLI review. Do not deploy. Live B+ stays open until the demo is redeployed.
+- #96: CI and one review. Squash-merge only if CI is green and that review is clean. Do not deploy. Live B+ stays open until the demo is redeployed.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
 - R2 backup provisioning and live off-box proof are separate from #73's tooling merge.
@@ -194,7 +197,7 @@ backticks for the names of untracked notes.
 
 **Coverage ratchet fails.** Add tests or drop untested lines. Do not lower `.coverage_baseline`. Do not set a 100% gate. The CI job on `main` runs `dart test` for `refuge_core` and does not yet invoke the ratchet; S3 wires the ratchet in without a 100% gate.
 
-**A slice grows past about 10 files.** About 10 files is a review habit, not a hard cap. The goal is a readable, focused pull request. Do not split a change that already reads as one unit. Split it when it mixes unrelated work.
+**A slice grows past about 10 files.** About 10 files per pull request is a rule of thumb. Readable, reviewable pull requests are the goal. A cohesive larger pull request is allowed when its description states the reason. Split a slice that mixes unrelated work.
 
 **`flutter build apk` says it cannot find `gradlew`.** The repo gitignore used to hide `apps/demo/android/gradlew` and the wrapper jar. Those two paths are un-ignored. Do not delete the negation lines at the bottom of the Android section in `.gitignore`.
 

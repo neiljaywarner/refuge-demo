@@ -2,18 +2,18 @@
 
 > **Cross-Linked Tracked Docs:** [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 >
-> **Last Updated:** `2026-12-06 15:08 CT` · **Base checked:** `ba2d9b2` (`main`, #108)
+> **Last Updated:** `2026-12-06 20:47 CT` · **Base checked:** `9cf76b0` (`main`, #103)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-03 01:08 CT` |
+| Field | Live Status at `2026-12-06 20:47 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` merged & live; visitor posts survive reload; Maestro desktop & mobile screenshots verified) |
-| **Actively Happening Right Now** | Docs hub PR #96 reconciled with `main` for #101; remains a nine-file docs slice. |
+| **Actively Happening Right Now** | Docs hub #96 has the five CLI notes in this commit. Next is CI and one review. #106 and #103 are on main. This change does not deploy. Live grade stays **B**. |
 | **Open PRs Watching CI / Review** | #96: fresh CI and CodeRabbit review before squash-merge. |
-| **Next Up (Priority Queue)** | **1.** Docs hub #96 after the CLI review -> **2.** Live B+ check after the demo is redeployed (#107 and #108 are already on main; this docs change does not deploy) -> **3.** Post-B+ stretch stays locked until that live check passes |
+| **Next Up (Priority Queue)** | **1.** Docs hub #96 after CI and one clean review -> **2.** Live B+ check after the demo is redeployed (#107 and #108 are already on main; this docs change does not deploy) -> **3.** Post-B+ stretch stays locked until that live check passes |
 | **Recent Cross-Repo Actions** | Updated global `GEMINI.md` + repo rules (`status.md` `LIVE WIP TL;DR` rule + Dart 3.10+ `=>`/dot-shorthand/`HookWidget` idioms); filed Dart LOC/token issues (`#95`, `refuge#1040`, `refuge-club-demos#4`, `refuge-salesdemo#8`, plus workspace tracker issues) |
 
 ---

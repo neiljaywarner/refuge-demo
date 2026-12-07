@@ -119,7 +119,7 @@
 | **Shell Syntax & Patrol / FTL / Android** | `bash infra/scripts/verify_patrol_demo.sh`, `verify_ftl_workflow.sh`, `verify_demo_android.sh`, `verify_caddy_routing.sh` | All exit 0 |
 | **Web Icon Font Check** | `bash infra/scripts/verify_demo_web_fonts.sh apps/demo/build/web` | `FontManifest.json` ships `MaterialIcons-Regular.otf` |
 | **Dart Formatting & Analysis** | `dart:analyze_files` MCP + `dart format --output=none --set-exit-if-changed` | 0 diagnostics / 0 formatting diffs |
-| **Core Unit Tests & Ratchet** | `dart test --coverage-path coverage/refuge_core.lcov packages/refuge_core` + `dart run tool/check_coverage_ratchet.dart` | All pass; coverage `>= 85.0%` (currently `97.44%`, no 100% gate) |
+| **Core Unit Tests & Ratchet** | `dart test --coverage-path coverage/refuge_core.lcov packages/refuge_core` + `dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline` | All pass; coverage `>= 85.0%` (currently `97.44%`, no 100% gate) |
 | **Firebase Test Lab Support Tests** | `dart test test/firebase_test_lab_support_test.dart` | 9/9 pass |
 | **BDD & Patrol Widget Tests** | `flutter test apps/demo/test` | All 12+ `patrolWidgetTest` & `testWidgets` (including reload & 360px viewport) pass |
 | **Web Release Build** | `flutter build web --release --no-wasm-dry-run` (in `apps/demo`) | Release JS/WASM bundle compiles cleanly |

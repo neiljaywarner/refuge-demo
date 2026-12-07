@@ -16,7 +16,7 @@
 
 Start each item only after the previous gate passes. Do not rip out TLS, the neutral shell, PowerSync, or CI tests. Do not lower the `.coverage_baseline` (`85.00%`).
 
-1. **Docs Hub PR (`Part of #38, Closes #40`):** Squash-merge the cross-linked PM status/grade/package docs PR once CI is green and the review is clean. About 10 files is a review habit, not a hard cap.
+1. **Docs Hub PR (`Part of #38, Closes #40`):** Squash-merge the cross-linked PM status/grade/package docs PR once CI is green and the review is clean. About 10 files per pull request is a rule of thumb. Readable, reviewable pull requests are the goal. A cohesive larger pull request is allowed when its description states the reason.
 2. **Issue `#47`:** Merged as #107. Workshop Notes and three seeded members are on main. The live host has not been redeployed, so this is not a live grade change.
 3. **Issue `#48`:** Merged as #108. A direct message that survives reload is on main. Grade B+ still needs a demo redeploy and desktop (`1280x900`) plus mobile (`390x844`) checks. This docs change does not deploy. Keep default `/` free of courses, billing, video, or logos.
 4. **Post-B+ Stretch (ONLY after `#47` + `#48` are live on `demo.refugesite.com` and Maestro-passed):**
@@ -28,5 +28,5 @@ Start each item only after the previous gate passes. Do not rip out TLS, the neu
 ## Guardrails
 
 - **Public MIT repo safety:** Zero secrets, `.env` dumps, personal emails, home paths, raw origin IPs, or private client/church identifiers in committed files or public issues.
-- **GitHub MCP first:** Never run `git push`/`pull`/`fetch` or open web forms; keep PRs `<= 10` files and squash-merge only `neiljaywarner/refuge-demo` after green CI.
+- **GitHub MCP first:** Never run `git push`/`pull`/`fetch` or open web forms. About 10 files per pull request is a rule of thumb. Readable, reviewable pull requests are the goal. A cohesive larger pull request is allowed when its description states the reason. Squash-merge only this repo after green CI.
 - **No infrastructure mutation:** No DNS edits, no reboots, no firewall/SSH changes, no container teardowns, no logos without written permission.

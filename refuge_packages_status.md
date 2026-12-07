@@ -2,7 +2,7 @@
 
 > **Cross-Linked Hub:** [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Sprint Tracker (`status.md`)](./status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md)
 >
-> **Last Updated:** `2026-11-28 16:40 CT` (`America/Chicago`) · **Registry ADR:** `ADR-010` (`#15` Forgejo 15 LTS `pub.refugesite.com`)
+> **Last Updated:** `2026-12-06 20:47 CT` (`America/Chicago`) · **Registry ADR:** `ADR-010` (`#15` Forgejo 15 LTS `pub.refugesite.com`)
 
 ---
 
@@ -22,7 +22,7 @@
 | **Forgejo Private Pub Registry** | Infra (`pub.refugesite.com`, `#15`) | **PENDING** | Infra v1 | Docs in `docs/wiki/ADRs.md` (`ADR-010`) | Is the registry | All apps once live (`apps/bemademo`, partner apps) | Post-B+ (`~3–4 hrs` after DNS) |
 | **`refuge_storage` / PowerSync** *(local + OE sync)* | `apps/demo/lib/src/browser_storage_*.dart` + `infra/powersync/` | **WIP** *(B offline done; sync streams next)* | `0.1.0` | Needs extraction & `README`/`CHANGELOG` | No | `demo`, `bemademo`, Guild (`#64`), B+ `#46`/`#48` | Local store **DONE**; `#64` streams next week |
 | **`refuge_clubs`** *(Tee Sheet + Pace RSVP client/server)* | Inside `refuge_core` + `server/refuge_demo_server` (`#82`) | **WIP** *(spec `#82`/`#83` active)* | `0.2.0` *(in `refuge_core`)* | Pending `#82` PR | No (path dep) | `golfclub` (`#82`), `runclub` (`#83`), `#87` honest live chip | Tonight (`#82` target 7 PM CT) |
-| **`refuge_ui`** *(Theme, Banner, Live Chip, Navigation Chrome)* | `packages/refuge_ui` *(planned in `#15` / `#87`)* | **PENDING** | `0.1.0` | Needs package scaffold | No | `demo`, `bemademo`, `golfclub`, `runclub` | Sprint +1 (`~1–2 hrs` once extracted) |
+| **`refuge_ui`** *(theme, live chip, space header, empty card)* | `packages/refuge_ui` | **0.1.0 IN TREE** | `0.1.0` | Yes (`README.md`, `CHANGELOG.md`) | No (`#15` not published) | Workspace package; no app imports it yet | Publish waits on `#15` |
 | **`refuge_marketing`** *(Offer, Pricing, Waitlist CTA Constants)* | `packages/refuge_core/lib/src/proposed_offer.dart` + JSON export (`#60`) | **WIP** *(spec `#60` ready)* | `0.2.0` | Pending `#60` PR | N/A (+ JSON for Node) | `salesdemo.refugesite.com`, `demo.refugesite.com` (`#31`) | Today (`#60`) |
 | **`refuge_spaces`** *(Templates, Builder, Discord Import, Privacy)* | `packages/refuge_core` + `server/` (`#61`–`#69`) | **PENDING** | `0.3.0` | Schema/ADR `#62` drafted in issue | No | `demo`, `bemademo`, `golfclub` Stretch, Cohort Guild | Phased (`#62`–`#69`) |
 | **`refuge_auth`** *(Token Mint, Roles, Firebase UID -> JWKS)* | `server/refuge_demo_server` (`#10`, `#66`, `#77`) | **PENDING** | `0.2.0` | Auth ADRs exist (`ADR-008`) | Server-side | `demo`, `bemademo`, Cohort Guild (`#77`) | Sprint +2 |
@@ -73,13 +73,12 @@
   2. Build shared `LiveConnectionChip` (`Live: shared with everyone` vs `Can't reach the server, retrying` + cached timestamp) (`#87`).
   3. Port Running Club (`apps/runclub`) onto the same client/endpoints with `capacity = NULL` (`#83`).
 
-### E. `refuge_ui` — Shared Theme, Banner & Chrome (`#15`, `#65`, `#87`) — **PENDING**
-- **Purpose:** Eliminate duplicated `DemoBanner`, space headers, empty/offline cards, and theme builders across `apps/demo`, `apps/bemademo`, `apps/golfclub`, `apps/runclub`.
-- **ETA:** ~1–2 hours after `#48` and `#82` stabilize widget patterns.
-- **Next 3 Tasks:**
-  1. Extract `DemoBanner`, `LiveStatusChip`, and data-driven `TenantTheme` from `apps/demo` & `apps/golfclub` into `packages/refuge_ui`.
-  2. Enforce accessibility contrast, 44 px+ tap targets, and `Semantics` labels across narrow `390x844` phone viewports (`#33`).
-  3. Add golden/widget test suite, `README.md`, `CHANGELOG.md`, and `0.1.0` pubspec.
+### E. `refuge_ui` — Shared theme and chrome (`#15`, `#65`, `#87`) — **0.1.0 IN TREE**
+- **Already in the tree:** `packages/refuge_ui` `0.1.0` is a workspace member. Widgets: `SensoryMode`, `MonasticChrome`, `SensoryThemeData`, `SyncHealthState`, `LiveSyncStatusChip`, `SanctuarySpaceHeader`, and `EmptyStateCard`. `README.md` and `CHANGELOG.md` are present. Widget tests cover the themes, the sync chip, and a 360px header and empty card.
+- **What remains:**
+  1. No app imports the package yet.
+  2. Publishing `0.1.0` waits on the Forgejo registry (`#15`).
+  3. Contrast, 44 px targets, and `Semantics` on the apps that will consume it (`#33`) are still open.
 
 ### F. `refuge_marketing` — Pricing, Waitlist & Cross-Site Offer Constants (`#60`, `#31`) — **WIP**
 - **Supported Demos:** `salesdemo.refugesite.com` (Node static build) and `demo.refugesite.com` footer/hero CTA.
