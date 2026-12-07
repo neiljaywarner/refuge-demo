@@ -1,20 +1,20 @@
 # Live Sprint Status (`status.md`)
 
-> **Cross-Linked Tracked Docs:** [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
+> **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-06 20:47 CT` · **Base checked:** `9cf76b0` (`main`, #103)
+> **Last Updated:** `2026-12-06 22:36 CT` · **Base checked:** `5a06b96` (`main`, `#110` & `#116`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-06 20:47 CT` |
+| Field | Live Status at `2026-12-06 22:36 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` merged & live; visitor posts survive reload; Maestro desktop & mobile screenshots verified) |
-| **Actively Happening Right Now** | Docs hub #96 has the five CLI notes in this commit. Next is CI and one review. #106 and #103 are on main. This change does not deploy. Live grade stays **B**. |
-| **Open PRs Watching CI / Review** | #96: fresh CI and CodeRabbit review before squash-merge. |
-| **Next Up (Priority Queue)** | **1.** Docs hub #96 after CI and one clean review -> **2.** Live B+ check after the demo is redeployed (#107 and #108 are already on main; this docs change does not deploy) -> **3.** Post-B+ stretch stays locked until that live check passes |
-| **Recent Cross-Repo Actions** | Updated global `GEMINI.md` + repo rules (`status.md` `LIVE WIP TL;DR` rule + Dart 3.10+ `=>`/dot-shorthand/`HookWidget` idioms); filed Dart LOC/token issues (`#95`, `refuge#1040`, `refuge-club-demos#4`, `refuge-salesdemo#8`, plus workspace tracker issues) |
+| **Actively Happening Right Now** | Finalizing docs hub PR `#96` (`Closes #40`) over `#106` (`46c8d83`, `Closes #15`), `#103` (`9cf76b0`, `Part of #82`/`#83`), `#110` (`5a06b96`), and `#116` (`2b69394`). This change does not deploy; live grade stays **B**. |
+| **Open PRs Watching CI / Review** | `#96` (docs hub accuracy & post-merge reconciliation), then `#115` (`Part of #114`, Dart style enforcement + `dart_changed_style.sh` hardening). `#109`, `#93`, and `#90` are closed as superseded (`#90`/`#93` branches preserved). |
+| **Next Up (Priority Queue)** | **1.** Merge `#96` (`Closes #40`) & `#115` (`Part of #114`) -> **2.** Redeploy `apps/demo` & run live B+ check (`#107` & `#108` already on `main`) -> **3.** Club client/CORS slices (`#82`, `#87`, `#83`) & VPS `pub.refugesite.com` safe-append/publish (`#106`) |
+| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` created & active (`c1de24ee`, PR `#9`); `refuge-demo` Dart LOC/token style enforcement opened (`#114` / `#115`) |
 
 ---
 
@@ -22,13 +22,14 @@
 
 - **Live Marketing Grade (`https://demo.refugesite.com`):** **Grade B** — PR `#84` (`Closes #46`) is squash-merged on `main` (`67ce03a`) and live on the VPS. Visitors can write posts in `Show & Tell`, open post/gathering detail pages (`#74`), and reload the browser without losing their posts, verified by live Maestro desktop (`1280x900`) and mobile (`390x844`) screenshots.
 - **Immediate Path to Grade B+:**
-  1. **Merged in git:** `#47` is on main as #107 (Workshop Notes and three seeded members). `#48` is on main as #108 (a direct message that survives reload).
+  1. **Merged in git:** `#47` is on `main` as `#107` (Workshop Notes and three seeded members). `#48` is on `main` as `#108` (a direct message that survives reload).
   2. **Still outstanding:** redeploy the demo and run the live B+ check. This docs change does not deploy, so the live grade stays **B**.
 - **Portfolio & Platform Expansion:** See [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) for all 6 demo tracks (`demo`, `salesdemo`, `bemademo`, `golfclub`, `runclub`, Cohort Guild contract) and [`refuge_packages_status.md`](./refuge_packages_status.md) for SemVer/Forgejo readiness across all Refuge modules (`refuge_core`, `refuge_ui`, `refuge_clubs`, `refuge_courses`, `refuge_mux`, `refuge_stream_call`, etc.).
 - **Infrastructure / Cross-Track Work:**
-  - `PR #73` (`#4`): Backup and restore tooling merged as `af10a21`; live R2 provisioning was not verified here.
-  - `PR #89` (`#88`): Test Lab package-name `aapt2` fix merged as `9cd6885`.
-  - `#60`–`#87`: Salesdemo `$49/mo` honesty alignment, multi-tenant spaces schema (`#61`–`#81`), shared club backend (`#82`, `#83`, `#87`), `/status` trimming (`#85`), and 15-minute uptime checks (`#86`).
+  - `PR #106` (`46c8d83`, `Closes #15`): Forgejo 15 private Pub registry compose/Caddy/CLI/CI proof merged; live VPS safe-append and initial publish remain manual VPS steps.
+  - `PR #103` (`9cf76b0`, `Part of #82`/`#83`): Shared Postgres club booking/RSVP backend with `x-club-guest` privacy isolation and `demo` flavor scoping merged (`#90`/`#93` closed superseded with branches preserved).
+  - `PR #110` (`5a06b96`) & `PR #116` (`2b69394`): Split `just format`/`analyze`/`test`/`status` recipes + `.cursor/rules/demo-gates.mdc`, and generated-file CodeRabbit exclusions merged.
+  - `PR #73` (`af10a21`, `Part of #4`) & `PR #89` (`9cd6885`, `#88`): Backup/restore tooling and Test Lab `aapt2` fix merged; live R2 provisioning remains open on `#4`.
 
 ---
 
@@ -36,12 +37,12 @@
 
 | Track | State | Progress Summary |
 | :--- | :---: | :--- |
-| **Core Demo (`demo.refugesite.com` — Grade B -> B+)** | 🟡 | `#43`, `#74`, `#84` (`#46`) live and checked (Grade B). #107 and #108 are on main. Live B+ waits on a redeploy and a check. |
+| **Core Demo (`demo.refugesite.com` — Grade B -> B+)** | 🟡 | `#43`, `#74`, `#84` (`#46`) live and checked (Grade B). `#107` and `#108` are on `main`. Live B+ waits on a redeploy and a check. |
 | **Marketing / Sales (`salesdemo.refugesite.com` — `#75`, `#60`)** | 🟡 | Static site live with committed Caddy vhost (`PR #75`); awaiting `#60` `$49/mo` / `Coming soon` / roadmap sync PR. |
 | **VPS Hosting, Caddy & Isolation (`#2`, `#3`, `#5`, `#34`, `#36`)** | 🟢 | Isolated Postgres 16 + dual Serverpod 4 containers + self-hosted PowerSync OE proof (`#35`) all live and healthy. |
-| **Android, Patrol, Marionette & Firebase Test Lab (`#50`–`#59`, `#88`)** | 🟢 | Gradle/`:app`, Patrol `4.10.0`, Marionette `0.7.0`, Semantics accessibility, and manual FTL workflow on `main`; PR `#89` fixes `aapt2`. |
-| **Club Demos & Forge Modules (`#15`, `#61`–`#83`, `#87`)** | 🟡 | `#82` shared Postgres club backend in progress; Forgejo `pub.refugesite.com` (`#15`) and post-B+ Stretch stubs queued after B+. |
-| **Backups, Monitoring & Security (`#4`, `#45`, `#85`, `#86`)** | 🟡 | R2 backup scripts ready (`PR #73`), `/status` DB-name trim (`#85`), uptime workflow (`#86`), and PowerSync tag pin (`#45`) queued. |
+| **Android, Patrol, Marionette & Firebase Test Lab (`#50`–`#59`, `#88`, `#91`)** | 🟢 | Gradle/`:app`, Patrol `4.10.0` journeys (`#92`), Marionette `0.7.0`, Semantics accessibility, `aapt2` (`#89`), and manual FTL workflow on `main`. |
+| **Private Pub Registry & Club Demos (`#15`, `#82`, `#83`, `#87`)** | 🟡 | Forgejo registry repo/CI (`#106` closes `#15`), `refuge_ui 0.1.0` (`#102`), and shared club backend (`#103`) merged; VPS publish + `ClubApiClient`/CORS/apps (`#82`/`#83`) next. |
+| **Backups, Monitoring & Security (`#4`, `#45`, `#85`, `#86`)** | 🟡 | R2 backup tooling merged (`PR #73`); R2 credentials (`#4`), `/status` DB-name trim (`#85`), uptime workflow (`#86`), and PowerSync tag pin (`#45`) open. |
 
 ---
 
@@ -49,15 +50,16 @@
 
 | Priority | Issue | Scope | Status | Next Step / Gate |
 | :---: | :---: | :--- | :---: | :--- |
-| **Done** | `#1`,`#2`,`#5`,`#14`,`#34`,`#36`,`#41`,`#46`,`#71`,`#72` | Skeleton, isolation, wiki, PowerSync proof, salesdemo vhost, redaction, post+reload (B), Material icons | `CLOSED` | — |
-| **1** | `#47` | Workshop Notes + three seeded members on first paint | `MERGED` | #107 is on main. Live host has not been redeployed. |
-| **2** | `#48` | One direct message surviving reload | `MERGED` | #108 is on main. Live B+ check is still open. |
-| **3** | `#38`, `#40` | Sync cross-linked status hubs & eliminate broken links to untracked notes | `IN-PROGRESS` | Docs Hub PR via GitHub MCP |
-| **4** | `#60`, `#31` | `$49/mo` proposed pricing, `Coming soon` snackbar, honest roadmap across `salesdemo` & `demo` | `OPEN` | Package constants + cross-repo PRs |
-| **5** | `#82`, `#87`, `#83` | Live golf tee sheet & run club pace RSVPs on shared Serverpod/PG backend + live status chip | `OPEN` | `#82` -> `#87` -> `#83` |
-| **6** | `#85`, `#86`, `#4`, `#45` | Trim `/status` DB fields, 15m uptime workflow, verify R2 provisioning, pin PowerSync image | `OPEN` | Backup tooling (#73) and `aapt2` fix (#89) are already merged. |
-| **7** | `#61`–`#70`, `#76`–`#81`, `#15` | Multi-tenant spaces templates, ADR-011 PowerSync topology, BEMA forge app, Forgejo `pub.refugesite.com` | `OPEN` | Freeze `#62` schema -> `#63` models |
-| **Stretch** | Post-B+ Stretch Gate | Neutral Golf-Club community showcase, Course module + Mux stub, GetStream huddle stub | `LOCKED (Wait for B+)` | Starts only after `#48` live Maestro proof |
+| **Done** | `#1`,`#2`,`#5`,`#14`,`#15`,`#34`,`#36`,`#41`,`#46`,`#71`,`#72`,`#91`,`#116` | Skeleton, isolation, wiki, Forgejo repo/CI, PowerSync proof, `salesdemo` vhost, redaction, post+reload (B), icons, Patrol journeys | `CLOSED` | — |
+| **1** | `#47` | Workshop Notes + three seeded members on first paint | `MERGED` | `#107` is on `main`. Live host has not been redeployed. |
+| **2** | `#48` | One direct message surviving reload | `MERGED` | `#108` is on `main`. Live B+ check is still open. |
+| **3** | `#38`, `#40` | Sync cross-linked status hubs & eliminate broken links to untracked notes | `IN-PROGRESS` | PR `#96` closes `#40` on merge |
+| **4** | `#114` | Enforce Dart 100-char width, expression bodies, dot shorthands | `IN-PROGRESS` | PR `#115` enforcement next; repo-wide apply pass follows |
+| **5** | `#82`, `#87`, `#83` | Live golf tee sheet & run club pace RSVPs on shared backend + live status chip | `OPEN` | `#103` backend merged; `ClubApiClient` (`x-club-guest`), CORS, `#87` chip, `apps/golfclub`/`runclub` next (`#90`/`#93` closed superseded) |
+| **6** | `#60`, `#31` | `$49/mo` proposed pricing, `Coming soon` snackbar, honest roadmap across `salesdemo` & `demo` | `OPEN` | Package constants + cross-repo PRs |
+| **7** | `#85`, `#86`, `#4`, `#45` | Trim `/status` DB fields, 15m uptime workflow, verify R2 provisioning, pin PowerSync image | `OPEN` | Backup tooling (`#73`) and `aapt2` fix (`#89`) are already merged |
+| **8** | `#61`–`#70`, `#76`–`#81` | Multi-tenant spaces templates, ADR-011 PowerSync topology, BEMA forge app (`pub.refugesite.com` VPS publish) | `OPEN` | Freeze `#62` schema -> `#63` models + live VPS Forgejo publish (`#106`) |
+| **Stretch** | Post-B+ Stretch Gate | Neutral Golf-Club community showcase, Course module + Mux stub, GetStream huddle stub | `LOCKED (Wait for B+)` | Starts only after `#48` live verification |
 
 ---
 
@@ -70,9 +72,12 @@
 | **SP** | Seeded `Show & Tell` space + first post on first paint | `#43` (`#42`) | `02:02` | `09:22` | `COMPLETE` | `f087d96` merged; live on `demo.refugesite.com` |
 | **M-Mob** | Redaction, Android `:app`, Patrol `4.10.0`, FTL runner/workflow, Material icons, detail views, `salesdemo` Caddy vhost | `#44`, `#50`, `#52`, `#55`, `#57`, `#59`, `#74`, `#75` | `09:30` | `14:41` | `COMPLETE` | Landed on `main` |
 | **M-46** | **Grade B:** `Show & Tell` composer + reload persistence (`DemoLocalStore`) + Semantics + Maestro desktop & mobile proof | PR `#84` (`Closes #46`) | `09:53` | `16:15` | `COMPLETE` | Squash-merged (`67ce03a`); screenshots inspected |
-| **M-Docs** | Cross-linked PM plan (`28nov_pm_plan_and_status.md`), `demo_readiness_all_demo_grades.md`, `refuge_packages_status.md`, `status.md`, `README.md` | `#38`, `#40` | `16:15` | `~16:50` | `IN-PROGRESS` | Publishing via GitHub MCP |
-| **M-47** | Workshop Notes + three seeded members | `#47` / #107 | `2026-12-03` | `2026-12-03` | `MERGED` | On main. Live redeploy has not happened. |
-| **M-48** | Direct message surviving reload | `#48` / #108 | `2026-12-03` | `2026-12-03` | `MERGED` | On main. Live B+ check is still open. |
+| **M-Docs** | Cross-linked PM plan (`28nov_pm_plan_and_status.md`), `demo_readiness_all_demo_grades.md`, `refuge_packages_status.md`, `status.md`, `README.md` | `#38`, `#40` (`#96`) | Nov 28 `16:15` | | `IN-PROGRESS` | Reconciled in `#96`; awaiting CI & squash-merge |
+| **M-47** | Workshop Notes + three seeded members | `#47` / `#107` | `2026-12-03` | `2026-12-03` | `MERGED` | On `main` (`a54ae87`). Live redeploy has not happened. |
+| **M-48** | Direct message surviving reload | `#48` / `#108` | `2026-12-03` | `2026-12-04` | `MERGED` | On `main` (`ba2d9b2`). Live B+ check is still open. |
+| **M0a / M0b** | `refuge_ui 0.1.0` + Forgejo 15 private Pub registry compose/Caddy/CLI/CI | `#102`, `#106` (`Closes #15`) | `2026-12-03` | `2026-12-06` | `MERGED` | `730231c` & `46c8d83` on `main`; VPS Caddy append & publish remain |
+| **M-Clubs** | Shared Postgres club booking/RSVP backend (`x-club-guest` isolation, `demo` flavor guard) | `#103` (`Part of #82`/`#83`) | `2026-12-03` | `2026-12-06` | `MERGED` | `9cf76b0` on `main`; `#90`/`#93` closed superseded |
+| **M-DX** | Split `just` gates, `.cursor/rules/demo-gates.mdc`, CodeRabbit generated filters | `#110`, `#116` | `2026-12-04` | `2026-12-06` | `MERGED` | `5a06b96` & `2b69394` on `main` |
 
 ---
 
@@ -80,7 +85,8 @@
 
 | Timestamp (CT) | Event | Status | Details & Proof |
 | :--- | :--- | :---: | :--- |
-| **`2026-11-28 16:57`** | **5:00 PM Sync: Rules, `LIVE WIP TL;DR`, `stretch_goals.md`, Dart LOC/Token Issues & Fresh Takeover Prompt** | `IN-PROGRESS` | Added Section 0 `LIVE WIP TL;DR` rule & modern Dart 3.10+ (`=>`, dot-shorthand, `HookWidget`) rule in `GEMINI.md`/`AGENTS.md`/`.cursor/rules/`; updated `stretch_goals.md` for 5pm CT; created Dart LOC/token issues (`#95`, `refuge#1040`, `refuge-club-demos#4`, `refuge-salesdemo#8`); prepared `5pm_fresh_session_takeover_prompt.md`; pushing Docs Hub PR now. |
+| **`2026-12-06 22:36`** | **Reconciled `#96` after `#106`, `#103`, `#110`, `#116` Merged (`#90`/`#93`/`#109` Closed)** | `IN-PROGRESS` | Merged `#106` (`46c8d83`, closes `#15`), `#103` (`9cf76b0`), `#110` (`5a06b96`), and `#116` (`2b69394`) to `main`; closed superseded `#109`, `#93`, `#90` (`#90`/`#93` branches preserved); fixed remaining CLI review findings across PR `#96` (`Closes #40`). |
+| **`2026-11-28 16:57`** | **5:00 PM Sync: Rules, `LIVE WIP TL;DR`, `stretch_goals.md`, Dart LOC/Token Issues & Fresh Takeover Prompt** | `COMPLETE` | Added Section 0 `LIVE WIP TL;DR` rule & modern Dart 3.10+ (`=>`, dot-shorthand, `HookWidget`) rule in `GEMINI.md`/`AGENTS.md`/`.cursor/rules/`; updated `stretch_goals.md` for 5pm CT; created Dart LOC/token issues (`#95`, `refuge#1040`, `refuge-club-demos#4`, `refuge-salesdemo#8`). |
 | **`2026-11-28 16:42`** | **Portfolio Scorecards Created & Merged `#46` Screenshot Verified** | `COMPLETE` | Verified merged `#46` `46_after_reload.png` live on `https://demo.refugesite.com`; created `demo_readiness_all_demo_grades.md` & `refuge_packages_status.md`; refreshed `status.md`, `28nov_1218am_status_and_progress.md`, `README.md`; verified VPS `/tmp` has zero leftover deploy tarballs. |
 | **`2026-11-28 16:15`** | **Grade Moves C -> B (`PR #84` / `Closes #46` Squash-Merged `67ce03a`)** | `COMPLETE` | Merged `origin/main` Material icons (`#74`) + `Show & Tell` reload-persistent composer (`#46`); all 4 CI jobs + CodeRabbit passed; deployed static web bundle to VPS `sites/demo`; renamed `28nov_am_plan_and_status.md` -> `28nov_pm_plan_and_status.md` with full GitHub (48) & Maestro (10) MCP tool inventories. |
 | **`2026-11-28 10:00–14:41`** | **Android `:app`, Patrol `4.10.0`, FTL Workflow, Material Icons & `salesdemo` Vhost Merged** | `COMPLETE` | Squash-merged `#44` (`367cc24`), `#50` (`73003ac`), `#52` (`63ac07c`), `#55` (`2bb9146`), `#57` (`82f4814`), `#59` (`84ee7a0`), `#74`, `#75`. |
@@ -94,8 +100,8 @@
 ## Appendix AV — Automated Verifications Summary
 
 Full per-tool inventories (GitHub MCP 48 tools, Maestro MCP 10 tools + CLI runner, Marionette MCP 20 tools, Patrol MCP 6 tools, Dart MCP 13 tools) live in [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md#appendix-a--automated-verifications--complete-mcp-tool-inventories).
-- **CI Gates (`.github/workflows/ci.yml`):** `infra-validate` (secret/PII/origin-IP regex scan, shellcheck, Patrol/FTL/Caddy checks), `server-and-isolation` (Serverpod 4 format/analyze + Docker PG isolation), `packages-and-ratchet` (`verify_demo_android.sh`, `dart format`, `dart analyze --fatal-infos`, `refuge_core` test + `85%` LCOV ratchet, `firebase_test_lab_support_test.dart`, `flutter test apps/demo/test`, release web build, `verify_demo_web_fonts.sh`), and `powersync-proof` (`verify_powersync.sh`).
+- **CI Gates (`.github/workflows/ci.yml` + `club-slots.yml`):** `infra-validate` (secret/PII/origin-IP regex scan, shellcheck, Patrol/FTL/Caddy checks), `server-and-isolation` (Serverpod 4 format/analyze + Docker PG isolation), `packages-and-ratchet` (`verify_demo_android.sh`, `dart format`, `dart analyze --fatal-infos`, `refuge_core` test + `85%` LCOV ratchet, `firebase_test_lab_support_test.dart`, `forgejo_pub_cli_test.dart`, `flutter test packages/refuge_ui/test apps/demo/test`, release web build, `verify_demo_web_fonts.sh`), `powersync-proof` (`verify_powersync.sh`), `forgejo-pub-proof` (`verify_forgejo_pub.sh`), and `postgres-and-http` (`verify_club_slots.sh`).
 
 ## Appendix M — Manual & Visual Verifications
 
-Live visual checklist (M1–M7) is maintained with exact reproduction steps and inspected screenshot status in [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md#appendix-m--manual--visual-verifications-filled-out) (M1–M3 **PASS** for Grade B on `67ce03a`. #107 and #108 are on main. The live B+ check stays open until the demo is redeployed.)
+Live visual checklist (M1–M7) is maintained with exact reproduction steps and inspected screenshot status in [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md#appendix-m--manual--visual-verifications-filled-out) (M1–M3 **PASS** for Grade B on `67ce03a`. `#107` and `#108` are on `main`. The live B+ check stays open until the demo is redeployed.)
