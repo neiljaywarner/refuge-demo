@@ -1,12 +1,12 @@
 # Refuge-demo status and progress
 
-> **Cross-Linked Docs:** [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
+> **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-06 20:47 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-06 22:36 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-#96 has the five CLI notes in one commit: the Dec 6 live table, the ratchet `--lcov` flag, the file-count rule of thumb, and `refuge_ui` 0.1.0 already in the tree. Main through #106 and #103 is merged into this branch. This pull request does not deploy. Next is CI and one review.
+On `main` through Dec 6: `#106` (`46c8d83`, closes `#15` Forgejo 15 private Pub registry/CLI/CI), `#103` (`9cf76b0`, shared Postgres club booking backend with `x-club-guest` isolation), `#110` (`5a06b96`, split `just format`/`analyze`/`test`/`status` gates), `#116` (`2b69394`, CodeRabbit generated-file filters), `#107` (`#47`), and `#108` (`#48`). `#109`, `#93`, and `#90` are closed as superseded (`#90`/`#93` branches preserved for extraction). `#96` fixes remaining docs-hub review findings (`Closes #40`) without deploying; `#115` (`Part of #114`, Dart style enforcement) queues next. Do not deploy. Do not tear the stack down.
 
 The last verified live marketing grade is **B**: PR #84 (`67ce03a`, closes #46)
 shipped a Show & Tell post that survived reload. The earlier Grade C assessment
@@ -21,6 +21,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-06 22:36 CT** — Reconciled `#96` over `#110` (`5a06b96`) and `#116` (`2b69394`) after `#106` (`46c8d83`, closes `#15`) and `#103` (`9cf76b0`) merged and `#109`/`#93`/`#90` closed superseded. Applied remaining review accuracy fixes (`infra/compose.yaml`, tracked notes list, fallback host wording, Club Vertical B+ rubric, CI jobs list, and superseding `docs/plans/cursor-takeover.md` file-count limit). — GitHub MCP merge & status verification; no deploy. — Wait for CI on `#96`, then squash-merge (`Closes #40`) before reconciling `#115`.
 - **2026-12-06 20:47 CT** — #96: five CLI notes in one commit, and main through #106 and #103 is merged so the branch is not conflicted. The live table date is Dec 6. The ratchet command passes `--lcov coverage/refuge_core.lcov`. The ticket rule and stretch goals use the same file-count rule of thumb. `refuge_ui` 0.1.0 is recorded as already in the tree. — Doc diff. The package files and the CI ratchet line were read before the wording changed. — One push, then one review. Do not deploy.
 - **2026-12-06 15:08 CT** — Applied the docs-hub review on #96. File-count wording now matches in the ticket rule, `AGENTS.md`, and this handoff. #107 and #108 are on main; the live B+ check stays open because the demo has not been redeployed. The pub DNS step asks the owner for a missing record. — Doc diff only. — The owner re-runs the CLI review. Do not deploy.
 - **2026-12-06 13:55 CT** — Merged current main into #96. #107 and #108 are already on main. Earlier privacy fixes stay in place. This docs pull request does not deploy. — `git merge-tree` against main was clean before this merge. — Wait for CI, then one CodeRabbit review.
@@ -96,18 +97,19 @@ Newest first.
 
 ## WIP
 
-- Docs hub #96 has the five CLI notes in one commit. Waiting on CI and one review. This pull request does not deploy.
+- Docs hub #96 is reconciled after `#106`, `#103`, `#110`, and `#116` and awaiting CI green to close `#40`. `#115` (`Part of #114`, Dart style enforcement) queues next. This pull request does not deploy.
 - #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
 - Main includes #59's manual Test Lab workflow and #89's package-name fix. The
   Android manifest still uses the framework icon; no launcher PNGs were added.
 
 ## Waiting
 
-- #96: CI and one review. Squash-merge only if CI is green and that review is clean. Do not deploy. Live B+ stays open until the demo is redeployed.
+- #96: CI green on the final reconciliation commit, then squash-merge (`Closes #40`). Then reconcile `#115` (`Part of #114`). Do not deploy. Live B+ stays open until the demo is redeployed.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
 - R2 backup provisioning and live off-box proof are separate from #73's tooling merge.
   See the [backup runbook](docs/wiki/Backups.md). Do not buy a bucket.
+- Live VPS `pub.refugesite.com` safe-append and initial publish are separate from `#106`'s repo/CI merge (`docs/private_pub_registry.md`).
 - The BEMA logo remains permission-gated (#7); private client source stays out of this repo.
 - Forgejo and demo service keys stay in `.env` on the VPS and are never printed.
 
@@ -162,9 +164,11 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 | AP | aapt package check (#88) | 2026-11-28 16:12 | 2026-11-28 17:44 | #89 merged as `9cd6885`. |
 | PJ | Demo Patrol journeys (#91, PR #92) | 2026-11-28 16:33 | 2026-12-03 00:53 | #92 merged as `2ca1334`. |
 | S4 | Backups and restore test | | 2026-12-03 00:58 | #73 tooling merged; live off-box proof not verified here. |
-| S5–S7 | Seed, reset, protected token | | | Waiting |
-| S8–S9 | BEMA colors, no logo | | | Waiting |
-| S10–S12 | Forgejo pub registry, then bemademo consumes it | | | Waiting |
+| M-47 / M-48 | Workshop Notes (#47) + persistent DMs (#48) | 2026-12-03 | 2026-12-04 | #107 (`a54ae87`) & #108 (`ba2d9b2`) merged; deploy pending. |
+| S10–S11 | Forgejo 15 private Pub registry + `refuge_ui 0.1.0` | 2026-12-03 | 2026-12-06 | #102 (`730231c`) & #106 (`46c8d83`, closes #15) merged; VPS append pending. |
+| C1 | Shared club backend (`#82`, `#83`) | 2026-12-03 | 2026-12-06 | #103 (`9cf76b0`) merged; `#90`/`#93` closed superseded. |
+| DX | Split `just` gates & CodeRabbit generated filters | 2026-12-04 | 2026-12-06 | #110 (`5a06b96`) & #116 (`2b69394`) merged. |
+| S5–S9, S12 | Seed, reset, token, BEMA app, Forgejo registry publish & consume | | | Waiting |
 
 ## FAQ
 
@@ -174,7 +178,7 @@ Times are America/Chicago. End is blank while the milestone is in progress.
 
 **Can it start S1 immediately?** S1 is done. Both HTTPS hosts returned HTTP/2 200 after the reboot. `.env` stayed mode 600 and was not printed.
 
-**What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, `refuge_core`, live TLS, and the neutral shell served on the demo host (#22, #24). bemademo is still the placeholder. Do not redo PRs #13 and #16–#24.
+**What is already done?** Hosting scripts, wiki, per-app databases, fallback HTML, `refuge_core`, `refuge_ui`, Forgejo CI/CLI (`#106`), club backend (`#103`), `#47`/`#48` on `main`, live TLS, and the neutral shell served on `demo.refugesite.com`. `bemademo` still serves the placeholder. Do not redo PRs `#13` and `#16`–`#24`.
 
 **Where does BDD fit?** New behavior gets a Gherkin scenario and a `patrolWidgetTest` or a verify script in the same PR as the code. Ticket number goes in the commit.
 
@@ -197,7 +201,7 @@ backticks for the names of untracked notes.
 
 **Coverage ratchet fails.** Add tests or drop untested lines. Do not lower `.coverage_baseline`. Do not set a 100% gate. The CI job on `main` runs `dart test` for `refuge_core` and does not yet invoke the ratchet; S3 wires the ratchet in without a 100% gate.
 
-**A slice grows past about 10 files.** About 10 files per pull request is a rule of thumb. Readable, reviewable pull requests are the goal. A cohesive larger pull request is allowed when its description states the reason. Split a slice that mixes unrelated work.
+**A slice grows past about 10 files.** About 10 files per pull request is a rule of thumb. Readable, reviewable pull requests are the goal. A cohesive larger pull request is allowed when its description states the reason. Split a slice that mixes unrelated work. (This supersedes the older hard 10-file limit in `docs/plans/cursor-takeover.md`.)
 
 **`flutter build apk` says it cannot find `gradlew`.** The repo gitignore used to hide `apps/demo/android/gradlew` and the wrapper jar. Those two paths are un-ignored. Do not delete the negation lines at the bottom of the Android section in `.gitignore`.
 
