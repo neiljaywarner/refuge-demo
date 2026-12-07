@@ -64,3 +64,4 @@ It stages each package into a temp directory, strips `resolution: workspace`, re
 1. Back up `/opt/refuge-demo/infra/Caddyfile` (`cp /opt/refuge-demo/infra/Caddyfile /opt/refuge-demo/infra/Caddyfile.bak.$(date +%Y%m%d%H%M%S)`).
 2. Append only the `pub.refugesite.com` block; never overwrite existing `demo.refugesite.com` or staging routes.
 3. Start `forgejo` on the existing web network, reload Caddy, and verify `https://demo.refugesite.com/` (`HTTP 200`) and `https://pub.refugesite.com/api/healthz` (`HTTP 200`).
+4. After those HTTP checks, run a live Maestro check (Maestro MCP) against `https://demo.refugesite.com`.

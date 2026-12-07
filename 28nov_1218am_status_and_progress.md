@@ -2,11 +2,11 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-06 23:19 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-#96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
+#96 is on `main` as `de2cecb`. A follow-up on `docs/38-40-saturday-pm-status-hubs` adds a live Maestro check after the Forgejo HTTP checks. That commit is not merged and does not deploy.
 
 On `main` through Dec 6: `#106` (`46c8d83`, closes `#15` Forgejo 15 private Pub registry/CLI/CI), `#103` (`9cf76b0`, shared Postgres club booking backend with `x-club-guest` isolation), `#110` (`5a06b96`, split `just format`/`analyze`/`test`/`status` gates), `#116` (`2b69394`, CodeRabbit generated-file filters), `#107` (`#47`), and `#108` (`#48`). `#109`, `#93`, and `#90` are closed as superseded (`#90`/`#93` branches preserved for extraction). `#96` fixes remaining docs-hub review findings (`Closes #40`) without deploying; `#115` (`Part of #114`, Dart style enforcement) queues next. Do not deploy. Do not tear the stack down.
 
@@ -23,6 +23,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-06 23:19 CT** — After the Forgejo HTTP checks, the package note and the private pub runbook now call for a live Maestro check (Maestro MCP) on `https://demo.refugesite.com`. Built on `bd348ab`. — Doc diff only. — One push. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-06 22:49 CT** — #96 on `150b86d`: the package note no longer asks for a new Forgejo service or verify script. The privacy-scan row says the credential grep excludes `docs/` and is not a complete check. The demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already a tracked link, so that list was left as written. — Read `infra/compose.yaml`, `infra/scripts/verify_forgejo_pub.sh`, and the CI credential grep before editing. — One push. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-06 22:36 CT** — Reconciled `#96` over `#110` (`5a06b96`) and `#116` (`2b69394`) after `#106` (`46c8d83`, closes `#15`) and `#103` (`9cf76b0`) merged and `#109`/`#93`/`#90` closed superseded. Applied remaining review accuracy fixes (`infra/compose.yaml`, tracked notes list, fallback host wording, Club Vertical B+ rubric, CI jobs list, and superseding `docs/plans/cursor-takeover.md` file-count limit). — GitHub MCP merge & status verification; no deploy. — Wait for CI on `#96`, then squash-merge (`Closes #40`) before reconciling `#115`.
 - **2026-12-06 20:47 CT** — #96: five CLI notes in one commit, and main through #106 and #103 is merged so the branch is not conflicted. The live table date is Dec 6. The ratchet command passes `--lcov coverage/refuge_core.lcov`. The ticket rule and stretch goals use the same file-count rule of thumb. `refuge_ui` 0.1.0 is recorded as already in the tree. — Doc diff. The package files and the CI ratchet line were read before the wording changed. — One push, then one review. Do not deploy.
@@ -100,14 +101,14 @@ Newest first.
 
 ## WIP
 
-- Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
+- #96 is merged on `main` as `de2cecb`. The branch `docs/38-40-saturday-pm-status-hubs` has one unmerged follow-up: a live Maestro check after the Forgejo HTTP checks. Do not merge it from this pass. It does not deploy.
 - #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
 - Main includes #59's manual Test Lab workflow and #89's package-name fix. The
   Android manifest still uses the framework icon; no launcher PNGs were added.
 
 ## Waiting
 
-- #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
+- The Maestro follow-up on `docs/38-40-saturday-pm-status-hubs` is pushed and not merged. Live B+ stays open until the demo is redeployed.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
 - R2 backup provisioning and live off-box proof are separate from #73's tooling merge.

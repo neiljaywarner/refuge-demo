@@ -50,7 +50,7 @@
 - **Merged on `main` (`#106` / `46c8d83`, `Closes #15`):** `infra/compose.yaml` (`forgejo:15` LTS service), `infra/Caddyfile` (`pub.refugesite.com`), `tool/forgejo_pub_cli.dart`, `tool/forgejo_pub_support.dart`, `test/forgejo_pub_cli_test.dart`, `.sh` wrappers, `docs/private_pub_registry.md`, and CI `forgejo-pub-proof` job.
 - **Next 3 Tasks:**
   1. Do not add the Forgejo service or `infra/scripts/verify_forgejo_pub.sh`. The service is already in `infra/compose.yaml`, and CI already runs that script (`forgejo-pub-proof`). Remaining work is the live host: back up the Caddy config and append only the existing `pub.refugesite.com` block, then start the service that is already in `infra/compose.yaml` (`docs/private_pub_registry.md`).
-  2. After that deploy, confirm `https://demo.refugesite.com/` and `/sync/stream` still answer, then create the registry admin user only if it is missing. Mint tokens in the environment. Do not commit or print them.
+  2. After that deploy, confirm `https://demo.refugesite.com/` and `/sync/stream` still answer. Then run a live Maestro check (Maestro MCP) against `https://demo.refugesite.com`. Create the registry admin user only if it is missing. Mint tokens in the environment. Do not commit or print them.
   3. Publish `refuge_core` and `refuge_ui 0.1.0` with the existing `infra/scripts/publish_packages_to_forgejo.sh`. Downstream consumers read `FORGEJO_PUB_TOKEN` from the environment.
 
 ### C. `refuge_storage` / Persistence & PowerSync (`#35`, `#46`, `#48`, `#64`, `#73`) — **WIP**
