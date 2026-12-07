@@ -10,6 +10,7 @@ Open-source walking skeleton of the [Refuge](https://github.com/neiljaywarner/re
 
 | Resource | Purpose |
 | :--- | :--- |
+| **[`3dec_status.md`](./3dec_status.md)** | Active Dec status snapshot across Forgejo `pub.refugesite.com` (`#15`), `demo.refugesite.com`, and `refuge-powersync-demo` |
 | **[`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md)** | Living Saturday PM execution hub: TL;DR, reverse-chronological log, milestones, next 7 slices, FAQ, troubleshooting, Appendix A (CI + all MCP tools), and Appendix M (manual/visual checklist) |
 | **[`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md)** | Readiness grades & roadmaps across all 6 tracks (`demo`, `salesdemo`, `bemademo`, `golfclub`, `runclub`, Cohort Guild contract) |
 | **[`refuge_packages_status.md`](./refuge_packages_status.md)** | Status, target SemVer, Forgejo `pub.refugesite.com` (`#15`) readiness, ETAs & next 3 actions for every Refuge package/module |
@@ -20,6 +21,7 @@ Open-source walking skeleton of the [Refuge](https://github.com/neiljaywarner/re
 | **[`docs/wiki/Home.md`](./docs/wiki/Home.md)** | Full documentation hub (Non-Technical Tour, Technical Architecture, **Caddy vs. Nginx vs. Cloudflare**, **9 ADRs**, Backups, and **Glossary**) |
 | **[`docs/ops.md`](./docs/ops.md)** | VPS bootstrap, deploy, SSH hardening, and operational commands |
 | **[`docs/wiki/Backups.md`](./docs/wiki/Backups.md)** | Nightly off-box Postgres backups to Cloudflare R2: scope, cost, RPO/RTO, setup, and tested restore |
+| **[`docs/private_pub_registry.md`](./docs/private_pub_registry.md)** | Self-hosted Forgejo 15 private Pub registry (`pub.refugesite.com`), token scoping, and publishing CLI guide |
 
 ---
 
@@ -59,9 +61,9 @@ You should see **Northstar Maker Collective**, a placeholder feed, and a placeho
 ├── .github/workflows/ci.yml # Automated secret checks, Caddy validation, Docker isolation & tests
 ├── docs/                    # Ops runbooks & full Wiki (ADRs, Glossary, Caddy comparison)
 ├── infra/                   # Caddyfile, compose.yaml, .env.example (names only), PG init, scripts, backup timer (see infra/README.md)
-├── packages/                # Shared Dart/Flutter packages (coming in #1)
-├── apps/                    # demo & bemademo Flutter Web clients (coming in #1 & #7)
-└── server/                  # Self-hosted Serverpod 4 backend (coming in #2)
+├── packages/                # Shared Dart/Flutter packages (`refuge_core`, `refuge_ui`)
+├── apps/                    # demo & bemademo Flutter Web clients
+└── server/                  # Self-hosted Serverpod 4 backend
 ```
 
 ---
