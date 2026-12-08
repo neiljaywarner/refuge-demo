@@ -2,19 +2,19 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-06 22:36 CT` · **Base checked:** `5a06b96` (`main`, `#110` & `#116`)
+> **Last Updated:** `2026-12-07 22:52 CT` · **Base checked:** `de2cecb` (`main`, `#96`, `#110`, `#116`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-06 22:36 CT` |
+| Field | Live Status at `2026-12-07 22:52 CT` |
 | :--- | :--- |
-| **Live Demo Grade** | **`B`** on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` merged & live; visitor posts survive reload; Maestro desktop & mobile screenshots verified) |
-| **Actively Happening Right Now** | Finalizing docs hub PR `#96` (`Closes #40`) over `#106` (`46c8d83`, `Closes #15`), `#103` (`9cf76b0`, `Part of #82`/`#83`), `#110` (`5a06b96`), and `#116` (`2b69394`). This change does not deploy; live grade stays **B**. |
-| **Open PRs Watching CI / Review** | `#96` (docs hub accuracy & post-merge reconciliation), then `#115` (`Part of #114`, Dart style enforcement + `dart_changed_style.sh` hardening). `#109`, `#93`, and `#90` are closed as superseded (`#90`/`#93` branches preserved). |
-| **Next Up (Priority Queue)** | **1.** Merge `#96` (`Closes #40`) & `#115` (`Part of #114`) -> **2.** Redeploy `apps/demo` & run live B+ check (`#107` & `#108` already on `main`) -> **3.** Club client/CORS slices (`#82`, `#87`, `#83`) & VPS `pub.refugesite.com` safe-append/publish (`#106`) |
-| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` created & active (`c1de24ee`, PR `#9`); `refuge-demo` Dart LOC/token style enforcement opened (`#114` / `#115`) |
+| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; Dec 4 live check in `refuge-demo#101` comment `7407665285` recorded `A-`; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
+| **Actively Happening Right Now** | Opening `#114` Dart style enforcement PR on `style/114-enforcement` (superseding conflicted `#115`) over merged `#96` (`de2cecb`), `#106`, `#103`, `#110`, and `#116`. |
+| **Open PRs Watching CI / Review** | `style/114-enforcement` (`Part of #114`: 100-char formatter, `prefer_expression_function_bodies`, changed-file CI gate, `.coderabbit.yaml` Dart instructions, `AGENTS.md`). Conflicted `#115` superseded & closed. |
+| **Next Up (Priority Queue)** | **1.** Merge `style/114-enforcement` -> **2.** Repo-wide `#114` apply (`style/114-apply-dart-310`, `Closes #114`) -> **3.** `#112` white-label isolation CI test & 3-layer per-tenant toggle PRs |
+| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` Stack A/B active (`#52` CI fix pushed, `#45` replacement + `#7` queued); `#33` aligned with `powersync-community/powersync-serverpod-demo`. |
 
 ---
 
