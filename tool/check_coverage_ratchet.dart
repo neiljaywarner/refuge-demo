@@ -78,11 +78,10 @@ String? _readArg(List<String> args, String flag) {
   return (totalLines: total, hitLines: hit);
 }
 
-bool _isExcluded(String path) {
-  return path.endsWith('.g.dart') ||
-      path.endsWith('.freezed.dart') ||
-      path.endsWith('.gr.dart') ||
-      path.endsWith('/main.dart') ||
-      path == 'lib/main.dart' ||
-      path.contains('/generated/');
-}
+bool _isExcluded(String path) =>
+    path.endsWith('.g.dart') ||
+    path.endsWith('.freezed.dart') ||
+    path.endsWith('.gr.dart') ||
+    path.endsWith('/main.dart') ||
+    path == 'lib/main.dart' ||
+    path.contains('/generated/');

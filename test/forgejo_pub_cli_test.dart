@@ -13,56 +13,39 @@ void main() {
       ),
       isTrue,
     );
+    expect(forgejoOutputSaysDuplicate('Failed to upload the package.'), isFalse);
+  });
+
+  test('a generic upload failure is not a duplicate when the version is absent', () {
     expect(
-      forgejoOutputSaysDuplicate('Failed to upload the package.'),
+      forgejoFailureIsIdempotentDuplicate(
+        'Failed to upload the package.\nCommand: dart pub publish --force',
+        versionAlreadyListed: false,
+      ),
       isFalse,
     );
   });
 
-  test(
-    'a generic upload failure is not a duplicate when the version is absent',
-    () {
-      expect(
-        forgejoFailureIsIdempotentDuplicate(
-          'Failed to upload the package.\nCommand: dart pub publish --force',
-          versionAlreadyListed: false,
-        ),
-        isFalse,
-      );
-    },
-  );
+  test('a generic upload failure is idempotent when the version is already listed', () {
+    expect(
+      forgejoFailureIsIdempotentDuplicate(
+        'Publishing refuge_core 0.1.0\nFailed to upload the package.',
+        versionAlreadyListed: true,
+      ),
+      isTrue,
+    );
+  });
 
-  test(
-    'a generic upload failure is idempotent when the version is already listed',
-    () {
-      expect(
-        forgejoFailureIsIdempotentDuplicate(
-          'Publishing refuge_core 0.1.0\nFailed to upload the package.',
-          versionAlreadyListed: true,
-        ),
-        isTrue,
-      );
-    },
-  );
-
-  test(
-    'package version URL follows the pub protocol under the hosted base',
-    () {
-      expect(
-        forgejoPackageVersionUri('$base/', 'refuge_core', '0.1.0'),
-        Uri.parse('$base/api/packages/refuge_core/versions/0.1.0'),
-      );
-      expect(
-        forgejoPackageMetadataUri(base, 'refuge_ui'),
-        Uri.parse('$base/api/packages/refuge_ui'),
-      );
-    },
-  );
+  test('package version URL follows the pub protocol under the hosted base', () {
+    expect(
+      forgejoPackageVersionUri('$base/', 'refuge_core', '0.1.0'),
+      Uri.parse('$base/api/packages/refuge_core/versions/0.1.0'),
+    );
+    expect(forgejoPackageMetadataUri(base, 'refuge_ui'), Uri.parse('$base/api/packages/refuge_ui'));
+  });
 
   test('pubspec identity reads name and version', () {
-    final identity = readPubspecIdentity(
-      'name: refuge_core\nversion: "0.1.0"\n',
-    );
+    final identity = readPubspecIdentity('name: refuge_core\nversion: "0.1.0"\n');
     expect(identity.name, 'refuge_core');
     expect(identity.version, '0.1.0');
   });
