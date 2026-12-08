@@ -15,8 +15,7 @@ class DemoLocalStore {
   DemoLocalStore.browser() : _backing = null;
 
   /// Uses an isolated in-memory map so widget tests stay deterministic.
-  DemoLocalStore.memory([Map<String, String>? initial])
-    : _backing = initial ?? <String, String>{};
+  DemoLocalStore.memory([Map<String, String>? initial]) : _backing = initial ?? <String, String>{};
 
   static const _postsKey = 'refuge_demo_posts_v1';
   static const _dmsKey = 'refuge_demo_dms_v1';
@@ -46,8 +45,7 @@ class DemoLocalStore {
       final decoded = jsonDecode(raw);
       if (decoded is! List<dynamic>) return const [];
       return [
-        for (final item in decoded.whereType<Map<String, dynamic>>())
-          DemoPost.fromJson(item),
+        for (final item in decoded.whereType<Map<String, dynamic>>()) DemoPost.fromJson(item),
       ];
     } catch (_) {
       return const [];
@@ -90,9 +88,7 @@ class DemoLocalStore {
 
   /// Persists visitor-authored direct messages cleanly as JSON.
   void saveDirectMessages(List<DemoDirectMessage> messages) {
-    final encoded = jsonEncode([
-      for (final message in messages) message.toJson(),
-    ]);
+    final encoded = jsonEncode([for (final message in messages) message.toJson()]);
     _write(_dmsKey, encoded);
   }
 }
@@ -111,17 +107,15 @@ class DemoApp extends StatelessWidget {
   final DemoLocalStore? store;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: DemoFlavor.demo.communityName,
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
-        useMaterial3: true,
-      ),
-      home: DemoShell(client: client, store: store),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    title: DemoFlavor.demo.communityName,
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
+      useMaterial3: true,
+    ),
+    home: DemoShell(client: client, store: store),
+  );
 }
 
 /// Home, feed, and profile shell for the neutral demo.
@@ -151,15 +145,13 @@ class _DemoShellState extends State<DemoShell> {
   List<DemoPost> _visitorPosts = const [];
   List<DemoDirectMessage> _directMessages = const [];
   String? _dmRecipientId;
-  _Section _section = _Section.home;
+  _Section _section = .home;
 
   @override
   void initState() {
     super.initState();
     _ownsClient = widget.client == null;
-    _client =
-        widget.client ??
-        RefugeDemoApiClient(baseUrl: '', flavor: DemoFlavor.demo);
+    _client = widget.client ?? RefugeDemoApiClient(baseUrl: '', flavor: .demo);
     _store = widget.store ?? DemoLocalStore.browser();
     _postController = TextEditingController();
     _dmController = TextEditingController();
@@ -167,7 +159,7 @@ class _DemoShellState extends State<DemoShell> {
     _directMessages = _store.loadDirectMessages();
     // Show the fixture space and post first, then replace them if the server
     // returns live rows while keeping visitor-authored posts pinned on top.
-    _snapshot = _withVisitorPosts(fallbackSnapshot(DemoFlavor.demo));
+    _snapshot = _withVisitorPosts(fallbackSnapshot(.demo));
     if (_snapshot.personas.isNotEmpty) {
       _dmRecipientId = _snapshot.personas.first.id;
     }
@@ -228,9 +220,7 @@ class _DemoShellState extends State<DemoShell> {
     final body = _dmController.text.trim();
     final recipientId = _dmRecipientId;
     if (body.isEmpty || recipientId == null) return;
-    final recipient = _snapshot.personas.firstWhere(
-      (persona) => persona.id == recipientId,
-    );
+    final recipient = _snapshot.personas.firstWhere((persona) => persona.id == recipientId);
     final message = DemoDirectMessage(
       id: 'dm-${DateTime.now().microsecondsSinceEpoch}',
       recipientId: recipient.id,
@@ -255,57 +245,43 @@ class _DemoShellState extends State<DemoShell> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Northstar Maker Collective',
-          key: DemoKeys.collectiveTitle,
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Northstar Maker Collective', key: DemoKeys.collectiveTitle)),
+    body: _sectionBody(_snapshot),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _section.index,
+      onDestinationSelected: (index) => setState(() => _section = _Section.values[index]),
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined, key: DemoKeys.homeTab),
+          label: 'Home',
         ),
-      ),
-      body: _sectionBody(_snapshot),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _section.index,
-        onDestinationSelected: (index) {
-          setState(() => _section = _Section.values[index]);
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined, key: DemoKeys.homeTab),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.dynamic_feed_outlined, key: DemoKeys.feedTab),
-            label: 'Feed',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline, key: DemoKeys.profileTab),
-            label: 'Profile',
-          ),
-        ],
-      ),
-    );
-  }
+        NavigationDestination(
+          icon: Icon(Icons.dynamic_feed_outlined, key: DemoKeys.feedTab),
+          label: 'Feed',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline, key: DemoKeys.profileTab),
+          label: 'Profile',
+        ),
+      ],
+    ),
+  );
 
-  Widget _sectionBody(DemoSnapshot data) {
-    switch (_section) {
-      case _Section.home:
-        return _Home(
-          snapshot: data,
-          postController: _postController,
-          onSubmitPost: _submitVisitorPost,
-          dmController: _dmController,
-          directMessages: _directMessages,
-          dmRecipientId: _dmRecipientId,
-          onDmRecipientChanged: (id) => setState(() => _dmRecipientId = id),
-          onSubmitDirectMessage: _submitDirectMessage,
-        );
-      case _Section.feed:
-        return _Feed(snapshot: data);
-      case _Section.profile:
-        return _Profile(snapshot: data);
-    }
-  }
+  Widget _sectionBody(DemoSnapshot data) => switch (_section) {
+    .home => _Home(
+      snapshot: data,
+      postController: _postController,
+      onSubmitPost: _submitVisitorPost,
+      dmController: _dmController,
+      directMessages: _directMessages,
+      dmRecipientId: _dmRecipientId,
+      onDmRecipientChanged: (id) => setState(() => _dmRecipientId = id),
+      onSubmitDirectMessage: _submitDirectMessage,
+    ),
+    .feed => _Feed(snapshot: data),
+    .profile => _Profile(snapshot: data),
+  };
 }
 
 class _Home extends StatelessWidget {
@@ -348,41 +324,32 @@ class _Home extends StatelessWidget {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+      padding: const .fromLTRB(16, 10, 16, 16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           Card(
             elevation: 0,
             color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const .symmetric(horizontal: 14, vertical: 10),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   Wrap(
                     spacing: 8,
                     runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                    crossAxisAlignment: .center,
                     children: [
-                      Text(
-                        snapshot.displayName,
-                        style: theme.textTheme.titleLarge,
-                      ),
+                      Text(snapshot.displayName, style: theme.textTheme.titleLarge),
                       if (snapshot.isOfflineFallback)
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
+                          padding: const .symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: .circular(999),
                           ),
-                          child: Text(
-                            'Offline preview',
-                            style: theme.textTheme.labelSmall,
-                          ),
+                          child: Text('Offline preview', style: theme.textTheme.labelSmall),
                         ),
                     ],
                   ),
@@ -394,9 +361,7 @@ class _Home extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 4),
-                  const Text(
-                    'A calm place for fictional maker demos. No real members.',
-                  ),
+                  const Text('A calm place for fictional maker demos. No real members.'),
                 ],
               ),
             ),
@@ -405,20 +370,20 @@ class _Home extends StatelessWidget {
           Card(
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: .circular(12),
               side: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const .all(12),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: .stretch,
                 children: [
                   TextField(
                     key: DemoKeys.postInput,
                     controller: postController,
                     minLines: 1,
                     maxLines: 2,
-                    textInputAction: TextInputAction.send,
+                    textInputAction: .send,
                     onSubmitted: (_) => onSubmitPost(),
                     decoration: const InputDecoration(
                       isDense: true,
@@ -429,7 +394,7 @@ class _Home extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Align(
-                    alignment: Alignment.centerRight,
+                    alignment: .centerRight,
                     child: FilledButton.icon(
                       key: DemoKeys.postSubmit,
                       onPressed: onSubmitPost,
@@ -446,21 +411,18 @@ class _Home extends StatelessWidget {
             Text('Members', style: theme.textTheme.titleSmall),
             const SizedBox(height: 6),
             SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+              scrollDirection: .horizontal,
               child: Row(
                 children: [
                   for (final persona in snapshot.personas) ...[
                     Padding(
-                      padding: const EdgeInsets.only(right: 12),
+                      padding: const .only(right: 12),
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                        mainAxisSize: .min,
                         children: [
                           CircleAvatar(child: Text(persona.initials)),
                           const SizedBox(height: 4),
-                          Text(
-                            persona.displayName,
-                            style: theme.textTheme.labelSmall,
-                          ),
+                          Text(persona.displayName, style: theme.textTheme.labelSmall),
                         ],
                       ),
                     ),
@@ -472,20 +434,17 @@ class _Home extends StatelessWidget {
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: .circular(12),
                 side: BorderSide(color: theme.colorScheme.outlineVariant),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const .all(12),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: .stretch,
                   children: [
                     Text('Direct Messages', style: theme.textTheme.titleSmall),
                     const SizedBox(height: 6),
-                    Text(
-                      'Write a direct message',
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    Text('Write a direct message', style: theme.textTheme.bodySmall),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
@@ -506,7 +465,7 @@ class _Home extends StatelessWidget {
                       controller: dmController,
                       minLines: 1,
                       maxLines: 2,
-                      textInputAction: TextInputAction.send,
+                      textInputAction: .send,
                       onSubmitted: (_) => onSubmitDirectMessage(),
                       decoration: const InputDecoration(
                         isDense: true,
@@ -517,7 +476,7 @@ class _Home extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: .centerRight,
                       child: FilledButton.icon(
                         key: DemoKeys.dmSubmit,
                         onPressed: onSubmitDirectMessage,
@@ -528,7 +487,7 @@ class _Home extends StatelessWidget {
                     for (final message in directMessages) ...[
                       const SizedBox(height: 8),
                       ListTile(
-                        contentPadding: EdgeInsets.zero,
+                        contentPadding: .zero,
                         dense: true,
                         title: Text(message.body),
                         subtitle: Text('To ${message.recipientName}'),
@@ -543,25 +502,15 @@ class _Home extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Icon(
-                  Icons.forum_outlined,
-                  size: 18,
-                  color: theme.colorScheme.primary,
-                ),
+                Icon(Icons.forum_outlined, size: 18, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(spaceName, style: theme.textTheme.titleMedium),
-                ),
+                Expanded(child: Text(spaceName, style: theme.textTheme.titleMedium)),
               ],
             ),
             const SizedBox(height: 6),
-            for (final post in postsBySpace[spaceName] ?? const <DemoPost>[])
-              _PostCard(post: post),
+            for (final post in postsBySpace[spaceName] ?? const <DemoPost>[]) _PostCard(post: post),
           ],
-          if (call != null) ...[
-            const SizedBox(height: 8),
-            _CallCard(call: call),
-          ],
+          if (call != null) ...[const SizedBox(height: 8), _CallCard(call: call)],
         ],
       ),
     );
@@ -574,15 +523,10 @@ class _Feed extends StatelessWidget {
   final DemoSnapshot snapshot;
 
   @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        for (final post in snapshot.posts)
-          _PostCard(post: post, showSpaceName: true),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => ListView(
+    padding: const .all(16),
+    children: [for (final post in snapshot.posts) _PostCard(post: post, showSpaceName: true)],
+  );
 }
 
 class _Profile extends StatelessWidget {
@@ -594,26 +538,23 @@ class _Profile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const .all(16),
       children: [
         for (final persona in snapshot.personas)
           Card(
-            margin: const EdgeInsets.only(bottom: 12),
+            margin: const .only(bottom: 12),
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const .all(14),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   CircleAvatar(child: Text(persona.initials)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: .start,
                       children: [
-                        Text(
-                          persona.displayName,
-                          style: theme.textTheme.titleSmall,
-                        ),
+                        Text(persona.displayName, style: theme.textTheme.titleSmall),
                         Text(persona.handle),
                         Text(
                           persona.roleLabel,
@@ -646,25 +587,21 @@ class _PostCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       key: DemoKeys.postCard(post.id),
-      margin: const EdgeInsets.only(bottom: 8),
-      clipBehavior: Clip.antiAlias,
+      margin: const .only(bottom: 8),
+      clipBehavior: .antiAlias,
       child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => _PostDetail(post: post)),
-          );
-        },
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => _PostDetail(post: post))),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const .all(12),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               if (showSpaceName) ...[
                 Text(
                   post.spaceName,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
+                  style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
                 ),
                 const SizedBox(height: 4),
               ],
@@ -692,23 +629,19 @@ class _CallCard extends StatelessWidget {
   final DemoCall call;
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      key: DemoKeys.callCard(call.id),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        dense: true,
-        leading: const Icon(Icons.videocam_outlined),
-        title: Text(call.title),
-        subtitle: Text(call.hostName),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => _CallDetail(call: call)),
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Card(
+    key: DemoKeys.callCard(call.id),
+    clipBehavior: .antiAlias,
+    child: ListTile(
+      dense: true,
+      leading: const Icon(Icons.videocam_outlined),
+      title: Text(call.title),
+      subtitle: Text(call.hostName),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => _CallDetail(call: call))),
+    ),
+  );
 }
 
 class _PostDetail extends StatelessWidget {
@@ -717,22 +650,20 @@ class _PostDetail extends StatelessWidget {
   final DemoPost post;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(post.spaceName)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(post.title, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(post.authorName),
-          Text(post.authorHandle),
-          const SizedBox(height: 16),
-          Text(post.body),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(post.spaceName)),
+    body: ListView(
+      padding: const .all(16),
+      children: [
+        Text(post.title, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text(post.authorName),
+        Text(post.authorHandle),
+        const SizedBox(height: 16),
+        Text(post.body),
+      ],
+    ),
+  );
 }
 
 class _CallDetail extends StatelessWidget {
@@ -741,22 +672,18 @@ class _CallDetail extends StatelessWidget {
   final DemoCall call;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Upcoming gathering')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(call.title, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(call.hostName),
-          Text('Starts ${call.startsAt.toUtc().toIso8601String()}'),
-          const SizedBox(height: 16),
-          const Text(
-            'This is a sample upcoming gathering. Video calls are not in this demo yet.',
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Upcoming gathering')),
+    body: ListView(
+      padding: const .all(16),
+      children: [
+        Text(call.title, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text(call.hostName),
+        Text('Starts ${call.startsAt.toUtc().toIso8601String()}'),
+        const SizedBox(height: 16),
+        const Text('This is a sample upcoming gathering. Video calls are not in this demo yet.'),
+      ],
+    ),
+  );
 }
