@@ -11,8 +11,7 @@ import 'dart:io';
 const primaryFtlDevice = 'model=yogi,version=37,locale=en,orientation=portrait';
 
 /// Pixel 10 Pro Fold on API 36. Used once, and only when [primaryFtlDevice] is rejected.
-const fallbackFtlDevice =
-    'model=rango,version=36,locale=en,orientation=portrait';
+const fallbackFtlDevice = 'model=rango,version=36,locale=en,orientation=portrait';
 
 /// Default Test Lab timeout for the home smoke.
 const defaultFtlTimeout = '15m';
@@ -163,9 +162,7 @@ class ApkBadging {
 
 /// Reads the package name from `aapt dump badging` text.
 ApkBadging? parseAaptBadging(String aaptOutput) {
-  final packageMatch = RegExp(
-    r"package: name='([^']+)'",
-  ).firstMatch(aaptOutput);
+  final packageMatch = RegExp(r"package: name='([^']+)'").firstMatch(aaptOutput);
   if (packageMatch == null) {
     return null;
   }
@@ -178,11 +175,7 @@ ApkBadging? parseAaptBadging(String aaptOutput) {
 /// non-zero exit still counts when `package: name='...'` was printed. Legacy
 /// aapt does that when `android:icon` is a framework drawable that is not
 /// stored in the APK.
-String? packageNameFromAaptDump({
-  required int exitCode,
-  String stdout = '',
-  String stderr = '',
-}) {
+String? packageNameFromAaptDump({required int exitCode, String stdout = '', String stderr = ''}) {
   if (exitCode == 0) {
     final fromAapt2 = _singlePackageName(stdout);
     if (fromAapt2 != null) {
@@ -294,9 +287,7 @@ String? _singlePackageName(String stdout) {
     return null;
   }
   final name = lines.single;
-  if (!RegExp(
-    r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$',
-  ).hasMatch(name)) {
+  if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$').hasMatch(name)) {
     return null;
   }
   return name;
@@ -328,8 +319,7 @@ String? fallbackDeviceAfterRejection({
     return null;
   }
   final lower = stderrText.toLowerCase();
-  if (lower.contains('permission_denied') ||
-      lower.contains('storage.objects.create')) {
+  if (lower.contains('permission_denied') || lower.contains('storage.objects.create')) {
     return null;
   }
   if (exitCode == unsupportedDeviceExitCode) {
@@ -381,9 +371,7 @@ String? firstExistingExecutable({
     if (segment.isEmpty) {
       continue;
     }
-    final candidate = segment.endsWith('/')
-        ? '$segment$name'
-        : '$segment/$name';
+    final candidate = segment.endsWith('/') ? '$segment$name' : '$segment/$name';
     if (usable(candidate)) {
       return _absoluteExecutable(candidate, currentDirectory);
     }
