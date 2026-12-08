@@ -7,3 +7,9 @@
 5. **Never-Wonder `status.md` (`LIVE WIP TL;DR`) & Cross-Linked Hubs:** `status.md` must always lead with `## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)` updated **before starting** and **immediately after finishing** every task/slice. Keep [3dec_status.md](3dec_status.md), [28nov_pm_plan_and_status.md](28nov_pm_plan_and_status.md), [demo_readiness_all_demo_grades.md](demo_readiness_all_demo_grades.md), [refuge_packages_status.md](refuge_packages_status.md), [28nov_1218am_status_and_progress.md](28nov_1218am_status_and_progress.md), [status.md](status.md), and [README.md](README.md) synchronized and cross-linked on every milestone.
 6. **LOC- & Token-Saving Modern Dart Idioms (Dart 3.10+):** Prefer fat-arrow expression bodies (`=>`, aligned with `prefer_expression_function_bodies`), Dart 3.10+ dot-shorthands (`.start`, `.stretch`, `.all(16)`, `.circular(12)`, enum `.demo`), switch expressions, null-aware elements, and `HookWidget` / `HookConsumerWidget` (`flutter_hooks`) where reasonable for ephemeral controllers/state instead of verbose `StatefulWidget` boilerplate (keeping zero-state widgets as concise `StatelessWidget` with `=>`).
 7. **VPS Deploy Rule (`refuge-vps`):** Never edit DNS, reboot, change `ufw`/`sshd`, recreate containers, or run `git pull` on `refuge-vps`. Deploy `apps/demo/build/web` directly into `/opt/refuge-demo/sites/demo`.
+
+## Dart Style (#114)
+
+- Use an expression body (`=>`) whenever a function or method body is a single expression.
+- Use a Dart 3.10 dot shorthand (such as `.center`, `.start`, `.all(16)`, or enum `.demo`) wherever the context type allows it.
+- Keep lines to 100 characters (`formatter: page_width: 100` in `analysis_options.yaml`).
