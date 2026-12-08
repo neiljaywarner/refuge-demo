@@ -25,11 +25,9 @@ Future<void> main(List<String> args) async {
   final backendName = _flag(args, '--backend') ?? 'firebase-test-lab';
   final device = _flag(args, '--device') ?? primaryFtlDevice;
   final timeout = _flag(args, '--timeout') ?? defaultFtlTimeout;
-  final project =
-      _flag(args, '--project') ?? Platform.environment['FTL_PROJECT_ID'];
+  final project = _flag(args, '--project') ?? Platform.environment['FTL_PROJECT_ID'];
   final resultsBucket = normalizeResultsBucket(
-    _flag(args, '--results-bucket') ??
-        Platform.environment['FTL_RESULTS_BUCKET'],
+    _flag(args, '--results-bucket') ?? Platform.environment['FTL_RESULTS_BUCKET'],
   );
 
   final DeviceFarmBackend backend;
@@ -40,9 +38,7 @@ Future<void> main(List<String> args) async {
     exit(64);
   }
 
-  final projectId = (project == null || project.trim().isEmpty)
-      ? null
-      : project.trim();
+  final projectId = (project == null || project.trim().isEmpty) ? null : project.trim();
   if (projectId == null) {
     stdout.writeln(
       'FTL_PROJECT_ID is not set. Export it to the neutral GCP project id '
@@ -71,9 +67,7 @@ Future<void> main(List<String> args) async {
   stdout.writeln('patrol ${patrolBuildAndroidArgs(target: target).join(' ')}');
   stdout.writeln('gcloud ${gcloudArgs.join(' ')}');
   if (device == primaryFtlDevice) {
-    stdout.writeln(
-      'Fallback only if yogi API 37 is rejected: $fallbackFtlDevice',
-    );
+    stdout.writeln('Fallback only if yogi API 37 is rejected: $fallbackFtlDevice');
   }
 
   if (dryRun) {
@@ -164,9 +158,7 @@ Future<void> main(List<String> args) async {
   final version = await Process.run(gcloud, ['version']);
   final versionText = '${version.stdout}${version.stderr}';
   if (!gcloudMeetsMinimum(versionText)) {
-    stderr.writeln(
-      'gcloud must be major $minimumGcloudMajor or newer. Output was: $versionText',
-    );
+    stderr.writeln('gcloud must be major $minimumGcloudMajor or newer. Output was: $versionText');
     exit(64);
   }
 
@@ -209,8 +201,7 @@ Future<void> main(List<String> args) async {
   stdout.writeln('Test Lab run finished.');
 }
 
-String _appApkPlaceholder() =>
-    'apps/demo/build/app/outputs/apk/debug/app-debug.apk';
+String _appApkPlaceholder() => 'apps/demo/build/app/outputs/apk/debug/app-debug.apk';
 
 String _testApkPlaceholder() =>
     'apps/demo/build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk';
@@ -229,9 +220,7 @@ Future<String?> _packageRefusal(File apk) async {
 }
 
 AaptBinaries? _resolveAaptBinaries() {
-  final sdk =
-      Platform.environment['ANDROID_HOME'] ??
-      Platform.environment['ANDROID_SDK_ROOT'];
+  final sdk = Platform.environment['ANDROID_HOME'] ?? Platform.environment['ANDROID_SDK_ROOT'];
   if (sdk == null || sdk.isEmpty) {
     return null;
   }
@@ -239,11 +228,7 @@ AaptBinaries? _resolveAaptBinaries() {
   if (!buildTools.existsSync()) {
     return null;
   }
-  final versions = buildTools
-      .listSync()
-      .whereType<Directory>()
-      .map((dir) => dir.path)
-      .toList();
+  final versions = buildTools.listSync().whereType<Directory>().map((dir) => dir.path).toList();
   return pickAaptBinaries(versions, exists: (path) => File(path).existsSync());
 }
 
@@ -257,16 +242,14 @@ File? _firstExisting(String root, List<String> relativePaths) {
   return null;
 }
 
-String? _resolveOnPath(String name, {List<String> extra = const []}) {
-  return firstExistingExecutable(
-    name: name,
-    pathSegments: _pathSegments(),
-    extraCandidates: extra,
-    currentDirectory: Directory.current.path,
-    exists: (path) => File(path).existsSync(),
-    isExecutable: _candidateIsExecutable,
-  );
-}
+String? _resolveOnPath(String name, {List<String> extra = const []}) => firstExistingExecutable(
+  name: name,
+  pathSegments: _pathSegments(),
+  extraCandidates: extra,
+  currentDirectory: Directory.current.path,
+  exists: (path) => File(path).existsSync(),
+  isExecutable: _candidateIsExecutable,
+);
 
 bool _candidateIsExecutable(String path) {
   if (Platform.isWindows) {
