@@ -40,6 +40,9 @@ jobs:
       - name: Verify the manual Firebase Test Lab workflow
         run: bash infra/scripts/verify_ftl_workflow.sh
 
+      - name: Verify Dart style enforcement wiring
+        run: bash infra/scripts/verify_dart_style_rules.sh
+
       - name: Validate Caddyfile with Caddy 2
         run: |
           docker run --rm \
@@ -55,17 +58,22 @@ jobs:
     needs: [infra-validate]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: "3.13.5"
 
       - name: Analyze & format Serverpod 4 server
-        working-directory: server/refuge_demo_server
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
+          bash infra/scripts/dart_changed_style.sh format server/refuge_demo_server
+          cd server/refuge_demo_server
           dart pub get
-          dart format --output=none --set-exit-if-changed .
-          dart analyze --fatal-infos
+          STYLE_PATH_PREFIX=server/refuge_demo_server \
+            bash "$GITHUB_WORKSPACE/infra/scripts/dart_changed_style.sh" analyze .
 
       - name: Verify Docker Postgres 16 & dual Serverpod 4 isolation
         run: bash infra/scripts/verify_isolation.sh
@@ -75,6 +83,8 @@ jobs:
     needs: [infra-validate]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: subosito/flutter-action@v2
         with:
@@ -85,10 +95,12 @@ jobs:
         run: bash infra/scripts/verify_demo_android.sh
 
       - name: Format, analyze, test & check ratchet script
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
           dart pub get
-          dart format --output=none --set-exit-if-changed packages/refuge_core packages/refuge_ui tool apps/demo
-          dart analyze --fatal-infos packages/refuge_core packages/refuge_ui tool apps/demo test
+          bash infra/scripts/dart_changed_style.sh format packages/refuge_core packages/refuge_ui tool apps/demo test
+          bash infra/scripts/dart_changed_style.sh analyze packages/refuge_core packages/refuge_ui tool apps/demo test
           dart test --coverage-path coverage/refuge_core.lcov packages/refuge_core
           dart test test/firebase_test_lab_support_test.dart
           dart test test/forgejo_pub_cli_test.dart

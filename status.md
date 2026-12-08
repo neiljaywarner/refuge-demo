@@ -2,19 +2,19 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-06 22:36 CT` · **Base checked:** `5a06b96` (`main`, `#110` & `#116`)
+> **Last Updated:** `2026-12-07 22:52 CT` · **Base checked:** `de2cecb` (`main`, `#96`, `#110`, `#116`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-06 22:36 CT` |
+| Field | Live Status at `2026-12-07 22:52 CT` |
 | :--- | :--- |
-| **Live Demo Grade** | **`B`** on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` merged & live; visitor posts survive reload; Maestro desktop & mobile screenshots verified) |
-| **Actively Happening Right Now** | Finalizing docs hub PR `#96` (`Closes #40`) over `#106` (`46c8d83`, `Closes #15`), `#103` (`9cf76b0`, `Part of #82`/`#83`), `#110` (`5a06b96`), and `#116` (`2b69394`). This change does not deploy; live grade stays **B**. |
-| **Open PRs Watching CI / Review** | `#96` (docs hub accuracy & post-merge reconciliation), then `#115` (`Part of #114`, Dart style enforcement + `dart_changed_style.sh` hardening). `#109`, `#93`, and `#90` are closed as superseded (`#90`/`#93` branches preserved). |
-| **Next Up (Priority Queue)** | **1.** Merge `#96` (`Closes #40`) & `#115` (`Part of #114`) -> **2.** Redeploy `apps/demo` & run live B+ check (`#107` & `#108` already on `main`) -> **3.** Club client/CORS slices (`#82`, `#87`, `#83`) & VPS `pub.refugesite.com` safe-append/publish (`#106`) |
-| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` created & active (`c1de24ee`, PR `#9`); `refuge-demo` Dart LOC/token style enforcement opened (`#114` / `#115`) |
+| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; Dec 4 live check in `refuge-demo#101` comment `7407665285` recorded `A-`; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
+| **Actively Happening Right Now** | Opening `#114` Dart style enforcement PR on `style/114-enforcement` (superseding conflicted `#115`) over merged `#96` (`de2cecb`), `#106`, `#103`, `#110`, and `#116`. |
+| **Open PRs Watching CI / Review** | `style/114-enforcement` (`Part of #114`: 100-char formatter, `prefer_expression_function_bodies`, changed-file CI gate, `.coderabbit.yaml` Dart instructions, `AGENTS.md`). Conflicted `#115` superseded & closed. |
+| **Next Up (Priority Queue)** | **1.** Merge `style/114-enforcement` -> **2.** Repo-wide `#114` apply (`style/114-apply-dart-310`, `Closes #114`) -> **3.** `#112` white-label isolation CI test & 3-layer per-tenant toggle PRs |
+| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` Stack A/B active (`#52` CI fix pushed, `#45` replacement + `#7` queued); `#33` aligned with `powersync-community/powersync-serverpod-demo`. |
 
 ---
 
@@ -53,8 +53,8 @@
 | **Done** | `#1`,`#2`,`#5`,`#14`,`#15`,`#34`,`#36`,`#41`,`#46`,`#71`,`#72`,`#91`,`#116` | Skeleton, isolation, wiki, Forgejo repo/CI, PowerSync proof, `salesdemo` vhost, redaction, post+reload (B), icons, Patrol journeys | `CLOSED` | — |
 | **1** | `#47` | Workshop Notes + three seeded members on first paint | `MERGED` | `#107` is on `main`. Live host has not been redeployed. |
 | **2** | `#48` | One direct message surviving reload | `MERGED` | `#108` is on `main`. Live B+ check is still open. |
-| **3** | `#38`, `#40` | Sync cross-linked status hubs & eliminate broken links to untracked notes | `IN-PROGRESS` | PR `#96` closes `#40` on merge |
-| **4** | `#114` | Enforce Dart 100-char width, expression bodies, dot shorthands | `IN-PROGRESS` | PR `#115` enforcement next; repo-wide apply pass follows |
+| **3** | `#38`, `#40` | Sync cross-linked status hubs & eliminate broken links to untracked notes | `MERGED` | PR `#96` merged (`de2cecb`, closes `#40`) |
+| **4** | `#114` | Enforce Dart 100-char width, expression bodies, dot shorthands | `IN-PROGRESS` | PR `#118` (`style/114-enforcement`, supersedes `#115`) in review; repo-wide apply pass follows |
 | **5** | `#82`, `#87`, `#83` | Live golf tee sheet & run club pace RSVPs on shared backend + live status chip | `OPEN` | `#103` backend merged; `ClubApiClient` (`x-club-guest`), CORS, `#87` chip, `apps/golfclub`/`runclub` next (`#90`/`#93` closed superseded) |
 | **6** | `#60`, `#31` | `$49/mo` proposed pricing, `Coming soon` snackbar, honest roadmap across `salesdemo` & `demo` | `OPEN` | Package constants + cross-repo PRs |
 | **7** | `#85`, `#86`, `#4`, `#45` | Trim `/status` DB fields, 15m uptime workflow, verify R2 provisioning, pin PowerSync image | `OPEN` | Backup tooling (`#73`) and `aapt2` fix (`#89`) are already merged |
@@ -72,7 +72,7 @@
 | **SP** | Seeded `Show & Tell` space + first post on first paint | `#43` (`#42`) | `02:02` | `09:22` | `COMPLETE` | `f087d96` merged; live on `demo.refugesite.com` |
 | **M-Mob** | Redaction, Android `:app`, Patrol `4.10.0`, FTL runner/workflow, Material icons, detail views, `salesdemo` Caddy vhost | `#44`, `#50`, `#52`, `#55`, `#57`, `#59`, `#74`, `#75` | `09:30` | `14:41` | `COMPLETE` | Landed on `main` |
 | **M-46** | **Grade B:** `Show & Tell` composer + reload persistence (`DemoLocalStore`) + Semantics + Maestro desktop & mobile proof | PR `#84` (`Closes #46`) | `09:53` | `16:15` | `COMPLETE` | Squash-merged (`67ce03a`); screenshots inspected |
-| **M-Docs** | Cross-linked PM plan (`28nov_pm_plan_and_status.md`), `demo_readiness_all_demo_grades.md`, `refuge_packages_status.md`, `status.md`, `README.md` | `#38`, `#40` (`#96`) | Nov 28 `16:15` | | `IN-PROGRESS` | Reconciled in `#96`; awaiting CI & squash-merge |
+| **M-Docs** | Cross-linked PM plan (`28nov_pm_plan_and_status.md`), `demo_readiness_all_demo_grades.md`, `refuge_packages_status.md`, `status.md`, `README.md` | `#38`, `#40` (`#96`) | Nov 28 `16:15` | `2026-12-06` | `MERGED` | Squash-merged (`de2cecb`, closes `#40`) |
 | **M-47** | Workshop Notes + three seeded members | `#47` / `#107` | `2026-12-03` | `2026-12-03` | `MERGED` | On `main` (`a54ae87`). Live redeploy has not happened. |
 | **M-48** | Direct message surviving reload | `#48` / `#108` | `2026-12-03` | `2026-12-04` | `MERGED` | On `main` (`ba2d9b2`). Live B+ check is still open. |
 | **M0a / M0b** | `refuge_ui 0.1.0` + Forgejo 15 private Pub registry compose/Caddy/CLI/CI | `#102`, `#106` (`Closes #15`) | `2026-12-03` | `2026-12-06` | `MERGED` | `730231c` & `46c8d83` on `main`; VPS Caddy append & publish remain |
