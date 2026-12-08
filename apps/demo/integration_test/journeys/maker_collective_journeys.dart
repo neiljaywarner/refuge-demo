@@ -17,22 +17,18 @@ void registerMakerCollectiveJourneys() {
     },
   );
 
-  patrolTest(
-    'Scenario: Visitor walks the feed and the profile',
-    tags: const ['journey', 'feed'],
-    ($) async {
-      await $.pumpWidgetAndSettle(const DemoApp());
-      await DemoShellRobot($).walkFeedAndProfile();
-    },
-  );
+  patrolTest('Scenario: Visitor walks the feed and the profile', tags: const ['journey', 'feed'], (
+    $,
+  ) async {
+    await $.pumpWidgetAndSettle(const DemoApp());
+    await DemoShellRobot($).walkFeedAndProfile();
+  });
 
   patrolTest(
     'Scenario: Visitor posts a Show & Tell note and keeps it after reload',
     tags: const ['journey', 'composer'],
     ($) async {
-      await DemoShellRobot(
-        $,
-      ).postNoteAndReload('Weekend CNC enclosure test fit');
+      await DemoShellRobot($).postNoteAndReload('Weekend CNC enclosure test fit');
     },
   );
 }
