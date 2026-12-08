@@ -25,10 +25,7 @@ Future<void> main(List<String> args) async {
       _argValue(rest, '--url') ??
       Platform.environment['FORGEJO_PUB_URL'] ??
       'https://pub.refugesite.com/api/packages/refuge/pub';
-  final token =
-      _argValue(rest, '--token') ??
-      Platform.environment['FORGEJO_PUB_TOKEN'] ??
-      '';
+  final token = _argValue(rest, '--token') ?? Platform.environment['FORGEJO_PUB_TOKEN'] ?? '';
   final packages = _parsePackages(rest);
 
   switch (command) {
@@ -38,12 +35,7 @@ Future<void> main(List<String> args) async {
         exitCode = 64;
         return;
       }
-      await _publishAll(
-        baseUrl: baseUrl,
-        token: token,
-        packages: packages,
-        allowDuplicate: true,
-      );
+      await _publishAll(baseUrl: baseUrl, token: token, packages: packages, allowDuplicate: true);
     case 'verify':
       if (token.isEmpty) {
         stderr.writeln('FORGEJO_PUB_TOKEN or --token is required for verify.');
@@ -79,11 +71,7 @@ List<String> _parsePackages(List<String> args) {
   if (raw == null || raw.trim().isEmpty) {
     return ['packages/refuge_core', 'packages/refuge_ui'];
   }
-  return raw
-      .split(',')
-      .map((e) => e.trim())
-      .where((e) => e.isNotEmpty)
-      .toList();
+  return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 }
 
 String? _argValue(List<String> args, String flag) {
@@ -126,9 +114,7 @@ Future<void> _publishPackage({
   final tempDir = await Directory.systemTemp.createTemp('refuge_pub_stage_');
   // Isolated from the operator's pub credentials. `token add` would otherwise
   // replace a saved token for [baseUrl] in the default PUB_CACHE.
-  final credentialCache = await Directory.systemTemp.createTemp(
-    'refuge_pub_credentials_',
-  );
+  final credentialCache = await Directory.systemTemp.createTemp('refuge_pub_credentials_');
   try {
     await _copyDirectory(sourceDir, tempDir);
     final stagedLicense = File('${tempDir.path}/LICENSE');
@@ -139,9 +125,7 @@ Future<void> _publishPackage({
 
     final pubspecFile = File('${tempDir.path}/pubspec.yaml');
     final rawPubspec = await pubspecFile.readAsString();
-    final isFlutter =
-        rawPubspec.contains('sdk: flutter') ||
-        rawPubspec.contains('\n  flutter:');
+    final isFlutter = rawPubspec.contains('sdk: flutter') || rawPubspec.contains('\n  flutter:');
     final rewritten = rewritePubspecForPublish(rawPubspec, baseUrl: baseUrl);
     await pubspecFile.writeAsString(rewritten);
 
@@ -185,19 +169,11 @@ Future<void> _publishPackage({
             version: identity.version,
           );
       if (allowDuplicate &&
-          forgejoFailureIsIdempotentDuplicate(
-            output,
-            versionAlreadyListed: listed,
-          )) {
+          forgejoFailureIsIdempotentDuplicate(output, versionAlreadyListed: listed)) {
         stdout.writeln('Idempotent duplicate publish for $pkgDir.');
         return;
       }
-      throw ProcessException(
-        pubTool,
-        ['pub', 'publish', '--force'],
-        output,
-        pubResult.exitCode,
-      );
+      throw ProcessException(pubTool, ['pub', 'publish', '--force'], output, pubResult.exitCode);
     }
     stdout.writeln('Published $pkgDir to $baseUrl');
   } finally {
@@ -239,11 +215,7 @@ Future<int> _authedStatus(HttpClient client, Uri uri, String token) async {
   return loaded.status;
 }
 
-Future<({int status, String body})> _authedGet(
-  HttpClient client,
-  Uri uri,
-  String token,
-) async {
+Future<({int status, String body})> _authedGet(HttpClient client, Uri uri, String token) async {
   final request = await client.getUrl(uri);
   request.followRedirects = false;
   request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
@@ -282,9 +254,7 @@ Future<void> _verifyRegistry({
   final client = HttpClient();
   try {
     for (final pkgDir in packages) {
-      final pkgName = readPubspecIdentity(
-        File('$pkgDir/pubspec.yaml').readAsStringSync(),
-      ).name;
+      final pkgName = readPubspecIdentity(File('$pkgDir/pubspec.yaml').readAsStringSync()).name;
       final metaUri = forgejoPackageMetadataUri(baseUrl, pkgName);
 
       final anonReq = await client.getUrl(metaUri);
@@ -305,9 +275,7 @@ Future<void> _verifyRegistry({
           'Expected 200 for authenticated request to $metaUri, got ${authRes.statusCode}',
         );
       }
-      stdout.writeln(
-        'Verified $metaUri (anon=${anonRes.statusCode}, auth=200)',
-      );
+      stdout.writeln('Verified $metaUri (anon=${anonRes.statusCode}, auth=200)');
     }
   } finally {
     client.close(force: true);

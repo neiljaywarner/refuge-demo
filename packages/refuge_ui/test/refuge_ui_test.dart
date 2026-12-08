@@ -25,84 +25,75 @@ void main() {
         final theme = SensoryThemeData.getTheme(mode);
         expect(theme.useMaterial3, isTrue);
       }
-      expect(
-        SensoryThemeData.getTheme(SensoryMode.charcoal).brightness,
-        equals(Brightness.dark),
-      );
-      expect(
-        SensoryThemeData.getTheme(SensoryMode.sage).brightness,
-        equals(Brightness.light),
-      );
+      expect(SensoryThemeData.getTheme(SensoryMode.charcoal).brightness, equals(Brightness.dark));
+      expect(SensoryThemeData.getTheme(SensoryMode.sage).brightness, equals(Brightness.light));
     });
   });
 
   group('Shared UI chrome widgets', () {
-    testWidgets(
-      'LiveSyncStatusChip renders live, syncing, and offline states cleanly',
-      (tester) async {
-        var tapped = false;
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: SensoryThemeData.getTheme(.sage),
-            home: Scaffold(
-              body: Column(
-                children: [
-                  LiveSyncStatusChip(state: .live, onTap: () => tapped = true),
-                  const LiveSyncStatusChip(state: .syncing, pendingCount: 2),
-                  const LiveSyncStatusChip(state: .offline, pendingCount: 3),
-                ],
-              ),
+    testWidgets('LiveSyncStatusChip renders live, syncing, and offline states cleanly', (
+      tester,
+    ) async {
+      var tapped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: SensoryThemeData.getTheme(.sage),
+          home: Scaffold(
+            body: Column(
+              children: [
+                LiveSyncStatusChip(state: .live, onTap: () => tapped = true),
+                const LiveSyncStatusChip(state: .syncing, pendingCount: 2),
+                const LiveSyncStatusChip(state: .offline, pendingCount: 3),
+              ],
             ),
           ),
-        );
+        ),
+      );
 
-        expect(find.text('Live · Synced'), findsOneWidget);
-        expect(find.text('Syncing (2)...'), findsOneWidget);
-        expect(find.text('Offline · 3 queued'), findsOneWidget);
+      expect(find.text('Live · Synced'), findsOneWidget);
+      expect(find.text('Syncing (2)...'), findsOneWidget);
+      expect(find.text('Offline · 3 queued'), findsOneWidget);
 
-        await tester.tap(find.text('Live · Synced'));
-        expect(tapped, isTrue);
-      },
-    );
+      await tester.tap(find.text('Live · Synced'));
+      expect(tapped, isTrue);
+    });
 
-    testWidgets(
-      'SanctuarySpaceHeader and EmptyStateCard fit narrow 360px viewport',
-      (tester) async {
-        tester.view.physicalSize = const Size(360, 800);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
+    testWidgets('SanctuarySpaceHeader and EmptyStateCard fit narrow 360px viewport', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
-        var retried = false;
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: SensoryThemeData.getTheme(.charcoal),
-            home: Scaffold(
-              body: ListView(
-                children: [
-                  const SanctuarySpaceHeader(
-                    title: 'General Sanctuary',
-                    subtitle: 'Calm daily reflections and gentle check-ins.',
-                    trailing: LiveSyncStatusChip(state: .live),
-                  ),
-                  EmptyStateCard(
-                    icon: Icons.cloud_off_outlined,
-                    title: 'Nothing queued yet',
-                    message:
-                        'Write a calm reflection to test local SQLite sync.',
-                    actionLabel: 'Retry sync',
-                    onAction: () => retried = true,
-                  ),
-                ],
-              ),
+      var retried = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: SensoryThemeData.getTheme(.charcoal),
+          home: Scaffold(
+            body: ListView(
+              children: [
+                const SanctuarySpaceHeader(
+                  title: 'General Sanctuary',
+                  subtitle: 'Calm daily reflections and gentle check-ins.',
+                  trailing: LiveSyncStatusChip(state: .live),
+                ),
+                EmptyStateCard(
+                  icon: Icons.cloud_off_outlined,
+                  title: 'Nothing queued yet',
+                  message: 'Write a calm reflection to test local SQLite sync.',
+                  actionLabel: 'Retry sync',
+                  onAction: () => retried = true,
+                ),
+              ],
             ),
           ),
-        );
+        ),
+      );
 
-        expect(tester.takeException(), isNull);
-        expect(find.text('General Sanctuary'), findsOneWidget);
-        await tester.tap(find.text('Retry sync'));
-        expect(retried, isTrue);
-      },
-    );
+      expect(tester.takeException(), isNull);
+      expect(find.text('General Sanctuary'), findsOneWidget);
+      await tester.tap(find.text('Retry sync'));
+      expect(retried, isTrue);
+    });
   });
 }

@@ -15,12 +15,8 @@ enum DemoFlavor {
   final String communityName;
 
   /// Resolves a [DemoFlavor] from a string slug, defaulting to [DemoFlavor.demo].
-  static DemoFlavor fromSlug(String? slug) {
-    return DemoFlavor.values.firstWhere(
-      (value) => value.slug == slug,
-      orElse: () => DemoFlavor.demo,
-    );
-  }
+  static DemoFlavor fromSlug(String? slug) =>
+      DemoFlavor.values.firstWhere((value) => value.slug == slug, orElse: () => .demo);
 }
 
 /// Fictional persona participating in a demo site.
@@ -36,16 +32,14 @@ class DemoPersona {
   });
 
   /// Deserializes a [DemoPersona] from JSON.
-  factory DemoPersona.fromJson(Map<String, dynamic> json) {
-    return DemoPersona(
-      id: (json['id'] ?? '').toString(),
-      handle: (json['handle'] ?? '').toString(),
-      displayName: (json['displayName'] ?? '').toString(),
-      roleLabel: (json['roleLabel'] ?? '').toString(),
-      avatarHex: (json['avatarColor'] ?? '#334155').toString(),
-      bio: (json['bio'] ?? '').toString(),
-    );
-  }
+  factory DemoPersona.fromJson(Map<String, dynamic> json) => DemoPersona(
+    id: (json['id'] ?? '').toString(),
+    handle: (json['handle'] ?? '').toString(),
+    displayName: (json['displayName'] ?? '').toString(),
+    roleLabel: (json['roleLabel'] ?? '').toString(),
+    avatarHex: (json['avatarColor'] ?? '#334155').toString(),
+    bio: (json['bio'] ?? '').toString(),
+  );
 
   /// Stable persona ID.
   final String id;
@@ -67,11 +61,7 @@ class DemoPersona {
 
   /// Extracts up to two uppercase initials for an abstract avatar circle.
   String get initials {
-    final parts = displayName
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty)
-        .toList();
+    final parts = displayName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) return '?';
     if (parts.length == 1) return parts.first[0].toUpperCase();
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
@@ -93,20 +83,18 @@ class DemoPost {
   });
 
   /// Deserializes a [DemoPost] from JSON.
-  factory DemoPost.fromJson(Map<String, dynamic> json) {
-    return DemoPost(
-      id: (json['id'] ?? '').toString(),
-      authorId: (json['authorId'] ?? '').toString(),
-      authorName: (json['authorName'] ?? '').toString(),
-      authorHandle: (json['authorHandle'] ?? '').toString(),
-      spaceName: (json['spaceName'] ?? 'General').toString(),
-      title: (json['title'] ?? '').toString(),
-      body: (json['body'] ?? '').toString(),
-      createdAt:
-          DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-    );
-  }
+  factory DemoPost.fromJson(Map<String, dynamic> json) => DemoPost(
+    id: (json['id'] ?? '').toString(),
+    authorId: (json['authorId'] ?? '').toString(),
+    authorName: (json['authorName'] ?? '').toString(),
+    authorHandle: (json['authorHandle'] ?? '').toString(),
+    spaceName: (json['spaceName'] ?? 'General').toString(),
+    title: (json['title'] ?? '').toString(),
+    body: (json['body'] ?? '').toString(),
+    createdAt:
+        DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
+        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+  );
 
   /// Post identifier.
   final String id;
@@ -145,17 +133,15 @@ class DemoDirectMessage {
   });
 
   /// Deserializes a [DemoDirectMessage] from browser `localStorage` JSON.
-  factory DemoDirectMessage.fromJson(Map<String, dynamic> json) {
-    return DemoDirectMessage(
-      id: (json['id'] ?? '').toString(),
-      recipientId: (json['recipientId'] ?? '').toString(),
-      recipientName: (json['recipientName'] ?? '').toString(),
-      body: (json['body'] ?? '').toString(),
-      createdAt:
-          DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-    );
-  }
+  factory DemoDirectMessage.fromJson(Map<String, dynamic> json) => DemoDirectMessage(
+    id: (json['id'] ?? '').toString(),
+    recipientId: (json['recipientId'] ?? '').toString(),
+    recipientName: (json['recipientName'] ?? '').toString(),
+    body: (json['body'] ?? '').toString(),
+    createdAt:
+        DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
+        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+  );
 
   /// Stable message identifier.
   final String id;
@@ -194,17 +180,15 @@ class DemoCall {
   });
 
   /// Deserializes a [DemoCall] from JSON.
-  factory DemoCall.fromJson(Map<String, dynamic> json) {
-    return DemoCall(
-      id: (json['id'] ?? '').toString(),
-      title: (json['title'] ?? '').toString(),
-      hostName: (json['hostName'] ?? '').toString(),
-      startsAt:
-          DateTime.tryParse((json['startsAt'] ?? '').toString()) ??
-          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      roomCode: (json['roomCode'] ?? '').toString(),
-    );
-  }
+  factory DemoCall.fromJson(Map<String, dynamic> json) => DemoCall(
+    id: (json['id'] ?? '').toString(),
+    title: (json['title'] ?? '').toString(),
+    hostName: (json['hostName'] ?? '').toString(),
+    startsAt:
+        DateTime.tryParse((json['startsAt'] ?? '').toString()) ??
+        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    roomCode: (json['roomCode'] ?? '').toString(),
+  );
 
   /// Call identifier.
   final String id;
@@ -247,12 +231,10 @@ class DemoSnapshot {
           DemoPersona.fromJson(item),
       ],
       posts: [
-        for (final item in rawPosts.whereType<Map<String, dynamic>>())
-          DemoPost.fromJson(item),
+        for (final item in rawPosts.whereType<Map<String, dynamic>>()) DemoPost.fromJson(item),
       ],
       calls: [
-        for (final item in rawCalls.whereType<Map<String, dynamic>>())
-          DemoCall.fromJson(item),
+        for (final item in rawCalls.whereType<Map<String, dynamic>>()) DemoCall.fromJson(item),
       ],
     );
   }
@@ -276,14 +258,12 @@ class DemoSnapshot {
   final bool isOfflineFallback;
 
   /// Returns a copy with an added [post] prepended to the feed.
-  DemoSnapshot prependPost(DemoPost post) {
-    return DemoSnapshot(
-      flavor: flavor,
-      displayName: displayName,
-      personas: personas,
-      posts: [post, ...posts],
-      calls: calls,
-      isOfflineFallback: isOfflineFallback,
-    );
-  }
+  DemoSnapshot prependPost(DemoPost post) => DemoSnapshot(
+    flavor: flavor,
+    displayName: displayName,
+    personas: personas,
+    posts: [post, ...posts],
+    calls: calls,
+    isOfflineFallback: isOfflineFallback,
+  );
 }

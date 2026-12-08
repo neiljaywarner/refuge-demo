@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Feature: Dart style enforcement
-# Scenario: CI checks style only on Dart files this change touches
+# Feature: Dart style enforcement (full tree)
+# Scenario: CI checks style across the entire Dart and Flutter codebase
 #   Given the formatter page width is 100
 #   And expression bodies are enabled
 #   And the SDK constraint allows Dart 3.10 dot shorthands
 #   When CI formats and analyzes
-#   Then it does not format the whole tree
+#   Then full-tree format and fatal-infos analysis run with no temporary bypass
 
 set -euo pipefail
 
@@ -31,11 +31,16 @@ grep -q 'expression body' AGENTS.md
 grep -q 'dot shorthand' AGENTS.md
 grep -q '100' AGENTS.md
 
-grep -q 'dart_changed_style.sh format' .github/workflows/ci.yml
-grep -q 'dart_changed_style.sh analyze' .github/workflows/ci.yml
+grep -q 'dart format --output=none --set-exit-if-changed' .github/workflows/ci.yml
+grep -q 'dart analyze --fatal-infos' .github/workflows/ci.yml
 
-if grep -n 'dart format --output=none --set-exit-if-changed' .github/workflows/ci.yml; then
-  echo "CI still format-checks a whole tree" >&2
+if grep -n 'dart_changed_style.sh' .github/workflows/ci.yml justfile; then
+  echo "Temporary changed-file style helper is still referenced" >&2
+  exit 1
+fi
+
+if [[ -e infra/scripts/dart_changed_style.sh ]]; then
+  echo "Temporary infra/scripts/dart_changed_style.sh still exists" >&2
   exit 1
 fi
 

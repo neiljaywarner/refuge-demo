@@ -31,10 +31,8 @@ abstract final class DemoKeys {
       ValueKey<String>('dm.recipient.$personaId');
 
   /// Card for the post [id].
-  static ValueKey<String> postCard(String id) =>
-      ValueKey<String>('post-card-$id');
+  static ValueKey<String> postCard(String id) => ValueKey<String>('post-card-$id');
 
   /// Card for the gathering [id].
-  static ValueKey<String> callCard(String id) =>
-      ValueKey<String>('call-card-$id');
+  static ValueKey<String> callCard(String id) => ValueKey<String>('call-card-$id');
 }

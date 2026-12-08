@@ -88,25 +88,20 @@ class AppRuntimeConfig {
   final String dbPassword;
 
   /// Opens a bounded connection pool to this container's isolated database.
-  pg.Pool<void> openPool() {
-    return pg.Pool.withEndpoints(
-      [
-        pg.Endpoint(
-          host: dbHost,
-          port: dbPort,
-          database: dbName,
-          username: dbUser,
-          password: dbPassword,
-        ),
-      ],
-      // WHY: Keep maxConnectionCount modest (10) per container on an 8 GB VPS
-      // and disable SSL only across the isolated internal Docker `db_net` bridge.
-      settings: const pg.PoolSettings(
-        maxConnectionCount: 10,
-        sslMode: pg.SslMode.disable,
+  pg.Pool<void> openPool() => pg.Pool.withEndpoints(
+    [
+      pg.Endpoint(
+        host: dbHost,
+        port: dbPort,
+        database: dbName,
+        username: dbUser,
+        password: dbPassword,
       ),
-    );
-  }
+    ],
+    // WHY: Keep maxConnectionCount modest (10) per container on an 8 GB VPS
+    // and disable SSL only across the isolated internal Docker `db_net` bridge.
+    settings: const pg.PoolSettings(maxConnectionCount: 10, sslMode: .disable),
+  );
 }
 
 /// Creates schema tables and indexes idempotently inside the active database.
@@ -163,7 +158,7 @@ Future<void> ensureDemoSchema(pg.Pool<void> pool) async {
 /// smoke tests prove each Serverpod container reaches only its own database.
 class StatusRoute extends Route {
   /// Creates a [StatusRoute] backed by [config] and [pool].
-  StatusRoute(this.config, this.pool) : super(methods: const {Method.get});
+  StatusRoute(this.config, this.pool) : super(methods: const {.get});
 
   /// Active app configuration.
   final AppRuntimeConfig config;
@@ -173,9 +168,7 @@ class StatusRoute extends Route {
 
   @override
   FutureOr<Result> handleCall(Session session, Request request) async {
-    final result = await pool.execute(
-      'SELECT current_database(), current_user;',
-    );
+    final result = await pool.execute('SELECT current_database(), current_user;');
     final row = result.first;
     final payload = <String, Object?>{
       'status': 'ok',
@@ -185,9 +178,7 @@ class StatusRoute extends Route {
       'dbUser': row[1]?.toString(),
       'timestamp': DateTime.now().toUtc().toIso8601String(),
     };
-    return Response.ok(
-      body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json),
-    );
+    return Response.ok(body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json));
   }
 }
 
@@ -195,7 +186,7 @@ class StatusRoute extends Route {
 /// (`GET /api/v1/snapshot`).
 class SnapshotRoute extends Route {
   /// Creates a [SnapshotRoute] backed by [config] and [pool].
-  SnapshotRoute(this.config, this.pool) : super(methods: const {Method.get});
+  SnapshotRoute(this.config, this.pool) : super(methods: const {.get});
 
   /// Active app configuration.
   final AppRuntimeConfig config;
@@ -257,9 +248,7 @@ class SnapshotRoute extends Route {
           },
       ],
     };
-    return Response.ok(
-      body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json),
-    );
+    return Response.ok(body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json));
   }
 }
 

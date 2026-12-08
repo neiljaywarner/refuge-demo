@@ -8,14 +8,14 @@ default:
 # Paths match CI packages-and-ratchet plus the server tree `just check` already formats.
 # Verify formatting. Does not rewrite files.
 format:
-    dart format --output=none --set-exit-if-changed packages/refuge_core server/refuge_demo_server tool apps/demo
+    dart format --output=none --set-exit-if-changed packages/refuge_core packages/refuge_ui server/refuge_demo_server tool apps/demo test
 
 # Static analysis. Infos fail the command.
 # `apps/demo` stays on the CI job (Flutter 3.47.7). A newer local SDK reports
 # deprecated_member_use infos for package:flutter/material.dart and fails --fatal-infos.
 analyze:
-    bash infra/scripts/dart_changed_style.sh analyze packages/refuge_core tool test
-    cd server/refuge_demo_server && STYLE_PATH_PREFIX=server/refuge_demo_server bash ../../infra/scripts/dart_changed_style.sh analyze .
+    dart analyze --fatal-infos packages/refuge_core packages/refuge_ui tool test
+    cd server/refuge_demo_server && dart analyze --fatal-infos
 
 # Tests the packages CI job already runs for the workspace and the demo app.
 test:

@@ -26,14 +26,11 @@ enum SensoryMode {
   final IconData icon;
 
   /// Resolves a [SensoryMode] from [raw] name, defaulting to [SensoryMode.sage].
-  static SensoryMode fromName(String? raw) => SensoryMode.values.firstWhere(
-    (mode) => mode.name == raw,
-    orElse: () => .sage,
-  );
+  static SensoryMode fromName(String? raw) =>
+      SensoryMode.values.firstWhere((mode) => mode.name == raw, orElse: () => .sage);
 
   /// Returns the next [SensoryMode] in cycle order.
-  SensoryMode nextMode() =>
-      SensoryMode.values[(index + 1) % SensoryMode.values.length];
+  SensoryMode nextMode() => SensoryMode.values[(index + 1) % SensoryMode.values.length];
 }
 
 /// Calm Monastic Dark palette values clearing WCAG 1.4.11 (3:1) contrast.
@@ -102,11 +99,7 @@ abstract final class SensoryThemeData {
         backgroundColor: MonasticChrome.controlFill,
         selectedColor: MonasticChrome.selectedFill,
         side: BorderSide(color: MonasticChrome.controlBorder),
-        labelStyle: TextStyle(
-          color: MonasticChrome.label,
-          fontSize: 12,
-          fontWeight: .w500,
-        ),
+        labelStyle: TextStyle(color: MonasticChrome.label, fontSize: 12, fontWeight: .w500),
       ),
     ),
     .contrast => ThemeData(
@@ -144,12 +137,7 @@ enum SyncHealthState {
 /// Compact pill communicating real local-first connectivity and pending queue count.
 class LiveSyncStatusChip extends StatelessWidget {
   /// Creates a [LiveSyncStatusChip].
-  const LiveSyncStatusChip({
-    super.key,
-    required this.state,
-    this.pendingCount = 0,
-    this.onTap,
-  });
+  const LiveSyncStatusChip({super.key, required this.state, this.pendingCount = 0, this.onTap});
 
   /// Current connectivity/sync state.
   final SyncHealthState state;
@@ -163,8 +151,7 @@ class LiveSyncStatusChip extends StatelessWidget {
   String get _label => switch (state) {
     .live => pendingCount > 0 ? 'Live · $pendingCount queued' : 'Live · Synced',
     .syncing => pendingCount > 0 ? 'Syncing ($pendingCount)...' : 'Syncing...',
-    .offline =>
-      pendingCount > 0 ? 'Offline · $pendingCount queued' : 'Offline Queue',
+    .offline => pendingCount > 0 ? 'Offline · $pendingCount queued' : 'Offline Queue',
   };
 
   IconData get _icon => switch (state) {
@@ -187,14 +174,14 @@ class LiveSyncStatusChip extends StatelessWidget {
       label: _label,
       child: Material(
         color: bg,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: .circular(999),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: .circular(999),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const .symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 mainAxisSize: .min,
                 children: [
@@ -204,10 +191,9 @@ class LiveSyncStatusChip extends StatelessWidget {
                     child: Text(
                       _label,
                       overflow: .ellipsis,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: fg,
-                        fontWeight: .w600,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelMedium?.copyWith(color: fg, fontWeight: .w600),
                     ),
                   ),
                 ],
@@ -246,7 +232,7 @@ class SanctuarySpaceHeader extends StatelessWidget {
       elevation: 0,
       color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const .all(14),
         child: Row(
           crossAxisAlignment: .start,
           children: [
@@ -301,7 +287,7 @@ class EmptyStateCard extends StatelessWidget {
     return Card(
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const .all(20),
         child: Column(
           mainAxisSize: .min,
           children: [
@@ -314,10 +300,7 @@ class EmptyStateCard extends StatelessWidget {
               const SizedBox(height: 12),
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 44),
-                child: FilledButton.tonal(
-                  onPressed: onAction,
-                  child: Text(actionLabel!),
-                ),
+                child: FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),
               ),
             ],
           ],

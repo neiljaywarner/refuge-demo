@@ -26,9 +26,7 @@ void main() {
     'Scenario: Visitor posts a Show & Tell note and keeps it after reload',
     tags: const ['journey', 'composer'],
     ($) async {
-      await DemoShellRobot(
-        $,
-      ).postNoteAndReload('Weekend CNC enclosure test fit');
+      await DemoShellRobot($).postNoteAndReload('Weekend CNC enclosure test fit');
     },
   );
 }
