@@ -26,33 +26,27 @@ void main() {
     await $.pumpWidgetAndSettle(const DemoApp());
 
     expect($('Show & Tell'), findsOneWidget);
-    expect(
-      $('Quiet workspace setup for weekend electronics projects'),
-      findsOneWidget,
-    );
+    expect($('Quiet workspace setup for weekend electronics projects'), findsOneWidget);
     expect(find.text('Loading the maker collective'), findsNothing);
   });
 
-  patrolWidgetTest(
-    'Scenario: Home shows two spaces and three seeded people on first paint',
-    ($) async {
-      await $.pumpWidgetAndSettle(const DemoApp());
-
-      expect($('Show & Tell'), findsOneWidget);
-      expect($('Workshop Notes'), findsOneWidget);
-      expect($('Checklist for organizing shared shop benches'), findsOneWidget);
-      expect(find.text('Maya Chen'), findsAtLeastNWidgets(1));
-      expect(find.text('Alex Rivera'), findsAtLeastNWidgets(1));
-      expect(find.text('Priya Nair'), findsAtLeastNWidgets(1));
-    },
-  );
-
-  testWidgets('shows a space and a post before the snapshot returns', (
-    tester,
+  patrolWidgetTest('Scenario: Home shows two spaces and three seeded people on first paint', (
+    $,
   ) async {
+    await $.pumpWidgetAndSettle(const DemoApp());
+
+    expect($('Show & Tell'), findsOneWidget);
+    expect($('Workshop Notes'), findsOneWidget);
+    expect($('Checklist for organizing shared shop benches'), findsOneWidget);
+    expect(find.text('Maya Chen'), findsAtLeastNWidgets(1));
+    expect(find.text('Alex Rivera'), findsAtLeastNWidgets(1));
+    expect(find.text('Priya Nair'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('shows a space and a post before the snapshot returns', (tester) async {
     final client = RefugeDemoApiClient(
       baseUrl: 'https://demo.refugesite.com',
-      flavor: DemoFlavor.demo,
+      flavor: .demo,
       httpClient: MockClient((request) => Completer<http.Response>().future),
     );
     addTearDown(client.dispose);
@@ -61,10 +55,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Show & Tell'), findsOneWidget);
-    expect(
-      find.text('Quiet workspace setup for weekend electronics projects'),
-      findsOneWidget,
-    );
+    expect(find.text('Quiet workspace setup for weekend electronics projects'), findsOneWidget);
     expect(find.text('Loading the maker collective'), findsNothing);
 
     await tester.pump(const Duration(seconds: 5));
@@ -74,10 +65,7 @@ void main() {
     await $.pumpWidgetAndSettle(const DemoApp());
     await $('Feed').tap();
 
-    expect(
-      $('Quiet workspace setup for weekend electronics projects'),
-      findsOneWidget,
-    );
+    expect($('Quiet workspace setup for weekend electronics projects'), findsOneWidget);
     expect($('Show & Tell'), findsOneWidget);
   });
 
@@ -90,9 +78,7 @@ void main() {
     expect($('Alex Rivera'), findsOneWidget);
   });
 
-  testWidgets('shows the maker collective before the snapshot arrives', (
-    tester,
-  ) async {
+  testWidgets('shows the maker collective before the snapshot arrives', (tester) async {
     await tester.pumpWidget(const DemoApp());
     expect(find.text('Loading the maker collective'), findsNothing);
     expect(find.text('Northstar Maker Collective'), findsWidgets);
@@ -101,17 +87,12 @@ void main() {
     expect(find.text('Show & Tell'), findsOneWidget);
   });
 
-  testWidgets('renders a live snapshot without the offline banner', (
-    tester,
-  ) async {
+  testWidgets('renders a live snapshot without the offline banner', (tester) async {
     final client = RefugeDemoApiClient(
       baseUrl: 'https://demo.refugesite.com',
-      flavor: DemoFlavor.demo,
+      flavor: .demo,
       httpClient: MockClient((request) async {
-        expect(
-          request.url.toString(),
-          'https://demo.refugesite.com/api/v1/snapshot',
-        );
+        expect(request.url.toString(), 'https://demo.refugesite.com/api/v1/snapshot');
         return http.Response(jsonEncode(_liveBody), 200);
       }),
     );
@@ -137,9 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Weekly Meetup'), findsOneWidget);
 
-    final context = tester.element(
-      find.text('Northstar Maker Collective').first,
-    );
+    final context = tester.element(find.text('Northstar Maker Collective').first);
     final primary = Theme.of(context).colorScheme.primary;
     expect(primary, isNot(const Color(0xFFDC2626)));
     expect(primary, isNot(const Color(0xFF222222)));
@@ -152,21 +131,13 @@ void main() {
     expect(find.text('Northstar Maker Collective'), findsWidgets);
   });
 
-  testWidgets('welcome copy does not ask visitors to sign in as a persona', (
-    tester,
-  ) async {
+  testWidgets('welcome copy does not ask visitors to sign in as a persona', (tester) async {
     await tester.pumpWidget(const DemoApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Offline preview'), findsOneWidget);
-    expect(
-      find.text('Sample data, saved in this browser only.'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('Sign in as any fictional persona'),
-      findsNothing,
-    );
+    expect(find.text('Sample data, saved in this browser only.'), findsOneWidget);
+    expect(find.textContaining('Sign in as any fictional persona'), findsNothing);
     expect(find.textContaining('There is no sign-in yet'), findsOneWidget);
   });
 
@@ -174,9 +145,7 @@ void main() {
     await tester.pumpWidget(const DemoApp());
     await tester.pumpAndSettle();
 
-    final postTitle = find.text(
-      'Quiet workspace setup for weekend electronics projects',
-    );
+    final postTitle = find.text('Quiet workspace setup for weekend electronics projects');
     await tester.ensureVisible(postTitle);
     await tester.tap(postTitle);
     await tester.pumpAndSettle();
@@ -184,70 +153,53 @@ void main() {
     expect(find.text('@maya_builds'), findsOneWidget);
     expect(find.text('Maya Chen'), findsOneWidget);
     expect(find.textContaining('There is no sign-in yet'), findsOneWidget);
-    expect(
-      find.textContaining('Sign in as any fictional persona'),
-      findsNothing,
-    );
+    expect(find.textContaining('Sign in as any fictional persona'), findsNothing);
   });
 
-  patrolWidgetTest(
-    'Scenario: Visitor writes a post in Show & Tell and keeps it after reload',
-    ($) async {
-      final store = DemoLocalStore.memory();
-      await $.pumpWidgetAndSettle(
-        DemoApp(key: const ValueKey('session-1'), store: store),
-      );
+  patrolWidgetTest('Scenario: Visitor writes a post in Show & Tell and keeps it after reload', (
+    $,
+  ) async {
+    final store = DemoLocalStore.memory();
+    await $.pumpWidgetAndSettle(DemoApp(key: const ValueKey('session-1'), store: store));
 
-      final input = find.byKey(const ValueKey('composer.postInput'));
-      expect(input, findsOneWidget);
+    final input = find.byKey(const ValueKey('composer.postInput'));
+    expect(input, findsOneWidget);
 
-      // Blank/whitespace input is ignored without adding empty cards.
-      await $.tester.enterText(input, '   ');
-      await $(const ValueKey('composer.postSubmit')).tap();
-      expect(store.loadVisitorPosts(), isEmpty);
+    // Blank/whitespace input is ignored without adding empty cards.
+    await $.tester.enterText(input, '   ');
+    await $(const ValueKey('composer.postSubmit')).tap();
+    expect(store.loadVisitorPosts(), isEmpty);
 
-      await $.tester.enterText(input, 'Weekend CNC enclosure test fit');
-      await $(const ValueKey('composer.postSubmit')).tap();
+    await $.tester.enterText(input, 'Weekend CNC enclosure test fit');
+    await $(const ValueKey('composer.postSubmit')).tap();
 
-      expect($('Weekend CNC enclosure test fit'), findsOneWidget);
-      expect(
-        $('Quiet workspace setup for weekend electronics projects'),
-        findsOneWidget,
-      );
+    expect($('Weekend CNC enclosure test fit'), findsOneWidget);
+    expect($('Quiet workspace setup for weekend electronics projects'), findsOneWidget);
 
-      // Simulate full page reload with an async server snapshot arriving late.
-      final lateClient = RefugeDemoApiClient(
-        baseUrl: 'https://demo.refugesite.com',
-        flavor: DemoFlavor.demo,
-        httpClient: MockClient(
-          (_) async => http.Response(jsonEncode(_liveBody), 200),
-        ),
-      );
-      addTearDown(lateClient.dispose);
+    // Simulate full page reload with an async server snapshot arriving late.
+    final lateClient = RefugeDemoApiClient(
+      baseUrl: 'https://demo.refugesite.com',
+      flavor: .demo,
+      httpClient: MockClient((_) async => http.Response(jsonEncode(_liveBody), 200)),
+    );
+    addTearDown(lateClient.dispose);
 
-      await $.pumpWidgetAndSettle(
-        DemoApp(
-          key: const ValueKey('session-2'),
-          client: lateClient,
-          store: store,
-        ),
-      );
-      expect($('Weekend CNC enclosure test fit'), findsOneWidget);
-      expect($('Show & Tell'), findsOneWidget);
+    await $.pumpWidgetAndSettle(
+      DemoApp(key: const ValueKey('session-2'), client: lateClient, store: store),
+    );
+    expect($('Weekend CNC enclosure test fit'), findsOneWidget);
+    expect($('Show & Tell'), findsOneWidget);
 
-      // Feed also lists the persisted visitor post after reload.
-      await $('Feed').tap();
-      expect($('Weekend CNC enclosure test fit'), findsOneWidget);
-    },
-  );
+    // Feed also lists the persisted visitor post after reload.
+    await $('Feed').tap();
+    expect($('Weekend CNC enclosure test fit'), findsOneWidget);
+  });
 
   patrolWidgetTest(
     'Scenario: Visitor sends a direct message to a seeded person and keeps it after reload',
     ($) async {
       final store = DemoLocalStore.memory();
-      await $.pumpWidgetAndSettle(
-        DemoApp(key: const ValueKey('dm-session-1'), store: store),
-      );
+      await $.pumpWidgetAndSettle(DemoApp(key: const ValueKey('dm-session-1'), store: store));
 
       await $(DemoKeys.dmRecipient('demo-p2')).scrollTo();
       await $(DemoKeys.dmRecipient('demo-p2')).tap();
@@ -262,9 +214,7 @@ void main() {
       expect($('Can I borrow the laser jig on Saturday?'), findsOneWidget);
       expect(find.text('To Alex Rivera'), findsAtLeastNWidgets(1));
 
-      await $.pumpWidgetAndSettle(
-        DemoApp(key: const ValueKey('dm-session-2'), store: store),
-      );
+      await $.pumpWidgetAndSettle(DemoApp(key: const ValueKey('dm-session-2'), store: store));
       await $(DemoKeys.dmSubmit).scrollTo();
       expect($('Can I borrow the laser jig on Saturday?'), findsOneWidget);
       expect(find.text('To Alex Rivera'), findsAtLeastNWidgets(1));
@@ -272,26 +222,21 @@ void main() {
     },
   );
 
-  testWidgets(
-    'recovers cleanly from malformed storage and narrow mobile width',
-    (tester) async {
-      tester.view.physicalSize = const Size(360, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+  testWidgets('recovers cleanly from malformed storage and narrow mobile width', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
 
-      final store = DemoLocalStore.memory({
-        'refuge_demo_posts_v1': '{corrupt-json',
-      });
-      expect(store.loadVisitorPosts(), isEmpty);
+    final store = DemoLocalStore.memory({'refuge_demo_posts_v1': '{corrupt-json'});
+    expect(store.loadVisitorPosts(), isEmpty);
 
-      await tester.pumpWidget(DemoApp(store: store));
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(DemoApp(store: store));
+    await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Show & Tell'), findsOneWidget);
-      expect(find.byKey(const ValueKey('composer.postInput')), findsOneWidget);
-    },
-  );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Show & Tell'), findsOneWidget);
+    expect(find.byKey(const ValueKey('composer.postInput')), findsOneWidget);
+  });
 }
 
 const _liveBody = {
