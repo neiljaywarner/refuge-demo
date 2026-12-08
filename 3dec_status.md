@@ -1,15 +1,15 @@
 # 3 Dec status
 
 ## TLDR
-#107 and #108 are on `main`. This pull request does not deploy or reload the live host, and it does not re-grade that host. **M0b** (`PR #106`, `Closes #15`) treats a second Forgejo publish as success only when the registry already lists that version.
+`#96`, `#103`, `#106`, `#107`, `#108`, `#110`, and `#116` are on `main` (`de2cecb`). This pull request enforces `#114` Dart style (100-char lines, expression bodies, dot shorthands on changed files) on `style/114-enforcement` (superseding `#115`). It does not deploy or re-grade the live host.
 
 ## Now
-- Grade: unchanged here (no live check)
-- Last updated: 2026-12-06T13:55:00-06:00
-- WIP: Forgejo verify idempotency on PR #106
-- Waiting on: CI for #106, then one CodeRabbit review
-- ETA: after that CI run
-- Start: 2026-12-06T13:51:00-06:00
+- Grade: unchanged here (`B` in docs; Dec 4 live check in `#101` comment `7407665285` recorded `A-`; no deploy)
+- Last updated: `2026-12-07T22:52:00-06:00`
+- WIP: `#114` Dart style enforcement on `style/114-enforcement`
+- Waiting on: CI + 1 CodeRabbit review, then squash-merge
+- ETA: ~10m
+- Start: `2026-12-07T22:50:00-06:00`
 - End:
 
 ## Next 3 mini-milestones
