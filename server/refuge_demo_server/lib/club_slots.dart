@@ -101,9 +101,7 @@ class ClubSlotRecord {
     'startsAt': startsAt.toUtc().toIso8601String(),
     'capacity': capacity,
     'count': count,
-    'signups': [
-      for (final signup in signups) signup.toJson(viewerId: viewerId),
-    ],
+    'signups': [for (final signup in signups) signup.toJson(viewerId: viewerId)],
   };
 }
 
@@ -166,10 +164,7 @@ Future<void> ensureClubSchema(pg.Pool<void> pool) async {
 }
 
 /// Returns [club]'s slots with signups, earliest start first.
-Future<List<ClubSlotRecord>> fetchClubSlots(
-  pg.Pool<void> pool,
-  String club,
-) async {
+Future<List<ClubSlotRecord>> fetchClubSlots(pg.Pool<void> pool, String club) async {
   final rows = await pool.execute(
     pg.Sql.named('''
       SELECT s.id, s.club, s.label, s.starts_at, s.capacity,
@@ -220,19 +215,17 @@ Future<ClubSignupResult> signupForClubSlot(
   required String displayName,
 }) async {
   if (!_validClientId(clientId)) {
-    return const ClubSignupResult(ClubSignupStatus.invalidClient);
+    return const ClubSignupResult(.invalidClient);
   }
   final name = _normalizeDisplayName(displayName);
   if (name == null) {
-    return const ClubSignupResult(ClubSignupStatus.invalidName);
+    return const ClubSignupResult(.invalidName);
   }
 
   try {
     final count = await pool.runTx((tx) async {
       await tx.execute(
-        pg.Sql.named(
-          'SELECT pg_advisory_xact_lock(hashtext(@club), hashtext(@client_id))',
-        ),
+        pg.Sql.named('SELECT pg_advisory_xact_lock(hashtext(@club), hashtext(@client_id))'),
         parameters: {'club': club, 'client_id': clientId},
       );
       final locked = await tx.execute(
@@ -244,7 +237,7 @@ Future<ClubSignupResult> signupForClubSlot(
         parameters: {'id': slotId, 'club': club},
       );
       if (locked.isEmpty) {
-        throw const _Rejected(ClubSignupStatus.missingSlot);
+        throw const _Rejected(.missingSlot);
       }
       final capacity = _asIntOrNull(locked.first[0]);
       final already = await tx.execute(
@@ -261,18 +254,14 @@ Future<ClubSignupResult> signupForClubSlot(
             SET display_name = @display_name
             WHERE slot_id = @id AND client_id = @client_id
           '''),
-          parameters: {
-            'display_name': name,
-            'id': slotId,
-            'client_id': clientId,
-          },
+          parameters: {'display_name': name, 'id': slotId, 'client_id': clientId},
         );
         return _countSignups(tx, slotId);
       }
 
       final count = await _countSignups(tx, slotId);
       if (capacity != null && count >= capacity) {
-        throw const _Rejected(ClubSignupStatus.full);
+        throw const _Rejected(.full);
       }
       await tx.execute(
         pg.Sql.named('''
@@ -292,7 +281,7 @@ Future<ClubSignupResult> signupForClubSlot(
       );
       return count + 1;
     });
-    return ClubSignupResult(ClubSignupStatus.ok, count: count);
+    return ClubSignupResult(.ok, count: count);
   } on _Rejected catch (error) {
     return ClubSignupResult(error.status);
   }
@@ -306,7 +295,7 @@ Future<ClubSignupResult> cancelClubSignup(
   required String clientId,
 }) async {
   if (!_validClientId(clientId)) {
-    return const ClubSignupResult(ClubSignupStatus.invalidClient);
+    return const ClubSignupResult(.invalidClient);
   }
   final removed = await pool.runTx((tx) async {
     final locked = await tx.execute(
@@ -328,31 +317,28 @@ Future<ClubSignupResult> cancelClubSignup(
     return true;
   });
   if (!removed) {
-    return const ClubSignupResult(ClubSignupStatus.missingSlot);
+    return const ClubSignupResult(.missingSlot);
   }
-  return const ClubSignupResult(ClubSignupStatus.ok);
+  return const ClubSignupResult(.ok);
 }
 
 /// HTTP route for `/api/v1/clubs/**`.
 class ClubApiRoute extends Route {
   /// Creates the route backed by [pool].
-  ClubApiRoute(this.pool)
-    : super(methods: const {Method.get, Method.post, Method.delete});
+  ClubApiRoute(this.pool) : super(methods: const {.get, .post, .delete});
 
   /// Database pool for this app container.
   final pg.Pool<void> pool;
 
   static final _slotsPath = RegExp(r'^/api/v1/clubs/([a-z0-9-]+)/slots$');
-  static final _signupPath = RegExp(
-    r'^/api/v1/clubs/([a-z0-9-]+)/slots/([a-z0-9-]+)/signup$',
-  );
+  static final _signupPath = RegExp(r'^/api/v1/clubs/([a-z0-9-]+)/slots/([a-z0-9-]+)/signup$');
 
   @override
   FutureOr<Result> handleCall(Session session, Request request) async {
     final path = request.url.path;
     final slotsMatch = _slotsPath.firstMatch(path);
     if (slotsMatch != null) {
-      if (request.method != Method.get) {
+      if (request.method != .get) {
         return _json(405, {'error': 'method_not_allowed'});
       }
       final club = slotsMatch.group(1)!;
@@ -375,7 +361,7 @@ class ClubApiRoute extends Route {
       return _json(400, {'error': 'invalid_json'});
     }
     final clientId = (body['clientId'] ?? '').toString();
-    if (request.method == Method.post) {
+    if (request.method == .post) {
       final result = await signupForClubSlot(
         pool,
         club: club,
@@ -385,38 +371,29 @@ class ClubApiRoute extends Route {
       );
       return _signupResponse(result);
     }
-    if (request.method == Method.delete) {
-      final result = await cancelClubSignup(
-        pool,
-        club: club,
-        slotId: slotId,
-        clientId: clientId,
-      );
+    if (request.method == .delete) {
+      final result = await cancelClubSignup(pool, club: club, slotId: slotId, clientId: clientId);
       return _signupResponse(result);
     }
     return _json(405, {'error': 'method_not_allowed'});
   }
 }
 
-Response _signupResponse(ClubSignupResult result) {
-  return switch (result.status) {
-    ClubSignupStatus.ok => _json(200, {'ok': true, 'count': result.count}),
-    ClubSignupStatus.full => _json(409, {'error': 'full'}),
-    ClubSignupStatus.invalidName => _json(400, {'error': 'invalid_name'}),
-    ClubSignupStatus.invalidClient => _json(400, {'error': 'invalid_client'}),
-    ClubSignupStatus.missingSlot => _json(404, {'error': 'missing_slot'}),
-  };
-}
+Response _signupResponse(ClubSignupResult result) => switch (result.status) {
+  .ok => _json(200, {'ok': true, 'count': result.count}),
+  .full => _json(409, {'error': 'full'}),
+  .invalidName => _json(400, {'error': 'invalid_name'}),
+  .invalidClient => _json(400, {'error': 'invalid_client'}),
+  .missingSlot => _json(404, {'error': 'missing_slot'}),
+};
 
-Response _json(int status, Object payload) {
-  return Response(
-    status,
-    headers: Headers.fromMap({
-      'cache-control': ['private, no-store'],
-    }),
-    body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json),
-  );
-}
+Response _json(int status, Object payload) => Response(
+  status,
+  headers: Headers.fromMap({
+    'cache-control': ['private, no-store'],
+  }),
+  body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json),
+);
 
 Future<Map<String, dynamic>?> _readObject(Request request) async {
   final raw = await request.readAsString();
@@ -448,9 +425,7 @@ String? _normalizeDisplayName(String raw) {
   return name;
 }
 
-bool _validClientId(String raw) {
-  return RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(raw);
-}
+bool _validClientId(String raw) => RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(raw);
 
 int? _asIntOrNull(Object? value) {
   if (value == null) return null;
