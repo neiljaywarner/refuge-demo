@@ -36,40 +36,32 @@ void main() {
     expect(slots.every((slot) => slot.count == 0), isTrue);
   });
 
-  test(
-    'the fifth signup on one tee time is rejected and the count stays at 4',
-    () async {
-      const slotId = 'cedar-0800';
-      for (var i = 1; i <= 4; i++) {
-        final result = await signupForClubSlot(
-          pool,
-          club: 'cedar-hollow',
-          slotId: slotId,
-          clientId: 'cap-$i',
-          displayName: 'Guest $i',
-        );
-        expect(result.status, ClubSignupStatus.ok, reason: 'signup $i');
-      }
-
-      final full = await signupForClubSlot(
+  test('the fifth signup on one tee time is rejected and the count stays at 4', () async {
+    const slotId = 'cedar-0800';
+    for (var i = 1; i <= 4; i++) {
+      final result = await signupForClubSlot(
         pool,
         club: 'cedar-hollow',
         slotId: slotId,
-        clientId: 'cap-5',
-        displayName: 'Guest 5',
+        clientId: 'cap-$i',
+        displayName: 'Guest $i',
       );
-      expect(full.status, ClubSignupStatus.full);
+      expect(result.status, ClubSignupStatus.ok, reason: 'signup $i');
+    }
 
-      final slot = await oneSlot(pool, slotId);
-      expect(slot.count, 4);
-      expect(slot.signups.map((signup) => signup.clientId), [
-        'cap-1',
-        'cap-2',
-        'cap-3',
-        'cap-4',
-      ]);
-    },
-  );
+    final full = await signupForClubSlot(
+      pool,
+      club: 'cedar-hollow',
+      slotId: slotId,
+      clientId: 'cap-5',
+      displayName: 'Guest 5',
+    );
+    expect(full.status, ClubSignupStatus.full);
+
+    final slot = await oneSlot(pool, slotId);
+    expect(slot.count, 4);
+    expect(slot.signups.map((signup) => signup.clientId), ['cap-1', 'cap-2', 'cap-3', 'cap-4']);
+  });
 
   test('two signups racing for the last spot never exceed 4', () async {
     const slotId = 'cedar-0750';
@@ -101,14 +93,8 @@ void main() {
       ),
     ]);
 
-    expect(
-      raced.where((result) => result.status == ClubSignupStatus.ok),
-      hasLength(1),
-    );
-    expect(
-      raced.where((result) => result.status == ClubSignupStatus.full),
-      hasLength(1),
-    );
+    expect(raced.where((result) => result.status == ClubSignupStatus.ok), hasLength(1));
+    expect(raced.where((result) => result.status == ClubSignupStatus.full), hasLength(1));
     expect((await oneSlot(pool, slotId)).count, 4);
   });
 
@@ -137,42 +123,39 @@ void main() {
     expect(kept.signups.single.displayName, 'Guest Birch');
   });
 
-  test(
-    'rejects an empty or overlong display name and an unknown slot',
-    () async {
-      expect(
-        (await signupForClubSlot(
-          pool,
-          club: 'cedar-hollow',
-          slotId: 'cedar-0740',
-          clientId: 'name-1',
-          displayName: '   ',
-        )).status,
-        ClubSignupStatus.invalidName,
-      );
-      expect(
-        (await signupForClubSlot(
-          pool,
-          club: 'cedar-hollow',
-          slotId: 'cedar-0740',
-          clientId: 'name-1',
-          displayName: 'A' * 25,
-        )).status,
-        ClubSignupStatus.invalidName,
-      );
-      expect(
-        (await signupForClubSlot(
-          pool,
-          club: 'cedar-hollow',
-          slotId: 'missing-slot',
-          clientId: 'name-1',
-          displayName: 'Guest Birch',
-        )).status,
-        ClubSignupStatus.missingSlot,
-      );
-      expect((await oneSlot(pool, 'cedar-0740')).count, 0);
-    },
-  );
+  test('rejects an empty or overlong display name and an unknown slot', () async {
+    expect(
+      (await signupForClubSlot(
+        pool,
+        club: 'cedar-hollow',
+        slotId: 'cedar-0740',
+        clientId: 'name-1',
+        displayName: '   ',
+      )).status,
+      ClubSignupStatus.invalidName,
+    );
+    expect(
+      (await signupForClubSlot(
+        pool,
+        club: 'cedar-hollow',
+        slotId: 'cedar-0740',
+        clientId: 'name-1',
+        displayName: 'A' * 25,
+      )).status,
+      ClubSignupStatus.invalidName,
+    );
+    expect(
+      (await signupForClubSlot(
+        pool,
+        club: 'cedar-hollow',
+        slotId: 'missing-slot',
+        clientId: 'name-1',
+        displayName: 'Guest Birch',
+      )).status,
+      ClubSignupStatus.missingSlot,
+    );
+    expect((await oneSlot(pool, 'cedar-0740')).count, 0);
+  });
 
   test('cancel removes the guest and a second cancel stays ok', () async {
     final joined = await signupForClubSlot(
@@ -222,10 +205,7 @@ void main() {
       );
       expect(result.status, ClubSignupStatus.ok);
     }
-    expect(
-      (await oneSlot(pool, 'open-extra', club: 'capacity-probe')).count,
-      5,
-    );
+    expect((await oneSlot(pool, 'open-extra', club: 'capacity-probe')).count, 5);
   });
 
   test('seeds Lakeside pace groups with no cap and one RSVP per run', () async {
@@ -275,14 +255,7 @@ void main() {
       )).status,
       ClubSignupStatus.ok,
     );
-    expect(
-      (await oneSlot(
-        pool,
-        'lakeside-sat-easy',
-        club: 'lakeside-saturday',
-      )).count,
-      1,
-    );
+    expect((await oneSlot(pool, 'lakeside-sat-easy', club: 'lakeside-saturday')).count, 1);
 
     expect(
       (await signupForClubSlot(
@@ -294,30 +267,9 @@ void main() {
       )).status,
       ClubSignupStatus.ok,
     );
-    expect(
-      (await oneSlot(
-        pool,
-        'lakeside-sat-easy',
-        club: 'lakeside-saturday',
-      )).count,
-      0,
-    );
-    expect(
-      (await oneSlot(
-        pool,
-        'lakeside-sat-steady',
-        club: 'lakeside-saturday',
-      )).count,
-      1,
-    );
-    expect(
-      (await oneSlot(
-        pool,
-        'lakeside-tue-easy',
-        club: 'lakeside-tuesday',
-      )).count,
-      1,
-    );
+    expect((await oneSlot(pool, 'lakeside-sat-easy', club: 'lakeside-saturday')).count, 0);
+    expect((await oneSlot(pool, 'lakeside-sat-steady', club: 'lakeside-saturday')).count, 1);
+    expect((await oneSlot(pool, 'lakeside-tue-easy', club: 'lakeside-tuesday')).count, 1);
 
     for (var i = 1; i <= 5; i++) {
       expect(
@@ -332,11 +284,7 @@ void main() {
         reason: 'uncapped signup $i',
       );
     }
-    final fast = await oneSlot(
-      pool,
-      'lakeside-sat-fast',
-      club: 'lakeside-saturday',
-    );
+    final fast = await oneSlot(pool, 'lakeside-sat-fast', club: 'lakeside-saturday');
     expect(fast.count, 5);
     expect(fast.signups.take(3).map((signup) => signup.displayName), [
       'Guest 1',
@@ -352,21 +300,15 @@ pg.Pool<void> openClubTestPool() {
   if (host.isEmpty) {
     fail('CLUB_TEST_DB_HOST is required');
   }
-  return pg.Pool.withEndpoints(
-    [
-      pg.Endpoint(
-        host: host,
-        port: int.parse(env['CLUB_TEST_DB_PORT'] ?? '5432'),
-        database: env['CLUB_TEST_DB_NAME'] ?? 'refuge_club_test',
-        username: env['CLUB_TEST_DB_USER'] ?? 'refuge_club_test',
-        password: env['CLUB_TEST_DB_PASSWORD'] ?? '',
-      ),
-    ],
-    settings: const pg.PoolSettings(
-      maxConnectionCount: 8,
-      sslMode: pg.SslMode.disable,
+  return pg.Pool.withEndpoints([
+    pg.Endpoint(
+      host: host,
+      port: int.parse(env['CLUB_TEST_DB_PORT'] ?? '5432'),
+      database: env['CLUB_TEST_DB_NAME'] ?? 'refuge_club_test',
+      username: env['CLUB_TEST_DB_USER'] ?? 'refuge_club_test',
+      password: env['CLUB_TEST_DB_PASSWORD'] ?? '',
     ),
-  );
+  ], settings: const pg.PoolSettings(maxConnectionCount: 8, sslMode: .disable));
 }
 
 Future<ClubSlotRecord> oneSlot(
