@@ -8,11 +8,8 @@ import 'models.dart';
 /// `/api/v1/snapshot` endpoints, with safe fixture fallback for offline UI tests.
 class RefugeDemoApiClient {
   /// Creates a [RefugeDemoApiClient] targeting [baseUrl].
-  RefugeDemoApiClient({
-    required this.baseUrl,
-    required this.flavor,
-    http.Client? httpClient,
-  }) : _httpClient = httpClient ?? http.Client();
+  RefugeDemoApiClient({required this.baseUrl, required this.flavor, http.Client? httpClient})
+    : _httpClient = httpClient ?? http.Client();
 
   /// Base HTTP origin (e.g. `https://demo.refugesite.com` or empty for same-origin web).
   final String baseUrl;
@@ -23,9 +20,7 @@ class RefugeDemoApiClient {
   final http.Client _httpClient;
 
   Uri _endpoint(String path) {
-    final trimmed = baseUrl.endsWith('/')
-        ? baseUrl.substring(0, baseUrl.length - 1)
-        : baseUrl;
+    final trimmed = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
     return Uri.parse('$trimmed$path');
   }
 
@@ -56,7 +51,7 @@ class RefugeDemoApiClient {
 
 /// Returns obviously fictional, flavor-appropriate demo fixtures.
 DemoSnapshot fallbackSnapshot(DemoFlavor flavor) {
-  if (flavor == DemoFlavor.bemademo) {
+  if (flavor == .bemademo) {
     const personas = [
       DemoPersona(
         id: 'bema-p1',
