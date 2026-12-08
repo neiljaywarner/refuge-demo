@@ -14,10 +14,7 @@ bool forgejoOutputSaysDuplicate(String output) {
 /// Explicit duplicate text counts on its own. The generic upload failure
 /// counts only when [versionAlreadyListed] is true, because that registry
 /// read is the evidence pub omitted.
-bool forgejoFailureIsIdempotentDuplicate(
-  String output, {
-  required bool versionAlreadyListed,
-}) {
+bool forgejoFailureIsIdempotentDuplicate(String output, {required bool versionAlreadyListed}) {
   if (forgejoOutputSaysDuplicate(output)) return true;
   if (!versionAlreadyListed) return false;
   return output.toLowerCase().contains('failed to upload the package');
@@ -44,11 +41,7 @@ Uri forgejoPackageMetadataUri(String baseUrl, String package) {
     if (name == null && trimmed.startsWith('name:')) {
       name = trimmed.substring('name:'.length).trim();
     } else if (version == null && trimmed.startsWith('version:')) {
-      version = trimmed
-          .substring('version:'.length)
-          .trim()
-          .replaceAll('"', '')
-          .replaceAll("'", '');
+      version = trimmed.substring('version:'.length).trim().replaceAll('"', '').replaceAll("'", '');
     }
   }
   if (name == null || name.isEmpty || version == null || version.isEmpty) {
@@ -61,9 +54,7 @@ Uri forgejoPackageMetadataUri(String baseUrl, String package) {
 /// rewrites a path dependency on `refuge_core` to a hosted dependency.
 String rewritePubspecForPublish(String raw, {required String baseUrl}) {
   final lines = LineSplitter.split(raw).toList();
-  final hasPublishTo = lines.any(
-    (line) => line.trim().startsWith('publish_to:'),
-  );
+  final hasPublishTo = lines.any((line) => line.trim().startsWith('publish_to:'));
   final out = <String>[];
   var inDeps = false;
   var skipPathLine = false;
@@ -120,8 +111,5 @@ String rewritePubspecForPublish(String raw, {required String baseUrl}) {
   return '${out.join('\n')}\n';
 }
 
-String _stripTrailingSlash(String baseUrl) {
-  return baseUrl.endsWith('/')
-      ? baseUrl.substring(0, baseUrl.length - 1)
-      : baseUrl;
-}
+String _stripTrailingSlash(String baseUrl) =>
+    baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
