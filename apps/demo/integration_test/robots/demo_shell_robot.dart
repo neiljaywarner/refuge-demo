@@ -20,10 +20,7 @@ class DemoShellRobot {
     expect($(DemoKeys.collectiveTitle), findsOneWidget);
     expect($('Show & Tell'), findsOneWidget);
     expect($('Offline preview'), findsOneWidget);
-    expect(
-      $('Quiet workspace setup for weekend electronics projects'),
-      findsOneWidget,
-    );
+    expect($('Quiet workspace setup for weekend electronics projects'), findsOneWidget);
 
     await $(DemoKeys.postCard('demo-post-1')).scrollTo();
     await $(DemoKeys.postCard('demo-post-1')).tap();
@@ -35,9 +32,7 @@ class DemoShellRobot {
     await $(DemoKeys.callCard('demo-call-1')).scrollTo();
     await $(DemoKeys.callCard('demo-call-1')).tap();
     expect(
-      $(
-        'This is a sample upcoming gathering. Video calls are not in this demo yet.',
-      ),
+      $('This is a sample upcoming gathering. Video calls are not in this demo yet.'),
       findsOneWidget,
     );
     await goBack();
@@ -49,10 +44,7 @@ class DemoShellRobot {
     await $(DemoKeys.feedTab).tap();
     expect($('Workshop Notes'), findsOneWidget);
     expect($('Checklist for organizing shared shop benches'), findsOneWidget);
-    expect(
-      $('Quiet workspace setup for weekend electronics projects'),
-      findsOneWidget,
-    );
+    expect($('Quiet workspace setup for weekend electronics projects'), findsOneWidget);
 
     await $(DemoKeys.postCard('demo-post-2')).tap();
     expect($('Alex Rivera'), findsOneWidget);
@@ -80,19 +72,13 @@ class DemoShellRobot {
     await $(DemoKeys.postInput).enterText(note);
     await $(DemoKeys.postSubmit).tap();
     expect($(note), findsOneWidget);
-    expect(
-      $('Quiet workspace setup for weekend electronics projects'),
-      findsOneWidget,
-    );
+    expect($('Quiet workspace setup for weekend electronics projects'), findsOneWidget);
 
     await tester.pumpWidgetAndSettle(
       DemoApp(key: const ValueKey<String>('journey-session-2'), store: store),
     );
     expect($(note), findsOneWidget);
-    expect(
-      $('Quiet workspace setup for weekend electronics projects'),
-      findsOneWidget,
-    );
+    expect($('Quiet workspace setup for weekend electronics projects'), findsOneWidget);
     expect($('Show & Tell'), findsOneWidget);
   }
 
