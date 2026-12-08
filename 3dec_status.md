@@ -13,25 +13,25 @@
 - End:
 
 ## Next 3 mini-milestones
-1. `forgejo-pub-proof` passes on #106.
-2. One clean CodeRabbit review, then squash-merge. Do not deploy.
-3. Leave overlapping club pull requests #90, #93, and #103 open for the owner.
+1. Merge `#114` Dart style enforcement PR (`#118`, `style/114-enforcement`) after CI & review fixes.
+2. Land repo-wide `#114` Dart apply pass (`style/114-apply-dart-310`, `Closes #114`).
+3. Land `#112` white-label isolation CI test & 3-layer per-tenant toggle PRs (after `#103`/`#106` already merged).
 
 ## Tracks
-### M0b / #96 (Agent 1)
-**M0a** (`PR #102`) merged (`730231c`). **M0b** (`PR #106`, `Closes #15`): the verify step's second publish is idempotent when the registry already lists the version. This pull request does not deploy. **#96** is mergeable aside from a fresh review.
+### M0b / #96 (`#106` & `#40` Merged)
+**M0a** (`#102`, `730231c`), **M0b** (`#106`, `46c8d83`, `Closes #15`), **M-Clubs** (`#103`, `9cf76b0`), and **M-Docs** (`#96`, `de2cecb`, `Closes #40`) are all merged on `main`. Live VPS Forgejo append & publish steps stay manual on `refuge-vps`.
 
-### Demo grade #47 / #48 (Composer)
+### Demo grade #47 / #48 (`#107` & `#108` Merged)
 #107 and #108 are on `main`. This pull request does not deploy the live host.
 
-### refuge-powersync-demo M1–M5 (Agent 3)
-Owned by Agent 3. Public MIT repo **does not exist yet**. **M1a**–**M5** queued after **M0b** live publish. Zero Supabase, zero MongoDB; Postgres-backed PowerSync OE + pure-Dart gateway per issue **#101** blueprint.
+### refuge-powersync-demo M1–M5
+Public MIT repo `neiljaywarner/refuge-powersync-demo` is live at `main` (`65dd342`) with M1 + `#9` preprod deploy pack merged and Stack A/B active. Zero Supabase, zero MongoDB; Postgres-backed PowerSync OE + Serverpod alignment (`#33`).
 
 ## Demo Grades & % Complete
 
 | Demo / Track | Current Grade | Target | % Complete | What's Left |
 | :--- | :---: | :---: | :---: | :--- |
-| **`demo.refugesite.com`** | **B** | **B+** | **~78%** | #107 and #108 are on main. This pull request does not deploy. |
-| **`pub.refugesite.com` (`#15`)** | M0a done / M0b WIP | A | 75% | #106 verify idempotency, then review. No live reload in this pull request. |
-| **`refuge-powersync-demo`** | Pre-M1 | A | 0% | Agent 3: M1–M5 |
-| **`salesdemo.refugesite.com`** | B- | B+ | 65% | Pricing copy + PR #6 threads |
+| **`demo.refugesite.com`** | **B** *(A- Dec 4 `#101`)* | **B+** | **~85%** | `#107`/`#108` on `main`; awaiting redeploy + live check + `#114`/`#112`. |
+| **`pub.refugesite.com` (`#15`)** | **M0b Merged** | A | 90% | `#106` merged (`46c8d83`); live VPS Caddy append & publish remain. |
+| **`refuge-powersync-demo`** | **M1 + `#9`** | A | 40% | Stack A (`#45` fix, `#7`, `#10`–`#12`, `#47`–`#51`) & Stack B (`#52`–`#56`, `#35`–`#38`) |
+| **`salesdemo.refugesite.com`** | B- | B+ | 65% | Pricing copy (`#60`) + PR `#6` threads |

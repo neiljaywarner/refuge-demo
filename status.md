@@ -53,8 +53,8 @@
 | **Done** | `#1`,`#2`,`#5`,`#14`,`#15`,`#34`,`#36`,`#41`,`#46`,`#71`,`#72`,`#91`,`#116` | Skeleton, isolation, wiki, Forgejo repo/CI, PowerSync proof, `salesdemo` vhost, redaction, post+reload (B), icons, Patrol journeys | `CLOSED` | — |
 | **1** | `#47` | Workshop Notes + three seeded members on first paint | `MERGED` | `#107` is on `main`. Live host has not been redeployed. |
 | **2** | `#48` | One direct message surviving reload | `MERGED` | `#108` is on `main`. Live B+ check is still open. |
-| **3** | `#38`, `#40` | Sync cross-linked status hubs & eliminate broken links to untracked notes | `IN-PROGRESS` | PR `#96` closes `#40` on merge |
-| **4** | `#114` | Enforce Dart 100-char width, expression bodies, dot shorthands | `IN-PROGRESS` | PR `#115` enforcement next; repo-wide apply pass follows |
+| **3** | `#38`, `#40` | Sync cross-linked status hubs & eliminate broken links to untracked notes | `MERGED` | PR `#96` merged (`de2cecb`, closes `#40`) |
+| **4** | `#114` | Enforce Dart 100-char width, expression bodies, dot shorthands | `IN-PROGRESS` | PR `#118` (`style/114-enforcement`, supersedes `#115`) in review; repo-wide apply pass follows |
 | **5** | `#82`, `#87`, `#83` | Live golf tee sheet & run club pace RSVPs on shared backend + live status chip | `OPEN` | `#103` backend merged; `ClubApiClient` (`x-club-guest`), CORS, `#87` chip, `apps/golfclub`/`runclub` next (`#90`/`#93` closed superseded) |
 | **6** | `#60`, `#31` | `$49/mo` proposed pricing, `Coming soon` snackbar, honest roadmap across `salesdemo` & `demo` | `OPEN` | Package constants + cross-repo PRs |
 | **7** | `#85`, `#86`, `#4`, `#45` | Trim `/status` DB fields, 15m uptime workflow, verify R2 provisioning, pin PowerSync image | `OPEN` | Backup tooling (`#73`) and `aapt2` fix (`#89`) are already merged |
@@ -72,7 +72,7 @@
 | **SP** | Seeded `Show & Tell` space + first post on first paint | `#43` (`#42`) | `02:02` | `09:22` | `COMPLETE` | `f087d96` merged; live on `demo.refugesite.com` |
 | **M-Mob** | Redaction, Android `:app`, Patrol `4.10.0`, FTL runner/workflow, Material icons, detail views, `salesdemo` Caddy vhost | `#44`, `#50`, `#52`, `#55`, `#57`, `#59`, `#74`, `#75` | `09:30` | `14:41` | `COMPLETE` | Landed on `main` |
 | **M-46** | **Grade B:** `Show & Tell` composer + reload persistence (`DemoLocalStore`) + Semantics + Maestro desktop & mobile proof | PR `#84` (`Closes #46`) | `09:53` | `16:15` | `COMPLETE` | Squash-merged (`67ce03a`); screenshots inspected |
-| **M-Docs** | Cross-linked PM plan (`28nov_pm_plan_and_status.md`), `demo_readiness_all_demo_grades.md`, `refuge_packages_status.md`, `status.md`, `README.md` | `#38`, `#40` (`#96`) | Nov 28 `16:15` | | `IN-PROGRESS` | Reconciled in `#96`; awaiting CI & squash-merge |
+| **M-Docs** | Cross-linked PM plan (`28nov_pm_plan_and_status.md`), `demo_readiness_all_demo_grades.md`, `refuge_packages_status.md`, `status.md`, `README.md` | `#38`, `#40` (`#96`) | Nov 28 `16:15` | `2026-12-06` | `MERGED` | Squash-merged (`de2cecb`, closes `#40`) |
 | **M-47** | Workshop Notes + three seeded members | `#47` / `#107` | `2026-12-03` | `2026-12-03` | `MERGED` | On `main` (`a54ae87`). Live redeploy has not happened. |
 | **M-48** | Direct message surviving reload | `#48` / `#108` | `2026-12-03` | `2026-12-04` | `MERGED` | On `main` (`ba2d9b2`). Live B+ check is still open. |
 | **M0a / M0b** | `refuge_ui 0.1.0` + Forgejo 15 private Pub registry compose/Caddy/CLI/CI | `#102`, `#106` (`Closes #15`) | `2026-12-03` | `2026-12-06` | `MERGED` | `730231c` & `46c8d83` on `main`; VPS Caddy append & publish remain |
