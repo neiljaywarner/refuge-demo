@@ -40,7 +40,8 @@ changed_dart_files() {
 format_changed() {
   local base="${BASE_SHA:-}"
   local -a files=()
-  local path prefix
+  local changed path prefix
+  changed="$(changed_dart_files "$base")"
   while IFS= read -r path; do
     [[ -z "$path" ]] && continue
     for prefix in "$@"; do
@@ -51,7 +52,7 @@ format_changed() {
           ;;
       esac
     done
-  done < <(changed_dart_files "$base")
+  done <<< "$changed"
 
   if [[ ${#files[@]} -eq 0 ]]; then
     echo "No changed Dart files to format under: $*"
@@ -77,17 +78,25 @@ analyze_targets() {
     exit 0
   fi
 
-  BASE_SHA="$base" STYLE_PATH_PREFIX="$prefix" python3 - "$output" <<'PY'
+  ANALYZE_STATUS="$status" BASE_SHA="$base" STYLE_PATH_PREFIX="$prefix" python3 - "$output" <<'PY'
 import os
 import subprocess
 import sys
 
 report = sys.argv[1]
+analyze_status = int(os.environ.get("ANALYZE_STATUS", "1"))
 base = os.environ.get("BASE_SHA", "")
 prefix = os.environ.get("STYLE_PATH_PREFIX", "").strip("/")
-root = subprocess.check_output(
-    ["git", "rev-parse", "--show-toplevel"], text=True
-).strip()
+try:
+    root = subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"],
+        text=True,
+        stderr=subprocess.DEVNULL,
+    ).strip()
+except subprocess.CalledProcessError:
+    if base and set(base) != {"0"}:
+        raise
+    root = os.getcwd()
 changed = set()
 if base and set(base) != {"0"}:
     listed = subprocess.check_output(
@@ -112,6 +121,7 @@ def repo_path(file_path: str) -> str:
         path = f"{prefix}/{path}"
     return path
 
+suppressed = 0
 kept = []
 with open(report, encoding="utf-8") as handle:
     for raw in handle:
@@ -128,12 +138,18 @@ with open(report, encoding="utf-8") as handle:
             "PREFER_EXPRESSION_FUNCTION_BODIES",
             "prefer_expression_function_bodies",
         } and normalized not in changed:
+            suppressed += 1
             continue
         kept.append(line)
 
 if kept:
     sys.stderr.write("\n".join(kept) + "\n")
     sys.exit(1)
+if analyze_status != 0 and suppressed == 0:
+    sys.stderr.write(
+        f"dart analyze failed (exit {analyze_status}) with no suppressed diagnostics.\n"
+    )
+    sys.exit(analyze_status)
 print("Analyze passed. Expression-body notes on untouched files were ignored.")
 PY
   rm -f "$output"

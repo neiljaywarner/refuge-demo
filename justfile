@@ -14,8 +14,8 @@ format:
 # `apps/demo` stays on the CI job (Flutter 3.47.7). A newer local SDK reports
 # deprecated_member_use infos for package:flutter/material.dart and fails --fatal-infos.
 analyze:
-    dart analyze --fatal-infos packages/refuge_core tool test
-    cd server/refuge_demo_server && dart analyze --fatal-infos
+    bash infra/scripts/dart_changed_style.sh analyze packages/refuge_core tool test
+    cd server/refuge_demo_server && STYLE_PATH_PREFIX=server/refuge_demo_server bash ../../infra/scripts/dart_changed_style.sh analyze .
 
 # Tests the packages CI job already runs for the workspace and the demo app.
 test:
