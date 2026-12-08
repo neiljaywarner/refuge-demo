@@ -46,22 +46,20 @@ void main() {
     });
 
     test('demo fallback has two spaces and three seeded personas', () {
-      final snapshot = fallbackSnapshot(DemoFlavor.demo);
+      final snapshot = fallbackSnapshot(.demo);
       final spaceNames = snapshot.posts.map((p) => p.spaceName).toSet();
       expect(spaceNames.length, greaterThanOrEqualTo(2));
       expect(spaceNames, containsAll(['Show & Tell', 'Workshop Notes']));
       expect(snapshot.personas.length, greaterThanOrEqualTo(3));
       final names = snapshot.personas.map((p) => p.displayName).toSet();
       expect(names, containsAll(['Maya Chen', 'Alex Rivera', 'Priya Nair']));
-      final priya = snapshot.personas.firstWhere(
-        (p) => p.displayName == 'Priya Nair',
-      );
+      final priya = snapshot.personas.firstWhere((p) => p.displayName == 'Priya Nair');
       expect(priya.id, 'demo-p3');
       expect(priya.handle, '@priya_makes');
     });
 
     test('prependPost adds new post at index 0 immutably', () {
-      final base = fallbackSnapshot(DemoFlavor.demo);
+      final base = fallbackSnapshot(.demo);
       final added = DemoPost(
         id: 'new-1',
         authorId: base.personas.first.id,
@@ -97,10 +95,7 @@ void main() {
       final missingFields = DemoDirectMessage.fromJson(<String, dynamic>{});
       expect(missingFields.id, '');
       expect(missingFields.body, '');
-      expect(
-        missingFields.createdAt,
-        DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-      );
+      expect(missingFields.createdAt, DateTime.fromMillisecondsSinceEpoch(0, isUtc: true));
     });
   });
 
@@ -108,12 +103,9 @@ void main() {
     test('parses live snapshot response cleanly', () async {
       final client = RefugeDemoApiClient(
         baseUrl: 'https://demo.refugesite.com/',
-        flavor: DemoFlavor.demo,
+        flavor: .demo,
         httpClient: MockClient((request) async {
-          expect(
-            request.url.toString(),
-            'https://demo.refugesite.com/api/v1/snapshot',
-          );
+          expect(request.url.toString(), 'https://demo.refugesite.com/api/v1/snapshot');
           return http.Response(
             jsonEncode({
               'flavor': 'demo',
@@ -167,7 +159,7 @@ void main() {
     test('falls back cleanly to fictional fixtures when offline', () async {
       final client = RefugeDemoApiClient(
         baseUrl: '',
-        flavor: DemoFlavor.bemademo,
+        flavor: .bemademo,
         httpClient: MockClient((_) async => http.Response('error', 503)),
       );
       final snapshot = await client.fetchSnapshot();
@@ -180,7 +172,7 @@ void main() {
     test('falls back cleanly when live snapshot has empty personas', () async {
       final client = RefugeDemoApiClient(
         baseUrl: 'https://demo.refugesite.com',
-        flavor: DemoFlavor.demo,
+        flavor: .demo,
         httpClient: MockClient(
           (_) async => http.Response(jsonEncode({'personas': <Object>[]}), 200),
         ),
@@ -201,17 +193,14 @@ void main() {
 
       final tmpDir = Directory.systemTemp.createTempSync('ratchet_test_');
       try {
-        final baseline = File('${tmpDir.path}/baseline')
-          ..writeAsStringSync('85.0\n');
+        final baseline = File('${tmpDir.path}/baseline')..writeAsStringSync('85.0\n');
         final lcovPass = File('${tmpDir.path}/pass.info')
           ..writeAsStringSync(
             'SF:lib/src/models.dart\nLF:10\nLH:9\nend_of_record\n'
             'SF:lib/main.dart\nLF:20\nLH:0\nend_of_record\n',
           );
         final lcovFail = File('${tmpDir.path}/fail.info')
-          ..writeAsStringSync(
-            'SF:lib/src/models.dart\nLF:10\nLH:7\nend_of_record\n',
-          );
+          ..writeAsStringSync('SF:lib/src/models.dart\nLF:10\nLH:7\nend_of_record\n');
 
         final passResult = Process.runSync(Platform.resolvedExecutable, [
           scriptPath,
