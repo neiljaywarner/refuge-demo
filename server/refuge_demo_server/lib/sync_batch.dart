@@ -326,15 +326,18 @@ String? _optionalAuthorId(Object? value) {
 typedef SyncBatchQueryRunner = Future<bool> Function(String sql, Map<String, Object?> parameters);
 
 /// Applies validated [entries] transactionally inside [flavor]'s isolated DB.
-Future<List<String>> applySyncBatch(pg.Pool<void> pool, String flavor, List<SyncBatchEntry> entries) =>
-    pool.runTx(
-      (tx) => applySyncBatchWithRunner(
-        (sql, parameters) async =>
-            (await tx.execute(pg.Sql.named(sql), parameters: parameters)).isNotEmpty,
-        flavor,
-        entries,
-      ),
-    );
+Future<List<String>> applySyncBatch(
+  pg.Pool<void> pool,
+  String flavor,
+  List<SyncBatchEntry> entries,
+) => pool.runTx(
+  (tx) => applySyncBatchWithRunner(
+    (sql, parameters) async =>
+        (await tx.execute(pg.Sql.named(sql), parameters: parameters)).isNotEmpty,
+    flavor,
+    entries,
+  ),
+);
 
 /// Applies validated [entries] via [runQuery] inside a transaction boundary.
 Future<List<String>> applySyncBatchWithRunner(
