@@ -23,7 +23,8 @@ Future<void> main(List<String> args) async {
     await _verifyStatus(client, tenantB, expectedFlavor: 'bemademo', expectedDb: 'bema_demo');
     await _verifyInitialSeeds(client, tenantA, tenantB);
     await _verifyBatchIsolation(client, tenantA, tenantB);
-    stdout.writeln('Cross-tenant HTTP batch & seed isolation verified.');
+    await _verifyPerTenantFeatureToggle(client, tenantA, tenantB);
+    stdout.writeln('Cross-tenant HTTP batch, seed & feature-toggle isolation verified.');
   } finally {
     client.close(force: true);
   }
@@ -37,15 +38,25 @@ String? _argValue(List<String> args, String flag) {
 }
 
 Future<void> _verifyFeatureSpec() async {
-  final feature = await File('features/cross_tenant_isolation.feature').readAsString();
+  final isolation = await File('features/cross_tenant_isolation.feature').readAsString();
   const requiredPhrases = [
     'Separate tenant seeds never leak Tenant A brand strings into Tenant B',
     'PowerSync batch upload stays isolated per tenant even on colliding row ids',
     'Postgres roles and PowerSync replication publications enforce strict DB boundaries',
   ];
   for (final phrase in requiredPhrases) {
-    if (!feature.contains(phrase)) {
+    if (!isolation.contains(phrase)) {
       throw StateError('Feature file is missing scenario: $phrase');
+    }
+  }
+
+  final toggleFeature = await File('features/per_tenant_feature_toggle.feature').readAsString();
+  for (final phrase in const [
+    'Tenant config toggles features per tenant without code changes',
+    'Flipping TENANT_FEATURES config changes HTTP gates and syncTables without code changes',
+  ]) {
+    if (!toggleFeature.contains(phrase)) {
+      throw StateError('Toggle feature file is missing scenario: $phrase');
     }
   }
 }
@@ -174,6 +185,75 @@ Future<void> _verifyBatchIsolation(HttpClient client, String tenantA, String ten
     ],
   });
   _expect(deleteA.status == 200, 'Tenant A cleanup delete failed.');
+}
+
+Future<void> _verifyPerTenantFeatureToggle(
+  HttpClient client,
+  String tenantA,
+  String tenantB,
+) async {
+  final statusA = (await _getJson(client, '$tenantA/status')).jsonMap;
+  final statusB = (await _getJson(client, '$tenantB/status')).jsonMap;
+  final featuresA = _stringKeyMap(statusA['features']);
+  final featuresB = _stringKeyMap(statusB['features']);
+  _expect(
+    featuresA['clubs'] == true && featuresA['directMessages'] == true,
+    'Tenant A flags wrong.',
+  );
+  _expect(
+    featuresB['clubs'] == false &&
+        featuresB['directMessages'] == false &&
+        featuresB['calls'] == false &&
+        featuresB['courses'] == true,
+    'Tenant B feature flags should keep clubs/DMs/calls off and courses on: $featuresB',
+  );
+
+  final tablesA = _stringList(statusA['syncTables']);
+  final tablesB = _stringList(statusB['syncTables']);
+  _expect(
+    tablesA.contains('club_slots') && tablesA.contains('demo_direct_messages'),
+    'Tenant A syncTables missing club/DM tables: $tablesA',
+  );
+  for (final omitted in const [
+    'club_slots',
+    'club_signups',
+    'demo_direct_messages',
+    'demo_calls',
+  ]) {
+    _expect(!tablesB.contains(omitted), 'Tenant B syncTables leaked disabled table "$omitted".');
+  }
+  _expect(
+    tablesB.contains('course_modules'),
+    'Tenant B syncTables missing enabled course_modules.',
+  );
+
+  final snapB = (await _getJson(client, '$tenantB/api/v1/snapshot')).jsonMap;
+  _expect((snapB['calls'] as List<Object?>).isEmpty, 'Tenant B snapshot leaked disabled calls.');
+
+  final clubsA = await _getJson(client, '$tenantA/api/v1/clubs/golf/slots');
+  _expect(clubsA.status == 200, 'Tenant A clubs route returned ${clubsA.status}, expected 200.');
+
+  final clubsB = await _getJson(client, '$tenantB/api/v1/clubs/golf/slots');
+  _expect(clubsB.status == 403, 'Tenant B clubs route returned ${clubsB.status}, expected 403.');
+  _expect(clubsB.jsonMap['error'] == 'feature_disabled', 'Tenant B 403 missing error code.');
+  _expect(clubsB.jsonMap['feature'] == 'clubs', 'Tenant B 403 missing feature="clubs".');
+
+  final blockedBatch = await _postJson(client, '$tenantB/api/v1/sync/batch', {
+    'crud': [
+      {'op': 'PUT', 'table': 'club_slots', 'id': 'blocked-slot-1', 'opData': <String, Object?>{}},
+    ],
+  });
+  _expect(
+    blockedBatch.status == 403 &&
+        blockedBatch.jsonMap['error'] == 'feature_disabled' &&
+        blockedBatch.jsonMap['feature'] == 'clubs',
+    'Tenant B sync/batch should return 403 feature_disabled for club_slots, got ${blockedBatch.raw}.',
+  );
+}
+
+List<String> _stringList(Object? raw) {
+  _expect(raw is List, 'Expected JSON list, got $raw');
+  return [for (final item in raw! as List<Object?>) item.toString()];
 }
 
 List<Map<String, Object?>> _posts(_HttpResult result) {

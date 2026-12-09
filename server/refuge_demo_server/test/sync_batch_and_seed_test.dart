@@ -189,4 +189,49 @@ void main() {
       expect(executedSql.any((s) => s.contains('author_id = EXCLUDED.author_id')), isTrue);
     },
   );
+
+  group('ServerFeatureConfig', () {
+    test('defaults enable clubs/DMs/calls for demo and disable them for bemademo', () {
+      final demo = ServerFeatureConfig.forFlavor('demo');
+      expect(demo.clubs, isTrue);
+      expect(demo.directMessagesEnabled, isTrue);
+      expect(demo.syncTables, containsAll(['club_slots', 'club_signups', 'demo_direct_messages']));
+      expect(demo.disabledFeatureForTable('club_slots'), isNull);
+
+      final bema = ServerFeatureConfig.forFlavor('bemademo');
+      expect(bema.clubs, isFalse);
+      expect(bema.directMessagesEnabled, isFalse);
+      expect(bema.calls, isFalse);
+      expect(bema.courses, isTrue);
+      expect(bema.syncTables, ['demo_posts', 'course_modules']);
+      expect(bema.disabledFeatureForTable('club_slots'), 'clubs');
+      expect(bema.disabledFeatureForTable('demo_direct_messages'), 'direct_messages');
+      expect(bema.disabledFeatureForTable('demo_personas'), isNull);
+    });
+
+    test('TENANT_FEATURES flips HTTP and sync gates cleanly without code changes', () {
+      final coursesOnly = ServerFeatureConfig.fromEnv('demo', 'courses');
+      expect(coursesOnly.community, isFalse);
+      expect(coursesOnly.directMessagesEnabled, isFalse);
+      expect(coursesOnly.clubs, isFalse);
+      expect(coursesOnly.courses, isTrue);
+      expect(coursesOnly.syncTables, ['course_modules']);
+      expect(
+        coursesOnly.disabledFeatureInPayload({
+          'crud': [
+            {'op': 'PUT', 'table': 'demo_posts', 'id': 'p1', 'opData': <String, Object?>{}},
+          ],
+        }),
+        'community',
+      );
+      expect(
+        coursesOnly.disabledFeatureInPayload({
+          'crud': [
+            {'op': 'DELETE', 'table': 'demo_personas', 'id': 'p1'},
+          ],
+        }),
+        isNull,
+      );
+    });
+  });
 }
