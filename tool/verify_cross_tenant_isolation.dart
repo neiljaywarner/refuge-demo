@@ -183,21 +183,24 @@ List<Map<String, Object?>> _posts(_HttpResult result) {
   return [for (final item in rawPosts! as List<Object?>) _stringKeyMap(item)];
 }
 
-Future<_HttpResult> _getJson(HttpClient client, String url) async {
+const _httpTimeout = Duration(seconds: 15);
+
+Future<_HttpResult> _getJson(HttpClient client, String url) => () async {
   final request = await client.getUrl(Uri.parse(url));
   final response = await request.close();
   final raw = await utf8.decoder.bind(response).join();
   return _HttpResult(response.statusCode, raw);
-}
+}().timeout(_httpTimeout);
 
-Future<_HttpResult> _postJson(HttpClient client, String url, Map<String, Object?> payload) async {
-  final request = await client.postUrl(Uri.parse(url));
-  request.headers.contentType = ContentType.json;
-  request.write(jsonEncode(payload));
-  final response = await request.close();
-  final raw = await utf8.decoder.bind(response).join();
-  return _HttpResult(response.statusCode, raw);
-}
+Future<_HttpResult> _postJson(HttpClient client, String url, Map<String, Object?> payload) =>
+    () async {
+      final request = await client.postUrl(Uri.parse(url));
+      request.headers.contentType = ContentType.json;
+      request.write(jsonEncode(payload));
+      final response = await request.close();
+      final raw = await utf8.decoder.bind(response).join();
+      return _HttpResult(response.statusCode, raw);
+    }().timeout(_httpTimeout);
 
 Map<String, Object?> _stringKeyMap(Object? decoded) {
   if (decoded is! Map) throw StateError('Expected JSON object, got $decoded');
