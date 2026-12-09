@@ -130,22 +130,7 @@ if compose_cmd exec -T -e PGPASSWORD="$BEMA_DEMO_DB_PASSWORD" postgres \
 fi
 
 echo "==> Proving PowerSync storage DB and replication role stay isolated..."
-compose_cmd exec -T -e POWERSYNC_DB_PASSWORD="$POWERSYNC_DB_PASSWORD" postgres \
-  sh -c 'psql -v ON_ERROR_STOP=1 -U postgres -d postgres -v pw="$POWERSYNC_DB_PASSWORD"' <<'SQL'
-SELECT format(
-  'CREATE ROLE powersync_role LOGIN REPLICATION NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L',
-  :'pw'
-)
-WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'powersync_role')
-\gexec
-ALTER ROLE powersync_role WITH LOGIN REPLICATION NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'pw';
-SELECT 'CREATE DATABASE powersync_storage OWNER powersync_role'
-WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'powersync_storage')
-\gexec
-REVOKE ALL ON DATABASE powersync_storage FROM PUBLIC;
-REVOKE ALL ON DATABASE bema_demo FROM powersync_role;
-GRANT CONNECT ON DATABASE powersync_storage TO powersync_role;
-SQL
+bash "${ROOT_DIR}/infra/scripts/verify_powersync.sh" --provision-only "$PROJECT_NAME" "$TMP_ENV"
 
 if compose_cmd exec -T -e PGPASSWORD="$REFUGE_DEMO_DB_PASSWORD" postgres \
   psql -h 127.0.0.1 -U refuge_demo_user -d powersync_storage -c 'SELECT 1;' >/dev/null 2>&1; then
@@ -165,7 +150,7 @@ fi
 
 bema_pub_count="$(
   compose_cmd exec -T postgres \
-    psql -U postgres -d bema_demo -tAc 'SELECT count(*) FROM pg_publication_tables;' \
+    psql -U postgres -d bema_demo -tAc 'SELECT count(*) FROM pg_publication;' \
     | tr -d '[:space:]'
 )"
 if [[ "$bema_pub_count" != "0" ]]; then
