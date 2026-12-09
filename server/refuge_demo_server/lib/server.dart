@@ -45,14 +45,16 @@ class AppRuntimeConfig {
   /// Reads environment configuration injected by Docker Compose.
   factory AppRuntimeConfig.fromEnv() {
     final env = Platform.environment;
+    final flavor = env['APP_FLAVOR'] ?? 'demo';
     return AppRuntimeConfig(
-      flavor: env['APP_FLAVOR'] ?? 'demo',
+      flavor: flavor,
       displayName: env['APP_DISPLAY_NAME'] ?? 'Refuge Demo',
       dbHost: env['SERVERPOD_DATABASE_HOST'] ?? 'postgres',
       dbPort: int.tryParse(env['SERVERPOD_DATABASE_PORT'] ?? '5432') ?? 5432,
       dbName: env['SERVERPOD_DATABASE_NAME'] ?? 'refuge_demo',
       dbUser: env['SERVERPOD_DATABASE_USER'] ?? 'refuge_demo_user',
       dbPassword: env['SERVERPOD_DATABASE_PASSWORD'] ?? '',
+      features: ServerFeatureConfig.fromEnv(flavor, env['TENANT_FEATURES']),
     );
   }
 
@@ -65,6 +67,7 @@ class AppRuntimeConfig {
     required this.dbName,
     required this.dbUser,
     required this.dbPassword,
+    this.features = const ServerFeatureConfig(),
   });
 
   /// Active app flavor (`demo` or `bemademo`).
@@ -87,6 +90,9 @@ class AppRuntimeConfig {
 
   /// Database password injected via server environment.
   final String dbPassword;
+
+  /// Per-tenant capability switches controlling UI, HTTP routes, and sync tables.
+  final ServerFeatureConfig features;
 
   /// Opens a bounded connection pool to this container's isolated database.
   pg.Pool<void> openPool() => pg.Pool.withEndpoints(
@@ -177,6 +183,8 @@ class StatusRoute extends Route {
       'displayName': config.displayName,
       'database': row[0]?.toString(),
       'dbUser': row[1]?.toString(),
+      'features': config.features.toJson(),
+      'syncTables': config.features.syncTables,
       'timestamp': DateTime.now().toUtc().toIso8601String(),
     };
     return Response.ok(body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json));
@@ -201,19 +209,25 @@ class SnapshotRoute extends Route {
       'SELECT id, handle, display_name, role_label, avatar_color, bio '
       'FROM demo_personas ORDER BY id ASC;',
     );
-    final posts = await pool.execute('''
+    final posts = config.features.community
+        ? await pool.execute('''
       SELECT p.id, p.author_id, a.display_name, a.handle, p.space_name, p.title, p.body, p.created_at
       FROM demo_posts p
       JOIN demo_personas a ON a.id = p.author_id
       ORDER BY p.created_at DESC;
-    ''');
-    final calls = await pool.execute(
-      'SELECT id, title, host_name, starts_at, room_code '
-      'FROM demo_calls ORDER BY starts_at ASC;',
-    );
+    ''')
+        : const <List<Object?>>[];
+    final calls = config.features.calls
+        ? await pool.execute(
+            'SELECT id, title, host_name, starts_at, room_code '
+            'FROM demo_calls ORDER BY starts_at ASC;',
+          )
+        : const <List<Object?>>[];
     final payload = <String, Object?>{
       'flavor': config.flavor,
       'displayName': config.displayName,
+      'features': config.features.toJson(),
+      'syncTables': config.features.syncTables,
       'personas': [
         for (final r in personas)
           {
@@ -259,14 +273,15 @@ Future<void> run(List<String> args) async {
   final pool = config.openPool();
   await ensureDemoSchema(pool);
   await ensureTenantSeed(pool, config.flavor);
-  if (config.flavor == 'demo') await ensureClubSchema(pool);
+  if (config.features.clubs) await ensureClubSchema(pool);
 
   final pod = Serverpod(args, DemoProtocol(), DemoEndpoints());
   pod.webServer.addRoute(StatusRoute(config, pool), '/status');
   pod.webServer.addRoute(SnapshotRoute(config, pool), '/api/v1/snapshot');
   pod.webServer.addRoute(SyncBatchRoute(config, pool), '/api/v1/sync/batch');
-  if (config.flavor == 'demo') {
-    pod.webServer.addRoute(ClubApiRoute(pool), '/api/v1/clubs/**');
-  }
+  pod.webServer.addRoute(
+    config.features.clubs ? ClubApiRoute(pool) : FeatureDisabledRoute('clubs'),
+    '/api/v1/clubs/**',
+  );
   await pod.start();
 }
