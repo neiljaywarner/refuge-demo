@@ -321,75 +321,80 @@ String? _optionalAuthorId(Object? value) {
   return value;
 }
 
+/// Query runner abstraction so unit tests can exercise [applySyncBatchWithRunner]
+/// without requiring a live Postgres socket.
+typedef SyncBatchQueryRunner = Future<bool> Function(String sql, Map<String, Object?> parameters);
+
 /// Applies validated [entries] transactionally inside [flavor]'s isolated DB.
-Future<List<String>> applySyncBatch(
-  pg.Pool<void> pool,
+Future<List<String>> applySyncBatch(pg.Pool<void> pool, String flavor, List<SyncBatchEntry> entries) =>
+    pool.runTx(
+      (tx) => applySyncBatchWithRunner(
+        (sql, parameters) async =>
+            (await tx.execute(pg.Sql.named(sql), parameters: parameters)).isNotEmpty,
+        flavor,
+        entries,
+      ),
+    );
+
+/// Applies validated [entries] via [runQuery] inside a transaction boundary.
+Future<List<String>> applySyncBatchWithRunner(
+  SyncBatchQueryRunner runQuery,
   String flavor,
   List<SyncBatchEntry> entries,
 ) async {
   final defaultAuthorId = tenantSeedForFlavor(flavor).personaId;
-  return pool.runTx((tx) async {
-    final ids = <String>[];
-    for (final entry in entries) {
-      if (entry.op == .delete) {
-        await tx.execute(
-          pg.Sql.named('DELETE FROM demo_posts WHERE id = @id'),
-          parameters: {'id': entry.id},
-        );
-        ids.add(entry.id);
-        continue;
-      }
+  final ids = <String>[];
+  for (final entry in entries) {
+    if (entry.op == .delete) {
+      await runQuery('DELETE FROM demo_posts WHERE id = @id', {'id': entry.id});
+      ids.add(entry.id);
+      continue;
+    }
 
-      final resolvedAuthorId = entry.authorId ?? defaultAuthorId;
-      if (entry.op == .put) {
-        await _requireAuthorExists(tx, resolvedAuthorId);
-        await tx.execute(
-          pg.Sql.named('''
+    final resolvedAuthorId = entry.authorId ?? defaultAuthorId;
+    if (entry.op == .put) {
+      await _requireAuthorExists(runQuery, resolvedAuthorId);
+      await runQuery(
+        '''
             INSERT INTO demo_posts (id, author_id, space_name, title, body)
             VALUES (@id, @authorId, @spaceName, @title, @body)
             ON CONFLICT (id) DO UPDATE SET
+              author_id = EXCLUDED.author_id,
               space_name = EXCLUDED.space_name,
               title = EXCLUDED.title,
               body = EXCLUDED.body
-          '''),
-          parameters: {
-            'id': entry.id,
-            'authorId': resolvedAuthorId,
-            'spaceName': entry.spaceName,
-            'title': entry.title,
-            'body': entry.body,
-          },
-        );
-      } else {
-        await tx.execute(
-          pg.Sql.named('''
+          ''',
+        {
+          'id': entry.id,
+          'authorId': resolvedAuthorId,
+          'spaceName': entry.spaceName,
+          'title': entry.title,
+          'body': entry.body,
+        },
+      );
+    } else {
+      await runQuery(
+        '''
             UPDATE demo_posts
             SET
               space_name = COALESCE(@spaceName, space_name),
               title = COALESCE(@title, title),
               body = COALESCE(@body, body)
             WHERE id = @id
-          '''),
-          parameters: {
-            'id': entry.id,
-            'spaceName': entry.spaceName,
-            'title': entry.title,
-            'body': entry.body,
-          },
-        );
-      }
-      ids.add(entry.id);
+          ''',
+        {'id': entry.id, 'spaceName': entry.spaceName, 'title': entry.title, 'body': entry.body},
+      );
     }
-    return ids;
-  });
+    ids.add(entry.id);
+  }
+  return ids;
 }
 
-Future<void> _requireAuthorExists(pg.TxSession tx, String authorId) async {
-  final rows = await tx.execute(
-    pg.Sql.named('SELECT 1 FROM demo_personas WHERE id = @id LIMIT 1'),
-    parameters: {'id': authorId},
-  );
-  if (rows.isEmpty) {
+Future<void> _requireAuthorExists(SyncBatchQueryRunner runQuery, String authorId) async {
+  final exists = await runQuery('SELECT 1 FROM demo_personas WHERE id = @id LIMIT 1', {
+    'id': authorId,
+  });
+  if (!exists) {
     throw SyncBatchValidationException('unknown_author', 'Unknown authorId "$authorId".');
   }
 }

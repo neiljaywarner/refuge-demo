@@ -124,4 +124,69 @@ void main() {
       throwsA(isA<SyncBatchValidationException>().having((e) => e.code, 'code', 'invalid_fields')),
     );
   });
+
+  test(
+    'applySyncBatchWithRunner inserts, replays idempotently, and updates author_id on PUT conflict',
+    () async {
+      final validAuthors = {'demo-persona-1', 'demo-persona-2'};
+      final posts = <String, Map<String, Object?>>{};
+      final executedSql = <String>[];
+
+      Future<bool> runQuery(String sql, Map<String, Object?> params) async {
+        executedSql.add(sql);
+        if (sql.contains('FROM demo_personas')) {
+          return validAuthors.contains(params['id']);
+        }
+        if (sql.contains('INSERT INTO demo_posts')) {
+          posts[params['id']! as String] = {
+            'author_id': params['authorId'],
+            'space_name': params['spaceName'],
+            'title': params['title'],
+            'body': params['body'],
+          };
+          return true;
+        }
+        return false;
+      }
+
+      await applySyncBatchWithRunner(runQuery, 'demo', [
+        const SyncBatchEntry(
+          op: .put,
+          table: 'demo_posts',
+          id: 'post-put-1',
+          spaceName: 'Show & Tell',
+          title: 'First',
+          body: 'Initial body',
+          authorId: 'demo-persona-1',
+        ),
+      ]);
+      await applySyncBatchWithRunner(runQuery, 'demo', [
+        const SyncBatchEntry(
+          op: .put,
+          table: 'demo_posts',
+          id: 'post-put-1',
+          spaceName: 'Show & Tell',
+          title: 'First',
+          body: 'Initial body',
+          authorId: 'demo-persona-1',
+        ),
+      ]);
+      await applySyncBatchWithRunner(runQuery, 'demo', [
+        const SyncBatchEntry(
+          op: .put,
+          table: 'demo_posts',
+          id: 'post-put-1',
+          spaceName: 'Show & Tell',
+          title: 'Reattributed',
+          body: 'Updated body',
+          authorId: 'demo-persona-2',
+        ),
+      ]);
+
+      expect(posts, hasLength(1));
+      expect(posts['post-put-1']?['author_id'], 'demo-persona-2');
+      expect(posts['post-put-1']?['title'], 'Reattributed');
+      expect(executedSql.any((s) => s.contains('author_id = EXCLUDED.author_id')), isTrue);
+    },
+  );
 }
