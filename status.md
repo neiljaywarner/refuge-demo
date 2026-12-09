@@ -2,19 +2,19 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-08 00:47 CT` · **Base checked:** `55ac129` (`main`, `#118`)
+> **Last Updated:** `2026-12-08 22:41 CT` · **Base checked:** `3233ea8b` (`main`, `#119`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-08 00:47 CT` |
+| Field | Live Status at `2026-12-08 22:41 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; Dec 4 live check in `refuge-demo#101` comment `7407665285` recorded `A-`; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Opening repo-wide `#114` apply PR (`style/114-apply-dart-310`, `Closes #114`) over merged `#118` (`55ac129`): 100-char formatting, `=>` expression bodies, Dart 3.10 dot shorthands, and full-tree CI gates. |
-| **Open PRs Watching CI / Review** | `style/114-apply-dart-310` (`Closes #114`: enforces #114 across all 28 .dart files (22 modified), removes `dart_changed_style.sh`, restores full-tree format & fatal-infos CI/just gates). |
-| **Next Up (Priority Queue)** | **1.** Merge `style/114-apply-dart-310` (`Closes #114`) -> **2.** `#112` PR 1 (`feat/112a-cross-tenant-isolation-ci`) -> **3.** `#112` PR 2 (`feat/112b-per-tenant-feature-toggle`) |
-| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` `#58` (replaces `#45`) open with 2/2 CI green; `#52`–`#56` draft stack 100% CI green; `#33` aligned with `powersync-community/powersync-serverpod-demo`. |
+| **Actively Happening Right Now** | Opening `#112` PR 1 (`feat/112a-cross-tenant-isolation-ci`, `Part of #112`): BDD `features/cross_tenant_isolation.feature`, flavor-isolated seeds, PowerSync-aligned `POST /api/v1/sync/batch`, pure-Dart `tool/verify_cross_tenant_isolation.dart`, and Postgres/`powersync_storage`/`powersync_role` CI isolation checks. |
+| **Completed Since Dec 7** | `#118` (`55ac1298`) & `#119` (`3233ea8b`, **`Closes #114`** — repo-wide Dart 3.10 style enforcement + full-tree CI, `97.44%` LCOV ratchet >= `85%`) merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Merge `feat/112a-cross-tenant-isolation-ci` (`Part of #112`) -> **2.** `#112` PR 2 (`feat/112b-per-tenant-feature-toggle`: config-driven 3-layer UI + HTTP `403` batch/route + sync-stream toggle) -> **3.** Redeploy `demo` for live B+ proof + Club UI (`#82`/`#83`) |
+| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` `#58` (`Closes #42`) & `#7` (`Closes #1`) merged to `main` (`e3be8d15`); `#59` (replaces `#57`) + clean `#10` M2 replacement active; `refuge#1088` & `auxano#20` merged. |
 
 ---
 

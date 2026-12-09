@@ -7,6 +7,7 @@ import 'package:serverpod/protocol.dart' as sp_protocol;
 import 'package:serverpod/serverpod.dart';
 
 import 'club_slots.dart';
+import 'sync_batch.dart';
 
 /// Minimal [DatabaseSerializationManager] used while explicit REST/HTTP routes
 /// carry the walking-skeleton traffic without generated `.spy.yaml` models.
@@ -257,11 +258,13 @@ Future<void> run(List<String> args) async {
   final config = AppRuntimeConfig.fromEnv();
   final pool = config.openPool();
   await ensureDemoSchema(pool);
+  await ensureTenantSeed(pool, config.flavor);
   if (config.flavor == 'demo') await ensureClubSchema(pool);
 
   final pod = Serverpod(args, DemoProtocol(), DemoEndpoints());
   pod.webServer.addRoute(StatusRoute(config, pool), '/status');
   pod.webServer.addRoute(SnapshotRoute(config, pool), '/api/v1/snapshot');
+  pod.webServer.addRoute(SyncBatchRoute(config, pool), '/api/v1/sync/batch');
   if (config.flavor == 'demo') {
     pod.webServer.addRoute(ClubApiRoute(pool), '/api/v1/clubs/**');
   }

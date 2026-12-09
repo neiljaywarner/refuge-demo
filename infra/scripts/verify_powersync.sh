@@ -13,6 +13,57 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 COMPOSE_FILE="${ROOT_DIR}/infra/compose.yaml"
 FEATURE_FILE="${ROOT_DIR}/infra/powersync/offline_round.feature"
 CLIENT_JS="${ROOT_DIR}/infra/powersync/offline_round.mjs"
+
+compose_cmd() {
+  docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" --env-file "$TMP_ENV" "$@"
+}
+
+provision_powersync_storage() {
+  compose_cmd exec -T -e POWERSYNC_DB_PASSWORD="$POWERSYNC_DB_PASSWORD" postgres \
+    sh -c 'psql -v ON_ERROR_STOP=1 -U postgres -d postgres -v pw="$POWERSYNC_DB_PASSWORD"' <<'SQL'
+SELECT format(
+  'CREATE ROLE powersync_role LOGIN REPLICATION NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L',
+  :'pw'
+)
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'powersync_role')
+\gexec
+ALTER ROLE powersync_role WITH LOGIN REPLICATION NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'pw';
+SELECT 'CREATE DATABASE powersync_storage OWNER powersync_role'
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'powersync_storage')
+\gexec
+REVOKE ALL ON DATABASE powersync_storage FROM PUBLIC;
+GRANT CONNECT ON DATABASE refuge_demo TO powersync_role;
+GRANT CONNECT ON DATABASE powersync_storage TO powersync_role;
+SQL
+
+  compose_cmd exec -T postgres \
+    psql -v ON_ERROR_STOP=1 -U postgres -d powersync_storage <<'SQL'
+ALTER SCHEMA public OWNER TO powersync_role;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO powersync_role;
+SQL
+}
+
+if [[ "${1:-}" == "--provision-only" ]]; then
+  if [[ $# -ne 3 || -z "${2:-}" || -z "${3:-}" ]]; then
+    echo "Usage: $0 --provision-only <project_name> <env_file>" >&2
+    exit 2
+  fi
+  PROJECT_NAME="$2"
+  TMP_ENV="$3"
+  if [[ ! -f "$TMP_ENV" ]]; then
+    echo "Provision env file not found." >&2
+    exit 1
+  fi
+  set -a
+  # shellcheck disable=SC1090
+  source "$TMP_ENV"
+  set +a
+  : "${POWERSYNC_DB_PASSWORD:?POWERSYNC_DB_PASSWORD is required}"
+  provision_powersync_storage
+  exit 0
+fi
+
 MODE="ephemeral"
 if [[ "${1:-}" == "--live" ]]; then
   MODE="live"
@@ -32,10 +83,6 @@ redact() {
     -e 's#postgres(ql)?://[^[:space:]]+#postgresql://redacted#g' \
     -e 's#eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+#eyJ.redacted#g' \
     -e 's#(PS_JWK_K|PASSWORD(_ENC)?|TOKEN)=[^[:space:]]+#\1=redacted#g'
-}
-
-compose_cmd() {
-  docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" --env-file "$TMP_ENV" "$@"
 }
 
 # Initdb answers on a socket-only temporary server, stops, then starts for
@@ -177,27 +224,7 @@ if [[ "$wal_level" != "logical" ]]; then
 fi
 
 echo "==> Ensuring maker_messages, the powersync publication, and storage database"
-compose_cmd exec -T -e POWERSYNC_DB_PASSWORD="$POWERSYNC_DB_PASSWORD" postgres \
-  sh -c 'psql -v ON_ERROR_STOP=1 -U postgres -d postgres -v pw="$POWERSYNC_DB_PASSWORD"' <<'SQL'
-SELECT format(
-  'CREATE ROLE powersync_role LOGIN REPLICATION NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L',
-  :'pw'
-)
-WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'powersync_role')
-\gexec
-ALTER ROLE powersync_role WITH LOGIN REPLICATION NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'pw';
-SELECT 'CREATE DATABASE powersync_storage OWNER powersync_role'
-WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'powersync_storage')
-\gexec
-GRANT CONNECT ON DATABASE refuge_demo TO powersync_role;
-GRANT CONNECT ON DATABASE powersync_storage TO powersync_role;
-SQL
-
-compose_cmd exec -T postgres \
-  psql -v ON_ERROR_STOP=1 -U postgres -d powersync_storage <<'SQL'
-ALTER SCHEMA public OWNER TO powersync_role;
-GRANT ALL ON SCHEMA public TO powersync_role;
-SQL
+provision_powersync_storage
 
 compose_cmd exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U postgres -d refuge_demo <<'SQL'
