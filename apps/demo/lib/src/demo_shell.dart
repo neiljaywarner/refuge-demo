@@ -180,6 +180,7 @@ class _DemoShellState extends State<DemoShell> {
       posts: mergedPosts,
       calls: base.calls,
       isOfflineFallback: base.isOfflineFallback,
+      features: base.features,
     );
   }
 
@@ -367,45 +368,47 @@ class _Home extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Card(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: .circular(12),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
-            ),
-            child: Padding(
-              padding: const .all(12),
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  TextField(
-                    key: DemoKeys.postInput,
-                    controller: postController,
-                    minLines: 1,
-                    maxLines: 2,
-                    textInputAction: .send,
-                    onSubmitted: (_) => onSubmitPost(),
-                    decoration: const InputDecoration(
-                      isDense: true,
-                      labelText: 'Share a note in Show & Tell',
-                      hintText: 'Share a quick build note...',
-                      border: OutlineInputBorder(),
+          if (snapshot.features.community) ...[
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: .circular(12),
+                side: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+              child: Padding(
+                padding: const .all(12),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    TextField(
+                      key: DemoKeys.postInput,
+                      controller: postController,
+                      minLines: 1,
+                      maxLines: 2,
+                      textInputAction: .send,
+                      onSubmitted: (_) => onSubmitPost(),
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        labelText: 'Share a note in Show & Tell',
+                        hintText: 'Share a quick build note...',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: .centerRight,
-                    child: FilledButton.icon(
-                      key: DemoKeys.postSubmit,
-                      onPressed: onSubmitPost,
-                      icon: const Icon(Icons.send_outlined),
-                      label: const Text('Post update'),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: .centerRight,
+                      child: FilledButton.icon(
+                        key: DemoKeys.postSubmit,
+                        onPressed: onSubmitPost,
+                        icon: const Icon(Icons.send_outlined),
+                        label: const Text('Post update'),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
           if (snapshot.personas.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text('Members', style: theme.textTheme.titleSmall),
@@ -430,87 +433,94 @@ class _Home extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            Card(
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: .circular(12),
-                side: BorderSide(color: theme.colorScheme.outlineVariant),
-              ),
-              child: Padding(
-                padding: const .all(12),
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    Text('Direct Messages', style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 6),
-                    Text('Write a direct message', style: theme.textTheme.bodySmall),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final persona in snapshot.personas)
-                          ChoiceChip(
-                            key: DemoKeys.dmRecipient(persona.id),
-                            label: Text('To ${persona.displayName}'),
-                            selected: dmRecipientId == persona.id,
-                            onSelected: (_) => onDmRecipientChanged(persona.id),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      key: DemoKeys.dmInput,
-                      controller: dmController,
-                      minLines: 1,
-                      maxLines: 2,
-                      textInputAction: .send,
-                      onSubmitted: (_) => onSubmitDirectMessage(),
-                      decoration: const InputDecoration(
-                        isDense: true,
-                        labelText: 'Message',
-                        hintText: 'Say hello to a fictional member...',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: .centerRight,
-                      child: FilledButton.icon(
-                        key: DemoKeys.dmSubmit,
-                        onPressed: onSubmitDirectMessage,
-                        icon: const Icon(Icons.mail_outline),
-                        label: const Text('Send message'),
-                      ),
-                    ),
-                    for (final message in directMessages) ...[
+            if (snapshot.features.directMessagesEnabled) ...[
+              const SizedBox(height: 10),
+              Card(
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: .circular(12),
+                  side: BorderSide(color: theme.colorScheme.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const .all(12),
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      Text('Direct Messages', style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 6),
+                      Text('Write a direct message', style: theme.textTheme.bodySmall),
                       const SizedBox(height: 8),
-                      ListTile(
-                        contentPadding: .zero,
-                        dense: true,
-                        title: Text(message.body),
-                        subtitle: Text('To ${message.recipientName}'),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final persona in snapshot.personas)
+                            ChoiceChip(
+                              key: DemoKeys.dmRecipient(persona.id),
+                              label: Text('To ${persona.displayName}'),
+                              selected: dmRecipientId == persona.id,
+                              onSelected: (_) => onDmRecipientChanged(persona.id),
+                            ),
+                        ],
                       ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        key: DemoKeys.dmInput,
+                        controller: dmController,
+                        minLines: 1,
+                        maxLines: 2,
+                        textInputAction: .send,
+                        onSubmitted: (_) => onSubmitDirectMessage(),
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          labelText: 'Message',
+                          hintText: 'Say hello to a fictional member...',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: .centerRight,
+                        child: FilledButton.icon(
+                          key: DemoKeys.dmSubmit,
+                          onPressed: onSubmitDirectMessage,
+                          icon: const Icon(Icons.mail_outline),
+                          label: const Text('Send message'),
+                        ),
+                      ),
+                      for (final message in directMessages) ...[
+                        const SizedBox(height: 8),
+                        ListTile(
+                          contentPadding: .zero,
+                          dense: true,
+                          title: Text(message.body),
+                          subtitle: Text('To ${message.recipientName}'),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
-          for (final spaceName in spaceOrder) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Icon(Icons.forum_outlined, size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(child: Text(spaceName, style: theme.textTheme.titleMedium)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            for (final post in postsBySpace[spaceName] ?? const <DemoPost>[]) _PostCard(post: post),
+          if (snapshot.features.community)
+            for (final spaceName in spaceOrder) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(Icons.forum_outlined, size: 18, color: theme.colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(spaceName, style: theme.textTheme.titleMedium)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              for (final post in postsBySpace[spaceName] ?? const <DemoPost>[])
+                _PostCard(post: post),
+            ],
+          if (snapshot.features.calls && call != null) ...[
+            const SizedBox(height: 8),
+            _CallCard(call: call),
           ],
-          if (call != null) ...[const SizedBox(height: 8), _CallCard(call: call)],
         ],
       ),
     );
@@ -523,10 +533,12 @@ class _Feed extends StatelessWidget {
   final DemoSnapshot snapshot;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const .all(16),
-    children: [for (final post in snapshot.posts) _PostCard(post: post, showSpaceName: true)],
-  );
+  Widget build(BuildContext context) => snapshot.features.community
+      ? ListView(
+          padding: const .all(16),
+          children: [for (final post in snapshot.posts) _PostCard(post: post, showSpaceName: true)],
+        )
+      : const Center(child: Text('Community feed is disabled for this tenant.'));
 }
 
 class _Profile extends StatelessWidget {
