@@ -206,6 +206,156 @@ class DemoCall {
   final String roomCode;
 }
 
+/// Toggleable capability modules available per isolated tenant deployment.
+enum TenantFeature {
+  /// Community spaces and posts feed (`demo_posts`).
+  community('community'),
+
+  /// Peer direct messages (`demo_direct_messages`).
+  directMessages('direct_messages'),
+
+  /// Group video/audio call schedule cards (`demo_calls`).
+  calls('calls'),
+
+  /// Recreation club booking slots and signups (`club_slots`, `club_signups`).
+  clubs('clubs'),
+
+  /// Self-paced course modules (`course_modules`).
+  courses('courses');
+
+  const TenantFeature(this.wireName);
+
+  /// Canonical snake_case identifier used on HTTP/config boundaries.
+  final String wireName;
+
+  /// Parses a wire or camelCase feature name, returning `null` if unknown.
+  static TenantFeature? fromWire(String? raw) =>
+      switch (raw?.trim().toLowerCase().replaceAll('_', '')) {
+        'community' => .community,
+        'directmessages' => .directMessages,
+        'calls' => .calls,
+        'clubs' => .clubs,
+        'courses' => .courses,
+        _ => null,
+      };
+}
+
+/// Per-tenant capability flags enforced across UI, server routes, and sync.
+class TenantFeatureConfig {
+  /// Creates a [TenantFeatureConfig].
+  const TenantFeatureConfig({
+    this.community = true,
+    this.directMessages = true,
+    this.calls = true,
+    this.clubs = true,
+    this.courses = true,
+  });
+
+  /// Returns the default capability flags for an isolated demo [flavor].
+  factory TenantFeatureConfig.forFlavor(String flavor) => flavor == 'bemademo'
+      ? const TenantFeatureConfig(
+          community: true,
+          directMessages: false,
+          calls: false,
+          clubs: false,
+          courses: true,
+        )
+      : const TenantFeatureConfig();
+
+  /// Parses comma-separated `TENANT_FEATURES` config, falling back when unset.
+  factory TenantFeatureConfig.fromCsv(
+    String? raw, {
+    TenantFeatureConfig fallback = const TenantFeatureConfig(),
+  }) {
+    if (raw == null || raw.trim().isEmpty) return fallback;
+    final enabled = <TenantFeature>{
+      for (final token in raw.split(',')) ?TenantFeature.fromWire(token),
+    };
+    return TenantFeatureConfig(
+      community: enabled.contains(TenantFeature.community),
+      directMessages: enabled.contains(TenantFeature.directMessages),
+      calls: enabled.contains(TenantFeature.calls),
+      clubs: enabled.contains(TenantFeature.clubs),
+      courses: enabled.contains(TenantFeature.courses),
+    );
+  }
+
+  /// Parses flags from JSON (`features`), falling back on missing keys.
+  factory TenantFeatureConfig.fromJson(
+    Object? raw, {
+    TenantFeatureConfig fallback = const TenantFeatureConfig(),
+  }) {
+    if (raw is! Map) return fallback;
+    bool flag(String camel, String snake, bool defaultValue) {
+      final value = raw[camel] ?? raw[snake];
+      return value is bool ? value : defaultValue;
+    }
+
+    return TenantFeatureConfig(
+      community: flag('community', 'community', fallback.community),
+      directMessages: flag('directMessages', 'direct_messages', fallback.directMessages),
+      calls: flag('calls', 'calls', fallback.calls),
+      clubs: flag('clubs', 'clubs', fallback.clubs),
+      courses: flag('courses', 'courses', fallback.courses),
+    );
+  }
+
+  /// Spaces and community posts feed.
+  final bool community;
+
+  /// Direct messaging (active only when [community] is also enabled).
+  final bool directMessages;
+
+  /// Scheduled community calls.
+  final bool calls;
+
+  /// Golf / Tennis / Run club slot bookings.
+  final bool clubs;
+
+  /// Course modules.
+  final bool courses;
+
+  /// Direct messages require an enabled [community] module.
+  bool get directMessagesEnabled => community && directMessages;
+
+  /// Whether [feature] is active for this tenant.
+  bool isEnabled(TenantFeature feature) => switch (feature) {
+    .community => community,
+    .directMessages => directMessagesEnabled,
+    .calls => calls,
+    .clubs => clubs,
+    .courses => courses,
+  };
+
+  /// Synced PowerSync tables permitted by the active flags.
+  List<String> get syncTables => [
+    if (community) 'demo_posts',
+    if (directMessagesEnabled) 'demo_direct_messages',
+    if (calls) 'demo_calls',
+    if (clubs) ...['club_slots', 'club_signups'],
+    if (courses) 'course_modules',
+  ];
+
+  /// Maps a sync table name back to its controlling [TenantFeature].
+  static TenantFeature? featureForTable(String table) => switch (table) {
+    'demo_posts' => .community,
+    'demo_direct_messages' => .directMessages,
+    'demo_calls' => .calls,
+    'club_slots' || 'club_signups' => .clubs,
+    'course_modules' => .courses,
+    _ => null,
+  };
+
+  /// Serializes flags cleanly for API responses and debug inspection.
+  Map<String, bool> toJson() => {
+    'community': community,
+    'directMessages': directMessages,
+    'calls': calls,
+    'clubs': clubs,
+    'courses': courses,
+  };
+}
+
 /// Complete community state returned by `/api/v1/snapshot` or local preview.
 class DemoSnapshot {
   /// Creates a [DemoSnapshot].
@@ -216,6 +366,7 @@ class DemoSnapshot {
     required this.posts,
     required this.calls,
     this.isOfflineFallback = false,
+    this.features = const TenantFeatureConfig(),
   });
 
   /// Deserializes a [DemoSnapshot] from server JSON.
@@ -223,8 +374,9 @@ class DemoSnapshot {
     final rawPersonas = (json['personas'] as List<dynamic>? ?? const []);
     final rawPosts = (json['posts'] as List<dynamic>? ?? const []);
     final rawCalls = (json['calls'] as List<dynamic>? ?? const []);
+    final flavor = DemoFlavor.fromSlug(json['flavor']?.toString());
     return DemoSnapshot(
-      flavor: DemoFlavor.fromSlug(json['flavor']?.toString()),
+      flavor: flavor,
       displayName: (json['displayName'] ?? 'Refuge Demo').toString(),
       personas: [
         for (final item in rawPersonas.whereType<Map<String, dynamic>>())
@@ -236,6 +388,10 @@ class DemoSnapshot {
       calls: [
         for (final item in rawCalls.whereType<Map<String, dynamic>>()) DemoCall.fromJson(item),
       ],
+      features: TenantFeatureConfig.fromJson(
+        json['features'],
+        fallback: TenantFeatureConfig.forFlavor(flavor.slug),
+      ),
     );
   }
 
@@ -257,6 +413,9 @@ class DemoSnapshot {
   /// True when loaded from local preview fixtures rather than a live server.
   final bool isOfflineFallback;
 
+  /// Per-tenant feature capabilities resolved from the snapshot or flavor defaults.
+  final TenantFeatureConfig features;
+
   /// Returns a copy with an added [post] prepended to the feed.
   DemoSnapshot prependPost(DemoPost post) => DemoSnapshot(
     flavor: flavor,
@@ -265,5 +424,6 @@ class DemoSnapshot {
     posts: [post, ...posts],
     calls: calls,
     isOfflineFallback: isOfflineFallback,
+    features: features,
   );
 }
