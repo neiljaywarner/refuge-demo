@@ -321,4 +321,29 @@ void main() {
       expect(updated.features.directMessagesEnabled, isFalse);
     });
   });
+
+  group('ProposedOffer', () {
+    test('locks proposed pricing, disclaimer, coming-soon copy, and JSON', () {
+      expect(ProposedOffer.monthlyPriceUsd, 49);
+      expect(ProposedOffer.priceLabel, r'$49/mo');
+      expect(ProposedOffer.isProposed, isTrue);
+      expect(ProposedOffer.headline, r'$49/mo (proposed) for a ministry or community.');
+      expect(ProposedOffer.disclaimer, 'Nothing is for sale yet, and pricing may change.');
+      expect(ProposedOffer.comingSoonLabel, 'Coming soon');
+      expect(ProposedOffer.pilotCtaLabel, 'Start a pilot (Coming soon)');
+      expect(ProposedOffer.comingSoonSnackbar, 'Contact is coming soon. Thanks for your interest!');
+      expect(ProposedOffer.roadmapNow, ['Spaces', 'Feed']);
+      expect(ProposedOffer.roadmapSoon, ['Direct messages', 'Events']);
+
+      final json = ProposedOffer.toJson();
+      expect(json['monthlyPriceUsd'], 49);
+      expect(json['priceLabel'], r'$49/mo');
+      expect(json['isProposed'], isTrue);
+      expect(json['headline'], ProposedOffer.headline);
+      expect(json['disclaimer'], ProposedOffer.disclaimer);
+      expect(json['comingSoonSnackbar'], ProposedOffer.comingSoonSnackbar);
+      expect(json['roadmapNow'], ['Spaces', 'Feed']);
+      expect(json['roadmapSoon'], ['Direct messages', 'Events']);
+    });
+  });
 }
