@@ -388,10 +388,7 @@ class DemoSnapshot {
       calls: [
         for (final item in rawCalls.whereType<Map<String, dynamic>>()) DemoCall.fromJson(item),
       ],
-      features: TenantFeatureConfig.fromJson(
-        json['features'],
-        fallback: TenantFeatureConfig.forFlavor(flavor.slug),
-      ),
+      features: .fromJson(json['features'], fallback: .forFlavor(flavor.slug)),
     );
   }
 
