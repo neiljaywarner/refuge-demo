@@ -67,10 +67,10 @@ class ClubSlot {
     );
   }
 
-  /// Stable slot identifier (for example `cedar-0730`).
+  /// Stable slot identifier (for example `slot-a1`).
   final String id;
 
-  /// Club slug (for example `cedar-hollow` or `lakeside-tuesday`).
+  /// Club slug (for example `club-a` or `club-b`).
   final String club;
 
   /// Human-readable sheet label.
@@ -281,7 +281,10 @@ class ClubApiClient {
     final error = payload?['error'];
     final rawCount = payload?['count'];
     return switch (response.statusCode) {
-      200 => ClubWriteResult(.ok, count: rawCount is int ? rawCount : null),
+      200 when payload?['ok'] == true => ClubWriteResult(
+        .ok,
+        count: rawCount is int ? rawCount : null,
+      ),
       409 => const ClubWriteResult(.full, message: 'That slot just filled up.'),
       400 when error == 'invalid_name' => const ClubWriteResult(
         .invalidName,
