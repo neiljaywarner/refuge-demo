@@ -16,7 +16,7 @@ abstract final class ProposedOffer {
   static const bool isProposed = true;
 
   /// Primary pricing headline shown across `salesdemo` and `demo`.
-  static const String headline = '$priceLabel (proposed) for a ministry or community.';
+  static const String headline = '$priceLabel (proposed) for a community or group.';
 
   /// Honest non-sale disclaimer required beside every price mention.
   static const String disclaimer = 'Nothing is for sale yet, and pricing may change.';

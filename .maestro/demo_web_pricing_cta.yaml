@@ -4,6 +4,11 @@ url: https://demo.refugesite.com
 - extendedWaitUntil:
     visible: ".*Northstar Maker Collective.*"
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: ".*Start a pilot.*"
+    direction: DOWN
+    timeout: 15000
 - extendedWaitUntil:
     visible: ".*\\$49/mo.*"
     timeout: 15000
