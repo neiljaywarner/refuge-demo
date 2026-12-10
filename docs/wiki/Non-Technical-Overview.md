@@ -37,4 +37,6 @@ Think of our single Linux server (the **RackNerd VPS**) like a small apartment b
 - **Want to share code without sharing user data?** Both sites share UI widgets and core logic in `packages/`, while every piece of runtime data lives strictly inside its own isolated database.
 - **Want to verify things work before a live call?** Automated tests check behavior written in plain English (`.feature` stories like *"Given a visitor opens the BEMA demo, Then they see the unofficial disclaimer banner"*) on every pull request.
 
-Next: Browse the **[Glossary](./Glossary.md)** for quick definitions or check **[Caddy vs. Nginx vs. Cloudflare](./Caddy-vs-Nginx-vs-Cloudflare.md)** to see how our front door works!
+- **Want to change pricing copy or UI look without breaking screens?** Shared theme tokens (see [`Theme-Tokens.md`](https://github.com/neiljaywarner/refuge-powersync-demo/blob/main/docs/wiki/Theme-Tokens.md)) and the single-source JSON exporter (see **[Proposed Offer & JSON Exporter](./Proposed-Offer-and-JSON-Exporter.md)**) keep colors, spacing, `$49/mo (proposed)` pricing, and `Coming soon` buttons consistent across apps and websites from one edit.
+
+Next: Browse **[Proposed Offer & JSON Exporter](./Proposed-Offer-and-JSON-Exporter.md)**, the **[Glossary](./Glossary.md)** for quick definitions, or **[Caddy vs. Nginx vs. Cloudflare](./Caddy-vs-Nginx-vs-Cloudflare.md)** to see how our front door works!
