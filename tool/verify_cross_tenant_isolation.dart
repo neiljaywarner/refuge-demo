@@ -87,104 +87,121 @@ Future<void> _verifyInitialSeeds(HttpClient client, String tenantA, String tenan
 }
 
 Future<void> _verifyBatchIsolation(HttpClient client, String tenantA, String tenantB) async {
-  const sharedId = 'iso-shared-post-1';
+  final sharedId = 'iso-shared-${DateTime.now().microsecondsSinceEpoch}';
   const bodyA = 'Tenant A isolated batch note';
   const bodyB = 'Tenant B isolated batch note';
 
-  final putA = await _postJson(client, '$tenantA/api/v1/sync/batch', {
-    'crud': [
-      {
-        'op': 'PUT',
-        'table': 'demo_posts',
-        'id': sharedId,
-        'opData': {'spaceName': 'Show & Tell', 'title': 'Isolation A', 'body': bodyA},
-      },
-    ],
-  });
-  _expect(putA.status == 200 && putA.jsonMap['applied'] == 1, 'Tenant A batch PUT failed.');
+  try {
+    final putA = await _postJson(client, '$tenantA/api/v1/sync/batch', {
+      'crud': [
+        {
+          'op': 'PUT',
+          'table': 'demo_posts',
+          'id': sharedId,
+          'opData': {'spaceName': 'Show & Tell', 'title': 'Isolation A', 'body': bodyA},
+        },
+      ],
+    });
+    _expect(putA.status == 200 && putA.jsonMap['applied'] == 1, 'Tenant A batch PUT failed.');
 
-  final postsA1 = _posts(await _getJson(client, '$tenantA/api/v1/snapshot'));
-  final postsB1 = _posts(await _getJson(client, '$tenantB/api/v1/snapshot'));
-  _expect(
-    postsA1.where((p) => p['id'] == sharedId && p['body'] == bodyA).length == 1,
-    'Tenant A snapshot missing isolated batch post.',
-  );
-  _expect(
-    postsB1.every((p) => p['id'] != sharedId && p['body'] != bodyA),
-    'Tenant B snapshot leaked Tenant A batch post.',
-  );
+    final postsA1 = _posts(await _getJson(client, '$tenantA/api/v1/snapshot'));
+    final postsB1 = _posts(await _getJson(client, '$tenantB/api/v1/snapshot'));
+    _expect(
+      postsA1.where((p) => p['id'] == sharedId && p['body'] == bodyA).length == 1,
+      'Tenant A snapshot missing isolated batch post.',
+    );
+    _expect(
+      postsB1.every((p) => p['id'] != sharedId && p['body'] != bodyA),
+      'Tenant B snapshot leaked Tenant A batch post.',
+    );
 
-  final retryA = await _postJson(client, '$tenantA/api/v1/sync/batch', {
-    'crud': [
-      {
-        'op': 'PUT',
-        'table': 'demo_posts',
-        'id': sharedId,
-        'opData': {'spaceName': 'Show & Tell', 'title': 'Isolation A', 'body': bodyA},
-      },
-    ],
-  });
-  _expect(retryA.status == 200, 'Idempotent retry PUT failed.');
-  final postsA2 = _posts(await _getJson(client, '$tenantA/api/v1/snapshot'));
-  _expect(
-    postsA2.where((p) => p['id'] == sharedId).length == 1,
-    'Duplicate batch PUT created multiple rows.',
-  );
+    final retryA = await _postJson(client, '$tenantA/api/v1/sync/batch', {
+      'crud': [
+        {
+          'op': 'PUT',
+          'table': 'demo_posts',
+          'id': sharedId,
+          'opData': {'spaceName': 'Show & Tell', 'title': 'Isolation A', 'body': bodyA},
+        },
+      ],
+    });
+    _expect(retryA.status == 200, 'Idempotent retry PUT failed.');
+    final postsA2 = _posts(await _getJson(client, '$tenantA/api/v1/snapshot'));
+    _expect(
+      postsA2.where((p) => p['id'] == sharedId).length == 1,
+      'Duplicate batch PUT created multiple rows.',
+    );
 
-  final putB = await _postJson(client, '$tenantB/api/v1/sync/batch', {
-    'crud': [
-      {
-        'op': 'PUT',
-        'table': 'demo_posts',
-        'id': sharedId,
-        'opData': {'spaceName': 'Weekly Discussion', 'title': 'Isolation B', 'body': bodyB},
-      },
-    ],
-  });
-  _expect(putB.status == 200 && putB.jsonMap['applied'] == 1, 'Tenant B colliding PUT failed.');
+    final putB = await _postJson(client, '$tenantB/api/v1/sync/batch', {
+      'crud': [
+        {
+          'op': 'PUT',
+          'table': 'demo_posts',
+          'id': sharedId,
+          'opData': {'spaceName': 'Weekly Discussion', 'title': 'Isolation B', 'body': bodyB},
+        },
+      ],
+    });
+    _expect(putB.status == 200 && putB.jsonMap['applied'] == 1, 'Tenant B colliding PUT failed.');
 
-  final postsA3 = _posts(await _getJson(client, '$tenantA/api/v1/snapshot'));
-  final postsB3 = _posts(await _getJson(client, '$tenantB/api/v1/snapshot'));
-  _expect(
-    postsA3.singleWhere((p) => p['id'] == sharedId)['body'] == bodyA,
-    'Tenant B write altered Tenant A row with same id.',
-  );
-  _expect(
-    postsB3.singleWhere((p) => p['id'] == sharedId)['body'] == bodyB,
-    'Tenant B did not store its own colliding row.',
-  );
+    final postsA3 = _posts(await _getJson(client, '$tenantA/api/v1/snapshot'));
+    final postsB3 = _posts(await _getJson(client, '$tenantB/api/v1/snapshot'));
+    _expect(
+      postsA3.singleWhere((p) => p['id'] == sharedId)['body'] == bodyA,
+      'Tenant B write altered Tenant A row with same id.',
+    );
+    _expect(
+      postsB3.singleWhere((p) => p['id'] == sharedId)['body'] == bodyB,
+      'Tenant B did not store its own colliding row.',
+    );
 
-  final disallowed = await _postJson(client, '$tenantA/api/v1/sync/batch', {
-    'crud': [
-      {'op': 'DELETE', 'table': 'demo_personas', 'id': 'demo-persona-1'},
-    ],
-  });
-  _expect(
-    disallowed.status == 400,
-    'Disallowed table returned ${disallowed.status}, expected 400.',
-  );
+    final disallowed = await _postJson(client, '$tenantA/api/v1/sync/batch', {
+      'crud': [
+        {'op': 'DELETE', 'table': 'demo_personas', 'id': 'demo-persona-1'},
+      ],
+    });
+    _expect(
+      disallowed.status == 400,
+      'Disallowed table returned ${disallowed.status}, expected 400.',
+    );
 
-  final deleteB = await _postJson(client, '$tenantB/api/v1/sync/batch', {
-    'crud': [
-      {'op': 'DELETE', 'table': 'demo_posts', 'id': sharedId},
-    ],
-  });
-  _expect(deleteB.status == 200, 'Tenant B delete failed.');
+    final deleteB = await _postJson(client, '$tenantB/api/v1/sync/batch', {
+      'crud': [
+        {'op': 'DELETE', 'table': 'demo_posts', 'id': sharedId},
+      ],
+    });
+    _expect(deleteB.status == 200, 'Tenant B delete failed.');
 
-  final postsA4 = _posts(await _getJson(client, '$tenantA/api/v1/snapshot'));
-  final postsB4 = _posts(await _getJson(client, '$tenantB/api/v1/snapshot'));
-  _expect(
-    postsA4.singleWhere((p) => p['id'] == sharedId)['body'] == bodyA,
-    'Tenant B DELETE affected Tenant A row.',
-  );
-  _expect(postsB4.every((p) => p['id'] != sharedId), 'Tenant B DELETE failed to remove its row.');
+    final postsA4 = _posts(await _getJson(client, '$tenantA/api/v1/snapshot'));
+    final postsB4 = _posts(await _getJson(client, '$tenantB/api/v1/snapshot'));
+    _expect(
+      postsA4.singleWhere((p) => p['id'] == sharedId)['body'] == bodyA,
+      'Tenant B DELETE affected Tenant A row.',
+    );
+    _expect(postsB4.every((p) => p['id'] != sharedId), 'Tenant B DELETE failed to remove its row.');
 
-  final deleteA = await _postJson(client, '$tenantA/api/v1/sync/batch', {
-    'crud': [
-      {'op': 'DELETE', 'table': 'demo_posts', 'id': sharedId},
-    ],
-  });
-  _expect(deleteA.status == 200, 'Tenant A cleanup delete failed.');
+    final deleteA = await _postJson(client, '$tenantA/api/v1/sync/batch', {
+      'crud': [
+        {'op': 'DELETE', 'table': 'demo_posts', 'id': sharedId},
+      ],
+    });
+    _expect(deleteA.status == 200, 'Tenant A cleanup delete failed.');
+  } finally {
+    await Future.wait([
+      _bestEffortDeletePost(client, tenantA, sharedId),
+      _bestEffortDeletePost(client, tenantB, sharedId),
+    ]);
+  }
+}
+
+Future<void> _bestEffortDeletePost(HttpClient client, String baseUrl, String id) async {
+  try {
+    await _postJson(client, '$baseUrl/api/v1/sync/batch', {
+      'crud': [
+        {'op': 'DELETE', 'table': 'demo_posts', 'id': id},
+      ],
+    });
+  } catch (_) {}
 }
 
 Future<void> _verifyPerTenantFeatureToggle(
