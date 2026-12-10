@@ -265,6 +265,22 @@ void main() {
     expect($(DemoKeys.dmInput), findsNothing);
     expect($('Weekly Meetup'), findsNothing);
   });
+
+  patrolWidgetTest('Scenario: Demo shows proposed pricing and Coming soon pilot CTA', ($) async {
+    $.tester.view.physicalSize = const Size(360, 800);
+    $.tester.view.devicePixelRatio = 1.0;
+    addTearDown($.tester.view.resetPhysicalSize);
+    addTearDown($.tester.view.resetDevicePixelRatio);
+
+    await $.pumpWidgetAndSettle(const DemoApp(key: ValueKey('proposed-offer-narrow')));
+
+    expect(find.textContaining(ProposedOffer.priceLabel), findsOneWidget);
+    expect($(ProposedOffer.disclaimer), findsOneWidget);
+    await $(DemoKeys.pilotCta).scrollTo().tap();
+    await $.pump();
+    expect($(ProposedOffer.comingSoonSnackbar), findsOneWidget);
+    expect($.tester.takeException(), isNull);
+  });
 }
 
 const _liveBody = {
