@@ -35,4 +35,7 @@ abstract final class DemoKeys {
 
   /// Card for the gathering [id].
   static ValueKey<String> callCard(String id) => ValueKey<String>('call-card-$id');
+
+  /// Coming-soon pilot CTA on Home (`#60`).
+  static const pilotCta = ValueKey<String>('marketing.pilotCta');
 }
