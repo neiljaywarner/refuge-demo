@@ -575,8 +575,8 @@ class SyncBatchRoute extends Route {
 
 Response _jsonResponse(int status, Object payload) => Response(
   status,
-  headers: Headers.fromMap({
+  headers: .fromMap({
     'cache-control': ['private, no-store'],
   }),
-  body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json),
+  body: .fromString(jsonEncode(payload), mimeType: .json),
 );
