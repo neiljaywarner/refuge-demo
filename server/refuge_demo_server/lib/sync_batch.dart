@@ -402,6 +402,137 @@ Future<void> _requireAuthorExists(SyncBatchQueryRunner runQuery, String authorId
   }
 }
 
+/// Per-tenant capability switches loaded from `TENANT_FEATURES` or flavor defaults.
+class ServerFeatureConfig {
+  /// Creates a [ServerFeatureConfig].
+  const ServerFeatureConfig({
+    this.community = true,
+    this.directMessages = true,
+    this.calls = true,
+    this.clubs = true,
+    this.courses = true,
+  });
+
+  /// Default tenant flags (`demo` enables all modules; `bemademo` isolates DMs/calls/clubs).
+  factory ServerFeatureConfig.forFlavor(String flavor) => flavor == 'bemademo'
+      ? const ServerFeatureConfig(
+          community: true,
+          directMessages: false,
+          calls: false,
+          clubs: false,
+          courses: true,
+        )
+      : const ServerFeatureConfig();
+
+  /// Resolves flags from `TENANT_FEATURES` CSV (`community,courses`), falling back to [flavor].
+  factory ServerFeatureConfig.fromEnv(String flavor, String? rawCsv) {
+    if (rawCsv == null || rawCsv.trim().isEmpty) return .forFlavor(flavor);
+    final tokens = {
+      for (final raw in rawCsv.split(',')) raw.trim().toLowerCase().replaceAll('_', ''),
+    };
+    return ServerFeatureConfig(
+      community: tokens.contains('community'),
+      directMessages: tokens.contains('directmessages'),
+      calls: tokens.contains('calls'),
+      clubs: tokens.contains('clubs'),
+      courses: tokens.contains('courses'),
+    );
+  }
+
+  /// Community spaces and posts (`demo_posts`).
+  final bool community;
+
+  /// Peer direct messages (`demo_direct_messages`). Requires [community].
+  final bool directMessages;
+
+  /// Group call schedule cards (`demo_calls`).
+  final bool calls;
+
+  /// Recreation club booking routes and tables (`club_slots`, `club_signups`).
+  final bool clubs;
+
+  /// Course modules (`course_modules`).
+  final bool courses;
+
+  /// Effective direct-message flag (requires [community]).
+  bool get directMessagesEnabled => community && directMessages;
+
+  /// Returns whether a wire feature name is active.
+  bool isEnabled(String feature) => switch (feature) {
+    'community' => community,
+    'direct_messages' || 'directMessages' => directMessagesEnabled,
+    'calls' => calls,
+    'clubs' => clubs,
+    'courses' => courses,
+    _ => false,
+  };
+
+  /// Synced PowerSync tables allowed for this tenant.
+  List<String> get syncTables => [
+    if (community) 'demo_posts',
+    if (directMessagesEnabled) 'demo_direct_messages',
+    if (calls) 'demo_calls',
+    if (clubs) ...['club_slots', 'club_signups'],
+    if (courses) 'course_modules',
+  ];
+
+  /// JSON shape returned by `/status` and `/api/v1/snapshot`.
+  Map<String, bool> toJson() => {
+    'community': community,
+    'directMessages': directMessages,
+    'calls': calls,
+    'clubs': clubs,
+    'courses': courses,
+  };
+
+  static const _tableToFeature = <String, String>{
+    'demo_posts': 'community',
+    'demo_direct_messages': 'direct_messages',
+    'demo_calls': 'calls',
+    'club_slots': 'clubs',
+    'club_signups': 'clubs',
+    'course_modules': 'courses',
+  };
+
+  /// Returns the disabled wire feature name if [table] belongs to a disabled feature.
+  String? disabledFeatureForTable(String table) {
+    final feature = _tableToFeature[table];
+    if (feature == null || isEnabled(feature)) return null;
+    return feature;
+  }
+
+  /// Returns the first disabled feature targeted by a `crud` payload, if any.
+  String? disabledFeatureInPayload(Object? payload) {
+    if (payload is! Map) return null;
+    final crud = payload['crud'];
+    if (crud is! List) return null;
+    for (final item in crud) {
+      if (item is Map) {
+        final table = item['table']?.toString().trim() ?? '';
+        final disabled = disabledFeatureForTable(table);
+        if (disabled != null) return disabled;
+      }
+    }
+    return null;
+  }
+}
+
+/// Returns HTTP `403 {"error":"feature_disabled","feature":...}` for gated module routes.
+class FeatureDisabledRoute extends Route {
+  /// Creates a route rejecting calls to a disabled [feature].
+  FeatureDisabledRoute(this.feature) : super(methods: const {.get, .post, .put, .patch, .delete});
+
+  /// Wire identifier of the disabled feature (`clubs`, `courses`, etc.).
+  final String feature;
+
+  @override
+  FutureOr<Result> handleCall(Session session, Request request) => _jsonResponse(403, {
+    'error': 'feature_disabled',
+    'feature': feature,
+    'message': 'Feature "$feature" is disabled for this tenant.',
+  });
+}
+
 /// PowerSync-shaped transactional batch upload route (`POST /api/v1/sync/batch`).
 class SyncBatchRoute extends Route {
   /// Creates a [SyncBatchRoute] backed by [config] and [pool].
@@ -423,6 +554,15 @@ class SyncBatchRoute extends Route {
       return _jsonResponse(400, {'error': 'invalid_json', 'message': 'Malformed JSON body.'});
     }
 
+    final disabledFeature = config.features.disabledFeatureInPayload(decoded);
+    if (disabledFeature != null) {
+      return _jsonResponse(403, {
+        'error': 'feature_disabled',
+        'feature': disabledFeature,
+        'message': 'Feature "$disabledFeature" is disabled for this tenant.',
+      });
+    }
+
     try {
       final entries = parseSyncBatch(decoded);
       final ids = await applySyncBatch(pool, config.flavor, entries);
@@ -435,8 +575,8 @@ class SyncBatchRoute extends Route {
 
 Response _jsonResponse(int status, Object payload) => Response(
   status,
-  headers: Headers.fromMap({
+  headers: .fromMap({
     'cache-control': ['private, no-store'],
   }),
-  body: Body.fromString(jsonEncode(payload), mimeType: MimeType.json),
+  body: .fromString(jsonEncode(payload), mimeType: .json),
 );

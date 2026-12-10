@@ -18,7 +18,7 @@ Open-source walking skeleton of the [Refuge](https://github.com/neiljaywarner/re
 | **[`28nov_1218am_status_and_progress.md`](./28nov_1218am_status_and_progress.md)** | Chronological takeover handoff log |
 | **[`AGENTS.md`](./AGENTS.md)** | Repo engineering guidelines, MCP-first GitHub/Maestro/Marionette/Patrol/Dart workflows & ticket-driven BDD rules |
 | **[`27novminirefugedemospike.md`](./27novminirefugedemospike.md)** | Master spike execution plan, architecture snapshot, FAQ, and troubleshooting guide |
-| **[`docs/wiki/Home.md`](./docs/wiki/Home.md)** | Full documentation hub (Non-Technical Tour, Technical Architecture, **Caddy vs. Nginx vs. Cloudflare**, **9 ADRs**, Backups, and **Glossary**) |
+| **[`docs/wiki/Home.md`](./docs/wiki/Home.md)** | Full documentation hub (Non-Technical Tour, Technical Architecture, **Caddy vs. Nginx vs. Cloudflare**, **10 ADRs**, Backups, and **Glossary**) |
 | **[`docs/ops.md`](./docs/ops.md)** | VPS bootstrap, deploy, SSH hardening, and operational commands |
 | **[`docs/wiki/Backups.md`](./docs/wiki/Backups.md)** | Nightly off-box Postgres backups to Cloudflare R2: scope, cost, RPO/RTO, setup, and tested restore |
 | **[`docs/private_pub_registry.md`](./docs/private_pub_registry.md)** | Self-hosted Forgejo 15 private Pub registry (`pub.refugesite.com`), token scoping, and publishing CLI guide |
@@ -68,7 +68,20 @@ You should see **Northstar Maker Collective**, a placeholder feed, and a placeho
 
 ---
 
+## What Is Proven in CI vs. Design-Only (`#112`)
+
+- **Proven in CI (`verify_isolation.sh` + `verify_cross_tenant_isolation.dart`):** Separate Serverpod 4 containers (`refuge-demo-server` and `bema-demo-server`), separate least-privilege PostgreSQL databases/logins (`refuge_demo` / `bema_demo`), PowerSync publication + `powersync_storage` isolation, colliding-ID transactional `POST /api/v1/sync/batch` isolation, and per-tenant feature gating across `/status`, `/api/v1/snapshot`, `/api/v1/clubs/**` (`403`), `/api/v1/sync/batch` (`403`), and Flutter Web UI (`patrolWidgetTest`).
+- **Deferred / Planned Follow-Ups:** Runtime live Postgres RLS enforcement across shared multi-tenant tables (`refuge_powersync_demo` owns the canonical end-to-end PowerSync client showcase) and VPS multi-host Caddy smoke verification when credentials/SSH are active.
+
+## Sibling Repositories
+
+- [`neiljaywarner/refuge-powersync-demo`](https://github.com/neiljaywarner/refuge-powersync-demo) — Public MIT Sanctuary offline-first PowerSync + Serverpod demo
+- [`neiljaywarner/refuge-salesdemo`](https://github.com/neiljaywarner/refuge-salesdemo) — Static pricing and marketing showcase site
+- [`neiljaywarner/refuge-club-demos`](https://github.com/neiljaywarner/refuge-club-demos) — Golf, Tennis, and Run club UI verticals
+- [`neiljaywarner/refuge`](https://github.com/neiljaywarner/refuge) — Separate production Belong app (strictly isolated from all demo configs and hosts)
+
 ## Related Context
 
 - Umbrella Epic: [#12](https://github.com/neiljaywarner/refuge-demo/issues/12)
+- Isolation Tracking Issue: [#112](https://github.com/neiljaywarner/refuge-demo/issues/112)
 - Background architecture thread: [neiljaywarner/refuge#910](https://github.com/neiljaywarner/refuge/issues/910)

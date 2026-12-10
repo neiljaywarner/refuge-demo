@@ -237,6 +237,34 @@ void main() {
     expect(find.text('Show & Tell'), findsOneWidget);
     expect(find.byKey(const ValueKey('composer.postInput')), findsOneWidget);
   });
+
+  patrolWidgetTest('Scenario: Disabled tenant features stay hidden in the UI', ($) async {
+    final gatedBody = {
+      ..._liveBody,
+      'flavor': 'bemademo',
+      'features': {
+        'community': true,
+        'directMessages': false,
+        'calls': false,
+        'clubs': false,
+        'courses': true,
+      },
+    };
+    final client = RefugeDemoApiClient(
+      baseUrl: 'https://demo.refugesite.com',
+      flavor: .bemademo,
+      httpClient: MockClient((_) async => http.Response(jsonEncode(gatedBody), 200)),
+    );
+    addTearDown(client.dispose);
+
+    await $.pumpWidgetAndSettle(DemoApp(key: const ValueKey('gated-session'), client: client));
+
+    expect($('Hello from the live shell'), findsOneWidget);
+    expect($(DemoKeys.postInput), findsOneWidget);
+    expect($('Direct Messages'), findsNothing);
+    expect($(DemoKeys.dmInput), findsNothing);
+    expect($('Weekly Meetup'), findsNothing);
+  });
 }
 
 const _liveBody = {

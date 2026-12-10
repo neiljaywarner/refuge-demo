@@ -226,4 +226,99 @@ void main() {
       }
     });
   });
+
+  group('TenantFeatureConfig & DemoSnapshot features', () {
+    test('flavor defaults enable full capabilities for demo and isolate bemademo', () {
+      final demo = TenantFeatureConfig.forFlavor('demo');
+      expect(demo.isEnabled(.community), isTrue);
+      expect(demo.isEnabled(.directMessages), isTrue);
+      expect(demo.isEnabled(.calls), isTrue);
+      expect(demo.isEnabled(.clubs), isTrue);
+      expect(demo.isEnabled(.courses), isTrue);
+      expect(demo.syncTables, containsAll(['demo_posts', 'demo_direct_messages', 'club_slots']));
+
+      final bema = TenantFeatureConfig.forFlavor('bemademo');
+      expect(bema.isEnabled(.community), isTrue);
+      expect(bema.isEnabled(.directMessages), isFalse);
+      expect(bema.isEnabled(.calls), isFalse);
+      expect(bema.isEnabled(.clubs), isFalse);
+      expect(bema.isEnabled(.courses), isTrue);
+      expect(bema.syncTables, ['demo_posts', 'course_modules']);
+    });
+
+    test('fromCsv parses mixed case tokens and falls back when empty', () {
+      const bemaDefault = TenantFeatureConfig(
+        community: true,
+        directMessages: false,
+        calls: false,
+        clubs: false,
+        courses: true,
+      );
+      expect(TenantFeatureConfig.fromCsv('', fallback: bemaDefault).courses, isTrue);
+      final parsed = TenantFeatureConfig.fromCsv('community, directMessages , unknown, clubs');
+      expect(parsed.community, isTrue);
+      expect(parsed.directMessagesEnabled, isTrue);
+      expect(parsed.clubs, isTrue);
+      expect(parsed.calls, isFalse);
+      expect(parsed.courses, isFalse);
+    });
+
+    test('directMessagesEnabled requires community and featureForTable maps known tables', () {
+      const gated = TenantFeatureConfig(community: false, directMessages: true);
+      expect(gated.directMessagesEnabled, isFalse);
+      expect(gated.syncTables, isNot(contains('demo_direct_messages')));
+      expect(TenantFeatureConfig.featureForTable('demo_posts'), TenantFeature.community);
+      expect(
+        TenantFeatureConfig.featureForTable('demo_direct_messages'),
+        TenantFeature.directMessages,
+      );
+      expect(TenantFeatureConfig.featureForTable('demo_calls'), TenantFeature.calls);
+      expect(TenantFeatureConfig.featureForTable('club_slots'), TenantFeature.clubs);
+      expect(TenantFeatureConfig.featureForTable('club_signups'), TenantFeature.clubs);
+      expect(TenantFeatureConfig.featureForTable('course_modules'), TenantFeature.courses);
+      expect(TenantFeatureConfig.featureForTable('demo_personas'), isNull);
+    });
+
+    test('fromJson/toJson and DemoSnapshot preserve explicit or flavor-default flags', () {
+      final fromSnake = TenantFeatureConfig.fromJson(const {
+        'community': true,
+        'direct_messages': false,
+        'calls': false,
+        'clubs': true,
+        'courses': false,
+      });
+      expect(fromSnake.toJson(), {
+        'community': true,
+        'directMessages': false,
+        'calls': false,
+        'clubs': true,
+        'courses': false,
+      });
+      expect(TenantFeatureConfig.fromJson('not-a-map').clubs, isTrue);
+
+      final snapshot = DemoSnapshot.fromJson(const {
+        'flavor': 'bemademo',
+        'displayName': 'Study Group',
+        'personas': <Object>[],
+        'posts': <Object>[],
+        'calls': <Object>[],
+        'features': {'community': true, 'directMessages': false, 'calls': false, 'clubs': false},
+      });
+      expect(snapshot.features.directMessagesEnabled, isFalse);
+      expect(snapshot.features.courses, isTrue);
+      final updated = snapshot.prependPost(
+        DemoPost(
+          id: 'p-1',
+          authorId: 'a-1',
+          authorName: 'Alex',
+          authorHandle: '@alex',
+          spaceName: 'Discussion',
+          title: 'Hello',
+          body: 'World',
+          createdAt: DateTime.utc(2026, 12, 8),
+        ),
+      );
+      expect(updated.features.directMessagesEnabled, isFalse);
+    });
+  });
 }
