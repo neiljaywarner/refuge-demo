@@ -1,0 +1,19 @@
+{
+  "monthlyPriceUsd": 49,
+  "period": "mo",
+  "priceLabel": "$49/mo",
+  "isProposed": true,
+  "headline": "$49/mo (proposed) for a ministry or community.",
+  "disclaimer": "Nothing is for sale yet, and pricing may change.",
+  "comingSoonLabel": "Coming soon",
+  "pilotCtaLabel": "Start a pilot (Coming soon)",
+  "comingSoonSnackbar": "Contact is coming soon. Thanks for your interest!",
+  "roadmapNow": [
+    "Spaces",
+    "Feed"
+  ],
+  "roadmapSoon": [
+    "Direct messages",
+    "Events"
+  ]
+}
