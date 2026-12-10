@@ -54,7 +54,7 @@ class AppRuntimeConfig {
       dbName: env['SERVERPOD_DATABASE_NAME'] ?? 'refuge_demo',
       dbUser: env['SERVERPOD_DATABASE_USER'] ?? 'refuge_demo_user',
       dbPassword: env['SERVERPOD_DATABASE_PASSWORD'] ?? '',
-      features: ServerFeatureConfig.fromEnv(flavor, env['TENANT_FEATURES']),
+      features: .fromEnv(flavor, env['TENANT_FEATURES']),
     );
   }
 
