@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 void main() {
   group('ClubApiClient.fetchSlots', () {
-    test('parses capped golf slots, guest match header, and unlimited run slots', () async {
+    test('parses capped and unlimited slots plus guest match header cleanly', () async {
       late http.Request captured;
       final client = ClubApiClient(
         baseUrl: 'https://demo.refugesite.com/',
@@ -16,12 +16,12 @@ void main() {
           captured = request;
           return http.Response(
             jsonEncode({
-              'club': 'cedar-hollow',
+              'club': 'club-a',
               'slots': [
                 {
-                  'id': 'cedar-0730',
-                  'club': 'cedar-hollow',
-                  'label': '7:30 AM',
+                  'id': 'slot-a1',
+                  'club': 'club-a',
+                  'label': 'Session A1',
                   'startsAt': '2026-11-28T13:30:00Z',
                   'capacity': 4,
                   'count': 4,
@@ -34,9 +34,9 @@ void main() {
                   ],
                 },
                 {
-                  'id': 'lakeside-tue-easy',
-                  'club': 'lakeside-tuesday',
-                  'label': 'Easy',
+                  'id': 'slot-b1',
+                  'club': 'club-b',
+                  'label': 'Session B1',
                   'startsAt': '2026-11-24T12:00:00Z',
                   'capacity': null,
                   'count': 1,
@@ -52,12 +52,9 @@ void main() {
       );
       addTearDown(client.dispose);
 
-      final slots = await client.fetchSlots('cedar-hollow', guestId: 'guest-1');
+      final slots = await client.fetchSlots('club-a', guestId: 'guest-1');
 
-      expect(
-        captured.url.toString(),
-        'https://demo.refugesite.com/api/v1/clubs/cedar-hollow/slots',
-      );
+      expect(captured.url.toString(), 'https://demo.refugesite.com/api/v1/clubs/club-a/slots');
       expect(captured.headers['x-club-guest'], 'guest-1');
       expect(slots, hasLength(2));
       expect(slots[0].isFull, isTrue);
@@ -70,14 +67,14 @@ void main() {
       expect(slots[1].isSignedUp, isFalse);
     });
 
-    test('computes partial spotsRemaining cleanly without silent fallback on errors', () async {
+    test('throws ClubApiException without silent fallback on error or bad JSON', () async {
       final serverErrorClient = ClubApiClient(
         baseUrl: 'https://demo.refugesite.com',
         httpClient: MockClient((_) async => http.Response('oops', 503)),
       );
       addTearDown(serverErrorClient.dispose);
       await expectLater(
-        serverErrorClient.fetchSlots('cedar-hollow'),
+        serverErrorClient.fetchSlots('club-a'),
         throwsA(isA<ClubApiException>().having((e) => e.statusCode, 'statusCode', 503)),
       );
 
@@ -86,7 +83,7 @@ void main() {
         httpClient: MockClient((_) async => http.Response('{"slots":"bad"}', 200)),
       );
       addTearDown(badJsonClient.dispose);
-      await expectLater(badJsonClient.fetchSlots('cedar-hollow'), throwsA(isA<ClubApiException>()));
+      await expectLater(badJsonClient.fetchSlots('club-a'), throwsA(isA<ClubApiException>()));
 
       final timeoutClient = ClubApiClient(
         baseUrl: 'https://demo.refugesite.com',
@@ -94,7 +91,7 @@ void main() {
       );
       addTearDown(timeoutClient.dispose);
       await expectLater(
-        timeoutClient.fetchSlots('cedar-hollow'),
+        timeoutClient.fetchSlots('club-a'),
         throwsA(
           isA<ClubApiException>().having((e) => e.toString(), 'toString', contains('timed out')),
         ),
@@ -117,7 +114,7 @@ void main() {
       final client = ClubApiClient(
         baseUrl: 'https://demo.refugesite.com',
         httpClient: MockClient((request) async {
-          if (request.method == 'POST' && request.url.path.endsWith('/cedar-0730/signup')) {
+          if (request.method == 'POST' && request.url.path.endsWith('/slot-a1/signup')) {
             final body = jsonDecode(request.body) as Map<String, dynamic>;
             if (body['displayName'] == 'Full') {
               return http.Response('{"error":"full"}', 409);
@@ -130,7 +127,7 @@ void main() {
             }
             return http.Response('{"ok":true,"count":3}', 200);
           }
-          if (request.method == 'DELETE' && request.url.path.endsWith('/cedar-0730/signup')) {
+          if (request.method == 'DELETE' && request.url.path.endsWith('/slot-a1/signup')) {
             return http.Response('{"ok":true}', 200);
           }
           return http.Response('{"error":"missing_slot"}', 404);
@@ -139,8 +136,8 @@ void main() {
       addTearDown(client.dispose);
 
       final ok = await client.signUp(
-        club: 'cedar-hollow',
-        slotId: 'cedar-0730',
+        club: 'club-a',
+        slotId: 'slot-a1',
         clientId: 'guest-1',
         displayName: 'Alex',
       );
@@ -149,43 +146,40 @@ void main() {
       expect(ok.count, 3);
 
       final full = await client.signUp(
-        club: 'cedar-hollow',
-        slotId: 'cedar-0730',
+        club: 'club-a',
+        slotId: 'slot-a1',
         clientId: 'guest-1',
         displayName: 'Full',
       );
       expect(full.status, ClubWriteStatus.full);
 
       final invalidName = await client.signUp(
-        club: 'cedar-hollow',
-        slotId: 'cedar-0730',
+        club: 'club-a',
+        slotId: 'slot-a1',
         clientId: 'guest-1',
         displayName: '',
       );
       expect(invalidName.status, ClubWriteStatus.invalidName);
 
       final invalidClient = await client.signUp(
-        club: 'cedar-hollow',
-        slotId: 'cedar-0730',
+        club: 'club-a',
+        slotId: 'slot-a1',
         clientId: 'bad',
         displayName: 'Alex',
       );
       expect(invalidClient.status, ClubWriteStatus.invalidClient);
 
       final missing = await client.signUp(
-        club: 'cedar-hollow',
-        slotId: 'cedar-9999',
+        club: 'club-a',
+        slotId: 'slot-missing',
         clientId: 'guest-1',
         displayName: 'Alex',
       );
       expect(missing.status, ClubWriteStatus.missingSlot);
 
-      final cancelled = await client.cancel(
-        club: 'cedar-hollow',
-        slotId: 'cedar-0730',
-        clientId: 'guest-1',
-      );
+      final cancelled = await client.cancel(club: 'club-a', slotId: 'slot-a1', clientId: 'guest-1');
       expect(cancelled.isOk, isTrue);
+      expect(cancelled.count, isNull);
 
       final offline = ClubApiClient(
         baseUrl: 'https://demo.refugesite.com',
@@ -194,18 +188,52 @@ void main() {
       addTearDown(offline.dispose);
       expect(
         (await offline.signUp(
-          club: 'cedar-hollow',
-          slotId: 'cedar-0730',
+          club: 'club-a',
+          slotId: 'slot-a1',
           clientId: 'guest-1',
           displayName: 'Alex',
         )).status,
         ClubWriteStatus.networkError,
       );
       expect(
-        (await offline.cancel(
-          club: 'cedar-hollow',
-          slotId: 'cedar-0730',
+        (await offline.cancel(club: 'club-a', slotId: 'slot-a1', clientId: 'guest-1')).status,
+        ClubWriteStatus.networkError,
+      );
+    });
+
+    test('rejects malformed or HTML 200 responses as networkError', () async {
+      final htmlClient = ClubApiClient(
+        baseUrl: 'https://demo.refugesite.com',
+        httpClient: MockClient((_) async => http.Response('<html>Bad Gateway</html>', 200)),
+      );
+      addTearDown(htmlClient.dispose);
+
+      expect(
+        (await htmlClient.signUp(
+          club: 'club-a',
+          slotId: 'slot-a1',
           clientId: 'guest-1',
+          displayName: 'Alex',
+        )).status,
+        ClubWriteStatus.networkError,
+      );
+      expect(
+        (await htmlClient.cancel(club: 'club-a', slotId: 'slot-a1', clientId: 'guest-1')).status,
+        ClubWriteStatus.networkError,
+      );
+
+      final unacknowledgedClient = ClubApiClient(
+        baseUrl: 'https://demo.refugesite.com',
+        httpClient: MockClient((_) async => http.Response('{}', 200)),
+      );
+      addTearDown(unacknowledgedClient.dispose);
+
+      expect(
+        (await unacknowledgedClient.signUp(
+          club: 'club-a',
+          slotId: 'slot-a1',
+          clientId: 'guest-1',
+          displayName: 'Alex',
         )).status,
         ClubWriteStatus.networkError,
       );
