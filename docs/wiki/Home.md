@@ -10,6 +10,8 @@ Whether you are a non-technical stakeholder checking how the demo stays safe, or
 
 ### For Non-Technical Readers & Partners
 - **[Plain-English Overview (Non-Technical Guide)](./Non-Technical-Overview.md)** — How both demo websites work, why they never touch real member data, and friendly analogies for every moving part.
+- **[Proposed Offer & JSON Exporter (Business, Product, Design & Technical)](./Proposed-Offer-and-JSON-Exporter.md)** — How one `$49/mo (proposed)` & `Coming soon` source of truth powers both Flutter demos and static HTML pages without copy drift.
+- **[Theme Tokens (`refuge-powersync-demo`)](https://github.com/neiljaywarner/refuge-powersync-demo/blob/main/docs/wiki/Theme-Tokens.md)** — Art, sensory accessibility (`sage` vs `contrast`), white-label business value, and Flutter `ThemeExtension` design.
 - **[Glossary of Terms](./Glossary.md)** — Clear, jargon-free explanations (with official links) for *Caddy*, *Reverse Proxy*, *VPS*, *Let's Encrypt*, *Serverpod*, *pg_dump*, *WASM*, *BDD*, and *Coverage Ratchet*.
 
 ### For Engineers & Architects

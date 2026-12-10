@@ -78,3 +78,10 @@ Every pull request automatically proves:
 2. **Valid scripts & reverse proxy config:** `bash -n`, `shellcheck -S warning`, and `caddy validate --config /etc/caddy/Caddyfile`.
 3. **Real container & database isolation:** Spins up Postgres 16 + both Serverpod containers in Docker Compose, checks distinct `/status` JSON, verifies cross-DB `psql` fails with `permission denied`, and verifies stopping one backend leaves the other healthy.
 4. **Static analysis, BDD tests, coverage ratchet & release Web builds:** Runs `dart analyze --fatal-infos`, `flutter test --coverage`, `check_coverage_ratchet.dart`, and `flutter build web --release`.
+
+---
+
+## 5. Single-Source Contracts & Visual Tokens
+
+- **[Proposed Offer & JSON Exporter](./Proposed-Offer-and-JSON-Exporter.md):** `ProposedOffer` constants in `packages/refuge_core` feed both `apps/demo` directly and `packages/refuge_core/generated/proposed_offer.json` via `packages/refuge_core/tool/export_proposed_offer.dart` (`--check` verifies zero drift).
+- **[Theme Tokens (`refuge-powersync-demo`)](https://github.com/neiljaywarner/refuge-powersync-demo/blob/main/docs/wiki/Theme-Tokens.md):** `RefugeMetrics` (`ThemeExtension`) + `SensoryMode` (`sage` vs `contrast`) centralize page/card spacing and corner radius tokens without inline hardcoding.
