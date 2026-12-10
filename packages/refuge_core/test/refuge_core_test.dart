@@ -327,7 +327,7 @@ void main() {
       expect(ProposedOffer.monthlyPriceUsd, 49);
       expect(ProposedOffer.priceLabel, r'$49/mo');
       expect(ProposedOffer.isProposed, isTrue);
-      expect(ProposedOffer.headline, r'$49/mo (proposed) for a ministry or community.');
+      expect(ProposedOffer.headline, r'$49/mo (proposed) for a community or group.');
       expect(ProposedOffer.disclaimer, 'Nothing is for sale yet, and pricing may change.');
       expect(ProposedOffer.comingSoonLabel, 'Coming soon');
       expect(ProposedOffer.pilotCtaLabel, 'Start a pilot (Coming soon)');
