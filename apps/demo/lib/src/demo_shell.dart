@@ -521,6 +521,8 @@ class _Home extends StatelessWidget {
             const SizedBox(height: 8),
             _CallCard(call: call),
           ],
+          const SizedBox(height: 10),
+          const _ProposedOfferCard(),
         ],
       ),
     );
@@ -652,6 +654,41 @@ class _CallCard extends StatelessWidget {
       onTap: () => Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => _CallDetail(call: call))),
+    ),
+  );
+}
+
+class _ProposedOfferCard extends StatelessWidget {
+  const _ProposedOfferCard();
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const .all(14),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome_outlined, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(ProposedOffer.headline, style: Theme.of(context).textTheme.titleSmall),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(ProposedOffer.disclaimer),
+          const SizedBox(height: 10),
+          FilledButton.tonal(
+            key: DemoKeys.pilotCta,
+            onPressed: () => ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(const SnackBar(content: Text(ProposedOffer.comingSoonSnackbar))),
+            child: const Text(ProposedOffer.pilotCtaLabel),
+          ),
+        ],
+      ),
     ),
   );
 }
