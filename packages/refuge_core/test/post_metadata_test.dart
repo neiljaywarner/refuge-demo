@@ -5,9 +5,9 @@ import 'package:refuge_core/refuge_core.dart';
 import 'package:test/test.dart';
 
 File _coreFile(String relativePath) {
-  final direct = File(relativePath);
-  if (direct.existsSync()) return direct;
-  return File('packages/refuge_core/$relativePath');
+  final fromRoot = File('packages/refuge_core/$relativePath');
+  if (fromRoot.existsSync()) return fromRoot;
+  return File(relativePath);
 }
 
 void main() {
