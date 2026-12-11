@@ -1,0 +1,11 @@
+{
+    "name": "Cedar Hollow Golf Club",
+    "short_name": "Cedar Hollow",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F4F7F5",
+    "theme_color": "#2E7D32",
+    "description": "Live Cedar Hollow Golf Club demo backed by shared Postgres.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false
+}
