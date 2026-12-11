@@ -1,3 +1,26 @@
+(club_api_cors) {
+	@club_cors {
+		path /api/v1/clubs /api/v1/clubs/*
+		header_regexp Origin ^https://refuge-(golfclub|runclub)-demo\.web\.app$
+	}
+	header @club_cors {
+		defer
+		Access-Control-Allow-Origin "{http.request.header.Origin}"
+		Access-Control-Allow-Methods "GET, POST, DELETE, OPTIONS"
+		Access-Control-Allow-Headers "Content-Type, X-Club-Guest"
+		Access-Control-Max-Age "600"
+		+Vary "Origin"
+	}
+
+	@club_preflight {
+		path /api/v1/clubs /api/v1/clubs/*
+		method OPTIONS
+	}
+	handle @club_preflight {
+		respond "" 204
+	}
+}
+
 (spa_site) {
 	encode zstd gzip
 
@@ -33,6 +56,7 @@
 }
 
 demo.refugesite.com {
+	import club_api_cors
 	import spa_site /srv/sites/demo refuge-demo-server:8082
 }
 
