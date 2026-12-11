@@ -1,0 +1,25 @@
+name: runclub
+description: Live Lakeside Run Club demo web client backed by refuge_core.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.3.0
+  refuge_core:
+    path: ../../packages/refuge_core
+  refuge_ui:
+    path: ../../packages/refuge_ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
