@@ -1,0 +1,11 @@
+{
+    "name": "Lakeside Run Club",
+    "short_name": "Lakeside Run",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#FFF8F5",
+    "theme_color": "#E4572E",
+    "description": "Live Lakeside Run Club demo backed by shared Postgres.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false
+}
