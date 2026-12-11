@@ -95,5 +95,52 @@ void main() {
       await tester.tap(find.text('Retry sync'));
       expect(retried, isTrue);
     });
+
+    testWidgets('LiveConnectionChip renders live, connecting, and retrying with 360px safety', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      var retried = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: SensoryThemeData.getTheme(.clean),
+          home: Scaffold(
+            body: Column(
+              crossAxisAlignment: .start,
+              children: [
+                const LiveConnectionChip(
+                  isLive: false,
+                  isRetrying: false,
+                  label: 'Connecting to shared server…',
+                ),
+                const LiveConnectionChip(
+                  isLive: true,
+                  isRetrying: false,
+                  label: 'Live: shared with everyone',
+                ),
+                LiveConnectionChip(
+                  isLive: false,
+                  isRetrying: true,
+                  label: "Can't reach the server, retrying",
+                  detail: 'Last loaded 12:34:56',
+                  onRetry: () => retried += 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Connecting to shared server…'), findsOneWidget);
+      expect(find.text('Live: shared with everyone'), findsOneWidget);
+      expect(find.text("Can't reach the server, retrying"), findsOneWidget);
+      expect(find.text('Last loaded 12:34:56'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      expect(retried, 1);
+    });
   });
 }
