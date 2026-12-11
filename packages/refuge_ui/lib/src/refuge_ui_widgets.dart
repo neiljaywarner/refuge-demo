@@ -292,7 +292,6 @@ class LiveConnectionChip extends StatelessWidget {
 
     return Semantics(
       liveRegion: true,
-      label: detail == null ? label : '$label · $detail',
       child: Material(
         color: bg,
         borderRadius: .circular(999),
@@ -303,26 +302,37 @@ class LiveConnectionChip extends StatelessWidget {
             spacing: 8,
             runSpacing: 4,
             children: [
-              Row(
-                mainAxisSize: .min,
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(color: dot, shape: .circle),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    overflow: .ellipsis,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelMedium?.copyWith(color: fg, fontWeight: .w600),
-                  ),
-                ],
+              Semantics(
+                label: detail == null ? label : '$label · $detail',
+                excludeSemantics: true,
+                child: Row(
+                  mainAxisSize: .min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: dot, shape: .circle),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        label,
+                        overflow: .ellipsis,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.labelMedium?.copyWith(color: fg, fontWeight: .w600),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (detail != null)
-                Text(detail!, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg)),
+                ExcludeSemantics(
+                  child: Text(
+                    detail!,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg),
+                  ),
+                ),
               if (isRetrying && onRetry != null)
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
