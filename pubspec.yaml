@@ -12,6 +12,7 @@ workspace:
   - packages/refuge_core
   - packages/refuge_ui
   - apps/demo
+  - apps/golfclub
 
 dev_dependencies:
   test: ^1.26.0
