@@ -254,6 +254,96 @@ class SanctuarySpaceHeader extends StatelessWidget {
   }
 }
 
+/// Compact live/retrying connectivity pill for shared club sheets (`#87`).
+class LiveConnectionChip extends StatelessWidget {
+  /// Creates a [LiveConnectionChip].
+  const LiveConnectionChip({
+    super.key,
+    required this.isLive,
+    required this.isRetrying,
+    required this.label,
+    this.detail,
+    this.onRetry,
+  });
+
+  /// True when the latest fetch succeeded within the freshness window.
+  final bool isLive;
+
+  /// True when the connection is stale or a poll/write attempt failed.
+  final bool isRetrying;
+
+  /// Primary status text (e.g. `Live: shared with everyone`).
+  final String label;
+
+  /// Optional secondary timestamp or context (e.g. `Last loaded 12:34:56`).
+  final String? detail;
+
+  /// Optional retry action shown when [isRetrying] is true.
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final (Color bg, Color fg, Color dot) = switch ((isLive, isRetrying)) {
+      (true, false) => (scheme.primaryContainer, scheme.onPrimaryContainer, scheme.primary),
+      (_, true) => (scheme.errorContainer, scheme.onErrorContainer, scheme.error),
+      _ => (scheme.secondaryContainer, scheme.onSecondaryContainer, scheme.secondary),
+    };
+
+    return Semantics(
+      liveRegion: true,
+      label: detail == null ? label : '$label · $detail',
+      child: Material(
+        color: bg,
+        borderRadius: .circular(999),
+        child: Padding(
+          padding: const .symmetric(horizontal: 12, vertical: 6),
+          child: Wrap(
+            crossAxisAlignment: .center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Row(
+                mainAxisSize: .min,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(color: dot, shape: .circle),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    overflow: .ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelMedium?.copyWith(color: fg, fontWeight: .w600),
+                  ),
+                ],
+              ),
+              if (detail != null)
+                Text(detail!, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg)),
+              if (isRetrying && onRetry != null)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: TextButton(
+                    onPressed: onRetry,
+                    style: TextButton.styleFrom(
+                      foregroundColor: fg,
+                      padding: const .symmetric(horizontal: 10, vertical: 6),
+                      visualDensity: .compact,
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Accessible empty or offline-retry state card with a 44px+ action button.
 class EmptyStateCard extends StatelessWidget {
   /// Creates an [EmptyStateCard].
