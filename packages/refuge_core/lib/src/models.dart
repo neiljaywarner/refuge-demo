@@ -96,7 +96,9 @@ class PostMetadata {
     final playback = json['mux_playback_id'] ?? json['muxPlaybackId'];
     final extra = <String, Object?>{
       for (final entry in json.entries)
-        if (!_reservedMetadataKeys.contains(entry.key)) entry.key: entry.value,
+        if (!_reservedMetadataKeys.contains(entry.key) ||
+            (entry.key == 'scriptureRefs' && entry.value is! List<dynamic>))
+          entry.key: entry.value,
     };
     return PostMetadata(
       muxPlaybackId: playback is String ? playback : playback?.toString(),
