@@ -1,0 +1,19 @@
+{
+  "id": "session-post-1",
+  "authorId": "educator-1",
+  "authorName": "Jordan Lee",
+  "authorHandle": "@jordan_teaches",
+  "spaceName": "Courses",
+  "title": "Session 1: Context & Historical Setting",
+  "body": "Watch the teaching video and read the assigned passages before meeting with your cohort.",
+  "createdAt": "2026-12-09T18:00:00.000Z",
+  "kind": "session",
+  "metadata": {
+    "mux_playback_id": "demo-playback-opaque-01",
+    "scripture_refs": [
+      "Genesis 1:1-2:3",
+      "Psalm 8"
+    ],
+    "session_order": 1
+  }
+}

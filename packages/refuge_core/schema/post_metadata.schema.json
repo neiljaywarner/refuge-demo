@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://refugesite.com/schemas/post_metadata.schema.json",
+  "title": "Refuge Post & Optional Media Metadata",
+  "description": "Additive post extension allowing optional media playback ids and reference lists on posts/sessions while keeping spaces neutral and keeping media SDK dependencies outside refuge_core.",
+  "type": "object",
+  "required": [
+    "id",
+    "authorId",
+    "spaceName",
+    "title",
+    "body",
+    "createdAt"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "authorId": { "type": "string", "minLength": 1 },
+    "authorName": { "type": "string" },
+    "authorHandle": { "type": "string" },
+    "spaceName": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "body": { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "kind": {
+      "type": "string",
+      "description": "Optional post classification such as 'post', 'session', or 'reflection'.",
+      "minLength": 1
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Optional post-level extension object. Never placed on space records.",
+      "additionalProperties": true,
+      "properties": {
+        "mux_playback_id": {
+          "type": "string",
+          "description": "Opaque video playback identifier resolved by a tenant app's media adapter.",
+          "minLength": 1
+        },
+        "scripture_refs": {
+          "type": "array",
+          "description": "Optional ordered list of passage or text references for course sessions.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

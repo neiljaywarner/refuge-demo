@@ -68,6 +68,90 @@ class DemoPersona {
   }
 }
 
+/// Optional additive metadata carried on a [DemoPost] or session row.
+///
+/// Media playback identifiers and reference lists live here rather than on
+/// spaces so neutral core spaces remain tenant-agnostic (`#80`).
+class PostMetadata {
+  /// Creates [PostMetadata] with normalized optional fields and unknown [extra] keys.
+  PostMetadata({
+    String? muxPlaybackId,
+    List<String> scriptureRefs = const [],
+    Map<String, Object?> extra = const {},
+  }) : muxPlaybackId = _normalizeOptionalString(muxPlaybackId),
+       scriptureRefs = List.unmodifiable([
+         for (final ref in scriptureRefs)
+           if (ref.trim().isNotEmpty) ref.trim(),
+       ]),
+       extra = Map.unmodifiable(_stripReservedMetadataKeys(extra));
+
+  /// Deserializes [PostMetadata] from JSON, preserving unknown keys for forward compatibility.
+  factory PostMetadata.fromJson(Map<String, dynamic> json) {
+    final rawRefs = json['scripture_refs'] ?? json['scriptureRefs'];
+    final refs = <String>[
+      if (rawRefs is List<dynamic>)
+        for (final item in rawRefs)
+          if (item != null && item.toString().trim().isNotEmpty) item.toString().trim(),
+    ];
+    final playback = json['mux_playback_id'] ?? json['muxPlaybackId'];
+    final extra = <String, Object?>{
+      for (final entry in json.entries)
+        if (!_reservedMetadataKeys.contains(entry.key) ||
+            (entry.key == 'scriptureRefs' && entry.value is! List<dynamic>))
+          entry.key: entry.value,
+    };
+    return PostMetadata(
+      muxPlaybackId: playback is String ? playback : playback?.toString(),
+      scriptureRefs: refs,
+      extra: extra,
+    );
+  }
+
+  /// Parses [raw] into [PostMetadata], returning `null` when null or empty.
+  static PostMetadata? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final parsed = PostMetadata.fromJson(Map<String, dynamic>.from(raw));
+    return parsed.isEmpty ? null : parsed;
+  }
+
+  static const _reservedMetadataKeys = {
+    'mux_playback_id',
+    'muxPlaybackId',
+    'scripture_refs',
+    'scriptureRefs',
+  };
+
+  /// Opaque playback identifier consumed only by a tenant's media player package.
+  final String? muxPlaybackId;
+
+  /// Optional list of passage or text references attached to a session or post.
+  final List<String> scriptureRefs;
+
+  /// Forward-compatible unknown extension keys preserved across round-trips.
+  final Map<String, Object?> extra;
+
+  /// Whether no playback id, references, or extension keys are present.
+  bool get isEmpty => muxPlaybackId == null && scriptureRefs.isEmpty && extra.isEmpty;
+
+  /// Serializes metadata using snake_case wire keys plus any [extra] keys.
+  Map<String, Object?> toJson() => {
+    ...extra,
+    if (muxPlaybackId != null) 'mux_playback_id': muxPlaybackId,
+    if (scriptureRefs.isNotEmpty) 'scripture_refs': scriptureRefs,
+  };
+}
+
+String? _normalizeOptionalString(String? value) {
+  if (value == null) return null;
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+Map<String, Object?> _stripReservedMetadataKeys(Map<String, Object?> raw) => {
+  for (final entry in raw.entries)
+    if (!PostMetadata._reservedMetadataKeys.contains(entry.key)) entry.key: entry.value,
+};
+
 /// Community discussion post displayed in a demo feed.
 class DemoPost {
   /// Creates a [DemoPost].
@@ -80,6 +164,8 @@ class DemoPost {
     required this.title,
     required this.body,
     required this.createdAt,
+    this.kind,
+    this.metadata,
   });
 
   /// Deserializes a [DemoPost] from JSON.
@@ -94,6 +180,8 @@ class DemoPost {
     createdAt:
         DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
         DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    kind: _normalizeOptionalString(json['kind']?.toString()),
+    metadata: PostMetadata.tryParse(json['metadata']),
   );
 
   /// Post identifier.
@@ -119,6 +207,26 @@ class DemoPost {
 
   /// Creation timestamp in UTC.
   final DateTime createdAt;
+
+  /// Optional post kind (for example `session` or `reflection`).
+  final String? kind;
+
+  /// Optional tenant-specific metadata (for example `mux_playback_id`, `scripture_refs`).
+  final PostMetadata? metadata;
+
+  /// Serializes this [DemoPost], omitting unset optional [kind] and [metadata].
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'authorId': authorId,
+    'authorName': authorName,
+    'authorHandle': authorHandle,
+    'spaceName': spaceName,
+    'title': title,
+    'body': body,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    if (kind != null) 'kind': kind,
+    if (metadata != null && !metadata!.isEmpty) 'metadata': metadata!.toJson(),
+  };
 }
 
 /// Visitor-authored direct message to a fictional seeded persona.
