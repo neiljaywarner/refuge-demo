@@ -144,6 +144,7 @@ class _TeeSheetPageState extends State<TeeSheetPage> {
   List<ClubSlot> _slots = const [];
   bool _initialLoad = true;
   bool _loading = false;
+  bool _refreshQueued = false;
   String? _busySlotId;
   String? _fullNotice;
 
@@ -174,22 +175,30 @@ class _TeeSheetPageState extends State<TeeSheetPage> {
   }
 
   Future<void> _loadSlots() async {
-    if (_loading) return;
+    if (_loading) {
+      _refreshQueued = true;
+      return;
+    }
     _loading = true;
     try {
-      final fetched = await _client.fetchSlots(_clubSlug, guestId: _guest.clientId);
-      if (!mounted) return;
-      setState(() {
-        _slots = fetched;
-        _status = _status.recordSuccess(_now());
-        _initialLoad = false;
-      });
-    } on ClubApiException {
-      if (!mounted) return;
-      setState(() {
-        _status = _status.recordFailure();
-        _initialLoad = false;
-      });
+      do {
+        _refreshQueued = false;
+        try {
+          final fetched = await _client.fetchSlots(_clubSlug, guestId: _guest.clientId);
+          if (!mounted) return;
+          setState(() {
+            _slots = fetched;
+            _status = _status.recordSuccess(_now());
+            _initialLoad = false;
+          });
+        } on ClubApiException {
+          if (!mounted) return;
+          setState(() {
+            _status = _status.recordFailure();
+            _initialLoad = false;
+          });
+        }
+      } while (_refreshQueued && mounted);
     } finally {
       _loading = false;
     }
@@ -201,16 +210,20 @@ class _TeeSheetPageState extends State<TeeSheetPage> {
       _busySlotId = slot.id;
       _fullNotice = null;
     });
-    final result = slot.isSignedUp
-        ? await _client.cancel(club: _clubSlug, slotId: slot.id, clientId: _guest.clientId)
-        : await _client.signUp(
-            club: _clubSlug,
-            slotId: slot.id,
-            clientId: _guest.clientId,
-            displayName: _guest.displayName,
-          );
+    final ClubWriteResult result;
+    try {
+      result = slot.isSignedUp
+          ? await _client.cancel(club: _clubSlug, slotId: slot.id, clientId: _guest.clientId)
+          : await _client.signUp(
+              club: _clubSlug,
+              slotId: slot.id,
+              clientId: _guest.clientId,
+              displayName: _guest.displayName,
+            );
+    } finally {
+      if (mounted) setState(() => _busySlotId = null);
+    }
     if (!mounted) return;
-    setState(() => _busySlotId = null);
 
     switch (result.status) {
       case .ok:
