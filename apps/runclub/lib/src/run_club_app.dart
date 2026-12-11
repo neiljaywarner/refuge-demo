@@ -164,6 +164,7 @@ class _SchedulePageState extends State<SchedulePage> {
   Map<String, List<ClubSlot>> _runs = const {};
   bool _initialLoad = true;
   bool _loading = false;
+  bool _refreshQueued = false;
   String? _busySlotId;
 
   DateTime _now() => (widget.clock ?? DateTime.now).call().toUtc();
@@ -193,26 +194,34 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   Future<void> _loadRuns() async {
-    if (_loading) return;
+    if (_loading) {
+      _refreshQueued = true;
+      return;
+    }
     _loading = true;
     try {
-      final results = await Future.wait([
-        for (final run in _lakesideRuns) _client.fetchSlots(run.slug, guestId: _guest.clientId),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        _runs = {
-          for (var i = 0; i < _lakesideRuns.length; i += 1) _lakesideRuns[i].slug: results[i],
-        };
-        _status = _status.recordSuccess(_now());
-        _initialLoad = false;
-      });
-    } on ClubApiException {
-      if (!mounted) return;
-      setState(() {
-        _status = _status.recordFailure();
-        _initialLoad = false;
-      });
+      do {
+        _refreshQueued = false;
+        try {
+          final results = await Future.wait([
+            for (final run in _lakesideRuns) _client.fetchSlots(run.slug, guestId: _guest.clientId),
+          ]);
+          if (!mounted) return;
+          setState(() {
+            _runs = {
+              for (var i = 0; i < _lakesideRuns.length; i += 1) _lakesideRuns[i].slug: results[i],
+            };
+            _status = _status.recordSuccess(_now());
+            _initialLoad = false;
+          });
+        } on ClubApiException {
+          if (!mounted) return;
+          setState(() {
+            _status = _status.recordFailure();
+            _initialLoad = false;
+          });
+        }
+      } while (_refreshQueued && mounted);
     } finally {
       _loading = false;
     }
@@ -221,16 +230,20 @@ class _SchedulePageState extends State<SchedulePage> {
   Future<void> _togglePaceGroup(ClubSlot slot) async {
     if (_busySlotId != null) return;
     setState(() => _busySlotId = slot.id);
-    final result = slot.isSignedUp
-        ? await _client.cancel(club: slot.club, slotId: slot.id, clientId: _guest.clientId)
-        : await _client.signUp(
-            club: slot.club,
-            slotId: slot.id,
-            clientId: _guest.clientId,
-            displayName: _guest.displayName,
-          );
+    final ClubWriteResult result;
+    try {
+      result = slot.isSignedUp
+          ? await _client.cancel(club: slot.club, slotId: slot.id, clientId: _guest.clientId)
+          : await _client.signUp(
+              club: slot.club,
+              slotId: slot.id,
+              clientId: _guest.clientId,
+              displayName: _guest.displayName,
+            );
+    } finally {
+      if (mounted) setState(() => _busySlotId = null);
+    }
     if (!mounted) return;
-    setState(() => _busySlotId = null);
 
     switch (result.status) {
       case .ok:
