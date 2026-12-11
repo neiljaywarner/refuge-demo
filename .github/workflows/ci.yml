@@ -90,15 +90,17 @@ jobs:
       - name: Format, analyze, test & check ratchet script
         run: |
           dart pub get
-          dart format --output=none --set-exit-if-changed packages/refuge_core packages/refuge_ui tool apps/demo test
-          dart analyze --fatal-infos packages/refuge_core packages/refuge_ui tool apps/demo test
+          dart format --output=none --set-exit-if-changed packages/refuge_core packages/refuge_ui tool apps/demo apps/golfclub test
+          dart analyze --fatal-infos packages/refuge_core packages/refuge_ui tool apps/demo apps/golfclub test
           dart test --coverage-path coverage/refuge_core.lcov packages/refuge_core
           dart test test/firebase_test_lab_support_test.dart
           dart test test/forgejo_pub_cli_test.dart
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
           flutter test packages/refuge_ui/test
           flutter test apps/demo/test
+          flutter test apps/golfclub/test
           (cd apps/demo && flutter build web --release --no-wasm-dry-run)
+          (cd apps/golfclub && flutter build web --release --no-wasm-dry-run)
           bash infra/scripts/verify_demo_web_fonts.sh apps/demo/build/web
 
   powersync-proof:
