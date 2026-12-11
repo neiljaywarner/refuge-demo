@@ -9,7 +9,7 @@
 		Access-Control-Allow-Methods "GET, POST, DELETE, OPTIONS"
 		Access-Control-Allow-Headers "Content-Type, X-Club-Guest"
 		Access-Control-Max-Age "600"
-		Vary "Origin"
+		+Vary "Origin"
 	}
 
 	@club_preflight {
