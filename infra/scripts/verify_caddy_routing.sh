@@ -74,4 +74,62 @@ echo "==> Checking bemademo.refugesite.com vhost routing..."
 bema_body="$(curl -fsS -H "Host: bemademo.refugesite.com" "${BASE_URL}/")"
 grep -q 'BEMA-Styled Refuge Demo' <<<"$bema_body"
 
-echo "==> Caddy vhost, Cache-Control, SPA fallback, and WASM routing verified."
+echo "==> Checking /api/v1/clubs/* CORS & preflight isolation on demo.refugesite.com..."
+golf_origin="https://refuge-golfclub-demo.web.app"
+run_origin="https://refuge-runclub-demo.web.app"
+
+golf_preflight_headers="$(curl -sSD - -o /dev/null -X OPTIONS \
+  -H "Host: demo.refugesite.com" \
+  -H "Origin: ${golf_origin}" \
+  -H "Access-Control-Request-Method: POST" \
+  "${BASE_URL}/api/v1/clubs/cedar-hollow/slots" | tr -d '\r')"
+grep -q '^HTTP/.* 204' <<<"$golf_preflight_headers"
+grep -qi "^Access-Control-Allow-Origin: ${golf_origin}$" <<<"$golf_preflight_headers"
+grep -qi '^Access-Control-Allow-Headers:.*X-Club-Guest' <<<"$golf_preflight_headers"
+grep -qi '^Vary:.*Origin' <<<"$golf_preflight_headers"
+
+run_preflight_headers="$(curl -sSD - -o /dev/null -X OPTIONS \
+  -H "Host: demo.refugesite.com" \
+  -H "Origin: ${run_origin}" \
+  -H "Access-Control-Request-Method: GET" \
+  "${BASE_URL}/api/v1/clubs/lakeside-saturday/slots" | tr -d '\r')"
+grep -q '^HTTP/.* 204' <<<"$run_preflight_headers"
+grep -qi "^Access-Control-Allow-Origin: ${run_origin}$" <<<"$run_preflight_headers"
+
+evil_headers="$(curl -sSD - -o /dev/null -X OPTIONS \
+  -H "Host: demo.refugesite.com" \
+  -H "Origin: https://evil.example" \
+  "${BASE_URL}/api/v1/clubs/cedar-hollow/slots" | tr -d '\r')"
+if grep -qi '^Access-Control-Allow-Origin:' <<<"$evil_headers"; then
+  echo "ERROR: Untrusted origin received Access-Control-Allow-Origin!" >&2
+  exit 1
+fi
+
+root_cors_headers="$(curl -sSD - -o /dev/null \
+  -H "Host: demo.refugesite.com" \
+  -H "Origin: ${golf_origin}" \
+  "${BASE_URL}/" | tr -d '\r')"
+if grep -qi '^Access-Control-Allow-Origin:' <<<"$root_cors_headers"; then
+  echo "ERROR: Root route leaked Access-Control-Allow-Origin!" >&2
+  exit 1
+fi
+
+snapshot_cors_headers="$(curl -sSD - -o /dev/null -X OPTIONS \
+  -H "Host: demo.refugesite.com" \
+  -H "Origin: ${golf_origin}" \
+  "${BASE_URL}/api/v1/snapshot" | tr -d '\r')"
+if grep -qi '^Access-Control-Allow-Origin:' <<<"$snapshot_cors_headers"; then
+  echo "ERROR: /api/v1/snapshot leaked Access-Control-Allow-Origin!" >&2
+  exit 1
+fi
+
+bema_cors_headers="$(curl -sSD - -o /dev/null -X OPTIONS \
+  -H "Host: bemademo.refugesite.com" \
+  -H "Origin: ${golf_origin}" \
+  "${BASE_URL}/api/v1/clubs/cedar-hollow/slots" | tr -d '\r')"
+if grep -qi '^Access-Control-Allow-Origin:' <<<"$bema_cors_headers"; then
+  echo "ERROR: bemademo leaked club Access-Control-Allow-Origin!" >&2
+  exit 1
+fi
+
+echo "==> Caddy vhost, Cache-Control, SPA fallback, WASM, and club CORS routing verified."
