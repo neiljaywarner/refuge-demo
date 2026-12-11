@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "tenant": {
+    "slug": "auxano-guild",
+    "displayName": "Auxano Guild",
+    "wordmarkUrl": null,
+    "locale": "en-US",
+    "colors": {
+      "primary": "#1E3A5F",
+      "surface": "#F7F8FA"
+    }
+  },
+  "features": {
+    "community": true,
+    "directMessages": true,
+    "calls": false,
+    "clubs": false,
+    "courses": true
+  },
+  "roles": {
+    "educator": "Educator",
+    "facilitator": "Facilitator",
+    "learner": "Learner"
+  },
+  "categories": [
+    { "key": "courses", "name": "Curriculum", "position": 0 },
+    { "key": "fellowship", "name": "Guild Spaces", "position": 1 }
+  ],
+  "spaces": [
+    {
+      "key": "courses",
+      "name": "Courses",
+      "emoji": "📖",
+      "description": "Course sessions with optional video playback and reading references.",
+      "kind": "courses",
+      "category": "courses",
+      "visibility": "members",
+      "whoCanPost": "facilitators",
+      "allowedRoles": ["educator", "facilitator"],
+      "pinned": true,
+      "position": 0
+    },
+    {
+      "key": "announcements",
+      "name": "Announcements",
+      "emoji": "📣",
+      "description": "Guild-wide updates and cohort schedule notices.",
+      "kind": "announcements",
+      "category": "fellowship",
+      "visibility": "members",
+      "whoCanPost": "admins",
+      "pinned": true,
+      "position": 1
+    },
+    {
+      "key": "cohorts-groups",
+      "name": "Cohorts/Groups",
+      "emoji": "🤝",
+      "description": "Private cohort check-ins and facilitator discussions.",
+      "kind": "discussion",
+      "category": "fellowship",
+      "visibility": "private",
+      "whoCanPost": "members",
+      "allowedRoles": ["educator", "facilitator", "learner"],
+      "pinned": false,
+      "position": 2
+    },
+    {
+      "key": "prayer",
+      "name": "Prayer",
+      "emoji": "🙏",
+      "description": "Shared prayer requests within this guild pack.",
+      "kind": "discussion",
+      "category": "fellowship",
+      "visibility": "members",
+      "whoCanPost": "members",
+      "pinned": false,
+      "position": 3
+    }
+  ],
+  "seedPack": "auxano-guild-v1"
+}

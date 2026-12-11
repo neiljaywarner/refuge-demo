@@ -95,6 +95,7 @@ jobs:
           dart test --coverage-path coverage/refuge_core.lcov packages/refuge_core
           dart test test/firebase_test_lab_support_test.dart
           dart test test/forgejo_pub_cli_test.dart
+          dart test test/tenant_template_packs_test.dart
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
           flutter test packages/refuge_ui/test
           flutter test apps/demo/test

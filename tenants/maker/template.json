@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "tenant": {
+    "slug": "maker",
+    "displayName": "Northstar Maker Collective",
+    "wordmarkUrl": null,
+    "locale": "en-US",
+    "colors": {
+      "primary": "#0F766E",
+      "surface": "#F8FAFC"
+    }
+  },
+  "features": {
+    "community": true,
+    "directMessages": true,
+    "calls": true,
+    "clubs": true,
+    "courses": true
+  },
+  "roles": {
+    "admin": "Organizer",
+    "moderator": "Steward",
+    "member": "Maker"
+  },
+  "categories": [
+    { "key": "community", "name": "Community", "position": 0 },
+    { "key": "learning", "name": "Learning", "position": 1 }
+  ],
+  "spaces": [
+    {
+      "key": "general",
+      "name": "General",
+      "emoji": "💬",
+      "description": "Day-to-day updates and project wins.",
+      "kind": "feed",
+      "category": "community",
+      "visibility": "members",
+      "whoCanPost": "members",
+      "pinned": true,
+      "position": 0
+    },
+    {
+      "key": "announcements",
+      "name": "Announcements",
+      "emoji": "📣",
+      "description": "Weekly organizer notes and schedule changes.",
+      "kind": "announcements",
+      "category": "community",
+      "visibility": "members",
+      "whoCanPost": "admins",
+      "pinned": true,
+      "position": 1
+    },
+    {
+      "key": "introductions",
+      "name": "Introductions",
+      "emoji": "👋",
+      "description": "Say hello and share what you are building.",
+      "kind": "discussion",
+      "category": "community",
+      "visibility": "members",
+      "whoCanPost": "members",
+      "pinned": false,
+      "position": 2
+    },
+    {
+      "key": "qa-help",
+      "name": "Q&A / Help",
+      "emoji": "🛠️",
+      "description": "Ask workshop questions and troubleshoot together.",
+      "kind": "discussion",
+      "category": "community",
+      "visibility": "members",
+      "whoCanPost": "members",
+      "pinned": false,
+      "position": 3
+    },
+    {
+      "key": "resources",
+      "name": "Resources",
+      "emoji": "📚",
+      "description": "Guides, tooling checklists, and shared references.",
+      "kind": "feed",
+      "category": "learning",
+      "visibility": "members",
+      "whoCanPost": "members",
+      "pinned": false,
+      "position": 4
+    },
+    {
+      "key": "weekly-session",
+      "name": "Weekly Session",
+      "emoji": "🎥",
+      "description": "Session prompts and follow-up reflections.",
+      "kind": "courses",
+      "category": "learning",
+      "visibility": "members",
+      "whoCanPost": "admins",
+      "pinned": false,
+      "position": 5
+    }
+  ],
+  "seedPack": "neutral-maker-v1"
+}
