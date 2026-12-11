@@ -10,7 +10,7 @@ enum ClubConnectionHealth {
   retrying,
 }
 
-/// Clock-injectable status model powering [LiveConnectionChip] across club demos.
+/// Clock-injectable status model powering `LiveConnectionChip` across club demos.
 class ClubConnectionStatus {
   /// Creates a [ClubConnectionStatus].
   const ClubConnectionStatus({
