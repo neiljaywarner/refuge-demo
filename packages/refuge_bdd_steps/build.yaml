@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      bdd_widget_test|featureBuilder:
+        options:
+          include: package:refuge_bdd_steps/bdd_options.yaml
+          customHeaders:
+            - "import 'package:flutter/material.dart';"
+            - "import 'package:flutter_test/flutter_test.dart';"

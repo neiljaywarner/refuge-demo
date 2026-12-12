@@ -14,6 +14,8 @@ workspace:
   - packages/refuge_video_call
   - packages/refuge_ui
   - packages/refuge_giphy
+  - packages/refuge_testing
+  - packages/refuge_bdd_steps
   - apps/demo
   - apps/golfclub
   - apps/runclub
