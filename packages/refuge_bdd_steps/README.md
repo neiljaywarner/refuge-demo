@@ -14,24 +14,94 @@ dependencies:
   refuge_testing:
     hosted: https://pub.refugesite.com/api/packages/refuge/pub
     version: ^0.1.0
+  patrol: ^4.10.0
 
 dev_dependencies:
   bdd_widget_test: ^3.1.0
   build_runner: ^2.4.15
+  integration_test:
+    sdk: flutter
 ```
 
-2. Point code generation at the shared step catalog (`build.yaml` in your app or package):
+## Fast widget BDD (`test/`)
+
+1. Point code generation at the **widget** step catalog (`lib/bdd_options.yaml`):
 
 ```yaml
 targets:
   $default:
+    sources:
+      - test/**
+      - lib/**
+      - $package$
     builders:
       bdd_widget_test|featureBuilder:
+        generate_for:
+          - test/**.feature
         options:
           include: package:refuge_bdd_steps/bdd_options.yaml
+          customHeaders:
+            - "import 'package:flutter/material.dart';"
+            - "import 'package:flutter_test/flutter_test.dart';"
 ```
 
-3. Write `.feature` files under `test/`, run `dart run build_runner build --delete-conflicting-outputs`, then `flutter test`.
+2. Write `.feature` files under `test/`, run `dart run build_runner build`, then:
+
+```bash
+flutter test --coverage
+```
+
+## Watchable Patrol BDD (`integration_test/`)
+
+Patrol 3+ steps live under `lib/patrol_step/` and delegate to the widget steps via `$.tester` (no duplicated semantics logic). Configure generation with `lib/bdd_patrol_options.yaml` (`patrolTest`, `PatrolIntegrationTester`, `$`, `includeIntegrationTestBinding: false`).
+
+```yaml
+targets:
+  $default:
+    sources:
+      - test/**
+      - integration_test/**
+      - lib/**
+      - $package$
+    builders:
+      bdd_widget_test|featureBuilder:
+        generate_for:
+          - test/**.feature
+        options:
+          include: package:refuge_bdd_steps/bdd_options.yaml
+  integration_bdd:
+    sources:
+      - integration_test/**
+      - lib/**
+      - $package$
+    builders:
+      bdd_widget_test|featureBuilder:
+        generate_for:
+          - integration_test/**.feature
+        options:
+          include: package:refuge_bdd_steps/bdd_patrol_options.yaml
+```
+
+Alternatively, tag a single feature file (when you do not want a separate build target):
+
+```gherkin
+@testMethodName:patrolTest
+@testerType:PatrolIntegrationTester
+@testerName:$
+Feature: My flow
+```
+
+For native taps outside Flutter, add per-scenario `@scenarioParams:nativeAutomation:true` on its own line.
+
+3. Generate and run on a Mac or device:
+
+```bash
+dart run build_runner build
+patrol test --coverage
+# or: patrol develop
+```
+
+This package includes `integration_test/features/patrol_shared_steps.feature` as a minimal analyzed example (see generated `patrol_shared_steps_test.dart`).
 
 ### How external steps resolve
 

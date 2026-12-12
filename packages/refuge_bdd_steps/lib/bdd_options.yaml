@@ -1,4 +1,4 @@
-# Consumers: `build.yaml` → `include: package:refuge_bdd_steps/bdd_options.yaml`
+# Fast widget tests: `build.yaml` → `include: package:refuge_bdd_steps/bdd_options.yaml`
 externalSteps:
   - package:refuge_bdd_steps/step/i_am_signed_in_as_the_demo_member.dart
   - package:refuge_bdd_steps/step/i_dont_see_id.dart

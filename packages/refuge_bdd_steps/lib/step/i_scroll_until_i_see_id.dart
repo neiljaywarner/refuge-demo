@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:refuge_bdd_steps/src/refuge_bdd_finders.dart';
+
 /// Usage: When I scroll until I see {id}
 Future<void> iScrollUntilISeeId(WidgetTester tester, String id) async {
   final finder = RefugeBddFinders.bySemanticsId(id);

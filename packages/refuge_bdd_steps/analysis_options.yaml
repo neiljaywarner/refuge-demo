@@ -4,3 +4,4 @@ analyzer:
   errors:
     deprecated_member_use: ignore
     invalid_dependency: ignore
+    public_member_api_docs: ignore
