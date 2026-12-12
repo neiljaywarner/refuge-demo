@@ -6,7 +6,7 @@ Snapshot: **2026-12-12 00:22 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-Draft PR **#149** on `cursor/refuge-bdd-steps-4828` for **`#143`** / Epic **`#142`**: `refuge_testing` + `refuge_bdd_steps` with widget BDD (`lib/bdd_options.yaml`) and Patrol integration BDD (`lib/bdd_patrol_options.yaml`, `lib/patrol_step/*` delegating via `$.tester`). Local proof: format clean, analyze clean, `dart test` 3/3, `flutter test` 12/12 in `refuge_bdd_steps`. Head `5e2b63b`. Does not deploy.
+Draft PR **#149** on `cursor/refuge-bdd-steps-4828` for **`#143`** / Epic **`#142`**: `refuge_testing` + `refuge_bdd_steps` with widget BDD (`lib/bdd_options.yaml`) and Patrol integration BDD (`lib/bdd_patrol_options.yaml`, `lib/patrol_step/*` delegating via `$.tester`). Local proof: format clean, analyze clean, `dart test` 3/3, `flutter test` 12/12 in `refuge_bdd_steps`. Head `42def57`. Does not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -25,7 +25,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
-- **2026-12-12 00:22 CT** — Patrol follow-up on draft PR #149: `bdd_patrol_options.yaml`, 17 `patrol_step` adapters, `integration_test/features/patrol_shared_steps.feature`, headless `patrol_step_adapters_test.dart`, README Patrol wiring. — `flutter test` 12/12; analyze clean; head `5e2b63b`. — CI on updated draft; still no CodeRabbit ping.
+- **2026-12-12 00:22 CT** — Patrol follow-up on draft PR #149: `bdd_patrol_options.yaml`, 17 `patrol_step` adapters, `integration_test/features/patrol_shared_steps.feature`, headless `patrol_step_adapters_test.dart`, README Patrol wiring. — `flutter test` 12/12; analyze clean; head `42def57`. — CI on updated draft; still no CodeRabbit ping.
 - **2026-12-12 00:15 CT** — Opened draft PR for `#143` (`Part of #142`): workspace `refuge_testing` contract + `refuge_bdd_steps` with 17 external BDD steps, `bdd_options.yaml`, README/CHANGELOG, and `test/features/shared_steps.feature` generated test. — `dart analyze --fatal-infos` clean on both packages; `flutter test` 11/11; ~91% LCOV on `refuge_bdd_steps`. — CI on draft PR; no CodeRabbit ping (overnight queue).
 - **2026-12-06 22:49 CT** — #96 on `150b86d`: the package note no longer asks for a new Forgejo service or verify script. The privacy-scan row says the credential grep excludes `docs/` and is not a complete check. The demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already a tracked link, so that list was left as written. — Read `infra/compose.yaml`, `infra/scripts/verify_forgejo_pub.sh`, and the CI credential grep before editing. — One push. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-06 22:36 CT** — Reconciled `#96` over `#110` (`5a06b96`) and `#116` (`2b69394`) after `#106` (`46c8d83`, closes `#15`) and `#103` (`9cf76b0`) merged and `#109`/`#93`/`#90` closed superseded. Applied remaining review accuracy fixes (`infra/compose.yaml`, tracked notes list, fallback host wording, Club Vertical B+ rubric, CI jobs list, and superseding `docs/plans/cursor-takeover.md` file-count limit). — GitHub MCP merge & status verification; no deploy. — Wait for CI on `#96`, then squash-merge (`Closes #40`) before reconciling `#115`.
@@ -104,11 +104,11 @@ Newest first.
 
 ## WIP
 
-- **`#143`** (`Part of #142`): draft PR **#149** — `refuge_testing` + `refuge_bdd_steps` with widget and Patrol BDD catalogs (`bdd_options.yaml`, `bdd_patrol_options.yaml`, `patrol_step/`). Branch `cursor/refuge-bdd-steps-4828`, head `5e2b63b`. Does not deploy.
+- **`#143`** (`Part of #142`): draft PR **#149** — `refuge_testing` + `refuge_bdd_steps` with widget and Patrol BDD catalogs (`bdd_options.yaml`, `bdd_patrol_options.yaml`, `patrol_step/`). Branch `cursor/refuge-bdd-steps-4828`, head `42def57`. Does not deploy.
 
 ## Waiting
 
-- CI on draft PR #149 after Patrol follow-up (`5e2b63b`). No `@coderabbitai review` on this PR (overnight queue).
+- CI on draft PR #149 after Patrol follow-up (`42def57`). No `@coderabbitai review` on this PR (overnight queue).
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
 - R2 backup provisioning and live off-box proof are separate from #73's tooling merge.
