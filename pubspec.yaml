@@ -11,6 +11,8 @@ environment:
 workspace:
   - packages/refuge_core
   - packages/refuge_ui
+  - packages/refuge_testing
+  - packages/refuge_bdd_steps
   - apps/demo
   - apps/golfclub
   - apps/runclub

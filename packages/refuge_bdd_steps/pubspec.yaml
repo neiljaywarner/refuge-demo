@@ -1,0 +1,29 @@
+name: refuge_bdd_steps
+description: >-
+  Reusable bdd_widget_test Given/When/Then steps keyed on Refuge semantics ids.
+version: 0.1.0-dev
+repository: https://github.com/neiljaywarner/refuge-demo
+publish_to: https://pub.refugesite.com/api/packages/refuge/pub
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.27.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  patrol: 4.10.0
+  patrol_finders: ^3.7.0
+  refuge_testing:
+    path: ../refuge_testing
+  refuge_ui:
+    path: ../refuge_ui
+
+dev_dependencies:
+  bdd_widget_test: ^3.1.0
+  build_runner: ^2.4.15
+  lints: ^6.0.0

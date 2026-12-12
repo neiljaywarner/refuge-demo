@@ -2,16 +2,16 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-08 22:41 CT` · **Base checked:** `3233ea8b` (`main`, `#119`)
+> **Last Updated:** `2026-12-12 00:15 CT` · **Base checked:** `main` + draft PR for **`#143`** (`refuge_bdd_steps`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-08 22:41 CT` |
+| Field | Live Status at `2026-12-12 00:22 CT` |
 | :--- | :--- |
-| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; Dec 4 live check in `refuge-demo#101` comment `7407665285` recorded `A-`; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Opening `#112` PR 1 (`feat/112a-cross-tenant-isolation-ci`, `Part of #112`): BDD `features/cross_tenant_isolation.feature`, flavor-isolated seeds, PowerSync-aligned `POST /api/v1/sync/batch`, pure-Dart `tool/verify_cross_tenant_isolation.dart`, and Postgres/`powersync_storage`/`powersync_role` CI isolation checks. |
+| **Live Demo Grade** | **`B`** on [`https://demo.refugesite.com`](https://demo.refugesite.com). This slice does not deploy. |
+| **Actively Happening Right Now** | Draft PR **#149** for **`#143`** (`Part of #142`): `refuge_testing` + `refuge_bdd_steps` with widget BDD and Patrol integration adapters (`5e2b63b`). Local tests green; waiting on CI. |
 | **Completed Since Dec 7** | `#118` (`55ac1298`) & `#119` (`3233ea8b`, **`Closes #114`** — repo-wide Dart 3.10 style enforcement + full-tree CI, `97.44%` LCOV ratchet >= `85%`) merged on `main`. |
 | **Next Up (Priority Queue)** | **1.** Merge `feat/112a-cross-tenant-isolation-ci` (`Part of #112`) -> **2.** `#112` PR 2 (`feat/112b-per-tenant-feature-toggle`: config-driven 3-layer UI + HTTP `403` batch/route + sync-stream toggle) -> **3.** Redeploy `demo` for live B+ proof + Club UI (`#82`/`#83`) |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` `#58` (`Closes #42`) & `#7` (`Closes #1`) merged to `main` (`e3be8d15`); `#59` (replaces `#57`) + clean `#10` M2 replacement active; `refuge#1088` & `auxano#20` merged. |
