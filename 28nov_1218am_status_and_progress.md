@@ -2,11 +2,11 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-12 00:22 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-Draft PR in flight for **`#143`** / Epic **`#142`**: `packages/refuge_testing` + `packages/refuge_bdd_steps` (shared `bdd_widget_test` steps on `RefugeSemantics` ids, `bdd_options.yaml`, fixture + Gherkin tests). Local proof: format clean, `dart analyze --fatal-infos` on both packages, `flutter test` 11/11, ~91% line coverage on `refuge_bdd_steps`. Does not deploy.
+Draft PR **#149** on `cursor/refuge-bdd-steps-4828` for **`#143`** / Epic **`#142`**: `refuge_testing` + `refuge_bdd_steps` with widget BDD (`lib/bdd_options.yaml`) and Patrol integration BDD (`lib/bdd_patrol_options.yaml`, `lib/patrol_step/*` delegating via `$.tester`). Local proof: format clean, analyze clean, `dart test` 3/3, `flutter test` 12/12 in `refuge_bdd_steps`. Head `5e2b63b`. Does not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -25,6 +25,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-12 00:22 CT** — Patrol follow-up on draft PR #149: `bdd_patrol_options.yaml`, 17 `patrol_step` adapters, `integration_test/features/patrol_shared_steps.feature`, headless `patrol_step_adapters_test.dart`, README Patrol wiring. — `flutter test` 12/12; analyze clean; head `5e2b63b`. — CI on updated draft; still no CodeRabbit ping.
 - **2026-12-12 00:15 CT** — Opened draft PR for `#143` (`Part of #142`): workspace `refuge_testing` contract + `refuge_bdd_steps` with 17 external BDD steps, `bdd_options.yaml`, README/CHANGELOG, and `test/features/shared_steps.feature` generated test. — `dart analyze --fatal-infos` clean on both packages; `flutter test` 11/11; ~91% LCOV on `refuge_bdd_steps`. — CI on draft PR; no CodeRabbit ping (overnight queue).
 - **2026-12-06 22:49 CT** — #96 on `150b86d`: the package note no longer asks for a new Forgejo service or verify script. The privacy-scan row says the credential grep excludes `docs/` and is not a complete check. The demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already a tracked link, so that list was left as written. — Read `infra/compose.yaml`, `infra/scripts/verify_forgejo_pub.sh`, and the CI credential grep before editing. — One push. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-06 22:36 CT** — Reconciled `#96` over `#110` (`5a06b96`) and `#116` (`2b69394`) after `#106` (`46c8d83`, closes `#15`) and `#103` (`9cf76b0`) merged and `#109`/`#93`/`#90` closed superseded. Applied remaining review accuracy fixes (`infra/compose.yaml`, tracked notes list, fallback host wording, Club Vertical B+ rubric, CI jobs list, and superseding `docs/plans/cursor-takeover.md` file-count limit). — GitHub MCP merge & status verification; no deploy. — Wait for CI on `#96`, then squash-merge (`Closes #40`) before reconciling `#115`.
@@ -103,14 +104,11 @@ Newest first.
 
 ## WIP
 
-- Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
-- #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
-- Main includes #59's manual Test Lab workflow and #89's package-name fix. The
-  Android manifest still uses the framework icon; no launcher PNGs were added.
+- **`#143`** (`Part of #142`): draft PR **#149** — `refuge_testing` + `refuge_bdd_steps` with widget and Patrol BDD catalogs (`bdd_options.yaml`, `bdd_patrol_options.yaml`, `patrol_step/`). Branch `cursor/refuge-bdd-steps-4828`, head `5e2b63b`. Does not deploy.
 
 ## Waiting
 
-- #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
+- CI on draft PR #149 after Patrol follow-up (`5e2b63b`). No `@coderabbitai review` on this PR (overnight queue).
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
 - R2 backup provisioning and live off-box proof are separate from #73's tooling merge.

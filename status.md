@@ -8,10 +8,10 @@
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-12 00:15 CT` |
+| Field | Live Status at `2026-12-12 00:22 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** on [`https://demo.refugesite.com`](https://demo.refugesite.com). This slice does not deploy. |
-| **Actively Happening Right Now** | Draft PR for **`#143`** (`Part of #142`): new workspace packages `refuge_testing` (semantics contract) and `refuge_bdd_steps` (`bdd_widget_test` external steps + fixture tests). Waiting on CI. |
+| **Actively Happening Right Now** | Draft PR **#149** for **`#143`** (`Part of #142`): `refuge_testing` + `refuge_bdd_steps` with widget BDD and Patrol integration adapters (`5e2b63b`). Local tests green; waiting on CI. |
 | **Completed Since Dec 7** | `#118` (`55ac1298`) & `#119` (`3233ea8b`, **`Closes #114`** — repo-wide Dart 3.10 style enforcement + full-tree CI, `97.44%` LCOV ratchet >= `85%`) merged on `main`. |
 | **Next Up (Priority Queue)** | **1.** Merge `feat/112a-cross-tenant-isolation-ci` (`Part of #112`) -> **2.** `#112` PR 2 (`feat/112b-per-tenant-feature-toggle`: config-driven 3-layer UI + HTTP `403` batch/route + sync-stream toggle) -> **3.** Redeploy `demo` for live B+ proof + Club UI (`#82`/`#83`) |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` `#58` (`Closes #42`) & `#7` (`Closes #1`) merged to `main` (`e3be8d15`); `#59` (replaces `#57`) + clean `#10` M2 replacement active; `refuge#1088` & `auxano#20` merged. |

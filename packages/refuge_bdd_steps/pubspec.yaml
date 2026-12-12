@@ -16,6 +16,8 @@ dependencies:
     sdk: flutter
   flutter_test:
     sdk: flutter
+  patrol: 4.10.0
+  patrol_finders: ^3.7.0
   refuge_testing:
     path: ../refuge_testing
   refuge_ui:
