@@ -6,6 +6,8 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
+`packages/refuge_video_call` 0.1.0 (`Closes #150`) is a tenant-neutral group-call package: tokens and theme come from the caller, the feature gate builds no client when calls are off, and tests use Mocktail with no live credentials. The draft pull request does not publish to Forgejo and does not deploy.
+
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
 On `main` through Dec 6: `#106` (`46c8d83`, closes `#15` Forgejo 15 private Pub registry/CLI/CI), `#103` (`9cf76b0`, shared Postgres club booking backend with `x-club-guest` isolation), `#110` (`5a06b96`, split `just format`/`analyze`/`test`/`status` gates), `#116` (`2b69394`, CodeRabbit generated-file filters), `#107` (`#47`), and `#108` (`#48`). `#109`, `#93`, and `#90` are closed as superseded (`#90`/`#93` branches preserved for extraction). `#96` fixes remaining docs-hub review findings (`Closes #40`) without deploying; `#115` (`Part of #114`, Dart style enforcement) queues next. Do not deploy. Do not tear the stack down.
@@ -23,6 +25,10 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-19 03:12 CT** — Finished CodeRabbit checklist on PR #172 (issue #150): refresh `applyToken` success/failure tests, leave-during-refresh, dispose-during-join, dot shorthands, doc clarifications. — 16 tests green; analyze/format clean. — Push once; wait for CI.
+- **2026-12-19 03:10 CT** — Addressed CodeRabbit major findings on PR `#172`: join/leave epoch invalidation, `applyToken` on refresh fallback, transport cleanup after media failures, and client-first media toggles; 12 tests green. — `dart analyze --fatal-infos packages/refuge_video_call`; `flutter test packages/refuge_video_call/test`. — Wait for CI; do not merge from agent without green run.
+- **2026-12-18 21:15 CT** — Renamed `packages/refuge_stream` to `packages/refuge_video_call` and public API to vendor-neutral `VideoCall*` symbols on draft PR `#172`. — `dart format` / `dart analyze --fatal-infos` / `flutter test packages/refuge_video_call/test` clean. — Push once; keep draft open.
+- **2026-12-18 21:08 CT** — Added `packages/refuge_video_call` 0.1.0 for `#150`: config, theme extension, token provider, in-memory call client, feature gate, lobby, control bar, and Mocktail tests. CI and `just` format/analyze/test include the package. No Forgejo publish. — `dart format --output=none --set-exit-if-changed packages/refuge_video_call` clean; `dart analyze --fatal-infos packages/refuge_video_call` clean; `flutter test packages/refuge_video_call/test` printed `All tests passed!` (9). — Open a draft PR. Do not merge. Do not publish.
 - **2026-12-06 22:49 CT** — #96 on `150b86d`: the package note no longer asks for a new Forgejo service or verify script. The privacy-scan row says the credential grep excludes `docs/` and is not a complete check. The demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already a tracked link, so that list was left as written. — Read `infra/compose.yaml`, `infra/scripts/verify_forgejo_pub.sh`, and the CI credential grep before editing. — One push. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-06 22:36 CT** — Reconciled `#96` over `#110` (`5a06b96`) and `#116` (`2b69394`) after `#106` (`46c8d83`, closes `#15`) and `#103` (`9cf76b0`) merged and `#109`/`#93`/`#90` closed superseded. Applied remaining review accuracy fixes (`infra/compose.yaml`, tracked notes list, fallback host wording, Club Vertical B+ rubric, CI jobs list, and superseding `docs/plans/cursor-takeover.md` file-count limit). — GitHub MCP merge & status verification; no deploy. — Wait for CI on `#96`, then squash-merge (`Closes #40`) before reconciling `#115`.
 - **2026-12-06 20:47 CT** — #96: five CLI notes in one commit, and main through #106 and #103 is merged so the branch is not conflicted. The live table date is Dec 6. The ratchet command passes `--lcov coverage/refuge_core.lcov`. The ticket rule and stretch goals use the same file-count rule of thumb. `refuge_ui` 0.1.0 is recorded as already in the tree. — Doc diff. The package files and the CI ratchet line were read before the wording changed. — One push, then one review. Do not deploy.
@@ -100,6 +106,7 @@ Newest first.
 
 ## WIP
 
+- PR [#172](https://github.com/neiljaywarner/refuge-demo/pull/172) (`Closes #150`): `packages/refuge_video_call` on `cursor/refuge-stream-150-58b1`. Waiting on CI. Do not publish to Forgejo. This pull request does not deploy.
 - Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
 - #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
 - Main includes #59's manual Test Lab workflow and #89's package-name fix. The
@@ -107,6 +114,7 @@ Newest first.
 
 ## Waiting
 
+- PR #172 (issue `#150`): CI after CodeRabbit lifecycle fixes. Do not publish `refuge_video_call` from this PR.
 - #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
