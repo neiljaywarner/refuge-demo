@@ -5,9 +5,9 @@ Coverage slice (`Part of #148`, `#173`, `#26`) adds executable BDD, Patrol widge
 
 ## Now
 - Grade: unchanged here (`B` in docs; no deploy)
-- Last updated: `2026-12-19T01:21:00-06:00`
-- WIP: `cursor/bdd-maestro-coverage-741c` (`Part of #148`, `#173`, `#26`)
-- Waiting on: CI on the opened pull request
+- Last updated: `2026-12-19T01:22:00-06:00`
+- WIP: PR `#175` on `cursor/bdd-maestro-coverage-741c` (`Part of #148`, `#173`, `#26`)
+- Waiting on: CI on `#175`
 - ETA: in progress
 - Start: `2026-12-19T01:16:00-06:00`
 - End:

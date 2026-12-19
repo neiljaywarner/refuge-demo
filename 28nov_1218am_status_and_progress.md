@@ -2,11 +2,11 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-19 01:21 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-19 01:22 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-Coverage slice (`Part of #148`, `#173`, `#26`) is ready for PR: executable BDD, Patrol widget journeys, and Maestro YAML for implemented demo, golf, and run-club paths. Pending specs stay skipped. Local format, analyze, tests, and Maestro parse passed. This work does not deploy.
+Coverage PR `#175` (`Part of #148`, `#173`, `#26`) is open: executable BDD, Patrol widget journeys, and Maestro YAML for implemented demo, golf, and run-club paths. Pending specs stay skipped. Local format, analyze, tests, and Maestro parse passed. Waiting on CI. This work does not deploy.
 
 On `main` through Dec 6: `#106` (`46c8d83`, closes `#15` Forgejo 15 private Pub registry/CLI/CI), `#103` (`9cf76b0`, shared Postgres club booking backend with `x-club-guest` isolation), `#110` (`5a06b96`, split `just format`/`analyze`/`test`/`status` gates), `#116` (`2b69394`, CodeRabbit generated-file filters), `#107` (`#47`), and `#108` (`#48`). `#109`, `#93`, and `#90` are closed as superseded (`#90`/`#93` branches preserved for extraction). `#96` fixes remaining docs-hub review findings (`Closes #40`) without deploying; `#115` (`Part of #114`, Dart style enforcement) queues next. Do not deploy. Do not tear the stack down.
 
@@ -23,6 +23,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-19 01:22 CT** — Opened coverage PR `#175` from `cursor/bdd-maestro-coverage-741c`. CI `infra-validate` queued. — https://github.com/neiljaywarner/refuge-demo/pull/175 — Wait for CI. Do not deploy.
 - **2026-12-19 01:21 CT** — Coverage slice local gates passed on `cursor/bdd-maestro-coverage-741c`. Demo BDD/Patrol `flutter test apps/demo/test` 23; golf 8; run club 7; `refuge_core` 26; FTL 15; Forgejo 7; tenant packs 2; `refuge_ui` 5; pending 6 skipped. `dart analyze --fatal-infos` clean. Maestro parse ok (6). — `just format`, `just analyze`, `just test`, `bash infra/scripts/verify_maestro_flows.sh`. — Open the PR, wait for CI. Do not deploy.
 - **2026-12-19 01:16 CT** — Started coverage slice `Part of #148`, `#173`, `#26` on `cursor/bdd-maestro-coverage-741c`. Demo already has Patrol widget journeys; golf and run club have widget tests only; `.maestro/` has two live demo flows. Draft `#149` shared steps are not on `main`. — Repo inspect, open issues `#148`/`#173`/`#26`/`#149`. — Add executable BDD, club Patrol journeys, Maestro YAML, skipped pending specs, and a Maestro parse gate.
 - **2026-12-06 22:49 CT** — #96 on `150b86d`: the package note no longer asks for a new Forgejo service or verify script. The privacy-scan row says the credential grep excludes `docs/` and is not a complete check. The demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already a tracked link, so that list was left as written. — Read `infra/compose.yaml`, `infra/scripts/verify_forgejo_pub.sh`, and the CI credential grep before editing. — One push. Do not request a review. Do not merge. Do not deploy.
@@ -102,13 +103,13 @@ Newest first.
 
 ## WIP
 
-- Coverage slice `cursor/bdd-maestro-coverage-741c` (`Part of #148`, `#173`, `#26`) passed local gates and is ready to open as a PR. It does not deploy.
+- Coverage PR `#175` on `cursor/bdd-maestro-coverage-741c` (`Part of #148`, `#173`, `#26`) is open and waiting on CI. It does not deploy.
 - Draft `#149` shared BDD steps stay unmerged; this slice aligns step names and does not depend on that package.
 - Live demo grade stays B until a redeploy and live check.
 
 ## Waiting
 
-- Coverage PR: CI on the opened pull request. Live Maestro against deployed hosts is a later check.
+- Coverage PR `#175`: CI. Live Maestro against deployed hosts is a later check.
 - Draft `#149` and `#172` remain open.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).

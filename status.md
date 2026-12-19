@@ -2,16 +2,16 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-19 01:21 CT` · **Base checked:** `db90f2d` (`main`, `#131`)
+> **Last Updated:** `2026-12-19 01:22 CT` · **Base checked:** `db90f2d` (`main`, `#131`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-19 01:21 CT` |
+| Field | Live Status at `2026-12-19 01:22 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com). This coverage PR does not deploy or re-grade the live host. |
-| **Actively Happening Right Now** | Local gates passed on `cursor/bdd-maestro-coverage-741c` (`Part of #148`, `#173`, `#26`): demo 23, golf 8, run club 7, pending 6 skipped, Maestro parse ok (6), `dart analyze --fatal-infos` clean. Opening the PR next. |
+| **Actively Happening Right Now** | PR `#175` is open on `cursor/bdd-maestro-coverage-741c` (`Part of #148`, `#173`, `#26`). Local gates passed: demo 23, golf 8, run club 7, pending 6 skipped, Maestro parse ok (6), `dart analyze --fatal-infos` clean. Waiting on CI. |
 | **Completed Since Dec 7** | Club apps `#129`/`#130`, tenant packs `#131`, and earlier `#118`/`#119` (`Closes #114`) are on `main`. |
 | **Next Up (Priority Queue)** | **1.** Land this coverage slice after CI -> **2.** Shared `#149` steps when that draft merges -> **3.** Live Maestro against deployed hosts |
 | **Recent Cross-Repo Actions** | Draft `#149` (`refuge_bdd_steps`) and `#172` (`refuge_video_call`) remain open and are not consumed here. |
