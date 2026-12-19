@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      bdd_widget_test|featureBuilder:
+        generate_for:
+          - test/features/**.feature
+        options:
+          stepFolderName: ../step
+          customHeaders:
+            - "import 'package:flutter_test/flutter_test.dart';"

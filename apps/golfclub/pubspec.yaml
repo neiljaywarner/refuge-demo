@@ -18,8 +18,11 @@ dependencies:
     path: ../../packages/refuge_ui
 
 dev_dependencies:
+  bdd_widget_test: '>=3.0.5 <3.1.0'
+  build_runner: ^2.4.15
   flutter_test:
     sdk: flutter
+  patrol_finders: ^3.6.0
 
 flutter:
   uses-material-design: true

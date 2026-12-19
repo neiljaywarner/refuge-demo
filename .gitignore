@@ -150,6 +150,9 @@ unlinked_spec.ds
 # Coverage
 coverage/
 
+# Maestro marketing stills stay local unless a slice explicitly commits them.
+.maestro/screenshots/
+
 # Symbols
 app.*.symbols
 
