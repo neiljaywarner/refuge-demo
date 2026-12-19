@@ -1,0 +1,20 @@
+name: refuge_course_video
+description: Tenant-neutral course video playback, calm-media player, and per-tenant config for Refuge apps.
+version: 0.1.0
+repository: https://github.com/neiljaywarner/refuge-demo
+publish_to: https://pub.refugesite.com/api/packages/refuge/pub
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.27.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^6.0.0
