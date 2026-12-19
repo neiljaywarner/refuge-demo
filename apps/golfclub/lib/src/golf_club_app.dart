@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:refuge_core/refuge_core.dart';
 import 'package:refuge_ui/refuge_ui.dart';
 
+import 'golf_keys.dart';
 import 'guest_storage_stub.dart' if (dart.library.js_interop) 'guest_storage_web.dart';
 
 /// Default hosted Refuge demo API origin.
@@ -277,13 +278,22 @@ class _TeeSheetPageState extends State<TeeSheetPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cedar Hollow Golf Club'),
+        title: Semantics(
+          identifier: GolfKeys.title,
+          header: true,
+          child: const Text('Cedar Hollow Golf Club'),
+        ),
         backgroundColor: cs.primaryContainer,
         actions: [
-          IconButton(
-            tooltip: 'Refresh tee sheet',
-            onPressed: () => unawaited(_loadSlots()),
-            icon: const Icon(Icons.refresh),
+          Semantics(
+            identifier: GolfKeys.refresh,
+            button: true,
+            label: 'Refresh tee sheet',
+            child: IconButton(
+              tooltip: 'Refresh tee sheet',
+              onPressed: () => unawaited(_loadSlots()),
+              icon: const Icon(Icons.refresh),
+            ),
           ),
         ],
       ),
@@ -298,14 +308,18 @@ class _TeeSheetPageState extends State<TeeSheetPage> {
               const SizedBox(height: 10),
               Align(
                 alignment: .centerLeft,
-                child: LiveConnectionChip(
-                  isLive: health == .live,
-                  isRetrying: health == .retrying,
-                  label: _status.labelAt(now),
-                  detail: health == .retrying && lastLoaded != null
-                      ? 'Last loaded $lastLoaded'
-                      : null,
-                  onRetry: health == .retrying ? () => unawaited(_loadSlots()) : null,
+                child: Semantics(
+                  identifier: GolfKeys.liveChip,
+                  liveRegion: true,
+                  child: LiveConnectionChip(
+                    isLive: health == .live,
+                    isRetrying: health == .retrying,
+                    label: _status.labelAt(now),
+                    detail: health == .retrying && lastLoaded != null
+                        ? 'Last loaded $lastLoaded'
+                        : null,
+                    onRetry: health == .retrying ? () => unawaited(_loadSlots()) : null,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -328,13 +342,16 @@ class _TeeSheetPageState extends State<TeeSheetPage> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (_slots.isEmpty)
-                EmptyStateCard(
-                  icon: Icons.cloud_off_outlined,
-                  title: "Can't reach the tee sheet",
-                  message:
-                      'Shared tee-sheet data is unavailable right now. Check your connection and try again.',
-                  actionLabel: 'Retry',
-                  onAction: () => unawaited(_loadSlots()),
+                Semantics(
+                  identifier: GolfKeys.offlineCard,
+                  child: EmptyStateCard(
+                    icon: Icons.cloud_off_outlined,
+                    title: "Can't reach the tee sheet",
+                    message:
+                        'Shared tee-sheet data is unavailable right now. Check your connection and try again.',
+                    actionLabel: 'Retry',
+                    onAction: () => unawaited(_loadSlots()),
+                  ),
                 )
               else
                 Opacity(
@@ -456,10 +473,15 @@ class _SlotCard extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : slot.isSignedUp
-            ? FilledButton.icon(
-                onPressed: onToggle,
-                icon: const Icon(Icons.check),
-                label: const Text('Signed up'),
+            ? Semantics(
+                identifier: GolfKeys.signup(slot.id),
+                button: true,
+                label: 'Signed up for ${slot.label}',
+                child: FilledButton.icon(
+                  onPressed: onToggle,
+                  icon: const Icon(Icons.check),
+                  label: const Text('Signed up'),
+                ),
               )
             : slot.isFull
             ? Container(
@@ -470,7 +492,12 @@ class _SlotCard extends StatelessWidget {
                   style: TextStyle(color: cs.onErrorContainer, fontWeight: .w600),
                 ),
               )
-            : OutlinedButton(onPressed: onToggle, child: const Text('Sign up')),
+            : Semantics(
+                identifier: GolfKeys.signup(slot.id),
+                button: true,
+                label: 'Sign up for ${slot.label}',
+                child: OutlinedButton(onPressed: onToggle, child: const Text('Sign up')),
+              ),
       ),
     );
   }

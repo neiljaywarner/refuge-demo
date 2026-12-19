@@ -9,6 +9,7 @@ import 'package:refuge_core/refuge_core.dart';
 import 'package:refuge_ui/refuge_ui.dart';
 
 import 'guest_storage_stub.dart' if (dart.library.js_interop) 'guest_storage_web.dart';
+import 'run_keys.dart';
 
 /// Default hosted Refuge demo API origin.
 const String defaultRunClubApiBaseUrl = 'https://demo.refugesite.com';
@@ -271,13 +272,22 @@ class _SchedulePageState extends State<SchedulePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lakeside Run Club'),
+        title: Semantics(
+          identifier: RunKeys.title,
+          header: true,
+          child: const Text('Lakeside Run Club'),
+        ),
         backgroundColor: cs.primaryContainer,
         actions: [
-          IconButton(
-            tooltip: 'Refresh schedule',
-            onPressed: () => unawaited(_loadRuns()),
-            icon: const Icon(Icons.refresh),
+          Semantics(
+            identifier: RunKeys.refresh,
+            button: true,
+            label: 'Refresh schedule',
+            child: IconButton(
+              tooltip: 'Refresh schedule',
+              onPressed: () => unawaited(_loadRuns()),
+              icon: const Icon(Icons.refresh),
+            ),
           ),
         ],
       ),
@@ -292,14 +302,18 @@ class _SchedulePageState extends State<SchedulePage> {
               const SizedBox(height: 10),
               Align(
                 alignment: .centerLeft,
-                child: LiveConnectionChip(
-                  isLive: health == .live,
-                  isRetrying: health == .retrying,
-                  label: _status.labelAt(now),
-                  detail: health == .retrying && lastLoaded != null
-                      ? 'Last loaded $lastLoaded'
-                      : null,
-                  onRetry: health == .retrying ? () => unawaited(_loadRuns()) : null,
+                child: Semantics(
+                  identifier: RunKeys.liveChip,
+                  liveRegion: true,
+                  child: LiveConnectionChip(
+                    isLive: health == .live,
+                    isRetrying: health == .retrying,
+                    label: _status.labelAt(now),
+                    detail: health == .retrying && lastLoaded != null
+                        ? 'Last loaded $lastLoaded'
+                        : null,
+                    onRetry: health == .retrying ? () => unawaited(_loadRuns()) : null,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -315,13 +329,16 @@ class _SchedulePageState extends State<SchedulePage> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (_runs.isEmpty)
-                EmptyStateCard(
-                  icon: Icons.cloud_off_outlined,
-                  title: "Can't reach the run schedule",
-                  message:
-                      'Shared pace-group data is unavailable right now. Check your connection and try again.',
-                  actionLabel: 'Retry',
-                  onAction: () => unawaited(_loadRuns()),
+                Semantics(
+                  identifier: RunKeys.offlineCard,
+                  child: EmptyStateCard(
+                    icon: Icons.cloud_off_outlined,
+                    title: "Can't reach the run schedule",
+                    message:
+                        'Shared pace-group data is unavailable right now. Check your connection and try again.',
+                    actionLabel: 'Retry',
+                    onAction: () => unawaited(_loadRuns()),
+                  ),
                 )
               else
                 Opacity(
@@ -412,12 +429,25 @@ class _GroupRunCard extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : slot.isSignedUp
-                  ? FilledButton.icon(
-                      onPressed: () => onToggle(slot),
-                      icon: const Icon(Icons.check),
-                      label: const Text('Going'),
+                  ? Semantics(
+                      identifier: RunKeys.rsvp(slot.id),
+                      button: true,
+                      label: 'Going to ${formatPaceLabel(slot.label)}',
+                      child: FilledButton.icon(
+                        onPressed: () => onToggle(slot),
+                        icon: const Icon(Icons.check),
+                        label: const Text('Going'),
+                      ),
                     )
-                  : OutlinedButton(onPressed: () => onToggle(slot), child: const Text("I'm in")),
+                  : Semantics(
+                      identifier: RunKeys.rsvp(slot.id),
+                      button: true,
+                      label: "I'm in for ${formatPaceLabel(slot.label)}",
+                      child: OutlinedButton(
+                        onPressed: () => onToggle(slot),
+                        child: const Text("I'm in"),
+                      ),
+                    ),
             ),
         ],
       ),

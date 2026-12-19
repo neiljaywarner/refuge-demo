@@ -1,0 +1,20 @@
+url: https://demo.refugesite.com
+---
+- openLink: https://demo.refugesite.com
+- extendedWaitUntil:
+    visible: ".*Northstar Maker Collective.*"
+    timeout: 20000
+- assertVisible: ".*Show & Tell.*"
+- tapOn:
+    id: "demo_nav_feed"
+- extendedWaitUntil:
+    visible: ".*Workshop Notes.*"
+    timeout: 10000
+- tapOn:
+    id: "demo_nav_profile"
+- extendedWaitUntil:
+    visible: ".*Maya Chen.*"
+    timeout: 10000
+- tapOn:
+    id: "demo_nav_home"
+- assertVisible: ".*Share a note in Show & Tell.*"

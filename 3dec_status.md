@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-`#118` (`55ac1298`) and `#119` (`3233ea8b`, `Closes #114`) are merged on `main`. This PR (`feat/112a-cross-tenant-isolation-ci`, `Part of #112`) adds flavor-isolated seeds, a PowerSync-aligned `POST /api/v1/sync/batch` endpoint, pure-Dart cross-tenant isolation tests, and Postgres/`powersync_storage`/`powersync_role` isolation checks in CI `server-and-isolation`. It does not deploy or re-grade the live host.
+Coverage slice (`Part of #148`, `#173`, `#26`) adds executable BDD, Patrol widget journeys, and Maestro YAML for the implemented demo, golf club, and run club paths. Pending specs stay skipped. Local gates passed. This PR does not deploy or re-grade the live host.
 
 ## Now
-- Grade: unchanged here (`B` in docs; Dec 4 live check in `#101` comment `7407665285` recorded `A-`; no deploy)
-- Last updated: `2026-12-08T22:41:00-06:00`
-- WIP: `#112` PR 1 (`feat/112a-cross-tenant-isolation-ci`, `Part of #112`)
-- Waiting on: 6/6 CI (`server-and-isolation` Docker proof) + 1 CodeRabbit CLI review, then squash-merge
-- ETA: ~25m
-- Start: `2026-12-08T22:31:00-06:00`
+- Grade: unchanged here (`B` in docs; no deploy)
+- Last updated: `2026-12-19T01:21:00-06:00`
+- WIP: `cursor/bdd-maestro-coverage-741c` (`Part of #148`, `#173`, `#26`)
+- Waiting on: CI on the opened pull request
+- ETA: in progress
+- Start: `2026-12-19T01:16:00-06:00`
 - End:
 
 ## Next 3 mini-milestones
-1. Merge `feat/112a-cross-tenant-isolation-ci` (`Part of #112`) after CI + 1 clean CodeRabbit review.
-2. Land `#112` PR 2 (`feat/112b-per-tenant-feature-toggle`) enforcing 3-layer per-tenant toggles (`403` batch/route gate + UI + sync stream).
-3. Redeploy `demo` to verify `#107`/`#108` live at Grade `B+` and finish Club UI (`#82`/`#83`).
+1. Land the BDD/Maestro coverage slice after green CI.
+2. Adopt hosted `#149` shared steps after that draft merges.
+3. Run live Maestro against deployed demo and club hosts.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)

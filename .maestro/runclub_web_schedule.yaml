@@ -1,0 +1,16 @@
+url: https://refuge-runclub-demo.web.app
+---
+- openLink: https://refuge-runclub-demo.web.app
+- extendedWaitUntil:
+    visible: ".*Lakeside Run Club.*"
+    timeout: 20000
+- assertVisible:
+    id: "run_app_title"
+- assertVisible:
+    id: "run_live_chip"
+- assertVisible: ".*This week's group runs.*"
+- tapOn:
+    id: "run_refresh_button"
+- extendedWaitUntil:
+    visible: ".*I'm in.*"
+    timeout: 10000
