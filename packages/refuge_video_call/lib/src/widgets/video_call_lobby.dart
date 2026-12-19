@@ -3,19 +3,19 @@ import 'dart:async';
 // Keep the Flutter SDK import for compatibility with older Flutter releases.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:refuge_stream/src/refuge_stream_session.dart';
-import 'package:refuge_stream/src/refuge_stream_token.dart';
+import 'package:refuge_video_call/src/video_call_session.dart';
+import 'package:refuge_video_call/src/video_call_token.dart';
 
-/// Calm pre-join lobby. Defaults come from [RefugeStreamSession.config].
-class RefugeStreamLobby extends StatelessWidget {
+/// Calm pre-join lobby. Defaults come from [VideoCallSession.config].
+class VideoCallLobby extends StatelessWidget {
   /// Creates a lobby bound to [session] and [request].
-  const RefugeStreamLobby({required this.session, required this.request, super.key});
+  const VideoCallLobby({required this.session, required this.request, super.key});
 
   /// Session that owns mute, camera, captions, and join.
-  final RefugeStreamSession session;
+  final VideoCallSession session;
 
-  /// Join request passed to [RefugeStreamSession.join].
-  final RefugeStreamTokenRequest request;
+  /// Join request passed to [VideoCallSession.join].
+  final VideoCallTokenRequest request;
 
   @override
   Widget build(BuildContext context) {

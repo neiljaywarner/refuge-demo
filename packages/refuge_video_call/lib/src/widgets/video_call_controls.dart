@@ -3,19 +3,19 @@ import 'dart:async';
 // Keep the Flutter SDK import for compatibility with older Flutter releases.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:refuge_stream/src/refuge_stream_session.dart';
-import 'package:refuge_stream/src/refuge_stream_token.dart';
+import 'package:refuge_video_call/src/video_call_session.dart';
+import 'package:refuge_video_call/src/video_call_token.dart';
 
 /// Active-call controls: mute, camera, captions, leave, and an error banner.
-class RefugeStreamControls extends StatelessWidget {
+class VideoCallControls extends StatelessWidget {
   /// Creates the control bar for [session].
-  const RefugeStreamControls({required this.session, required this.request, super.key});
+  const VideoCallControls({required this.session, required this.request, super.key});
 
   /// Session the buttons mutate.
-  final RefugeStreamSession session;
+  final VideoCallSession session;
 
   /// Request used when the visitor retries a failed join.
-  final RefugeStreamTokenRequest request;
+  final VideoCallTokenRequest request;
 
   @override
   Widget build(BuildContext context) {

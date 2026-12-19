@@ -5,17 +5,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:refuge_stream/refuge_stream.dart';
+import 'package:refuge_video_call/refuge_video_call.dart';
 
-class MockStreamCallClient extends Mock implements StreamCallClient {}
+class MockVideoCallClient extends Mock implements VideoCallClient {}
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(RefugeStreamToken(value: 'fallback', expiresAt: DateTime.utc(2030)));
-    registerFallbackValue(const RefugeStreamTokenRequest(callId: 'call', userId: 'user'));
+    registerFallbackValue(VideoCallToken(value: 'fallback', expiresAt: DateTime.utc(2030)));
+    registerFallbackValue(const VideoCallTokenRequest(callId: 'call', userId: 'user'));
   });
 
-  const theme = RefugeStreamThemeData(
+  const theme = VideoCallThemeData(
     background: Color(0xFF101010),
     surface: Color(0xFF202020),
     foreground: Color(0xFFF5F5F5),
@@ -23,21 +23,20 @@ void main() {
     error: Color(0xFF8C3A3A),
   );
 
-  RefugeStreamConfig config({bool enabled = true}) =>
-      RefugeStreamConfig(enabled: enabled, theme: theme);
+  VideoCallConfig config({bool enabled = true}) => VideoCallConfig(enabled: enabled, theme: theme);
 
-  Future<RefugeStreamToken> mint(RefugeStreamTokenRequest request) async =>
-      RefugeStreamToken(value: 'token-${request.userId}', expiresAt: DateTime.utc(2030));
+  Future<VideoCallToken> mint(VideoCallTokenRequest request) async =>
+      VideoCallToken(value: 'token-${request.userId}', expiresAt: DateTime.utc(2030));
 
   group('feature gate', () {
     test('disabled flag constructs no client', () {
       var builds = 0;
-      final gate = RefugeStreamFeatureGate(
+      final gate = VideoCallFeatureGate(
         config: config(enabled: false),
         tokenProvider: mint,
         createClient: () {
           builds += 1;
-          return InMemoryStreamCallClient();
+          return InMemoryVideoCallClient();
         },
       );
 
@@ -47,12 +46,12 @@ void main() {
 
     test('enabled flag constructs one client', () {
       var builds = 0;
-      final gate = RefugeStreamFeatureGate(
+      final gate = VideoCallFeatureGate(
         config: config(),
         tokenProvider: mint,
         createClient: () {
           builds += 1;
-          return InMemoryStreamCallClient();
+          return InMemoryVideoCallClient();
         },
       );
 
@@ -63,9 +62,9 @@ void main() {
 
   group('in-memory call lifecycle', () {
     test('join, media toggles, refresh, and leave', () async {
-      final client = InMemoryStreamCallClient();
-      final session = RefugeStreamSession(config: config(), tokenProvider: mint, client: client);
-      const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+      final client = InMemoryVideoCallClient();
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
 
       expect(session.microphoneMuted, isTrue);
       expect(session.cameraEnabled, isFalse);
@@ -96,22 +95,22 @@ void main() {
     });
 
     test('guest invite request keeps its invite id', () {
-      const request = RefugeStreamTokenRequest(
+      const request = VideoCallTokenRequest(
         callId: 'room',
         userId: 'guest-1',
         guestInviteId: 'invite-1',
         kind: .guestInvite,
       );
-      expect(request.kind, RefugeStreamJoinKind.guestInvite);
+      expect(request.kind, VideoCallJoinKind.guestInvite);
       expect(request.guestInviteId, 'invite-1');
     });
   });
 
   group('mocktail error recovery', () {
-    late MockStreamCallClient client;
+    late MockVideoCallClient client;
 
     setUp(() {
-      client = MockStreamCallClient();
+      client = MockVideoCallClient();
       when(() => client.setMicrophoneMuted(muted: any(named: 'muted'))).thenAnswer((_) async {});
       when(() => client.setCameraEnabled(enabled: any(named: 'enabled'))).thenAnswer((_) async {});
       when(
@@ -121,11 +120,9 @@ void main() {
     });
 
     test('refresh falls back to the token provider', () async {
-      when(
-        () => client.refreshToken(any()),
-      ).thenThrow(const RefugeStreamException('refresh failed'));
-      final session = RefugeStreamSession(config: config(), tokenProvider: mint, client: client);
-      const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+      when(() => client.refreshToken(any())).thenThrow(const VideoCallException('refresh failed'));
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
 
       await session.refreshToken(request);
 
@@ -144,11 +141,11 @@ void main() {
       ).thenAnswer((_) async {
         attempts += 1;
         if (attempts == 1) {
-          throw const RefugeStreamException('join failed');
+          throw const VideoCallException('join failed');
         }
       });
-      final session = RefugeStreamSession(config: config(), tokenProvider: mint, client: client);
-      const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
 
       await session.join(request);
       expect(session.joined, isFalse);
@@ -162,7 +159,7 @@ void main() {
   });
 
   test('default copy has no tenant names', () {
-    const copy = RefugeStreamCopy();
+    const copy = VideoCallCopy();
     final blob = [
       copy.lobbyTitle,
       copy.joinLabel,
@@ -183,22 +180,22 @@ void main() {
   });
 
   testWidgets('lobby shows calm defaults and a spinner while joining', (tester) async {
-    final pending = Completer<RefugeStreamToken>();
+    final pending = Completer<VideoCallToken>();
     var mints = 0;
-    final session = RefugeStreamSession(
+    final session = VideoCallSession(
       config: config(),
       tokenProvider: (request) {
         mints += 1;
         return pending.future;
       },
-      client: InMemoryStreamCallClient(),
+      client: InMemoryVideoCallClient(),
     );
-    const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+    const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: RefugeStreamLobby(session: session, request: request),
+          body: VideoCallLobby(session: session, request: request),
         ),
       ),
     );
@@ -215,22 +212,22 @@ void main() {
     await session.join(request);
     expect(mints, 1);
 
-    pending.complete(RefugeStreamToken(value: 'minted', expiresAt: DateTime.utc(2030)));
+    pending.complete(VideoCallToken(value: 'minted', expiresAt: DateTime.utc(2030)));
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(session.joined, isTrue);
   });
 
   testWidgets('control bar shows an error banner and retries', (tester) async {
-    final client = InMemoryStreamCallClient(failNextJoin: true);
-    final session = RefugeStreamSession(config: config(), tokenProvider: mint, client: client);
-    const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+    final client = InMemoryVideoCallClient(failNextJoin: true);
+    final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+    const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
     await session.join(request);
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: RefugeStreamControls(session: session, request: request),
+          body: VideoCallControls(session: session, request: request),
         ),
       ),
     );

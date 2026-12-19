@@ -1,5 +1,5 @@
-name: refuge_stream
-description: Tenant-neutral group-call widgets and a GetStream Video client abstraction for Refuge apps.
+name: refuge_video_call
+description: Tenant-neutral group-call widgets and a video-call client abstraction for Refuge apps.
 version: 0.1.0
 repository: https://github.com/neiljaywarner/refuge-demo
 publish_to: https://pub.refugesite.com/api/packages/refuge/pub

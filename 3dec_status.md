@@ -1,11 +1,11 @@
 # 3 Dec status
 
 ## TLDR
-`packages/refuge_stream` 0.1.0 is a tenant-neutral group-call package (`Closes #150`): config and theme tokens, a token-provider callback, a feature gate that skips client construction when calls are off, lobby and control-bar widgets, and Mocktail tests with no live credentials. This pull request does not publish to Forgejo and does not deploy.
+`packages/refuge_video_call` 0.1.0 is a tenant-neutral group-call package (`Closes #150`): config and theme tokens, a token-provider callback, a feature gate that skips client construction when calls are off, lobby and control-bar widgets, and Mocktail tests with no live credentials. This pull request does not publish to Forgejo and does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-18T21:08:00-06:00`
+- Last updated: `2026-12-18T21:15:00-06:00`
 - WIP: draft PR for `#150` (`cursor/refuge-stream-150-58b1`)
 - Waiting on: CI on the draft PR. Do not merge. Do not publish.
 - ETA:
@@ -14,7 +14,7 @@
 
 ## Next 3 mini-milestones
 1. Land the `#150` draft after CI is green. Do not publish from that PR.
-2. Publish `refuge_stream` to the private pub registry in a later slice.
+2. Publish `refuge_video_call` to the private pub registry in a later slice.
 3. Redeploy `demo` to verify `#107`/`#108` live at Grade `B+`.
 
 ## Tracks

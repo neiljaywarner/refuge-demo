@@ -1,53 +1,53 @@
 import 'package:flutter/foundation.dart';
-import 'package:refuge_stream/src/refuge_stream_config.dart';
-import 'package:refuge_stream/src/refuge_stream_token.dart';
-import 'package:refuge_stream/src/stream_call_client.dart';
+import 'package:refuge_video_call/src/video_call_config.dart';
+import 'package:refuge_video_call/src/video_call_token.dart';
+import 'package:refuge_video_call/src/video_call_client.dart';
 
-/// Opens a [RefugeStreamSession] only when group calls are enabled.
-class RefugeStreamFeatureGate {
+/// Opens a [VideoCallSession] only when group calls are enabled.
+class VideoCallFeatureGate {
   /// Creates a gate. [createClient] runs only when [config] is enabled.
-  const RefugeStreamFeatureGate({
+  const VideoCallFeatureGate({
     required this.config,
     required this.tokenProvider,
     this.createClient,
   });
 
   /// Tenant configuration, including the feature flag.
-  final RefugeStreamConfig config;
+  final VideoCallConfig config;
 
   /// Mints tokens for join and for refresh recovery.
-  final StreamTokenProvider tokenProvider;
+  final VideoCallTokenProvider tokenProvider;
 
-  /// Builds the transport. Unused when [RefugeStreamConfig.enabled] is false.
-  final StreamCallClient Function()? createClient;
+  /// Builds the transport. Unused when [VideoCallConfig.enabled] is false.
+  final VideoCallClient Function()? createClient;
 
   /// Returns a session, or null when group calls are off.
-  RefugeStreamSession? open() {
+  VideoCallSession? open() {
     if (!config.enabled) {
       return null;
     }
     final factory = createClient;
-    final client = factory == null ? InMemoryStreamCallClient() : factory();
-    return RefugeStreamSession(config: config, tokenProvider: tokenProvider, client: client);
+    final client = factory == null ? InMemoryVideoCallClient() : factory();
+    return VideoCallSession(config: config, tokenProvider: tokenProvider, client: client);
   }
 }
 
 /// Join, leave, media toggles, token refresh, and error recovery for one call.
-class RefugeStreamSession extends ChangeNotifier {
+class VideoCallSession extends ChangeNotifier {
   /// Creates a session that already owns [client].
-  RefugeStreamSession({required this.config, required this.tokenProvider, required this.client})
+  VideoCallSession({required this.config, required this.tokenProvider, required this.client})
     : microphoneMuted = config.startMuted,
       cameraEnabled = !config.startCameraOff,
       captionsEnabled = config.startCaptionsOn;
 
   /// Tenant configuration.
-  final RefugeStreamConfig config;
+  final VideoCallConfig config;
 
   /// Token mint used on join and when transport refresh fails.
-  final StreamTokenProvider tokenProvider;
+  final VideoCallTokenProvider tokenProvider;
 
-  /// Transport. Constructed only by [RefugeStreamFeatureGate] when enabled.
-  final StreamCallClient client;
+  /// Transport. Constructed only by [VideoCallFeatureGate] when enabled.
+  final VideoCallClient client;
 
   /// True while [join] or [retry] is waiting on the network.
   bool joining = false;
@@ -65,13 +65,13 @@ class RefugeStreamSession extends ChangeNotifier {
   bool captionsEnabled;
 
   /// Last join or refresh failure. Null when the session is healthy.
-  RefugeStreamException? lastError;
+  VideoCallException? lastError;
 
   /// Latest token applied to [client].
-  RefugeStreamToken? token;
+  VideoCallToken? token;
 
   /// Joins [request]'s call. A second call while [joining] does nothing.
-  Future<void> join(RefugeStreamTokenRequest request) async {
+  Future<void> join(VideoCallTokenRequest request) async {
     if (joining || joined) {
       return;
     }
@@ -84,7 +84,7 @@ class RefugeStreamSession extends ChangeNotifier {
       token = minted;
       joined = true;
       await _applyMedia();
-    } on RefugeStreamException catch (error) {
+    } on VideoCallException catch (error) {
       lastError = error;
       joined = false;
     } finally {
@@ -129,15 +129,15 @@ class RefugeStreamSession extends ChangeNotifier {
   }
 
   /// Replaces [token]. If [client] refresh throws, mints again through [tokenProvider].
-  Future<void> refreshToken(RefugeStreamTokenRequest request) async {
+  Future<void> refreshToken(VideoCallTokenRequest request) async {
     try {
       token = await client.refreshToken(request);
       lastError = null;
-    } on RefugeStreamException catch (error) {
+    } on VideoCallException catch (error) {
       try {
         token = await tokenProvider(request);
         lastError = null;
-      } on RefugeStreamException {
+      } on VideoCallException {
         lastError = error;
       }
     }
@@ -145,7 +145,7 @@ class RefugeStreamSession extends ChangeNotifier {
   }
 
   /// Clears [lastError] and joins again.
-  Future<void> retry(RefugeStreamTokenRequest request) async {
+  Future<void> retry(VideoCallTokenRequest request) async {
     lastError = null;
     joined = false;
     notifyListeners();

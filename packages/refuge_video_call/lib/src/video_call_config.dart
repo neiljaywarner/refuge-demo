@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 
 /// Colors a tenant supplies for call chrome. This package stores none of its own.
 @immutable
-class RefugeStreamThemeData {
+class VideoCallThemeData {
   /// Creates a palette from tenant tokens.
-  const RefugeStreamThemeData({
+  const VideoCallThemeData({
     required this.background,
     required this.surface,
     required this.foreground,
@@ -30,7 +30,7 @@ class RefugeStreamThemeData {
   final Color error;
 
   /// Returns a palette interpolated toward [other].
-  RefugeStreamThemeData lerp(RefugeStreamThemeData other, double t) => RefugeStreamThemeData(
+  VideoCallThemeData lerp(VideoCallThemeData other, double t) => VideoCallThemeData(
     background: Color.lerp(background, other.background, t)!,
     surface: Color.lerp(surface, other.surface, t)!,
     foreground: Color.lerp(foreground, other.foreground, t)!,
@@ -39,32 +39,31 @@ class RefugeStreamThemeData {
   );
 }
 
-/// Theme extension so a tenant can hang [RefugeStreamThemeData] on `ThemeData`.
-class RefugeStreamTheme extends ThemeExtension<RefugeStreamTheme> {
+/// Theme extension so a tenant can hang [VideoCallThemeData] on `ThemeData`.
+class VideoCallTheme extends ThemeExtension<VideoCallTheme> {
   /// Creates an extension that carries [data].
-  const RefugeStreamTheme({required this.data});
+  const VideoCallTheme({required this.data});
 
   /// Tenant palette.
-  final RefugeStreamThemeData data;
+  final VideoCallThemeData data;
 
   @override
-  RefugeStreamTheme copyWith({RefugeStreamThemeData? data}) =>
-      RefugeStreamTheme(data: data ?? this.data);
+  VideoCallTheme copyWith({VideoCallThemeData? data}) => VideoCallTheme(data: data ?? this.data);
 
   @override
-  RefugeStreamTheme lerp(ThemeExtension<RefugeStreamTheme>? other, double t) {
-    if (other is! RefugeStreamTheme) {
+  VideoCallTheme lerp(ThemeExtension<VideoCallTheme>? other, double t) {
+    if (other is! VideoCallTheme) {
       return this;
     }
-    return RefugeStreamTheme(data: data.lerp(other.data, t));
+    return VideoCallTheme(data: data.lerp(other.data, t));
   }
 }
 
 /// Labels a tenant supplies. Defaults stay generic.
 @immutable
-class RefugeStreamCopy {
+class VideoCallCopy {
   /// Creates call chrome labels.
-  const RefugeStreamCopy({
+  const VideoCallCopy({
     this.lobbyTitle = 'Join call',
     this.joinLabel = 'Join',
     this.joiningLabel = 'Joining',
@@ -118,25 +117,25 @@ class RefugeStreamCopy {
 
 /// Everything a tenant passes in before a call screen is built.
 @immutable
-class RefugeStreamConfig {
+class VideoCallConfig {
   /// Creates a call configuration.
-  const RefugeStreamConfig({
+  const VideoCallConfig({
     required this.enabled,
     required this.theme,
-    this.copy = const RefugeStreamCopy(),
+    this.copy = const VideoCallCopy(),
     this.startMuted = true,
     this.startCameraOff = true,
     this.startCaptionsOn = false,
   });
 
-  /// When false, [RefugeStreamFeatureGate] builds nothing.
+  /// When false, [VideoCallFeatureGate] builds nothing.
   final bool enabled;
 
   /// Tenant palette.
-  final RefugeStreamThemeData theme;
+  final VideoCallThemeData theme;
 
   /// Tenant labels.
-  final RefugeStreamCopy copy;
+  final VideoCallCopy copy;
 
   /// Lobby starts with the microphone muted.
   final bool startMuted;

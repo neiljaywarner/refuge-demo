@@ -2,7 +2,7 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-18 21:08 CT` · **Base checked:** `origin/main`
+> **Last Updated:** `2026-12-18 21:15 CT` · **Base checked:** `origin/main`
 
 ---
 
@@ -11,7 +11,7 @@
 | Field | Live Status at `2026-12-08 22:41 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; Dec 4 live check in `refuge-demo#101` comment `7407665285` recorded `A-`; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Draft PR for `#150`: `packages/refuge_stream` 0.1.0 (tenant-neutral group calls, feature gate, Mocktail tests, no Forgejo publish). |
+| **Actively Happening Right Now** | Draft PR for `#150`: `packages/refuge_video_call` 0.1.0 (tenant-neutral group calls, feature gate, Mocktail tests, no Forgejo publish). |
 | **Completed Since Dec 7** | `#118` (`55ac1298`) & `#119` (`3233ea8b`, **`Closes #114`** — repo-wide Dart 3.10 style enforcement + full-tree CI, `97.44%` LCOV ratchet >= `85%`) merged on `main`. |
 | **Next Up (Priority Queue)** | **1.** Merge `feat/112a-cross-tenant-isolation-ci` (`Part of #112`) -> **2.** `#112` PR 2 (`feat/112b-per-tenant-feature-toggle`: config-driven 3-layer UI + HTTP `403` batch/route + sync-stream toggle) -> **3.** Redeploy `demo` for live B+ proof + Club UI (`#82`/`#83`) |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` `#58` (`Closes #42`) & `#7` (`Closes #1`) merged to `main` (`e3be8d15`); `#59` (replaces `#57`) + clean `#10` M2 replacement active; `refuge#1088` & `auxano#20` merged. |
@@ -24,7 +24,7 @@
 - **Immediate Path to Grade B+:**
   1. **Merged in git:** `#47` is on `main` as `#107` (Workshop Notes and three seeded members). `#48` is on `main` as `#108` (a direct message that survives reload).
   2. **Still outstanding:** redeploy the demo and run the live B+ check. This docs change does not deploy, so the live grade stays **B**.
-- **Portfolio & Platform Expansion:** See [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) for all 6 demo tracks (`demo`, `salesdemo`, `bemademo`, `golfclub`, `runclub`, Cohort Guild contract) and [`refuge_packages_status.md`](./refuge_packages_status.md) for SemVer/Forgejo readiness across all Refuge modules (`refuge_core`, `refuge_ui`, `refuge_clubs`, `refuge_courses`, `refuge_mux`, `refuge_stream_call`, etc.).
+- **Portfolio & Platform Expansion:** See [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) for all 6 demo tracks (`demo`, `salesdemo`, `bemademo`, `golfclub`, `runclub`, Cohort Guild contract) and [`refuge_packages_status.md`](./refuge_packages_status.md) for SemVer/Forgejo readiness across all Refuge modules (`refuge_core`, `refuge_ui`, `refuge_clubs`, `refuge_courses`, `refuge_mux`, `refuge_video_call_call`, etc.).
 - **Infrastructure / Cross-Track Work:**
   - `PR #106` (`46c8d83`, `Closes #15`): Forgejo 15 private Pub registry compose/Caddy/CLI/CI proof merged; live VPS safe-append and initial publish remain manual VPS steps.
   - `PR #103` (`9cf76b0`, `Part of #82`/`#83`): Shared Postgres club booking/RSVP backend with `x-club-guest` privacy isolation and `demo` flavor scoping merged (`#90`/`#93` closed superseded with branches preserved).

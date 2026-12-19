@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:refuge_stream/src/refuge_stream_token.dart';
+import 'package:refuge_video_call/src/video_call_token.dart';
 
 /// Someone currently in a call.
 @immutable
-class RefugeStreamParticipant {
+class VideoCallParticipant {
   /// Creates a participant snapshot.
-  const RefugeStreamParticipant({
+  const VideoCallParticipant({
     required this.id,
     required this.displayName,
     this.microphoneMuted = true,
@@ -27,8 +27,8 @@ class RefugeStreamParticipant {
   final bool cameraEnabled;
 
   /// Returns a copy with the given fields replaced.
-  RefugeStreamParticipant copyWith({bool? microphoneMuted, bool? cameraEnabled}) =>
-      RefugeStreamParticipant(
+  VideoCallParticipant copyWith({bool? microphoneMuted, bool? cameraEnabled}) =>
+      VideoCallParticipant(
         id: id,
         displayName: displayName,
         microphoneMuted: microphoneMuted ?? this.microphoneMuted,
@@ -36,10 +36,10 @@ class RefugeStreamParticipant {
       );
 }
 
-/// Call transport. Tests use [InMemoryStreamCallClient] or a fake.
-abstract interface class StreamCallClient {
+/// Call transport. Tests use [InMemoryVideoCallClient] or a fake.
+abstract interface class VideoCallClient {
   /// Joins [token]'s call as [userId].
-  Future<void> join({required RefugeStreamToken token, required String userId});
+  Future<void> join({required VideoCallToken token, required String userId});
 
   /// Leaves the current call.
   Future<void> leave();
@@ -54,42 +54,42 @@ abstract interface class StreamCallClient {
   Future<void> setCaptionsEnabled({required bool enabled});
 
   /// Asks the transport for a replacement token.
-  Future<RefugeStreamToken> refreshToken(RefugeStreamTokenRequest request);
+  Future<VideoCallToken> refreshToken(VideoCallTokenRequest request);
 
   /// People currently in the call.
-  List<RefugeStreamParticipant> get participants;
+  List<VideoCallParticipant> get participants;
 
   /// Whether [join] has succeeded and [leave] has not.
   bool get isJoined;
 
   /// Emits whenever [participants] changes.
-  Stream<List<RefugeStreamParticipant>> get participantEvents;
+  Stream<List<VideoCallParticipant>> get participantEvents;
 }
 
 /// Call client that keeps state in memory and never contacts a network.
-class InMemoryStreamCallClient implements StreamCallClient {
+class InMemoryVideoCallClient implements VideoCallClient {
   /// Creates an in-memory client.
   ///
   /// [refresh] supplies the next token. When it is omitted, refresh extends the
   /// current token's expiry by one hour and keeps the same value.
-  InMemoryStreamCallClient({this.refresh, this.failNextJoin = false});
+  InMemoryVideoCallClient({this.refresh, this.failNextJoin = false});
 
   /// Optional refresh implementation.
-  final Future<RefugeStreamToken> Function(RefugeStreamTokenRequest request)? refresh;
+  final Future<VideoCallToken> Function(VideoCallTokenRequest request)? refresh;
 
   /// When true, the next [join] throws and the flag clears.
   bool failNextJoin;
 
-  final StreamController<List<RefugeStreamParticipant>> _participants =
-      StreamController<List<RefugeStreamParticipant>>.broadcast();
+  final StreamController<List<VideoCallParticipant>> _participants =
+      StreamController<List<VideoCallParticipant>>.broadcast();
 
-  List<RefugeStreamParticipant> _people = const [];
+  List<VideoCallParticipant> _people = const [];
   bool _joined = false;
   bool _captions = false;
-  RefugeStreamToken? _token;
+  VideoCallToken? _token;
 
   @override
-  List<RefugeStreamParticipant> get participants => _people;
+  List<VideoCallParticipant> get participants => _people;
 
   @override
   bool get isJoined => _joined;
@@ -98,17 +98,17 @@ class InMemoryStreamCallClient implements StreamCallClient {
   bool get captionsEnabled => _captions;
 
   @override
-  Stream<List<RefugeStreamParticipant>> get participantEvents => _participants.stream;
+  Stream<List<VideoCallParticipant>> get participantEvents => _participants.stream;
 
   @override
-  Future<void> join({required RefugeStreamToken token, required String userId}) async {
+  Future<void> join({required VideoCallToken token, required String userId}) async {
     if (failNextJoin) {
       failNextJoin = false;
-      throw const RefugeStreamException('join failed');
+      throw const VideoCallException('join failed');
     }
     _token = token;
     _joined = true;
-    _people = [RefugeStreamParticipant(id: userId, displayName: userId)];
+    _people = [VideoCallParticipant(id: userId, displayName: userId)];
     _emit();
   }
 
@@ -136,16 +136,16 @@ class InMemoryStreamCallClient implements StreamCallClient {
   }
 
   @override
-  Future<RefugeStreamToken> refreshToken(RefugeStreamTokenRequest request) async {
+  Future<VideoCallToken> refreshToken(VideoCallTokenRequest request) async {
     final custom = refresh;
     if (custom != null) {
       return custom(request);
     }
     final current = _token;
     if (current == null) {
-      throw const RefugeStreamException('refresh failed');
+      throw const VideoCallException('refresh failed');
     }
-    final next = RefugeStreamToken(
+    final next = VideoCallToken(
       value: current.value,
       expiresAt: current.expiresAt.add(const Duration(hours: 1)),
     );
@@ -153,7 +153,7 @@ class InMemoryStreamCallClient implements StreamCallClient {
     return next;
   }
 
-  void _updateLocal(RefugeStreamParticipant Function(RefugeStreamParticipant person) update) {
+  void _updateLocal(VideoCallParticipant Function(VideoCallParticipant person) update) {
     if (_people.isEmpty) {
       return;
     }
