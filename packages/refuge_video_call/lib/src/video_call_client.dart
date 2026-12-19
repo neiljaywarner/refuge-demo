@@ -135,22 +135,16 @@ class InMemoryVideoCallClient implements VideoCallClient {
   }
 
   @override
-  Future<void> setMicrophoneMuted({required bool muted}) async {
-    _guardMedia();
-    _updateLocal((person) => person.copyWith(microphoneMuted: muted));
-  }
+  Future<void> setMicrophoneMuted({required bool muted}) async =>
+      _runMedia(onChange: () => _updateLocal((person) => person.copyWith(microphoneMuted: muted)));
 
   @override
-  Future<void> setCameraEnabled({required bool enabled}) async {
-    _guardMedia();
-    _updateLocal((person) => person.copyWith(cameraEnabled: enabled));
-  }
+  Future<void> setCameraEnabled({required bool enabled}) async =>
+      _runMedia(onChange: () => _updateLocal((person) => person.copyWith(cameraEnabled: enabled)));
 
   @override
-  Future<void> setCaptionsEnabled({required bool enabled}) async {
-    _guardMedia();
-    _captions = enabled;
-  }
+  Future<void> setCaptionsEnabled({required bool enabled}) async =>
+      _runMedia(onChange: () => _captions = enabled);
 
   @override
   Future<VideoCallToken> refreshToken(VideoCallTokenRequest request) async {
@@ -166,6 +160,11 @@ class InMemoryVideoCallClient implements VideoCallClient {
       value: current.value,
       expiresAt: current.expiresAt.add(const Duration(hours: 1)),
     );
+  }
+
+  Future<void> _runMedia({required void Function() onChange}) async {
+    _guardMedia();
+    onChange();
   }
 
   void _guardMedia() {

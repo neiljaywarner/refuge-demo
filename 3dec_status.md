@@ -5,15 +5,15 @@
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-18T21:15:00-06:00`
-- WIP: draft PR for `#150` (`cursor/refuge-stream-150-58b1`)
-- Waiting on: CI on the draft PR. Do not merge. Do not publish.
+- Last updated: `2026-12-19T03:12:00-06:00`
+- WIP: PR [#172](https://github.com/neiljaywarner/refuge-demo/pull/172) for issue `#150` (`cursor/refuge-stream-150-58b1`)
+- Waiting on: CI on PR #172 after CodeRabbit fixes. Do not publish from this PR.
 - ETA:
 - Start: `2026-12-18T21:04:00-06:00`
 - End:
 
 ## Next 3 mini-milestones
-1. Land the `#150` draft after CI is green. Do not publish from that PR.
+1. Land PR #172 (`Closes #150`) after CI is green. Do not publish from that PR.
 2. Publish `refuge_video_call` to the private pub registry in a later slice.
 3. Redeploy `demo` to verify `#107`/`#108` live at Grade `B+`.
 

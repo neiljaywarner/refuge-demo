@@ -149,6 +149,18 @@ void main() {
       expect(session.microphoneMuted, isTrue);
       expect(session.lastError, isNotNull);
     });
+
+    test('participants list cannot be mutated by callers', () async {
+      final client = InMemoryVideoCallClient();
+      await client.join(
+        token: VideoCallToken(value: 't', expiresAt: .utc(2030)),
+        userId: 'member-1',
+      );
+      expect(
+        () => client.participants.add(const VideoCallParticipant(id: 'x', displayName: 'x')),
+        throwsUnsupportedError,
+      );
+    });
   });
 
   group('mocktail error recovery', () {
@@ -177,6 +189,60 @@ void main() {
       expect(session.lastError, isNull);
       verify(() => client.refreshToken(any())).called(1);
       verify(() => client.applyToken(any())).called(1);
+    });
+
+    test('refresh applies transport token when refresh succeeds', () async {
+      final refreshed = VideoCallToken(value: 'refreshed', expiresAt: .utc(2031));
+      when(() => client.refreshToken(any())).thenAnswer((_) async => refreshed);
+      when(() => client.isJoined).thenReturn(true);
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+      await session.refreshToken(request);
+
+      expect(session.token, refreshed);
+      verify(() => client.applyToken(refreshed)).called(1);
+    });
+
+    test('refresh fallback keeps lastError when applyToken fails', () async {
+      when(() => client.refreshToken(any())).thenThrow(const VideoCallException('refresh failed'));
+      when(() => client.applyToken(any())).thenThrow(const VideoCallException('apply failed'));
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+      await session.refreshToken(request);
+
+      expect(session.lastError, isNotNull);
+      expect(session.token, isNull);
+    });
+
+    test('leave during refresh does not restore token', () async {
+      final client = InMemoryVideoCallClient();
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+      await session.join(request);
+
+      final refreshing = session.refreshToken(request);
+      await session.leave();
+      await refreshing;
+
+      expect(session.token, isNull);
+      expect(session.joined, isFalse);
+    });
+
+    test('dispose during join does not throw', () async {
+      final pending = Completer<VideoCallToken>();
+      final session = VideoCallSession(
+        config: config(),
+        tokenProvider: (_) => pending.future,
+        client: InMemoryVideoCallClient(),
+      );
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+      final joining = session.join(request);
+      session.dispose();
+      pending.complete(VideoCallToken(value: 'late', expiresAt: .utc(2030)));
+      await joining;
     });
 
     test('retry joins after a failed join', () async {

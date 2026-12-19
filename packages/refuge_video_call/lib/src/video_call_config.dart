@@ -31,11 +31,11 @@ class VideoCallThemeData {
 
   /// Returns a palette interpolated toward [other].
   VideoCallThemeData lerp(VideoCallThemeData other, double t) => VideoCallThemeData(
-    background: Color.lerp(background, other.background, t)!,
-    surface: Color.lerp(surface, other.surface, t)!,
-    foreground: Color.lerp(foreground, other.foreground, t)!,
-    accent: Color.lerp(accent, other.accent, t)!,
-    error: Color.lerp(error, other.error, t)!,
+    background: .lerp(background, other.background, t)!,
+    surface: .lerp(surface, other.surface, t)!,
+    foreground: .lerp(foreground, other.foreground, t)!,
+    accent: .lerp(accent, other.accent, t)!,
+    error: .lerp(error, other.error, t)!,
   );
 }
 

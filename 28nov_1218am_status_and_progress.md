@@ -25,6 +25,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-19 03:12 CT** — Finished CodeRabbit checklist on PR #172 (issue #150): refresh `applyToken` success/failure tests, leave-during-refresh, dispose-during-join, dot shorthands, doc clarifications. — 16 tests green; analyze/format clean. — Push once; wait for CI.
 - **2026-12-19 03:10 CT** — Addressed CodeRabbit major findings on PR `#172`: join/leave epoch invalidation, `applyToken` on refresh fallback, transport cleanup after media failures, and client-first media toggles; 12 tests green. — `dart analyze --fatal-infos packages/refuge_video_call`; `flutter test packages/refuge_video_call/test`. — Wait for CI; do not merge from agent without green run.
 - **2026-12-18 21:15 CT** — Renamed `packages/refuge_stream` to `packages/refuge_video_call` and public API to vendor-neutral `VideoCall*` symbols on draft PR `#172`. — `dart format` / `dart analyze --fatal-infos` / `flutter test packages/refuge_video_call/test` clean. — Push once; keep draft open.
 - **2026-12-18 21:08 CT** — Added `packages/refuge_video_call` 0.1.0 for `#150`: config, theme extension, token provider, in-memory call client, feature gate, lobby, control bar, and Mocktail tests. CI and `just` format/analyze/test include the package. No Forgejo publish. — `dart format --output=none --set-exit-if-changed packages/refuge_video_call` clean; `dart analyze --fatal-infos packages/refuge_video_call` clean; `flutter test packages/refuge_video_call/test` printed `All tests passed!` (9). — Open a draft PR. Do not merge. Do not publish.
@@ -105,7 +106,7 @@ Newest first.
 
 ## WIP
 
-- Draft `#150`: `packages/refuge_video_call` 0.1.0 on `cursor/refuge-stream-150-58b1`. Waiting on CI. Do not merge. Do not publish to Forgejo. This pull request does not deploy.
+- PR [#172](https://github.com/neiljaywarner/refuge-demo/pull/172) (`Closes #150`): `packages/refuge_video_call` on `cursor/refuge-stream-150-58b1`. Waiting on CI. Do not publish to Forgejo. This pull request does not deploy.
 - Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
 - #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
 - Main includes #59's manual Test Lab workflow and #89's package-name fix. The
@@ -113,7 +114,7 @@ Newest first.
 
 ## Waiting
 
-- `#150`: CI on the draft pull request. Do not merge. Do not publish `refuge_video_call` from this PR.
+- PR #172 (issue `#150`): CI after CodeRabbit lifecycle fixes. Do not publish `refuge_video_call` from this PR.
 - #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
