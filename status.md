@@ -2,19 +2,19 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-25 23:02 CT` · **Base checked:** `c55283b` (`main`, `#149`)
+> **Last Updated:** `2026-12-25 23:23 CT` · **Base checked:** `4a2bc3b` (`main`, `#238`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-25 23:02 CT` |
+| Field | Live Status at `2026-12-25 23:23 CT` |
 | :--- | :--- |
-| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Starlight Member/Organizer role chips now use explicit high-contrast fills (`Part of #212`). Selected chips: indigo ink on pearl (~14.83:1). Unselected chips: pearl on indigo (~12.13:1). Local format, analyze, and Starlight tests passed. This slice does not deploy and does not merge. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, and `#149` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Open a ready PR and wait for CI -> **2.** Do not merge from this pass -> **3.** Live deploy and visual check stay a later manual step |
-| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
+| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This coverage PR does not deploy. |
+| **Actively Happening Right Now** | Rebasing coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. This slice does not deploy. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, and `#238` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Finish local gates on the rebased coverage branch -> **2.** Push `#175` and wait for CI -> **3.** Consume shared `#149` steps in a later slice |
+| **Recent Cross-Repo Actions** | `#149` (`refuge_bdd_steps`) is on `main` and is not consumed by this coverage slice. `refuge_video_call` is on `main`. |
 
 ---
 

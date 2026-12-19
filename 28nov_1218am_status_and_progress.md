@@ -2,19 +2,19 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-25 23:23 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-Starlight Member/Organizer role chips now keep high contrast in both states (`Part of #212`). Selected chips use indigo ink on pearl (~14.83:1). Unselected chips use pearl on indigo (~12.13:1). Banner title, tagline, and Invite-Only/role pills stay pearl-on-indigo. Does not deploy.
+Rebasing coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. This work does not deploy.
 
 ## WIP
 
-Starlight role-chip contrast on `cursor/starlight-role-chip-contrast-4413`. Do not merge. Do not deploy.
+Coverage rebase of `cursor/bdd-maestro-coverage-741c` onto latest `main`. Do not deploy. Do not merge.
 
 ## Waiting
 
-CI on the contrast PR. Do not merge. Do not deploy.
+Local format, analyze, and tests on the rebased branch, then CI on PR `#175`. Live Maestro against deployed hosts is a later check.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 23:23 CT** — Started rebase of coverage PR `#175` onto latest `main` at `4a2bc3b` after `#149` and `#238`. Status-file conflicts only. `#149` shared BDD steps, `#238` role-chip contrast, and coverage Semantics ids stay. — Conflict markers in `status.md`, `3dec_status.md`, and this handoff. — Finish format, analyze, and tests, then push. Do not merge. Do not deploy.
 - **2026-12-25 23:02 CT** — Starlight Member/Organizer role chips now use explicit selected and unselected colors (`Part of #212`). Selected: `#1B1464` on `#F8F7FF` (~14.83:1). Unselected: `#F5F3FF` on `#28207A` (~12.13:1). Banner title and pills stay pearl-on-indigo. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test/kpop_starlight_sprint_test.dart` printed `All tests passed!` (6); `bash infra/scripts/verify_dart_style_rules.sh` printed `dart style enforcement wiring ok`. — Open a ready PR. Do not merge. Do not deploy.
 - **2026-12-25 22:59 CT** — Started the Starlight Member/Organizer role-chip contrast fix (`Part of #212`) from `main` at `c55283b`. Selected chips inherit pearl labels on a near-white fill. — Branch `cursor/starlight-role-chip-contrast-4413`. Banner title and pills stay pearl-on-indigo. — Write the failing widget test, then explicit chip colors. Do not merge. Do not deploy.
 - **2026-12-25 22:27 CT** — Merged `origin/main` at `197b570` (`#233`, `#235`) into `#149`. Status conflicts kept main’s handoff notes. Workspace packages `refuge_testing` and `refuge_bdd_steps` stayed. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `dart test packages/refuge_testing` 3/3; `dart test test/forgejo_pub_cli_test.dart` 8/8; `flutter test` in `refuge_bdd_steps` 12/12. — Push the merge and wait for CI. Do not merge the PR. Do not deploy.
@@ -57,6 +58,8 @@ Newest first.
 - **2026-12-19 16:15 CT** — PR `#176` Play now starts a playback surface for configured HTTPS sources, refreshes runtime on tenant config change, and resets playback when the lesson source changes. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos packages/refuge_course_video` clean; `flutter test packages/refuge_course_video/test` printed `All tests passed!` (29). — Push the fix and wait for CI. Do not merge. Do not publish live.
 - **2026-12-19 14:32 CT** — `packages/refuge_course_video` 0.1.0 tests passed for `#151`: tenant isolation, URL building, invalid input, offline fallback, disabled tenants, and widget rendering. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos packages/refuge_course_video` clean; `flutter test packages/refuge_course_video/test` printed `All tests passed!` (24). — Open a ready PR. Do not merge. Do not publish live.
 - **2026-12-19 14:25 CT** — Started `packages/refuge_course_video` 0.1.0 for `#151`: tenant registry, playback source, calm-media player, workspace/CI/Forgejo defaults. — Branch `cursor/refuge-course-video-151-cae8` from `main`. — Format, analyze, and tests, then open a ready PR. Do not merge. Do not publish live.
+- **2026-12-19 01:21 CT** — Coverage slice local gates passed on `cursor/bdd-maestro-coverage-741c`. Demo BDD/Patrol `flutter test apps/demo/test` 23; golf 8; run club 7; `refuge_core` 26; FTL 15; Forgejo 7; tenant packs 2; `refuge_ui` 5; pending 6 skipped. `dart analyze --fatal-infos` clean. Maestro parse ok (6). — `just format`, `just analyze`, `just test`, `bash infra/scripts/verify_maestro_flows.sh`. — Open the PR, wait for CI. Do not deploy.
+- **2026-12-19 01:16 CT** — Started coverage slice `Part of #148`, `#173`, `#26` on `cursor/bdd-maestro-coverage-741c`. Demo already has Patrol widget journeys; golf and run club have widget tests only; `.maestro/` has two live demo flows. Draft `#149` shared steps are not on `main`. — Repo inspect, open issues `#148`/`#173`/`#26`/`#149`. — Add executable BDD, club Patrol journeys, Maestro YAML, skipped pending specs, and a Maestro parse gate.
 - **2026-12-06 22:49 CT** — #96 on `150b86d`: the package note no longer asks for a new Forgejo service or verify script. The privacy-scan row says the credential grep excludes `docs/` and is not a complete check. The demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already a tracked link, so that list was left as written. — Read `infra/compose.yaml`, `infra/scripts/verify_forgejo_pub.sh`, and the CI credential grep before editing. — One push. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-06 22:36 CT** — Reconciled `#96` over `#110` (`5a06b96`) and `#116` (`2b69394`) after `#106` (`46c8d83`, closes `#15`) and `#103` (`9cf76b0`) merged and `#109`/`#93`/`#90` closed superseded. Applied remaining review accuracy fixes (`infra/compose.yaml`, tracked notes list, fallback host wording, Club Vertical B+ rubric, CI jobs list, and superseding `docs/plans/cursor-takeover.md` file-count limit). — GitHub MCP merge & status verification; no deploy. — Wait for CI on `#96`, then squash-merge (`Closes #40`) before reconciling `#115`.
 - **2026-12-06 20:47 CT** — #96: five CLI notes in one commit, and main through #106 and #103 is merged so the branch is not conflicted. The live table date is Dec 6. The ratchet command passes `--lcov coverage/refuge_core.lcov`. The ticket rule and stretch goals use the same file-count rule of thumb. `refuge_ui` 0.1.0 is recorded as already in the tree. — Doc diff. The package files and the CI ratchet line were read before the wording changed. — One push, then one review. Do not deploy.
@@ -134,20 +137,16 @@ Newest first.
 
 ## WIP
 
-- PR `#149` (`#143` / `#142`) on `cursor/refuge-bdd-steps-4828` after merging `main` at `197b570`. Do not merge from this pass. Do not deploy.
-- Organizer/Member moderation preview PR (`Part of #212`) on `cursor/organizer-member-moderation-preview-15b9`. Do not merge. Do not deploy.
-- `packages/refuge_course_video` playback fix on PR `#176` (`Part of #151`). Do not publish to the live Forgejo registry. This pull request does not deploy.
-- Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
-- #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
+- Coverage rebase of `cursor/bdd-maestro-coverage-741c` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. Do not deploy. Do not merge.
+- `#149` shared BDD steps and `#238` Starlight role-chip contrast are on `main` and stay intact. This slice does not consume `#149`.
+- `#107` and `#108` are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
 - Main includes #59's manual Test Lab workflow and #89's package-name fix. The
   Android manifest still uses the framework icon; no launcher PNGs were added.
 
 ## Waiting
 
-- `#149`: CI after merging `main` (`#233`, `#235`). Do not merge. Do not deploy.
-- `#212`: CI on the Organizer/Member moderation preview PR. Do not merge. Do not deploy.
-- `#151`: CI on the updated `refuge_course_video` PR `#176`. Do not merge. Do not publish live.
-- #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
+- Coverage PR `#175`: local gates, then CI on the rebased pull request. Live Maestro against deployed hosts is a later check.
+- Live B+ stays open until the demo is redeployed.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
   dispatch and the configured project and identity documented in [the Test Lab guide](docs/firebase_test_lab.md).
 - R2 backup provisioning and live off-box proof are separate from #73's tooling merge.
