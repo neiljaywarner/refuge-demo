@@ -1,0 +1,248 @@
+import 'dart:async';
+
+// Keep the Flutter SDK import for compatibility with older Flutter releases.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:refuge_stream/refuge_stream.dart';
+
+class MockStreamCallClient extends Mock implements StreamCallClient {}
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(RefugeStreamToken(value: 'fallback', expiresAt: DateTime.utc(2030)));
+    registerFallbackValue(const RefugeStreamTokenRequest(callId: 'call', userId: 'user'));
+  });
+
+  const theme = RefugeStreamThemeData(
+    background: Color(0xFF101010),
+    surface: Color(0xFF202020),
+    foreground: Color(0xFFF5F5F5),
+    accent: Color(0xFF3D7A5A),
+    error: Color(0xFF8C3A3A),
+  );
+
+  RefugeStreamConfig config({bool enabled = true}) =>
+      RefugeStreamConfig(enabled: enabled, theme: theme);
+
+  Future<RefugeStreamToken> mint(RefugeStreamTokenRequest request) async =>
+      RefugeStreamToken(value: 'token-${request.userId}', expiresAt: DateTime.utc(2030));
+
+  group('feature gate', () {
+    test('disabled flag constructs no client', () {
+      var builds = 0;
+      final gate = RefugeStreamFeatureGate(
+        config: config(enabled: false),
+        tokenProvider: mint,
+        createClient: () {
+          builds += 1;
+          return InMemoryStreamCallClient();
+        },
+      );
+
+      expect(gate.open(), isNull);
+      expect(builds, 0);
+    });
+
+    test('enabled flag constructs one client', () {
+      var builds = 0;
+      final gate = RefugeStreamFeatureGate(
+        config: config(),
+        tokenProvider: mint,
+        createClient: () {
+          builds += 1;
+          return InMemoryStreamCallClient();
+        },
+      );
+
+      expect(gate.open(), isNotNull);
+      expect(builds, 1);
+    });
+  });
+
+  group('in-memory call lifecycle', () {
+    test('join, media toggles, refresh, and leave', () async {
+      final client = InMemoryStreamCallClient();
+      final session = RefugeStreamSession(config: config(), tokenProvider: mint, client: client);
+      const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+
+      expect(session.microphoneMuted, isTrue);
+      expect(session.cameraEnabled, isFalse);
+      expect(session.captionsEnabled, isFalse);
+
+      await session.join(request);
+      expect(client.isJoined, isTrue);
+      expect(client.participants.single.id, 'member-1');
+      expect(client.participants.single.microphoneMuted, isTrue);
+      expect(client.captionsEnabled, isFalse);
+
+      await session.setMicrophoneMuted(muted: false);
+      await session.setCameraEnabled(enabled: true);
+      await session.setCaptionsEnabled(enabled: true);
+      expect(client.participants.single.microphoneMuted, isFalse);
+      expect(client.participants.single.cameraEnabled, isTrue);
+      expect(client.captionsEnabled, isTrue);
+
+      final before = session.token!.expiresAt;
+      await session.refreshToken(request);
+      expect(session.token!.expiresAt.isAfter(before), isTrue);
+      expect(session.lastError, isNull);
+
+      await session.leave();
+      expect(client.isJoined, isFalse);
+      expect(session.joined, isFalse);
+      expect(session.token, isNull);
+    });
+
+    test('guest invite request keeps its invite id', () {
+      const request = RefugeStreamTokenRequest(
+        callId: 'room',
+        userId: 'guest-1',
+        guestInviteId: 'invite-1',
+        kind: .guestInvite,
+      );
+      expect(request.kind, RefugeStreamJoinKind.guestInvite);
+      expect(request.guestInviteId, 'invite-1');
+    });
+  });
+
+  group('mocktail error recovery', () {
+    late MockStreamCallClient client;
+
+    setUp(() {
+      client = MockStreamCallClient();
+      when(() => client.setMicrophoneMuted(muted: any(named: 'muted'))).thenAnswer((_) async {});
+      when(() => client.setCameraEnabled(enabled: any(named: 'enabled'))).thenAnswer((_) async {});
+      when(
+        () => client.setCaptionsEnabled(enabled: any(named: 'enabled')),
+      ).thenAnswer((_) async {});
+      when(() => client.leave()).thenAnswer((_) async {});
+    });
+
+    test('refresh falls back to the token provider', () async {
+      when(
+        () => client.refreshToken(any()),
+      ).thenThrow(const RefugeStreamException('refresh failed'));
+      final session = RefugeStreamSession(config: config(), tokenProvider: mint, client: client);
+      const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+
+      await session.refreshToken(request);
+
+      expect(session.token!.value, 'token-member-1');
+      expect(session.lastError, isNull);
+      verify(() => client.refreshToken(any())).called(1);
+    });
+
+    test('retry joins after a failed join', () async {
+      var attempts = 0;
+      when(
+        () => client.join(
+          token: any(named: 'token'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) async {
+        attempts += 1;
+        if (attempts == 1) {
+          throw const RefugeStreamException('join failed');
+        }
+      });
+      final session = RefugeStreamSession(config: config(), tokenProvider: mint, client: client);
+      const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+
+      await session.join(request);
+      expect(session.joined, isFalse);
+      expect(session.lastError, isNotNull);
+
+      await session.retry(request);
+      expect(session.joined, isTrue);
+      expect(session.lastError, isNull);
+      expect(attempts, 2);
+    });
+  });
+
+  test('default copy has no tenant names', () {
+    const copy = RefugeStreamCopy();
+    final blob = [
+      copy.lobbyTitle,
+      copy.joinLabel,
+      copy.joiningLabel,
+      copy.leaveLabel,
+      copy.muteMicLabel,
+      copy.unmuteMicLabel,
+      copy.cameraOffLabel,
+      copy.cameraOnLabel,
+      copy.captionsOnLabel,
+      copy.captionsOffLabel,
+      copy.retryLabel,
+      copy.errorBanner,
+    ].join(' ').toLowerCase();
+    for (final word in ['belong', 'bema', 'autism', 'fellowship', 'auxano']) {
+      expect(blob.contains(word), isFalse, reason: word);
+    }
+  });
+
+  testWidgets('lobby shows calm defaults and a spinner while joining', (tester) async {
+    final pending = Completer<RefugeStreamToken>();
+    var mints = 0;
+    final session = RefugeStreamSession(
+      config: config(),
+      tokenProvider: (request) {
+        mints += 1;
+        return pending.future;
+      },
+      client: InMemoryStreamCallClient(),
+    );
+    const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RefugeStreamLobby(session: session, request: request),
+        ),
+      ),
+    );
+
+    expect(find.text('Join call'), findsOneWidget);
+    expect(find.text('Unmute microphone'), findsOneWidget);
+    expect(find.text('Turn camera on'), findsOneWidget);
+    expect(find.text('Turn captions on'), findsOneWidget);
+
+    await tester.tap(find.text('Join'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await session.join(request);
+    expect(mints, 1);
+
+    pending.complete(RefugeStreamToken(value: 'minted', expiresAt: DateTime.utc(2030)));
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(session.joined, isTrue);
+  });
+
+  testWidgets('control bar shows an error banner and retries', (tester) async {
+    final client = InMemoryStreamCallClient(failNextJoin: true);
+    final session = RefugeStreamSession(config: config(), tokenProvider: mint, client: client);
+    const request = RefugeStreamTokenRequest(callId: 'room', userId: 'member-1');
+    await session.join(request);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RefugeStreamControls(session: session, request: request),
+        ),
+      ),
+    );
+
+    expect(find.text('The call could not connect.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Unmute microphone'), findsOneWidget);
+    expect(find.text('Leave call'), findsOneWidget);
+
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(session.joined, isTrue);
+    expect(find.text('The call could not connect.'), findsNothing);
+  });
+}

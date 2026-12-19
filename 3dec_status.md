@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-`#118` (`55ac1298`) and `#119` (`3233ea8b`, `Closes #114`) are merged on `main`. This PR (`feat/112a-cross-tenant-isolation-ci`, `Part of #112`) adds flavor-isolated seeds, a PowerSync-aligned `POST /api/v1/sync/batch` endpoint, pure-Dart cross-tenant isolation tests, and Postgres/`powersync_storage`/`powersync_role` isolation checks in CI `server-and-isolation`. It does not deploy or re-grade the live host.
+`packages/refuge_stream` 0.1.0 is a tenant-neutral group-call package (`Closes #150`): config and theme tokens, a token-provider callback, a feature gate that skips client construction when calls are off, lobby and control-bar widgets, and Mocktail tests with no live credentials. This pull request does not publish to Forgejo and does not deploy.
 
 ## Now
-- Grade: unchanged here (`B` in docs; Dec 4 live check in `#101` comment `7407665285` recorded `A-`; no deploy)
-- Last updated: `2026-12-08T22:41:00-06:00`
-- WIP: `#112` PR 1 (`feat/112a-cross-tenant-isolation-ci`, `Part of #112`)
-- Waiting on: 6/6 CI (`server-and-isolation` Docker proof) + 1 CodeRabbit CLI review, then squash-merge
-- ETA: ~25m
-- Start: `2026-12-08T22:31:00-06:00`
+- Grade: unchanged (`B` in docs; no deploy)
+- Last updated: `2026-12-18T21:08:00-06:00`
+- WIP: draft PR for `#150` (`cursor/refuge-stream-150-58b1`)
+- Waiting on: CI on the draft PR. Do not merge. Do not publish.
+- ETA:
+- Start: `2026-12-18T21:04:00-06:00`
 - End:
 
 ## Next 3 mini-milestones
-1. Merge `feat/112a-cross-tenant-isolation-ci` (`Part of #112`) after CI + 1 clean CodeRabbit review.
-2. Land `#112` PR 2 (`feat/112b-per-tenant-feature-toggle`) enforcing 3-layer per-tenant toggles (`403` batch/route gate + UI + sync stream).
-3. Redeploy `demo` to verify `#107`/`#108` live at Grade `B+` and finish Club UI (`#82`/`#83`).
+1. Land the `#150` draft after CI is green. Do not publish from that PR.
+2. Publish `refuge_stream` to the private pub registry in a later slice.
+3. Redeploy `demo` to verify `#107`/`#108` live at Grade `B+`.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)
