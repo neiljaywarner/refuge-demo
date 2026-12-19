@@ -44,6 +44,9 @@ abstract interface class VideoCallClient {
   /// Leaves the current call.
   Future<void> leave();
 
+  /// Installs a replacement [token] on an already joined call.
+  Future<void> applyToken(VideoCallToken token);
+
   /// Mutes or unmutes the local microphone.
   Future<void> setMicrophoneMuted({required bool muted});
 
@@ -72,13 +75,16 @@ class InMemoryVideoCallClient implements VideoCallClient {
   ///
   /// [refresh] supplies the next token. When it is omitted, refresh extends the
   /// current token's expiry by one hour and keeps the same value.
-  InMemoryVideoCallClient({this.refresh, this.failNextJoin = false});
+  InMemoryVideoCallClient({this.refresh, this.failNextJoin = false, this.failNextMedia = false});
 
   /// Optional refresh implementation.
   final Future<VideoCallToken> Function(VideoCallTokenRequest request)? refresh;
 
   /// When true, the next [join] throws and the flag clears.
   bool failNextJoin;
+
+  /// When true, the next media setter throws and the flag clears.
+  bool failNextMedia;
 
   final StreamController<List<VideoCallParticipant>> _participants =
       StreamController<List<VideoCallParticipant>>.broadcast();
@@ -89,7 +95,7 @@ class InMemoryVideoCallClient implements VideoCallClient {
   VideoCallToken? _token;
 
   @override
-  List<VideoCallParticipant> get participants => _people;
+  List<VideoCallParticipant> get participants => List.unmodifiable(_people);
 
   @override
   bool get isJoined => _joined;
@@ -121,17 +127,28 @@ class InMemoryVideoCallClient implements VideoCallClient {
   }
 
   @override
+  Future<void> applyToken(VideoCallToken token) async {
+    if (!_joined) {
+      throw const VideoCallException('apply token failed');
+    }
+    _token = token;
+  }
+
+  @override
   Future<void> setMicrophoneMuted({required bool muted}) async {
+    _guardMedia();
     _updateLocal((person) => person.copyWith(microphoneMuted: muted));
   }
 
   @override
   Future<void> setCameraEnabled({required bool enabled}) async {
+    _guardMedia();
     _updateLocal((person) => person.copyWith(cameraEnabled: enabled));
   }
 
   @override
   Future<void> setCaptionsEnabled({required bool enabled}) async {
+    _guardMedia();
     _captions = enabled;
   }
 
@@ -145,12 +162,17 @@ class InMemoryVideoCallClient implements VideoCallClient {
     if (current == null) {
       throw const VideoCallException('refresh failed');
     }
-    final next = VideoCallToken(
+    return VideoCallToken(
       value: current.value,
       expiresAt: current.expiresAt.add(const Duration(hours: 1)),
     );
-    _token = next;
-    return next;
+  }
+
+  void _guardMedia() {
+    if (failNextMedia) {
+      failNextMedia = false;
+      throw const VideoCallException('media failed');
+    }
   }
 
   void _updateLocal(VideoCallParticipant Function(VideoCallParticipant person) update) {
@@ -163,7 +185,7 @@ class InMemoryVideoCallClient implements VideoCallClient {
 
   void _emit() {
     if (!_participants.isClosed) {
-      _participants.add(_people);
+      _participants.add(List.unmodifiable(_people));
     }
   }
 }

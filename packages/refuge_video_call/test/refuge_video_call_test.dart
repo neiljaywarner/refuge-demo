@@ -11,7 +11,7 @@ class MockVideoCallClient extends Mock implements VideoCallClient {}
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(VideoCallToken(value: 'fallback', expiresAt: DateTime.utc(2030)));
+    registerFallbackValue(VideoCallToken(value: 'fallback', expiresAt: .utc(2030)));
     registerFallbackValue(const VideoCallTokenRequest(callId: 'call', userId: 'user'));
   });
 
@@ -26,7 +26,7 @@ void main() {
   VideoCallConfig config({bool enabled = true}) => VideoCallConfig(enabled: enabled, theme: theme);
 
   Future<VideoCallToken> mint(VideoCallTokenRequest request) async =>
-      VideoCallToken(value: 'token-${request.userId}', expiresAt: DateTime.utc(2030));
+      VideoCallToken(value: 'token-${request.userId}', expiresAt: .utc(2030));
 
   group('feature gate', () {
     test('disabled flag constructs no client', () {
@@ -104,6 +104,51 @@ void main() {
       expect(request.kind, VideoCallJoinKind.guestInvite);
       expect(request.guestInviteId, 'invite-1');
     });
+
+    test('media failure after join abandons transport', () async {
+      final client = InMemoryVideoCallClient(failNextMedia: true);
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+      await session.join(request);
+
+      expect(session.joined, isFalse);
+      expect(client.isJoined, isFalse);
+      expect(session.lastError, isNotNull);
+    });
+
+    test('leave during join does not reconnect', () async {
+      final pending = Completer<VideoCallToken>();
+      final client = InMemoryVideoCallClient();
+      final session = VideoCallSession(
+        config: config(),
+        tokenProvider: (_) => pending.future,
+        client: client,
+      );
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+      final joining = session.join(request);
+      await session.leave();
+      pending.complete(VideoCallToken(value: 'late', expiresAt: .utc(2030)));
+      await joining;
+
+      expect(session.joined, isFalse);
+      expect(client.isJoined, isFalse);
+      expect(session.token, isNull);
+    });
+
+    test('client media rejection leaves session state unchanged', () async {
+      final client = InMemoryVideoCallClient();
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+      await session.join(request);
+      client.failNextMedia = true;
+
+      await session.setMicrophoneMuted(muted: false);
+
+      expect(session.microphoneMuted, isTrue);
+      expect(session.lastError, isNotNull);
+    });
   });
 
   group('mocktail error recovery', () {
@@ -117,6 +162,8 @@ void main() {
         () => client.setCaptionsEnabled(enabled: any(named: 'enabled')),
       ).thenAnswer((_) async {});
       when(() => client.leave()).thenAnswer((_) async {});
+      when(() => client.applyToken(any())).thenAnswer((_) async {});
+      when(() => client.isJoined).thenReturn(false);
     });
 
     test('refresh falls back to the token provider', () async {
@@ -129,6 +176,7 @@ void main() {
       expect(session.token!.value, 'token-member-1');
       expect(session.lastError, isNull);
       verify(() => client.refreshToken(any())).called(1);
+      verify(() => client.applyToken(any())).called(1);
     });
 
     test('retry joins after a failed join', () async {
@@ -212,7 +260,7 @@ void main() {
     await session.join(request);
     expect(mints, 1);
 
-    pending.complete(VideoCallToken(value: 'minted', expiresAt: DateTime.utc(2030)));
+    pending.complete(VideoCallToken(value: 'minted', expiresAt: .utc(2030)));
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(session.joined, isTrue);

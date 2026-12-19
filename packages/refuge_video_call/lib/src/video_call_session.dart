@@ -70,86 +70,177 @@ class VideoCallSession extends ChangeNotifier {
   /// Latest token applied to [client].
   VideoCallToken? token;
 
+  int _operationEpoch = 0;
+  bool _disposed = false;
+
   /// Joins [request]'s call. A second call while [joining] does nothing.
   Future<void> join(VideoCallTokenRequest request) async {
     if (joining || joined) {
       return;
     }
+    final epoch = _operationEpoch;
     joining = true;
     lastError = null;
-    notifyListeners();
+    _notify();
     try {
       final minted = await tokenProvider(request);
+      if (!_owns(epoch)) {
+        return;
+      }
       await client.join(token: minted, userId: request.userId);
+      if (!_owns(epoch)) {
+        await _abandonTransport();
+        return;
+      }
+      try {
+        await _applyMedia();
+      } on VideoCallException catch (error) {
+        await _abandonTransport();
+        if (_owns(epoch)) {
+          lastError = error;
+          joined = false;
+          token = null;
+        }
+        return;
+      }
+      if (!_owns(epoch)) {
+        await _abandonTransport();
+        return;
+      }
       token = minted;
       joined = true;
-      await _applyMedia();
+      lastError = null;
     } on VideoCallException catch (error) {
-      lastError = error;
-      joined = false;
+      if (_owns(epoch)) {
+        await _abandonTransport();
+        lastError = error;
+        joined = false;
+        token = null;
+      }
     } finally {
-      joining = false;
-      notifyListeners();
+      if (_owns(epoch)) {
+        joining = false;
+        _notify();
+      }
     }
   }
 
   /// Leaves the call and clears the stored token.
   Future<void> leave() async {
-    await client.leave();
+    _operationEpoch += 1;
+    joining = false;
     joined = false;
     token = null;
-    notifyListeners();
+    _notify();
+    await client.leave();
+    _notify();
   }
 
   /// Mutes or unmutes the microphone and tells [client].
   Future<void> setMicrophoneMuted({required bool muted}) async {
-    microphoneMuted = muted;
-    if (joined) {
-      await client.setMicrophoneMuted(muted: muted);
-    }
-    notifyListeners();
+    await _setMedia(
+      apply: () => client.setMicrophoneMuted(muted: muted),
+      onSuccess: () => microphoneMuted = muted,
+    );
   }
 
   /// Enables or disables the camera and tells [client].
   Future<void> setCameraEnabled({required bool enabled}) async {
-    cameraEnabled = enabled;
-    if (joined) {
-      await client.setCameraEnabled(enabled: enabled);
-    }
-    notifyListeners();
+    await _setMedia(
+      apply: () => client.setCameraEnabled(enabled: enabled),
+      onSuccess: () => cameraEnabled = enabled,
+    );
   }
 
   /// Enables or disables captions and tells [client].
   Future<void> setCaptionsEnabled({required bool enabled}) async {
-    captionsEnabled = enabled;
-    if (joined) {
-      await client.setCaptionsEnabled(enabled: enabled);
-    }
-    notifyListeners();
+    await _setMedia(
+      apply: () => client.setCaptionsEnabled(enabled: enabled),
+      onSuccess: () => captionsEnabled = enabled,
+    );
   }
 
   /// Replaces [token]. If [client] refresh throws, mints again through [tokenProvider].
   Future<void> refreshToken(VideoCallTokenRequest request) async {
+    final epoch = _operationEpoch;
     try {
-      token = await client.refreshToken(request);
+      final refreshed = await client.refreshToken(request);
+      if (!_owns(epoch)) {
+        return;
+      }
+      await client.applyToken(refreshed);
+      if (!_owns(epoch)) {
+        return;
+      }
+      token = refreshed;
       lastError = null;
     } on VideoCallException catch (error) {
       try {
-        token = await tokenProvider(request);
+        final minted = await tokenProvider(request);
+        if (!_owns(epoch)) {
+          return;
+        }
+        await client.applyToken(minted);
+        if (!_owns(epoch)) {
+          return;
+        }
+        token = minted;
         lastError = null;
       } on VideoCallException {
-        lastError = error;
+        if (_owns(epoch)) {
+          lastError = error;
+        }
       }
     }
-    notifyListeners();
+    _notify();
   }
 
   /// Clears [lastError] and joins again.
   Future<void> retry(VideoCallTokenRequest request) async {
     lastError = null;
     joined = false;
-    notifyListeners();
+    _notify();
     await join(request);
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  bool _owns(int epoch) => !_disposed && epoch == _operationEpoch;
+
+  void _notify() {
+    if (_disposed) {
+      return;
+    }
+    notifyListeners();
+  }
+
+  Future<void> _abandonTransport() async {
+    if (client.isJoined) {
+      await client.leave();
+    }
+  }
+
+  Future<void> _setMedia({
+    required Future<void> Function() apply,
+    required void Function() onSuccess,
+  }) async {
+    if (!joined) {
+      onSuccess();
+      _notify();
+      return;
+    }
+    try {
+      await apply();
+      onSuccess();
+      lastError = null;
+    } on VideoCallException catch (error) {
+      lastError = error;
+    }
+    _notify();
   }
 
   Future<void> _applyMedia() async {

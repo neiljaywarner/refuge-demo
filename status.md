@@ -24,7 +24,7 @@
 - **Immediate Path to Grade B+:**
   1. **Merged in git:** `#47` is on `main` as `#107` (Workshop Notes and three seeded members). `#48` is on `main` as `#108` (a direct message that survives reload).
   2. **Still outstanding:** redeploy the demo and run the live B+ check. This docs change does not deploy, so the live grade stays **B**.
-- **Portfolio & Platform Expansion:** See [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) for all 6 demo tracks (`demo`, `salesdemo`, `bemademo`, `golfclub`, `runclub`, Cohort Guild contract) and [`refuge_packages_status.md`](./refuge_packages_status.md) for SemVer/Forgejo readiness across all Refuge modules (`refuge_core`, `refuge_ui`, `refuge_clubs`, `refuge_courses`, `refuge_mux`, `refuge_video_call_call`, etc.).
+- **Portfolio & Platform Expansion:** See [`demo_readiness_all_demo_grades.md`](./demo_readiness_all_demo_grades.md) for all 6 demo tracks (`demo`, `salesdemo`, `bemademo`, `golfclub`, `runclub`, Cohort Guild contract) and [`refuge_packages_status.md`](./refuge_packages_status.md) for SemVer/Forgejo readiness across all Refuge modules (`refuge_core`, `refuge_ui`, `refuge_clubs`, `refuge_courses`, `refuge_mux`, `refuge_video_call`, etc.).
 - **Infrastructure / Cross-Track Work:**
   - `PR #106` (`46c8d83`, `Closes #15`): Forgejo 15 private Pub registry compose/Caddy/CLI/CI proof merged; live VPS safe-append and initial publish remain manual VPS steps.
   - `PR #103` (`9cf76b0`, `Part of #82`/`#83`): Shared Postgres club booking/RSVP backend with `x-club-guest` privacy isolation and `demo` flavor scoping merged (`#90`/`#93` closed superseded with branches preserved).

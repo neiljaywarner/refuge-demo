@@ -17,7 +17,7 @@ class VideoCallTokenRequest {
     required this.callId,
     required this.userId,
     this.guestInviteId,
-    this.kind = VideoCallJoinKind.member,
+    this.kind = .member,
   });
 
   /// Call the token is allowed to join.
