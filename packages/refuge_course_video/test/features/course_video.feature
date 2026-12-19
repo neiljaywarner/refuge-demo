@@ -18,3 +18,13 @@ Feature: Tenant-neutral course video
     Given a configured lesson video
     When the player card loads
     Then the poster is shown and playback does not autoplay
+
+  Scenario: Play starts a playback surface
+    Given an enabled tenant and a configured lesson video
+    When I tap Play
+    Then a playback surface starts with the resolved HTTPS URI
+
+  Scenario: Unconfigured sources keep the offline stub
+    Given an enabled tenant and an unconfigured lesson
+    When the player card loads
+    Then the offline stub is shown and no playback surface starts

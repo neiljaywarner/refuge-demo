@@ -6,4 +6,5 @@
 - `CourseVideoSource` resolves playback and thumbnail URLs from a sanitized public playback id.
 - Offline stub fallback when the id is missing or invalid, with no live secrets.
 - Calm-media `CourseVideoPlayer`: no autoplay, poster preview, Semantics, and large-text safety.
+- Play starts an injectable playback surface for configured HTTPS sources. Unconfigured sources keep the offline stub.
 - Feature gate that skips runtime initialization when course video is disabled.

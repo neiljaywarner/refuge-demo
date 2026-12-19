@@ -3,7 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:refuge_course_video/src/course_video_runtime.dart';
 import 'package:refuge_course_video/src/course_video_source.dart';
+import 'package:refuge_course_video/src/course_video_surface.dart';
 import 'package:refuge_course_video/src/course_video_tenant_config.dart';
+import 'package:refuge_course_video/src/widgets/course_video_network_surface.dart';
 
 /// Calm-media course video card. Autoplay stays off unless the tenant opts in.
 class CourseVideoPlayer extends StatefulWidget {
@@ -12,6 +14,7 @@ class CourseVideoPlayer extends StatefulWidget {
     required this.config,
     required this.source,
     required this.lessonTitle,
+    this.surfaceBuilder,
     super.key,
   });
 
@@ -23,6 +26,9 @@ class CourseVideoPlayer extends StatefulWidget {
 
   /// Lesson title announced with the card.
   final String lessonTitle;
+
+  /// Optional playback surface. Defaults to [CourseVideoNetworkSurface].
+  final CourseVideoSurfaceBuilder? surfaceBuilder;
 
   /// Card semantics identifier for Maestro and widget tests.
   static const cardSemanticsId = 'course_video_card';
@@ -54,12 +60,17 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
   @override
   void didUpdateWidget(CourseVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.config.tenantSlug != widget.config.tenantSlug ||
-        oldWidget.config.enabled != widget.config.enabled) {
-      _playing = false;
-      _openRuntime();
-      _maybeAutoplay();
+    final configChanged = oldWidget.config != widget.config;
+    final sourceChanged =
+        oldWidget.source != widget.source || oldWidget.lessonTitle != widget.lessonTitle;
+    if (!configChanged && !sourceChanged) {
+      return;
     }
+    _playing = false;
+    if (configChanged) {
+      _openRuntime();
+    }
+    _maybeAutoplay();
   }
 
   void _openRuntime() {
@@ -76,6 +87,9 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
     }
   }
 
+  Widget _defaultSurface(BuildContext context, CourseVideoSurfaceRequest request) =>
+      CourseVideoNetworkSurface(request: request);
+
   @override
   Widget build(BuildContext context) {
     final copy = widget.config.copy;
@@ -90,6 +104,7 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
 
     final playback = runtime.resolve(widget.source);
     final configured = playback.isConfigured;
+    final playing = _playing && configured;
     final duration = playback.durationLabel;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -111,9 +126,11 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
               const SizedBox(height: 8),
               _CourseVideoFrame(
                 playback: playback,
-                playing: _playing && configured,
+                playing: playing,
+                muted: widget.config.calm.startMuted,
                 showPoster: widget.config.calm.showPoster,
                 copy: copy,
+                surfaceBuilder: widget.surfaceBuilder ?? _defaultSurface,
               ),
               if (duration != null) ...[
                 const SizedBox(height: 8),
@@ -131,7 +148,7 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
                     softWrap: true,
                   ),
                 )
-              else if (_playing)
+              else if (playing)
                 Semantics(
                   identifier: CourseVideoPlayer.playerSemanticsId,
                   liveRegion: true,
@@ -149,7 +166,7 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
                     identifier: CourseVideoPlayer.playSemanticsId,
                     button: true,
                     label: copy.playSemantics,
-                    hint: 'Starts the lesson video preview',
+                    hint: 'Starts the lesson video',
                     child: FilledButton.icon(
                       onPressed: () => setState(() => _playing = true),
                       icon: const Icon(Icons.play_arrow),
@@ -169,43 +186,60 @@ class _CourseVideoFrame extends StatelessWidget {
   const _CourseVideoFrame({
     required this.playback,
     required this.playing,
+    required this.muted,
     required this.showPoster,
     required this.copy,
+    required this.surfaceBuilder,
   });
 
   final CourseVideoPlayback playback;
   final bool playing;
+  final bool muted;
   final bool showPoster;
   final CourseVideoCopy copy;
+  final CourseVideoSurfaceBuilder surfaceBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final thumbnail = showPoster ? playback.thumbnailUri : null;
-    final fallback = _CourseVideoStubArt(
-      playing: playing,
-      configured: playback.isConfigured,
-      copy: copy,
-    );
+    final uri = playback.playbackUri;
+    final frame = playing && uri != null
+        ? Semantics(
+            identifier: CourseVideoPlayer.playerSemanticsId,
+            label: copy.playingMessage,
+            child: surfaceBuilder(
+              context,
+              CourseVideoSurfaceRequest(playbackUri: uri, playing: true, muted: muted),
+            ),
+          )
+        : _posterOrStub(context);
 
     return ClipRRect(
       borderRadius: .circular(8),
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: thumbnail == null
-            ? fallback
-            : Image.network(
-                thumbnail.toString(),
-                fit: .cover,
-                errorBuilder: (context, error, stackTrace) => fallback,
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) {
-                    return child;
-                  }
-                  return ColoredBox(color: scheme.surfaceContainerHighest, child: fallback);
-                },
-              ),
-      ),
+      child: AspectRatio(aspectRatio: 16 / 9, child: frame),
+    );
+  }
+
+  Widget _posterOrStub(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final thumbnail = showPoster ? playback.thumbnailUri : null;
+    final fallback = _CourseVideoStubArt(
+      playing: false,
+      configured: playback.isConfigured,
+      copy: copy,
+    );
+    if (thumbnail == null) {
+      return fallback;
+    }
+    return Image.network(
+      thumbnail.toString(),
+      fit: .cover,
+      errorBuilder: (context, error, stackTrace) => fallback,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) {
+          return child;
+        }
+        return ColoredBox(color: scheme.surfaceContainerHighest, child: fallback);
+      },
     );
   }
 }

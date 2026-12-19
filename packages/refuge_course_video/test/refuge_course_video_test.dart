@@ -21,14 +21,31 @@ void main() {
     calm: calm,
   );
 
+  CourseVideoSurfaceRequest? lastSurface;
+
+  Widget fakeSurface(BuildContext context, CourseVideoSurfaceRequest request) {
+    lastSurface = request;
+    return ColoredBox(
+      key: const Key('course_video_test_surface'),
+      color: const Color(0xFF000000),
+      child: Text(request.playbackUri.toString()),
+    );
+  }
+
   Widget app({
     required CourseVideoTenantConfig config,
     required CourseVideoSource source,
     String lessonTitle = 'Lesson 1: Welcome',
+    CourseVideoSurfaceBuilder? surfaceBuilder,
   }) => MaterialApp(
     home: Scaffold(
       body: SingleChildScrollView(
-        child: CourseVideoPlayer(config: config, source: source, lessonTitle: lessonTitle),
+        child: CourseVideoPlayer(
+          config: config,
+          source: source,
+          lessonTitle: lessonTitle,
+          surfaceBuilder: surfaceBuilder ?? fakeSurface,
+        ),
       ),
     ),
   );
@@ -274,7 +291,8 @@ void main() {
     expect(find.text(const CourseVideoCopy().playingMessage), findsNothing);
   });
 
-  testWidgets('play reveals the in-card playback surface', (tester) async {
+  testWidgets('play starts a playback surface for a configured source', (tester) async {
+    lastSurface = null;
     await tester.pumpWidget(
       app(
         config: tenant(slug: 'alpha'),
@@ -282,12 +300,125 @@ void main() {
       ),
     );
 
+    expect(find.byKey(const Key('course_video_test_surface')), findsNothing);
+    expect(lastSurface, isNull);
+
     await tester.tap(find.text('Play'));
     await tester.pump();
 
-    expect(find.text(const CourseVideoCopy().playingMessage), findsOneWidget);
-    expect(find.bySemanticsIdentifier(CourseVideoPlayer.playerSemanticsId), findsOneWidget);
+    expect(find.byKey(const Key('course_video_test_surface')), findsOneWidget);
+    expect(lastSurface?.playbackUri, Uri.parse('https://stream.mux.com/$sampleId.m3u8'));
+    expect(lastSurface?.playing, isTrue);
+    expect(lastSurface?.muted, isTrue);
+    expect(find.text(const CourseVideoCopy().playingMessage), findsWidgets);
+    expect(find.bySemanticsIdentifier(CourseVideoPlayer.playerSemanticsId), findsWidgets);
     expect(find.text('Play'), findsNothing);
+  });
+
+  testWidgets('play starts a playback surface for a valid HTTPS videoUrl', (tester) async {
+    lastSurface = null;
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha'),
+        source: const CourseVideoSource(videoUrl: 'https://cdn.example/lesson.mp4'),
+      ),
+    );
+
+    await tester.tap(find.text('Play'));
+    await tester.pump();
+
+    expect(find.byKey(const Key('course_video_test_surface')), findsOneWidget);
+    expect(lastSurface?.playbackUri, Uri.parse('https://cdn.example/lesson.mp4'));
+    expect(lastSurface?.playing, isTrue);
+  });
+
+  testWidgets('unconfigured sources keep the stub and never start a surface', (tester) async {
+    lastSurface = null;
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha'),
+        source: CourseVideoSource.unconfigured,
+      ),
+    );
+
+    expect(find.bySemanticsIdentifier(CourseVideoPlayer.fallbackSemanticsId), findsOneWidget);
+    expect(find.byKey(const Key('course_video_test_surface')), findsNothing);
+    expect(lastSurface, isNull);
+    expect(find.text('Play'), findsNothing);
+  });
+
+  testWidgets('autoplay starts the surface only when the tenant opts in', (tester) async {
+    lastSurface = null;
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha'),
+        source: const CourseVideoSource(playbackId: sampleId),
+      ),
+    );
+    expect(find.text('Play'), findsOneWidget);
+    expect(lastSurface, isNull);
+
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha', calm: const CourseVideoCalmDefaults(autoplay: true)),
+        source: const CourseVideoSource(playbackId: sampleId),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('course_video_test_surface')), findsOneWidget);
+    expect(lastSurface?.playing, isTrue);
+    expect(find.text('Play'), findsNothing);
+  });
+
+  testWidgets('tenant config host changes refresh the poster URL', (tester) async {
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha', thumbnailHost: 'img.alpha.example'),
+        source: const CourseVideoSource(playbackId: sampleId),
+      ),
+    );
+
+    var image = tester.widget<Image>(find.byType(Image));
+    expect((image.image as NetworkImage).url, contains('img.alpha.example'));
+
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha', thumbnailHost: 'cdn.alpha.example'),
+        source: const CourseVideoSource(playbackId: sampleId),
+      ),
+    );
+    await tester.pump();
+
+    image = tester.widget<Image>(find.byType(Image));
+    expect((image.image as NetworkImage).url, contains('cdn.alpha.example'));
+  });
+
+  testWidgets('changing the lesson source resets playback', (tester) async {
+    lastSurface = null;
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha'),
+        source: const CourseVideoSource(playbackId: sampleId),
+        lessonTitle: 'Lesson 1: Welcome',
+      ),
+    );
+    await tester.tap(find.text('Play'));
+    await tester.pump();
+    expect(find.byKey(const Key('course_video_test_surface')), findsOneWidget);
+
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha'),
+        source: const CourseVideoSource(videoUrl: 'https://cdn.example/lesson-b.mp4'),
+        lessonTitle: 'Lesson 2: Next',
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Play'), findsOneWidget);
+    expect(find.byKey(const Key('course_video_test_surface')), findsNothing);
+    expect(find.text(const CourseVideoCopy().playingMessage), findsNothing);
   });
 
   testWidgets('large text on a narrow surface does not overflow', (tester) async {

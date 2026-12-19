@@ -49,6 +49,17 @@ class CourseVideoSource {
     }
     return CourseVideoPlayback.offline;
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CourseVideoSource &&
+          playbackId == other.playbackId &&
+          videoUrl == other.videoUrl &&
+          durationSeconds == other.durationSeconds;
+
+  @override
+  int get hashCode => Object.hash(playbackId, videoUrl, durationSeconds);
 }
 
 /// Resolved playback URLs for one tenant and source.

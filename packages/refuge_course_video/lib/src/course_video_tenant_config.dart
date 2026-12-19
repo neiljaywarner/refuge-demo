@@ -23,6 +23,18 @@ class CourseVideoCalmDefaults {
 
   /// Whether captions are preferred when a track exists.
   final bool captionsPreferred;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CourseVideoCalmDefaults &&
+          autoplay == other.autoplay &&
+          startMuted == other.startMuted &&
+          showPoster == other.showPoster &&
+          captionsPreferred == other.captionsPreferred;
+
+  @override
+  int get hashCode => Object.hash(autoplay, startMuted, showPoster, captionsPreferred);
 }
 
 /// Labels a tenant may override. Defaults stay generic.
@@ -59,6 +71,29 @@ class CourseVideoCopy {
 
   /// Copy shown when this tenant has course video disabled.
   final String disabledMessage;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CourseVideoCopy &&
+          title == other.title &&
+          playLabel == other.playLabel &&
+          playSemantics == other.playSemantics &&
+          playingMessage == other.playingMessage &&
+          fallbackMessage == other.fallbackMessage &&
+          offlinePreviewMessage == other.offlinePreviewMessage &&
+          disabledMessage == other.disabledMessage;
+
+  @override
+  int get hashCode => Object.hash(
+    title,
+    playLabel,
+    playSemantics,
+    playingMessage,
+    fallbackMessage,
+    offlinePreviewMessage,
+    disabledMessage,
+  );
 }
 
 /// Per-tenant course video settings. Instances are immutable and slug-keyed.
@@ -137,6 +172,20 @@ class CourseVideoTenantConfig {
     calm: calm ?? this.calm,
     copy: copy ?? this.copy,
   );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CourseVideoTenantConfig &&
+          tenantSlug == other.tenantSlug &&
+          enabled == other.enabled &&
+          playbackHost == other.playbackHost &&
+          thumbnailHost == other.thumbnailHost &&
+          calm == other.calm &&
+          copy == other.copy;
+
+  @override
+  int get hashCode => Object.hash(tenantSlug, enabled, playbackHost, thumbnailHost, calm, copy);
 }
 
 /// Looks up immutable tenant configs by slug so tenants cannot share settings.

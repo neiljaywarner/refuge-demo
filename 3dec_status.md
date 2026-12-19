@@ -1,19 +1,19 @@
 # 3 Dec status
 
 ## TLDR
-`packages/refuge_course_video` 0.1.0 (`Part of #151`) is a tenant-neutral course video package: slug-keyed config, capability-named playback URLs, calm-media player, and an offline stub with no live secrets. This pull request does not publish to the live Forgejo registry and does not deploy.
+`packages/refuge_course_video` 0.1.0 (`Part of #151`) now starts an injectable playback surface from Play for configured HTTPS sources. Unconfigured sources and disabled tenants keep the offline stub. This pull request does not publish to the live Forgejo registry and does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-19T14:25:00-06:00`
-- WIP: `packages/refuge_course_video` (`Part of #151`) on `cursor/refuge-course-video-151-cae8`
-- Waiting on: CI on the ready PR. Do not merge from this pass.
+- Last updated: `2026-12-19T16:15:00-06:00`
+- WIP: CodeRabbit playback fix on PR `#176` (`Part of #151`)
+- Waiting on: CI on the updated PR. Do not merge from this pass.
 - ETA:
 - Start: `2026-12-19T14:22:00-06:00`
 - End:
 
 ## Next 3 mini-milestones
-1. Land the `refuge_course_video` PR (`Part of #151`) after CI is green. Do not publish from this pass.
+1. Land the `refuge_course_video` playback fix on PR `#176` (`Part of #151`) after CI is green. Do not publish from this pass.
 2. Rework `neiljaywarner/refuge-powersync-demo#197` to depend on this package.
 3. Redeploy `demo` to verify `#107`/`#108` live at Grade `B+`.
 
