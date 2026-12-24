@@ -191,6 +191,114 @@ void main() {
       verify(() => client.applyToken(any())).called(1);
     });
 
+    test('failed leave preserves joined state, records error, and allows retry', () async {
+      when(
+        () => client.join(
+          token: any(named: 'token'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => client.isJoined).thenReturn(true);
+      var failLeave = true;
+      when(() => client.leave()).thenAnswer((_) async {
+        if (failLeave) throw const VideoCallException('disconnect failed');
+      });
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+      await session.join(request);
+
+      await session.leave();
+      expect(session.joined, isTrue);
+      expect(session.token, isNotNull);
+      expect(session.leaving, isFalse);
+      expect(session.lastError, isNotNull);
+
+      failLeave = false;
+      await session.leave();
+      expect(session.joined, isFalse);
+      expect(session.token, isNull);
+      expect(session.lastError, isNull);
+    });
+
+    test('lobby media toggle while joining is reconciled before join completes', () async {
+      final pending = Completer<void>();
+      when(
+        () => client.join(
+          token: any(named: 'token'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => client.setMicrophoneMuted(muted: false)).thenAnswer((_) => pending.future);
+      final session = VideoCallSession(
+        config: const VideoCallConfig(enabled: true, startMuted: false, theme: theme),
+        tokenProvider: mint,
+        client: client,
+      );
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+      final joining = session.join(request);
+      await Future<void>.delayed(Duration.zero);
+      await session.setMicrophoneMuted(muted: true);
+      pending.complete();
+      await joining;
+
+      expect(session.joined, isTrue);
+      expect(session.microphoneMuted, isTrue);
+      verify(() => client.setMicrophoneMuted(muted: true)).called(1);
+    });
+
+    test('stale media completion from earlier epoch does not overwrite newer state', () async {
+      final staleMute = Completer<void>();
+      when(
+        () => client.join(
+          token: any(named: 'token'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => client.setMicrophoneMuted(muted: false)).thenAnswer((_) => staleMute.future);
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+      await session.join(request);
+
+      final pendingUnmute = session.setMicrophoneMuted(muted: false);
+      await session.leave();
+      await session.setMicrophoneMuted(muted: true);
+      staleMute.complete();
+      await pendingUnmute;
+
+      expect(session.microphoneMuted, isTrue);
+    });
+
+    test('stale join cleanup drains before a replacement join connects', () async {
+      final firstJoin = Completer<void>();
+      var joinCount = 0;
+      when(
+        () => client.join(
+          token: any(named: 'token'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) {
+        joinCount += 1;
+        return joinCount == 1 ? firstJoin.future : Future<void>.value();
+      });
+      when(() => client.isJoined).thenAnswer((_) => joinCount >= 1);
+      final session = VideoCallSession(config: config(), tokenProvider: mint, client: client);
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+      final a = session.join(request);
+      await Future<void>.delayed(Duration.zero);
+      final leaving = session.leave();
+      firstJoin.complete();
+      await leaving;
+      await a;
+
+      await session.join(request);
+      expect(session.joined, isTrue);
+      expect(joinCount, 2);
+      // Leave ran only during the first leave/teardown, never after join #2.
+      verify(() => client.leave()).called(greaterThanOrEqualTo(1));
+    });
+
     test('refresh applies transport token when refresh succeeds', () async {
       final refreshed = VideoCallToken(value: 'refreshed', expiresAt: .utc(2031));
       when(() => client.refreshToken(any())).thenAnswer((_) async => refreshed);

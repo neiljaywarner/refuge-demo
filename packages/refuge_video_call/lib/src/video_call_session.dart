@@ -52,7 +52,10 @@ class VideoCallSession extends ChangeNotifier {
   /// True while [join] or [retry] is waiting on the network.
   bool joining = false;
 
-  /// True after a successful join until [leave].
+  /// True while [leave] is awaiting transport disconnect.
+  bool leaving = false;
+
+  /// True after a successful join until [leave] succeeds.
   bool joined = false;
 
   /// Local microphone mute, starting from the lobby default.
@@ -64,7 +67,7 @@ class VideoCallSession extends ChangeNotifier {
   /// Local captions, starting from the lobby default.
   bool captionsEnabled;
 
-  /// Last join or refresh failure. Null when the session is healthy.
+  /// Last join, leave, or refresh failure. Null when the session is healthy.
   VideoCallException? lastError;
 
   /// Latest token applied to [client].
@@ -72,10 +75,17 @@ class VideoCallSession extends ChangeNotifier {
 
   int _operationEpoch = 0;
   bool _disposed = false;
+  Future<void> _transportChain = Future<void>.value();
 
-  /// Joins [request]'s call. A second call while [joining] does nothing.
+  Future<void> _runTransport(Future<void> Function() action) {
+    final next = _transportChain.then((_) => action());
+    _transportChain = next.catchError((_) {});
+    return next;
+  }
+
+  /// Joins [request]'s call. Ignored while [joining], [leaving], or [joined].
   Future<void> join(VideoCallTokenRequest request) async {
-    if (joining || joined) {
+    if (joining || leaving || joined) {
       return;
     }
     final epoch = _operationEpoch;
@@ -87,32 +97,45 @@ class VideoCallSession extends ChangeNotifier {
       if (!_owns(epoch)) {
         return;
       }
-      await client.join(token: minted, userId: request.userId);
-      if (!_owns(epoch)) {
-        await _abandonTransport();
-        return;
-      }
-      try {
-        await _applyMedia();
-      } on VideoCallException catch (error) {
-        await _abandonTransport();
-        if (_owns(epoch)) {
-          lastError = error;
-          joined = false;
-          token = null;
+      await _runTransport(() async {
+        if (!_owns(epoch)) {
+          return;
         }
-        return;
-      }
-      if (!_owns(epoch)) {
-        await _abandonTransport();
-        return;
-      }
-      token = minted;
-      joined = true;
-      lastError = null;
+        try {
+          await client.join(token: minted, userId: request.userId);
+          if (!_owns(epoch)) {
+            await _abandonTransport();
+            return;
+          }
+          try {
+            await _applyMediaReconcilingChanges();
+          } on VideoCallException catch (error) {
+            await _abandonTransport();
+            if (_owns(epoch)) {
+              lastError = error;
+              joined = false;
+              token = null;
+            }
+            return;
+          }
+          if (!_owns(epoch)) {
+            await _abandonTransport();
+            return;
+          }
+          token = minted;
+          joined = true;
+          lastError = null;
+        } on VideoCallException catch (error) {
+          if (_owns(epoch)) {
+            await _abandonTransport();
+            lastError = error;
+            joined = false;
+            token = null;
+          }
+        }
+      });
     } on VideoCallException catch (error) {
       if (_owns(epoch)) {
-        await _abandonTransport();
         lastError = error;
         joined = false;
         token = null;
@@ -125,15 +148,31 @@ class VideoCallSession extends ChangeNotifier {
     }
   }
 
-  /// Leaves the call and clears the stored token.
+  /// Leaves the call and clears the stored token after transport confirms.
   Future<void> leave() async {
     _operationEpoch += 1;
     joining = false;
-    joined = false;
-    token = null;
+    leaving = true;
     _notify();
-    await client.leave();
-    _notify();
+    await _runTransport(() async {
+      try {
+        await client.leave();
+        if (!_disposed) {
+          joined = false;
+          token = null;
+          lastError = null;
+        }
+      } on VideoCallException catch (error) {
+        if (!_disposed) {
+          lastError = error;
+        }
+      } finally {
+        if (!_disposed) {
+          leaving = false;
+          _notify();
+        }
+      }
+    });
   }
 
   /// Mutes or unmutes the microphone and tells [client].
@@ -233,19 +272,45 @@ class VideoCallSession extends ChangeNotifier {
       _notify();
       return;
     }
+    final epoch = _operationEpoch;
     try {
       await apply();
+      if (!_owns(epoch)) {
+        return;
+      }
       onSuccess();
       lastError = null;
     } on VideoCallException catch (error) {
+      if (!_owns(epoch)) {
+        return;
+      }
       lastError = error;
     }
     _notify();
   }
 
-  Future<void> _applyMedia() async {
-    await client.setMicrophoneMuted(muted: microphoneMuted);
-    await client.setCameraEnabled(enabled: cameraEnabled);
-    await client.setCaptionsEnabled(enabled: captionsEnabled);
+  Future<void> _applyMediaReconcilingChanges() async {
+    var appliedMic = !microphoneMuted;
+    var appliedCam = !cameraEnabled;
+    var appliedCaptions = !captionsEnabled;
+    while (appliedMic != microphoneMuted ||
+        appliedCam != cameraEnabled ||
+        appliedCaptions != captionsEnabled) {
+      final targetMic = microphoneMuted;
+      final targetCam = cameraEnabled;
+      final targetCaptions = captionsEnabled;
+      if (appliedMic != targetMic) {
+        await client.setMicrophoneMuted(muted: targetMic);
+        appliedMic = targetMic;
+      }
+      if (appliedCam != targetCam) {
+        await client.setCameraEnabled(enabled: targetCam);
+        appliedCam = targetCam;
+      }
+      if (appliedCaptions != targetCaptions) {
+        await client.setCaptionsEnabled(enabled: targetCaptions);
+        appliedCaptions = targetCaptions;
+      }
+    }
   }
 }
