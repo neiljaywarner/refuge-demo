@@ -64,19 +64,30 @@ void main() {
     expect((await client.search('x')).map((g) => g.id), ['a']);
   });
 
-  test('animateText maps phrase to m param', () async {
+  test('animateText maps phrase to m param and handles missing still rendition', () async {
     late Uri seen;
     final client = GiphyClient(
       apiKey: 'k',
       httpClient: MockClient((r) async {
         seen = r.url;
-        return _ok([_gif('t', 'g')]);
+        return _ok([
+          {
+            'id': 't',
+            'title': 'You are loved',
+            'rating': 'g',
+            'images': {
+              'fixed_width': {'url': 'https://m/t/anim.gif'},
+            },
+          },
+        ]);
       }),
     );
     final gifs = await client.animateText('You are loved');
     expect(seen.path, '/v1/text/animate');
     expect(seen.queryParameters['m'], 'You are loved');
     expect(gifs, hasLength(1));
+    expect(gifs.single.animatedUrl, 'https://m/t/anim.gif');
+    expect(gifs.single.stillUrl, 'https://m/t/anim.gif');
   });
 
   test('non-200 throws GiphyException', () {

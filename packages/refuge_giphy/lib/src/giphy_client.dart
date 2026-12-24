@@ -93,7 +93,12 @@ final class GiphyClient {
   Future<List<GiphyGif>> trending() => _fetch('/v1/gifs/trending', {});
 
   /// Animates a custom [phrase] via the text API.
-  Future<List<GiphyGif>> animateText(String phrase) => _fetch('/v1/text/animate', {'m': phrase});
+  ///
+  /// GIPHY's `/v1/text/animate` endpoint does not guarantee `fixed_width_still`
+  /// or `downsized_still`, so [GiphyGif.stillUrl] falls back to the animated
+  /// URL when no still rendition is returned.
+  Future<List<GiphyGif>> animateText(String phrase) =>
+      _fetch('/v1/text/animate', {'m': phrase}, allowAnimatedStillFallback: true);
 
   /// Like [search], but resolves to null when a newer call has started, so
   /// a slow older query can never overwrite newer results.
@@ -103,7 +108,11 @@ final class GiphyClient {
     return ticket == _latest ? result : null;
   }
 
-  Future<List<GiphyGif>> _fetch(String path, Map<String, String> extra) async {
+  Future<List<GiphyGif>> _fetch(
+    String path,
+    Map<String, String> extra, {
+    bool allowAnimatedStillFallback = false,
+  }) async {
     final uri = Uri.https(host, path, {
       'api_key': apiKey,
       'rating': ceiling.wire,
@@ -118,17 +127,21 @@ final class GiphyClient {
     return [
       for (final item in data as List<dynamic>)
         if (item is Map<String, dynamic> && ceiling.allows(item['rating'] as String?))
-          ?_toGif(item),
+          ?_toGif(item, allowAnimatedStillFallback: allowAnimatedStillFallback),
     ];
   }
 
-  GiphyGif? _toGif(Map<String, dynamic> item) {
+  GiphyGif? _toGif(
+    Map<String, dynamic> item, {
+    bool allowAnimatedStillFallback = false,
+  }) {
     final images = item['images'] as Map<String, dynamic>?;
     final still =
         (images?['fixed_width_still'] ?? images?['downsized_still']) as Map<String, dynamic>?;
     final anim = (images?['fixed_width'] ?? images?['downsized']) as Map<String, dynamic>?;
-    final stillUrl = still?['url'] as String?;
     final animUrl = anim?['url'] as String?;
+    final stillUrl =
+        (still?['url'] as String?) ?? (allowAnimatedStillFallback ? animUrl : null);
     if (stillUrl == null || animUrl == null) return null;
     return GiphyGif(
       id: item['id'] as String,
