@@ -88,8 +88,9 @@ String rewritePubspecForPublish(String raw, {required String baseUrl}) {
     }
 
     if (skipPathLine) {
-      if (trimmed.startsWith('path:')) {
-        skipPathLine = false;
+      if (trimmed.startsWith('path:') ||
+          trimmed.startsWith('hosted:') ||
+          trimmed.startsWith('version:')) {
         continue;
       }
       skipPathLine = false;
