@@ -1,6 +1,6 @@
 name: refuge_core
 description: Shared domain models, API client, seed catalog, and token guard for Refuge demos.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/neiljaywarner/refuge-demo
 publish_to: https://pub.refugesite.com/api/packages/refuge/pub
 
