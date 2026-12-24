@@ -2,19 +2,19 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-24 13:12 CT` · **Base checked:** `db90f2d` (`main`, `#131`)
+> **Last Updated:** `2026-12-24 12:48 PT` · **Base checked:** `cc4de43` (`main`, `#176`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-24 13:12 CT` |
+| Field | Live Status at `2026-12-24 12:48 PT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Opening `feat/63-tenant-template-rhythm` (`Closes #63`, `Closes #157`, `Part of #164`): pure-Dart `TenantTemplate`, `Space`, `SpaceCategory`, `SpaceRepository`, neutral `makerTenantTemplate`, and auto-rolling `WeeklyRhythmConfig` (`refuge_core 0.2.0`) towards Forgejo Usable Pass v1. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), and `#131` (`Part of #62`, `Closes #81`) merged on `main`; PRs `#176`, `#172`, `#149`, `#175` CI green. |
-| **Next Up (Priority Queue)** | **1.** Merge Forgejo PRs `#176`, `#172`, `#149`, `#175` + `feat/63-tenant-template-rhythm` -> **2.** `#158` `RhythmHeroCard` (`refuge_ui 0.2.0`) + `#152` `refuge_giphy 0.1.0` -> **3.** `#159` `create_community_pack.dart` + `refuge-kpop-demo` launch |
-| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack awaiting Mac CodeRabbit CLI Slot 1–2; `#197` queued for `refuge_course_video`). |
+| **Actively Happening Right Now** | Merging `feat/63-tenant-template-rhythm` (`#177`, `Closes #63`, `Closes #157`, `Part of #164`): pure-Dart `TenantTemplate`, `Space`, `SpaceCategory`, `SpaceRepository`, neutral `makerTenantTemplate`, and auto-rolling `WeeklyRhythmConfig` (`refuge_core 0.2.0`). `PR #178` (`refuge_giphy 0.1.0`) is open; `#158` (`RhythmHeroCard`) & `#159` (`create_community_pack.dart`) queued next. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), and `#176` (`refuge_course_video`) merged on `main`; PRs `#172`, `#149`, `#175`, `#178` CI green. |
+| **Next Up (Priority Queue)** | **1.** Merge `#177`, `#172`, `#149`, `#178`, `#175` -> **2.** `#158` `RhythmHeroCard` (`refuge_ui 0.2.0`) + `#156`/`#169` (`refuge_giphy` widgets) + `#159` `create_community_pack.dart` -> **3.** Forgejo 6-module publish gate + `refuge-kpop-demo` launch |
+| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---
 

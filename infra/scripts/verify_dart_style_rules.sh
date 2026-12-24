@@ -15,7 +15,7 @@ cd "$ROOT_DIR"
 grep -q 'page_width: 100' analysis_options.yaml
 grep -q 'prefer_expression_function_bodies: true' analysis_options.yaml
 
-for spec in pubspec.yaml packages/refuge_core/pubspec.yaml packages/refuge_ui/pubspec.yaml apps/demo/pubspec.yaml server/refuge_demo_server/pubspec.yaml; do
+for spec in pubspec.yaml packages/refuge_core/pubspec.yaml packages/refuge_course_video/pubspec.yaml packages/refuge_ui/pubspec.yaml apps/demo/pubspec.yaml server/refuge_demo_server/pubspec.yaml; do
   if ! grep -Eq 'sdk: \^3\.(1[0-9]|[2-9][0-9])\.' "$spec"; then
     echo "SDK constraint in $spec is below 3.10" >&2
     exit 1
