@@ -61,7 +61,7 @@ Commands:
 Options:
   --url <url>         Forgejo Pub endpoint (or FORGEJO_PUB_URL)
   --token <token>     Forgejo access token (or FORGEJO_PUB_TOKEN)
-  --packages <list>   Comma-separated package dirs (default: packages/refuge_core,packages/refuge_ui)
+  --packages <list>   Comma-separated package dirs (default: packages/refuge_core,packages/refuge_ui,packages/refuge_course_video)
   -h, --help          Show this help message
 ''');
 }
@@ -69,7 +69,7 @@ Options:
 List<String> _parsePackages(List<String> args) {
   final raw = _argValue(args, '--packages');
   if (raw == null || raw.trim().isEmpty) {
-    return ['packages/refuge_core', 'packages/refuge_ui'];
+    return ['packages/refuge_core', 'packages/refuge_ui', 'packages/refuge_course_video'];
   }
   return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 }

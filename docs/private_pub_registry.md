@@ -1,6 +1,6 @@
 # Private Dart Pub Registry (`pub.refugesite.com`)
 
-`neiljaywarner/refuge-demo` hosts a private Dart Pub registry on Forgejo 15 LTS (`https://pub.refugesite.com/api/packages/refuge/pub`) so downstream apps (such as `neiljaywarner/refuge-powersync-demo`) can consume `refuge_core` and `refuge_ui` via standard `hosted:` dependencies.
+`neiljaywarner/refuge-demo` hosts a private Dart Pub registry on Forgejo 15 LTS (`https://pub.refugesite.com/api/packages/refuge/pub`) so downstream apps (such as `neiljaywarner/refuge-powersync-demo`) can consume `refuge_core`, `refuge_ui`, and `refuge_course_video` via standard `hosted:` dependencies.
 
 ## Token Scoping (Never Commit Tokens)
 - **Consumers / CI (`FORGEJO_PUB_TOKEN`):** `read:package` scope only.
@@ -14,6 +14,9 @@ dependencies:
     hosted: https://pub.refugesite.com/api/packages/refuge/pub
     version: ^0.1.0
   refuge_ui:
+    hosted: https://pub.refugesite.com/api/packages/refuge/pub
+    version: ^0.1.0
+  refuge_course_video:
     hosted: https://pub.refugesite.com/api/packages/refuge/pub
     version: ^0.1.0
 ```
@@ -56,7 +59,7 @@ FORGEJO_PUB_TOKEN=... bash infra/scripts/publish_packages_to_forgejo.sh
 - `publish` / `verify` subcommands
 - `--url <url>` (defaults to `FORGEJO_PUB_URL` or `https://pub.refugesite.com/api/packages/refuge/pub`)
 - `--token <token>` (defaults to `FORGEJO_PUB_TOKEN`)
-- `--packages <dir1,dir2>` (defaults to `packages/refuge_core,packages/refuge_ui`)
+- `--packages <dir1,dir2>` (defaults to `packages/refuge_core,packages/refuge_ui,packages/refuge_course_video`)
 
 It stages each package into a temp directory, strips `resolution: workspace`, rewrites internal path deps to `hosted:`, inserts `publish_to:` when a package omits it, and publishes. Re-publishing an existing version is treated as success when the client says the version already exists, or when it prints only `Failed to upload the package` and a registry read shows that version is already listed. Any other upload failure still fails the command. The CLI registers the token in a temporary `PUB_CACHE` (not the operator's saved pub credentials) and deletes that cache in `try / finally`.
 

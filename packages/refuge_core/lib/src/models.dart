@@ -1,4 +1,6 @@
-/// Supported Refuge demo flavors.
+import 'tenant_template.dart';
+
+/// Legacy two-community flavor enum retained for one release while apps migrate to [TenantTemplate].
 enum DemoFlavor {
   /// Neutral demo (`demo.refugesite.com`).
   demo('demo', 'Northstar Maker Collective'),
@@ -164,17 +166,19 @@ class DemoPost {
     required this.title,
     required this.body,
     required this.createdAt,
+    this.spaceId,
     this.kind,
     this.metadata,
   });
 
-  /// Deserializes a [DemoPost] from JSON.
+  /// Deserializes a [DemoPost] from JSON, preserving legacy `spaceName`-only snapshots.
   factory DemoPost.fromJson(Map<String, dynamic> json) => DemoPost(
     id: (json['id'] ?? '').toString(),
     authorId: (json['authorId'] ?? '').toString(),
     authorName: (json['authorName'] ?? '').toString(),
     authorHandle: (json['authorHandle'] ?? '').toString(),
     spaceName: (json['spaceName'] ?? 'General').toString(),
+    spaceId: _normalizeOptionalString(json['spaceId']?.toString()),
     title: (json['title'] ?? '').toString(),
     body: (json['body'] ?? '').toString(),
     createdAt:
@@ -196,8 +200,11 @@ class DemoPost {
   /// Author handle.
   final String authorHandle;
 
-  /// Topic space label.
+  /// Legacy or fallback topic space label.
   final String spaceName;
+
+  /// Optional canonical [Space.id] or [Space.slug] reference (`#63`).
+  final String? spaceId;
 
   /// Post headline.
   final String title;
@@ -214,13 +221,25 @@ class DemoPost {
   /// Optional tenant-specific metadata (for example `mux_playback_id`, `scripture_refs`).
   final PostMetadata? metadata;
 
-  /// Serializes this [DemoPost], omitting unset optional [kind] and [metadata].
+  /// Resolves the display label for this post against [spaces], falling back to [spaceName].
+  String resolveSpaceName(Iterable<Space> spaces) {
+    final target = spaceId;
+    if (target != null) {
+      for (final space in spaces) {
+        if (space.id == target || space.slug == target) return space.name;
+      }
+    }
+    return spaceName;
+  }
+
+  /// Serializes this [DemoPost], omitting unset optional [spaceId], [kind], and [metadata].
   Map<String, Object?> toJson() => {
     'id': id,
     'authorId': authorId,
     'authorName': authorName,
     'authorHandle': authorHandle,
     'spaceName': spaceName,
+    if (spaceId != null) 'spaceId': spaceId,
     'title': title,
     'body': body,
     'createdAt': createdAt.toUtc().toIso8601String(),

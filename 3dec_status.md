@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-`packages/refuge_video_call` 0.1.0 is a tenant-neutral group-call package (`Closes #150`): config and theme tokens, a token-provider callback, a feature gate that skips client construction when calls are off, lobby and control-bar widgets, and Mocktail tests with no live credentials. This pull request does not publish to Forgejo and does not deploy.
+`packages/refuge_course_video` 0.1.0 (`Part of #151`) now starts an injectable playback surface from Play for configured HTTPS sources. Unconfigured sources and disabled tenants keep the offline stub. This pull request does not publish to the live Forgejo registry and does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-19T03:12:00-06:00`
-- WIP: PR [#172](https://github.com/neiljaywarner/refuge-demo/pull/172) for issue `#150` (`cursor/refuge-stream-150-58b1`)
-- Waiting on: CI on PR #172 after CodeRabbit fixes. Do not publish from this PR.
+- Last updated: `2026-12-19T16:15:00-06:00`
+- WIP: CodeRabbit playback fix on PR `#176` (`Part of #151`)
+- Waiting on: CI on the updated PR. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-18T21:04:00-06:00`
+- Start: `2026-12-19T14:22:00-06:00`
 - End:
 
 ## Next 3 mini-milestones
-1. Land PR #172 (`Closes #150`) after CI is green. Do not publish from that PR.
-2. Publish `refuge_video_call` to the private pub registry in a later slice.
+1. Land the `refuge_course_video` playback fix on PR `#176` (`Part of #151`) after CI is green. Do not publish from this pass.
+2. Rework `neiljaywarner/refuge-powersync-demo#197` to depend on this package.
 3. Redeploy `demo` to verify `#107`/`#108` live at Grade `B+`.
 
 ## Tracks
