@@ -1,6 +1,6 @@
 name: refuge_ui
 description: Shared calm-accessibility themes, sync status chips, space headers, and empty/offline cards for Refuge apps.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/neiljaywarner/refuge-demo
 publish_to: https://pub.refugesite.com/api/packages/refuge/pub
 
@@ -13,6 +13,9 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  refuge_core:
+    hosted: https://pub.refugesite.com/api/packages/refuge/pub
+    version: ^0.2.0
 
 dev_dependencies:
   flutter_test:

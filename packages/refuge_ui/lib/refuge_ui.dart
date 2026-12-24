@@ -2,3 +2,4 @@
 library;
 
 export 'src/refuge_ui_widgets.dart';
+export 'src/rhythm_hero_card.dart';
