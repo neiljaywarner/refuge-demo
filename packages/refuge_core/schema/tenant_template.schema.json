@@ -88,6 +88,35 @@
         }
       }
     },
-    "seedPack": { "type": ["string", "null"] }
+    "seedPack": { "type": ["string", "null"] },
+    "weekly_rhythm": {
+      "type": "object",
+      "required": ["provenanceId", "kind", "title", "summary", "weekday", "hourUtc", "minuteUtc"],
+      "properties": {
+        "provenanceId": { "type": "string", "pattern": "^system:" },
+        "kind": {
+          "type": "string",
+          "enum": ["study_episode", "pace_schedule", "tee_sheet", "watch_party"]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "weekday": { "type": "integer", "minimum": 1, "maximum": 7 },
+        "hourUtc": { "type": "integer", "minimum": 0, "maximum": 23 },
+        "minuteUtc": { "type": "integer", "minimum": 0, "maximum": 59 },
+        "ctaLabel": { "type": "string", "minLength": 1 },
+        "callRoomId": { "type": ["string", "null"] },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "url"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
   }
 }

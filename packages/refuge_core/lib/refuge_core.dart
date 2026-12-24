@@ -6,3 +6,5 @@ export 'src/club_api_client.dart';
 export 'src/club_connection_status.dart';
 export 'src/models.dart';
 export 'src/proposed_offer.dart';
+export 'src/tenant_template.dart';
+export 'src/weekly_rhythm.dart';
