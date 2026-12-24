@@ -98,7 +98,7 @@ String rewritePubspecForPublish(String raw, {required String baseUrl}) {
     if (inDeps && trimmed == 'refuge_core:') {
       out.add(line);
       out.add('    hosted: $baseUrl');
-      out.add('    version: ^0.1.0');
+      out.add('    version: ^0.2.0');
       skipPathLine = true;
       continue;
     }

@@ -14,8 +14,7 @@ dependencies:
   flutter:
     sdk: flutter
   refuge_core:
-    hosted: https://pub.refugesite.com/api/packages/refuge/pub
-    version: ^0.2.0
+    path: ../refuge_core
 
 dev_dependencies:
   flutter_test:
