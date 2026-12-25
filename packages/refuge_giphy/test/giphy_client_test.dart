@@ -102,7 +102,7 @@ void main() {
     () async {
       final malformed = GiphyClient(
         apiKey: 'k',
-        httpClient: MockClient((_) async => .new(jsonEncode({'data': [], 'pagination': []}), 200)),
+        httpClient: MockClient((_) async => .new('{"data":[],"pagination":[]}', 200)),
       );
       await expectLater(malformed.searchPage('cats'), throwsA(isA<GiphyException>()));
       await expectLater(malformed.search('cats'), throwsA(isA<GiphyException>()));
