@@ -3,16 +3,14 @@
 import 'package:flutter/material.dart';
 
 /// Builder signature for rendering the active still or animated image URL.
-typedef CalmGifImageBuilder = Widget Function(
-  BuildContext context,
-  String url, {
-  required bool isPlaying,
-});
+typedef CalmGifImageBuilder =
+    Widget Function(BuildContext context, String url, {required bool isPlaying});
 
 /// Sensory-safe GIF preview that renders a still frame by default (`#169`).
 ///
 /// Scrolling feeds never flash unwanted motion or play audio. Members tap to
-/// toggle animation unless [MediaQuery.disableAnimationsOf] is `true`, in
+/// toggle animation unless [MediaQuery.disableAnimationsOf] or platform
+/// `AccessibilityFeatures.reduceMotion` (iOS Reduce Motion) is enabled, in
 /// which case the preview remains strictly still.
 class CalmGifPreview extends StatefulWidget {
   /// Creates a [CalmGifPreview].
@@ -52,8 +50,31 @@ class CalmGifPreview extends StatefulWidget {
   State<CalmGifPreview> createState() => _CalmGifPreviewState();
 }
 
-class _CalmGifPreviewState extends State<CalmGifPreview> {
+class _CalmGifPreviewState extends State<CalmGifPreview> with WidgetsBindingObserver {
   var _playing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() {
+    final platformReduceMotion =
+        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.reduceMotion;
+    final stoppedPlayback = platformReduceMotion && _playing;
+    setState(() {
+      if (stoppedPlayback) _playing = false;
+    });
+    if (stoppedPlayback) widget.onPlayingChanged?.call(false);
+  }
 
   @override
   void didUpdateWidget(covariant CalmGifPreview oldWidget) {
@@ -68,10 +89,14 @@ class _CalmGifPreviewState extends State<CalmGifPreview> {
     widget.onPlayingChanged?.call(_playing);
   }
 
+  bool _isReduceMotion(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context) ||
+      WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.reduceMotion;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = _isReduceMotion(context);
     final isPlaying = !reduceMotion && _playing;
     final activeUrl = isPlaying ? widget.animatedUrl : widget.stillUrl;
     final caption = widget.title.isEmpty ? 'GIF preview' : 'GIF: ${widget.title}';
@@ -99,6 +124,7 @@ class _CalmGifPreviewState extends State<CalmGifPreview> {
                   widget.imageBuilder?.call(context, activeUrl, isPlaying: isPlaying) ??
                       Image.network(
                         activeUrl,
+                        key: ValueKey((widget.stillUrl, widget.animatedUrl)),
                         fit: .cover,
                         gaplessPlayback: true,
                         errorBuilder: (_, _, _) => Center(

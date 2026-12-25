@@ -80,6 +80,45 @@ void main() {
     expect(tappedCount, 0);
   });
 
+  testWidgets('honors platform Reduce Motion and stops active playback immediately', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final states = <bool>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SensoryThemeData.getTheme(.sage),
+        home: Scaffold(
+          body: CalmGifPreview(
+            stillUrl: stillUrl,
+            animatedUrl: animUrl,
+            title: 'Calm ocean',
+            imageBuilder: testImageBuilder,
+            onPlayingChanged: states.add,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(CalmGifPreview));
+    await tester.pump();
+    expect(find.text('PLAYING:$animUrl'), findsOneWidget);
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      reduceMotion: true,
+    );
+    await tester.pump();
+
+    expect(find.text('STILL:$stillUrl'), findsOneWidget);
+    expect(find.text('GIF · Still'), findsOneWidget);
+    expect(states, [true, false]);
+
+    await tester.tap(find.byType(CalmGifPreview));
+    await tester.pump();
+    expect(find.text('STILL:$stillUrl'), findsOneWidget);
+  });
+
   testWidgets('resets to still when media URLs change', (tester) async {
     const nextStill = 'https://media.example/next/still.gif';
     const nextAnim = 'https://media.example/next/anim.gif';
