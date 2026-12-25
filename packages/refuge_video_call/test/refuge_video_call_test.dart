@@ -79,6 +79,9 @@ void main() {
       await session.setMicrophoneMuted(muted: false);
       await session.setCameraEnabled(enabled: true);
       await session.setCaptionsEnabled(enabled: true);
+      expect(session.microphoneMuted, isFalse);
+      expect(session.cameraEnabled, isTrue);
+      expect(session.captionsEnabled, isTrue);
       expect(client.participants.single.microphoneMuted, isFalse);
       expect(client.participants.single.cameraEnabled, isTrue);
       expect(client.captionsEnabled, isTrue);
@@ -116,6 +119,143 @@ void main() {
       expect(client.isJoined, isFalse);
       expect(session.lastError, isNotNull);
     });
+
+    test('retry invalidates an in-flight refreshToken from the prior connection', () async {
+      final staleRefresh = Completer<VideoCallToken>();
+      final client = MockVideoCallClient();
+      var joined = false;
+      when(() => client.isJoined).thenAnswer((_) => joined);
+      when(
+        () => client.join(
+          token: any(named: 'token'),
+          userId: any(named: 'userId'),
+        ),
+      ).thenAnswer((_) async => joined = true);
+      when(() => client.leave()).thenAnswer((_) async => joined = false);
+      when(() => client.setMicrophoneMuted(muted: any(named: 'muted'))).thenAnswer((_) async {});
+      when(() => client.setCameraEnabled(enabled: any(named: 'enabled'))).thenAnswer((_) async {});
+      when(
+        () => client.setCaptionsEnabled(enabled: any(named: 'enabled')),
+      ).thenAnswer((_) async {});
+      when(() => client.refreshToken(any())).thenAnswer((_) => staleRefresh.future);
+      when(() => client.applyToken(any())).thenAnswer((_) async {});
+
+      var mintCount = 0;
+      final session = VideoCallSession(
+        config: config(),
+        tokenProvider: (request) async =>
+            .new(value: 'token-${++mintCount}', expiresAt: .utc(2030)),
+        client: client,
+      );
+      const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+      await session.join(request);
+      expect(session.token?.value, 'token-1');
+
+      final inFlightRefresh = session.refreshToken(request);
+      await session.retry(request);
+      expect(session.token?.value, 'token-2');
+
+      staleRefresh.complete(.new(value: 'stale-token', expiresAt: .utc(2031)));
+      await inFlightRefresh;
+
+      expect(session.token?.value, 'token-2');
+      verifyNever(() => client.applyToken(any()));
+    });
+
+    test(
+      'retry during a pending token provider clears joining and completes replacement join',
+      () async {
+        final firstToken = Completer<VideoCallToken>();
+        final client = InMemoryVideoCallClient();
+        var mintCount = 0;
+        final session = VideoCallSession(
+          config: config(),
+          tokenProvider: (_) {
+            mintCount += 1;
+            return mintCount == 1
+                ? firstToken.future
+                : Future<VideoCallToken>.value(.new(value: 'token-2', expiresAt: .utc(2030)));
+          },
+          client: client,
+        );
+        const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+        final firstJoin = session.join(request);
+        expect(session.joining, isTrue);
+
+        await session.retry(request);
+        expect(session.joining, isFalse);
+        expect(session.joined, isTrue);
+        expect(session.token?.value, 'token-2');
+
+        firstToken.complete(.new(value: 'token-1', expiresAt: .utc(2030)));
+        await firstJoin;
+
+        expect(session.joining, isFalse);
+        expect(session.joined, isTrue);
+        expect(session.token?.value, 'token-2');
+      },
+    );
+
+    test(
+      'retry during a pending transport join abandons stale transport before replacement join',
+      () async {
+        final firstJoinGate = Completer<void>();
+        final client = MockVideoCallClient();
+        final events = <String>[];
+        var joined = false;
+        var joinCalls = 0;
+        when(() => client.isJoined).thenAnswer((_) => joined);
+        when(
+          () => client.join(
+            token: any(named: 'token'),
+            userId: any(named: 'userId'),
+          ),
+        ).thenAnswer((invocation) async {
+          final token = invocation.namedArguments[#token] as VideoCallToken;
+          joinCalls += 1;
+          events.add('join:${token.value}');
+          if (joinCalls == 1) {
+            await firstJoinGate.future;
+          }
+          joined = true;
+        });
+        when(() => client.leave()).thenAnswer((_) async {
+          events.add('leave');
+          joined = false;
+        });
+        when(() => client.setMicrophoneMuted(muted: any(named: 'muted'))).thenAnswer((_) async {});
+        when(
+          () => client.setCameraEnabled(enabled: any(named: 'enabled')),
+        ).thenAnswer((_) async {});
+        when(
+          () => client.setCaptionsEnabled(enabled: any(named: 'enabled')),
+        ).thenAnswer((_) async {});
+
+        var mintCount = 0;
+        final session = VideoCallSession(
+          config: config(),
+          tokenProvider: (_) async => .new(value: 'token-${++mintCount}', expiresAt: .utc(2030)),
+          client: client,
+        );
+        const request = VideoCallTokenRequest(callId: 'room', userId: 'member-1');
+
+        final firstJoin = session.join(request);
+        await Future<void>.delayed(Duration.zero);
+        expect(session.joining, isTrue);
+
+        final retryFuture = session.retry(request);
+        await Future<void>.delayed(Duration.zero);
+        firstJoinGate.complete();
+
+        await Future.wait([firstJoin, retryFuture]);
+
+        expect(events, ['join:token-1', 'leave', 'join:token-2']);
+        expect(session.joining, isFalse);
+        expect(session.joined, isTrue);
+        expect(session.token?.value, 'token-2');
+      },
+    );
 
     test('leave during join does not reconnect', () async {
       final pending = Completer<VideoCallToken>();

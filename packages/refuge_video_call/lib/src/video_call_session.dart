@@ -84,6 +84,10 @@ class VideoCallSession extends ChangeNotifier {
   }
 
   /// Joins [request]'s call. Ignored while [joining], [leaving], or [joined].
+  ///
+  /// Live [VideoCallClient] adapters must keep microphone and camera off on
+  /// [VideoCallClient.join] until this session reconciles the lobby privacy
+  /// defaults (`microphoneMuted`, `cameraEnabled`, `captionsEnabled`).
   Future<void> join(VideoCallTokenRequest request) async {
     if (joining || leaving || joined) {
       return;
@@ -126,8 +130,8 @@ class VideoCallSession extends ChangeNotifier {
           joined = true;
           lastError = null;
         } on VideoCallException catch (error) {
+          await _abandonTransport();
           if (_owns(epoch)) {
-            await _abandonTransport();
             lastError = error;
             joined = false;
             token = null;
@@ -234,8 +238,10 @@ class VideoCallSession extends ChangeNotifier {
     _notify();
   }
 
-  /// Clears [lastError] and joins again.
+  /// Invalidates prior in-flight operations, clears [lastError], and joins again.
   Future<void> retry(VideoCallTokenRequest request) async {
+    _operationEpoch += 1;
+    joining = false;
     lastError = null;
     joined = false;
     _notify();
