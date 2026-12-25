@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'calm_meme.dart';
+
 /// Highest content rating this client will ever surface.
 enum GiphyRating {
   /// General audiences only.
@@ -54,11 +56,18 @@ final class GiphyException implements Exception {
   /// Creates an exception for [statusCode].
   const GiphyException(this.statusCode, [this.message]);
 
+  /// Calm member-facing fallback message used when GIPHY returns HTTP 429.
+  static const rateLimitMessage =
+      'GIF search is taking a brief breather. Please try again in a moment.';
+
   /// HTTP status returned by GIPHY.
   final int statusCode;
 
-  /// Optional diagnostic detail (never includes secrets).
+  /// Optional diagnostic detail or calm fallback message (never includes secrets).
   final String? message;
+
+  /// Whether this failure represents a GIPHY rate limit (`HTTP 429`).
+  bool get isRateLimited => statusCode == 429;
 
   @override
   String toString() => message == null
@@ -104,27 +113,52 @@ final class GiphyClient {
     if (_ownsHttpClient) _http.close();
   }
 
-  /// Searches GIFs for [query].
-  Future<List<GiphyGif>> search(String query) => _fetch('/v1/gifs/search', {'q': query});
+  /// Searches GIFs for [query]. Returns an empty list for blank queries.
+  Future<List<GiphyGif>> search(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const [];
+    return _fetch('/v1/gifs/search', {'q': trimmed});
+  }
+
+  /// Searches GIFs and maps them to [CalmMeme] entries (`kind: CalmMemeKind.gif`).
+  Future<List<CalmMeme>> searchMemes(String query) async => [
+    for (final gif in await search(query)) .fromGiphyGif(gif, kind: .gif),
+  ];
 
   /// Fetches trending GIFs.
   Future<List<GiphyGif>> trending() => _fetch('/v1/gifs/trending', {});
 
-  /// Animates a custom [phrase] via the text API.
+  /// Animates a custom [phrase] via the text API. Returns empty for blank input.
   ///
   /// GIPHY's `/v1/text/animate` endpoint does not guarantee `fixed_width_still`
   /// or `downsized_still`, so [GiphyGif.stillUrl] falls back to the animated
   /// URL when no still rendition is returned.
-  Future<List<GiphyGif>> animateText(String phrase) =>
-      _fetch('/v1/text/animate', {'m': phrase}, allowAnimatedStillFallback: true);
+  Future<List<GiphyGif>> animateText(String phrase) async {
+    final trimmed = phrase.trim();
+    if (trimmed.isEmpty) return const [];
+    return _fetch('/v1/text/animate', {'m': trimmed}, allowAnimatedStillFallback: true);
+  }
+
+  /// Animates a custom [phrase] and maps results to [CalmMeme] entries
+  /// (`kind: CalmMemeKind.animatedText`).
+  Future<List<CalmMeme>> animateTextMemes(String phrase) async => [
+    for (final gif in await animateText(phrase)) .fromGiphyGif(gif, kind: .animatedText),
+  ];
 
   /// Like [search], but resolves to null when a newer call has started, so
   /// a slow older query (whether it succeeds or fails) can never overwrite or
   /// disrupt newer results.
-  Future<List<GiphyGif>?> searchLatest(String query) async {
+  Future<List<GiphyGif>?> searchLatest(String query) => _latestOnly(() => search(query));
+
+  /// Like [animateTextMemes], but resolves to null when a newer call has
+  /// started so stale responses or errors never overwrite newer animated text.
+  Future<List<CalmMeme>?> animateTextLatest(String phrase) =>
+      _latestOnly(() => animateTextMemes(phrase));
+
+  Future<T?> _latestOnly<T>(Future<T> Function() run) async {
     final ticket = ++_latest;
     try {
-      final result = await search(query);
+      final result = await run();
       return ticket == _latest ? result : null;
     } catch (_) {
       if (ticket != _latest) return null;
@@ -145,7 +179,10 @@ final class GiphyClient {
     });
     final response = await _http.get(uri);
     if (response.statusCode != 200) {
-      throw GiphyException(response.statusCode);
+      throw GiphyException(
+        response.statusCode,
+        response.statusCode == 429 ? GiphyException.rateLimitMessage : null,
+      );
     }
     final Object? decoded;
     try {

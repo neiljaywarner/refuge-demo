@@ -102,9 +102,71 @@ void main() {
     expect(gifs.single.stillUrl, 'https://m/t/anim.gif');
   });
 
-  test('non-200 throws GiphyException', () {
+  test('animateTextMemes encodes special phrases and enforces static-only stillUrl', () async {
+    late Uri seen;
+    final client = GiphyClient(
+      apiKey: 'k',
+      httpClient: MockClient((r) async {
+        seen = r.url;
+        return _ok([
+          {
+            'id': 'm1',
+            'title': 'Peace & Joy!',
+            'rating': 'pg',
+            'images': {
+              'fixed_width': {'url': 'https://m/m1/anim.gif'},
+            },
+          },
+          _gif('m2', 'g'),
+        ]);
+      }),
+    );
+    final memes = await client.animateTextMemes('  Peace & Joy!  ');
+    expect(seen.queryParameters['m'], 'Peace & Joy!');
+    expect(seen.queryParameters['rating'], 'pg');
+    expect(seen.toString(), contains('Peace+%26+Joy%21'));
+    expect(memes, hasLength(2));
+
+    // Entry without a distinct static rendition leaves stillUrl null so UIs never auto-animate.
+    expect(memes[0].kind, CalmMemeKind.animatedText);
+    expect(memes[0].kind.wire, 'animated text');
+    expect(memes[0].stillUrl, isNull);
+    expect(memes[0].hasStaticPreview, isFalse);
+    expect(memes[0].animatedUrl, 'https://m/m1/anim.gif');
+
+    // Entry with a genuine static rendition preserves both URLs.
+    expect(memes[1].stillUrl, 'https://m/m2/still.gif');
+    expect(memes[1].hasStaticPreview, isTrue);
+    expect(memes[1].animatedUrl, 'https://m/m2/anim.gif');
+  });
+
+  test('empty or whitespace input returns empty without issuing network requests', () async {
+    var calls = 0;
+    final client = GiphyClient(
+      apiKey: 'k',
+      httpClient: MockClient((_) async {
+        calls++;
+        return _ok([]);
+      }),
+    );
+    expect(await client.animateText('   '), isEmpty);
+    expect(await client.animateTextMemes(''), isEmpty);
+    expect(await client.search('  \t '), isEmpty);
+    expect(await client.searchMemes(''), isEmpty);
+    expect(calls, 0);
+  });
+
+  test('non-200 throws GiphyException with calm fallback message on 429', () async {
     final client = GiphyClient(apiKey: 'k', httpClient: MockClient((_) async => .new('no', 429)));
-    expect(client.search('x'), throwsA(isA<GiphyException>()));
+    await expectLater(
+      client.search('x'),
+      throwsA(
+        isA<GiphyException>()
+            .having((e) => e.statusCode, 'statusCode', 429)
+            .having((e) => e.isRateLimited, 'isRateLimited', isTrue)
+            .having((e) => e.message, 'message', GiphyException.rateLimitMessage),
+      ),
+    );
   });
 
   test('malformed JSON throws GiphyException and skips items without valid id', () async {
@@ -165,6 +227,23 @@ void main() {
     expect(fresh!.single.id, 'new');
 
     await expectLater(client.searchLatest('fail'), throwsA(isA<GiphyException>()));
+  });
+
+  test('animateTextLatest suppresses superseded slow phrase responses', () async {
+    final slow = Completer<http.Response>();
+    final client = GiphyClient(
+      apiKey: 'k',
+      httpClient: MockClient((r) async {
+        if (r.url.queryParameters['m'] == 'old') return slow.future;
+        return _ok([_gif('fresh', 'g')]);
+      }),
+    );
+    final old = client.animateTextLatest('old');
+    final fresh = await client.animateTextLatest('new');
+    slow.complete(_ok([_gif('old', 'g')]));
+    expect(await old, isNull);
+    expect(fresh!.single.kind, CalmMemeKind.animatedText);
+    expect(fresh.single.id, 'fresh');
   });
 
   test('close releases internally created client without closing injected client', () {
