@@ -74,6 +74,7 @@ final class GiphyPage {
     required this.totalCount,
     required this.count,
     required this.offset,
+    this.pageLimit,
   });
 
   /// Empty result page returned for blank queries without network calls.
@@ -82,8 +83,8 @@ final class GiphyPage {
   /// Filtered items at or below the client's [GiphyRating] ceiling.
   final List<GiphyGif> items;
 
-  /// Total items GIPHY reports matching the query.
-  final int totalCount;
+  /// Total items GIPHY reports matching the query, or `null` when omitted.
+  final int? totalCount;
 
   /// Raw page count returned by GIPHY before client-side rating filtering.
   final int count;
@@ -91,11 +92,23 @@ final class GiphyPage {
   /// Zero-based starting offset of this page.
   final int offset;
 
+  /// Requested page size used to infer continuation when [totalCount] is `null`.
+  final int? pageLimit;
+
   /// Offset to request for the following page.
   int get nextOffset => offset + count;
 
-  /// Whether GIPHY reports additional items beyond this page.
-  bool get hasMore => count > 0 && nextOffset < totalCount;
+  /// Whether additional items are available beyond this page.
+  ///
+  /// Uses [totalCount] when supplied by GIPHY; otherwise treats a full raw page
+  /// (`count >= pageLimit`) as having more pages available.
+  bool get hasMore {
+    if (count <= 0) return false;
+    final total = totalCount;
+    if (total != null) return nextOffset < total;
+    final cap = pageLimit;
+    return cap != null && count >= cap;
+  }
 }
 
 /// Thrown for non-200 or malformed GIPHY responses.
@@ -293,11 +306,21 @@ final class GiphyClient {
         if (item is Map<String, dynamic> && ceiling.allows(item['rating'] as String?))
           ?_toGif(item, allowAnimatedStillFallback: allowAnimatedStillFallback),
     ];
-    final pagination = decoded['pagination'] as Map<String, dynamic>?;
+    final rawPagination = decoded['pagination'];
+    if (rawPagination != null && rawPagination is! Map<String, dynamic>) {
+      throw const GiphyException(200, 'unexpected pagination shape');
+    }
+    final pagination = rawPagination as Map<String, dynamic>?;
     final count = _parseInt(pagination?['count']) ?? data.length;
     final offset = _parseInt(pagination?['offset']) ?? _parseInt(extra['offset']) ?? 0;
-    final totalCount = _parseInt(pagination?['total_count']) ?? (offset + count);
-    return .new(items: items, totalCount: totalCount, count: count, offset: offset);
+    final totalCount = _parseInt(pagination?['total_count']);
+    return .new(
+      items: items,
+      totalCount: totalCount,
+      count: count,
+      offset: offset,
+      pageLimit: limit,
+    );
   }
 
   Map<String, dynamic> _decodeObject(String rawBody) {
