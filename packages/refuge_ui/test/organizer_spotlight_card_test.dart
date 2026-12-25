@@ -65,8 +65,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(editTapped, isTrue);
 
-    final node = tester.getSemantics(editButton);
-    expect(node.identifier, OrganizerSpotlightKeys.editNoteIdentifier);
+    final semanticsWidgets = tester.widgetList<Semantics>(
+      find.descendant(of: find.byType(OrganizerSpotlightCard), matching: find.byType(Semantics)),
+    );
+    final identifiers = {for (final s in semanticsWidgets) ?s.properties.identifier};
+    expect(
+      identifiers,
+      containsAll([
+        OrganizerSpotlightKeys.editNoteIdentifier,
+        OrganizerSpotlightKeys.moodChipIdentifier('cozy'),
+      ]),
+    );
     expect(tester.takeException(), isNull);
   });
 

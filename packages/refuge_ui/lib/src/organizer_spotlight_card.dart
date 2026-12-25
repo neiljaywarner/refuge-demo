@@ -124,11 +124,13 @@ class OrganizerSpotlightCard extends StatelessWidget {
                       children: [
                         Icon(Icons.push_pin_outlined, size: 14, color: colors.onPrimaryContainer),
                         const SizedBox(width: 4),
-                        Text(
-                          badgeLabel,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colors.onPrimaryContainer,
-                            fontWeight: .w600,
+                        Flexible(
+                          child: Text(
+                            badgeLabel,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onPrimaryContainer,
+                              fontWeight: .w600,
+                            ),
                           ),
                         ),
                       ],
