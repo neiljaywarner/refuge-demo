@@ -64,4 +64,31 @@ abstract final class DemoKeys {
 
   /// Coming-soon pilot CTA on Home (`#60`).
   static const pilotCta = ValueKey<String>('marketing.pilotCta');
+
+  /// Demo-preview Member / Organizer view switch (`#212`).
+  static const roleSwitch = ValueKey<String>('demo-role-switch');
+
+  /// Member option on the demo-preview role switch (`#212`).
+  static const roleMember = ValueKey<String>('demo-role-member');
+
+  /// Organizer option on the demo-preview role switch (`#212`).
+  static const roleOrganizer = ValueKey<String>('demo-role-organizer');
+
+  /// Calm Invite-only badge on the club or space header (`#212`).
+  static const inviteOnlyBadge = ValueKey<String>('demo-invite-only-badge');
+
+  /// Organizer-only pause / resume control for the active space (`#212`).
+  static const pauseSpaceToggle = ValueKey<String>('demo-pause-space');
+
+  /// Banner shown while the active space is paused (`#212`).
+  static const pausedSpaceBanner = ValueKey<String>('demo-paused-space-banner');
+
+  /// Member-facing notice that replaces posting while a space is paused (`#212`).
+  static const pausedComposerNotice = ValueKey<String>('demo-paused-composer-notice');
+
+  /// Organizer-only hide action for post [id] (`#212`).
+  static ValueKey<String> hidePost(String id) => .new('demo-hide-post-$id');
+
+  /// Organizer-only chip that restores hidden posts (`#212`).
+  static const restoreHiddenPosts = ValueKey<String>('demo-restore-hidden-posts');
 }

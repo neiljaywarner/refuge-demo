@@ -9,6 +9,7 @@ import 'browser_storage_stub.dart'
     if (dart.library.js_interop) 'browser_storage_web.dart'
     as browser_storage;
 import 'demo_keys.dart';
+import 'demo_moderation_preview.dart';
 import 'demo_presets.dart';
 import 'standalone_entry_config.dart';
 
@@ -225,6 +226,7 @@ class _DemoShellState extends State<DemoShell> {
   String? _selectedSlotId;
   var _snapshotGeneration = 0;
   _Section _section = .home;
+  final _moderation = DemoModerationPreview();
 
   @override
   void initState() {
@@ -254,6 +256,7 @@ class _DemoShellState extends State<DemoShell> {
     _pendingMedia = null;
     _rsvpConfirmed = false;
     _selectedSlotId = null;
+    _moderation.reset();
     // Show the fixture space and post first, then replace them if the server
     // returns live rows (for the default maker demo) while keeping visitor posts on top.
     _snapshot = _withVisitorPosts(preset.buildSnapshot());
@@ -302,6 +305,7 @@ class _DemoShellState extends State<DemoShell> {
   }
 
   void _submitVisitorPost() {
+    if (!_moderation.membersCanPost && !_moderation.isOrganizer) return;
     final text = _postController.text.trim();
     final media = _pendingMedia;
     if (text.isEmpty && media == null) return;
@@ -381,12 +385,24 @@ class _DemoShellState extends State<DemoShell> {
     ),
   );
 
+  DemoSnapshot _visibleSnapshot(DemoSnapshot data) => DemoSnapshot(
+    flavor: data.flavor,
+    displayName: data.displayName,
+    personas: data.personas,
+    posts: _moderation.visiblePosts(data.posts),
+    calls: data.calls,
+    isOfflineFallback: data.isOfflineFallback,
+    features: data.features,
+  );
+
   Widget _sectionBody(DemoSnapshot data) => switch (_section) {
     .home => _Home(
       preset: widget.preset,
       onSelectPreset: widget.onSelectPreset,
       standaloneMode: widget.standaloneMode,
-      snapshot: data,
+      snapshot: _visibleSnapshot(data),
+      moderation: _moderation,
+      onModerationChanged: () => setState(() {}),
       rsvpConfirmed: _rsvpConfirmed,
       selectedSlotId: _selectedSlotId,
       onToggleRsvp: () => setState(() => _rsvpConfirmed = !_rsvpConfirmed),
@@ -402,7 +418,11 @@ class _DemoShellState extends State<DemoShell> {
       onDmRecipientChanged: (id) => setState(() => _dmRecipientId = id),
       onSubmitDirectMessage: _submitDirectMessage,
     ),
-    .feed => _Feed(snapshot: data),
+    .feed => _Feed(
+      snapshot: _visibleSnapshot(data),
+      moderation: _moderation,
+      onModerationChanged: () => setState(() {}),
+    ),
     .profile => _Profile(snapshot: data),
   };
 }
@@ -413,6 +433,8 @@ class _Home extends StatelessWidget {
     required this.onSelectPreset,
     required this.standaloneMode,
     required this.snapshot,
+    required this.moderation,
+    required this.onModerationChanged,
     required this.rsvpConfirmed,
     required this.selectedSlotId,
     required this.onToggleRsvp,
@@ -433,6 +455,8 @@ class _Home extends StatelessWidget {
   final ValueChanged<DemoPreset>? onSelectPreset;
   final bool standaloneMode;
   final DemoSnapshot snapshot;
+  final DemoModerationPreview moderation;
+  final VoidCallback onModerationChanged;
   final bool rsvpConfirmed;
   final String? selectedSlotId;
   final VoidCallback onToggleRsvp;
@@ -523,6 +547,8 @@ class _Home extends StatelessWidget {
                   ],
                   const SizedBox(height: 4),
                   Text(preset.tagline),
+                  const SizedBox(height: 6),
+                  DemoModerationHeader(preview: moderation, onChanged: onModerationChanged),
                   if (onSelectPreset != null) ...[
                     const SizedBox(height: 8),
                     Wrap(
@@ -567,6 +593,10 @@ class _Home extends StatelessWidget {
           ],
           const SizedBox(height: 10),
           if (snapshot.features.community) ...[
+            if (moderation.spacePaused && !moderation.isOrganizer) ...[
+              const PausedComposerNotice(),
+              const SizedBox(height: 10),
+            ],
             _RevealBottomOnChange(
               token: pendingMedia,
               child: Card(
@@ -583,6 +613,7 @@ class _Home extends StatelessWidget {
                       TextField(
                         key: DemoKeys.postInput,
                         controller: postController,
+                        enabled: moderation.membersCanPost || moderation.isOrganizer,
                         minLines: 1,
                         maxLines: 2,
                         textInputAction: .send,
@@ -627,13 +658,17 @@ class _Home extends StatelessWidget {
                         children: [
                           TextButton.icon(
                             key: DemoKeys.postAttachMedia,
-                            onPressed: onAttachMedia,
+                            onPressed: moderation.membersCanPost || moderation.isOrganizer
+                                ? onAttachMedia
+                                : null,
                             icon: const Icon(Icons.gif_box_outlined),
                             label: const Text('Attach GIF'),
                           ),
                           FilledButton.icon(
                             key: DemoKeys.postSubmit,
-                            onPressed: onSubmitPost,
+                            onPressed: moderation.membersCanPost || moderation.isOrganizer
+                                ? onSubmitPost
+                                : null,
                             icon: const Icon(Icons.send_outlined),
                             label: const Text('Post update'),
                           ),
@@ -750,11 +785,20 @@ class _Home extends StatelessWidget {
                   Icon(Icons.forum_outlined, size: 18, color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
                   Expanded(child: Text(spaceName, style: theme.textTheme.titleMedium)),
+                  if (spaceName == primarySpace) const InviteOnlyBadge(),
                 ],
               ),
               const SizedBox(height: 6),
               for (final post in postsBySpace[spaceName] ?? const <DemoPost>[])
-                _PostCard(post: post),
+                _PostCard(
+                  post: post,
+                  onHide: moderation.isOrganizer
+                      ? () {
+                          moderation.hidePost(post.id);
+                          onModerationChanged();
+                        }
+                      : null,
+                ),
             ],
           if (snapshot.features.calls && call != null) ...[
             const SizedBox(height: 8),
@@ -809,15 +853,38 @@ class _RevealBottomOnChangeState extends State<_RevealBottomOnChange> {
 }
 
 class _Feed extends StatelessWidget {
-  const _Feed({required this.snapshot});
+  const _Feed({
+    required this.snapshot,
+    required this.moderation,
+    required this.onModerationChanged,
+  });
 
   final DemoSnapshot snapshot;
+  final DemoModerationPreview moderation;
+  final VoidCallback onModerationChanged;
 
   @override
   Widget build(BuildContext context) => snapshot.features.community
       ? ListView(
           padding: const .all(16),
-          children: [for (final post in snapshot.posts) _PostCard(post: post, showSpaceName: true)],
+          children: [
+            if (moderation.spacePaused) const PausedSpaceBanner(),
+            if (moderation.isOrganizer) ...[
+              OrganizerSpaceControls(preview: moderation, onChanged: onModerationChanged),
+              const SizedBox(height: 8),
+            ],
+            for (final post in snapshot.posts)
+              _PostCard(
+                post: post,
+                showSpaceName: true,
+                onHide: moderation.isOrganizer
+                    ? () {
+                        moderation.hidePost(post.id);
+                        onModerationChanged();
+                      }
+                    : null,
+              ),
+          ],
         )
       : const Center(child: Text('Community feed is disabled for this tenant.'));
 }
@@ -870,10 +937,11 @@ class _Profile extends StatelessWidget {
 }
 
 class _PostCard extends StatelessWidget {
-  const _PostCard({required this.post, this.showSpaceName = false});
+  const _PostCard({required this.post, this.showSpaceName = false, this.onHide});
 
   final DemoPost post;
   final bool showSpaceName;
+  final VoidCallback? onHide;
 
   @override
   Widget build(BuildContext context) {
@@ -883,45 +951,53 @@ class _PostCard extends StatelessWidget {
       key: DemoKeys.postCard(post.id),
       margin: const .only(bottom: 8),
       clipBehavior: .antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => _PostDetail(post: post))),
-        child: Padding(
-          padding: const .all(12),
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              if (showSpaceName) ...[
-                Text(
-                  post.spaceName,
-                  style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
-                ),
-                const SizedBox(height: 4),
-              ],
-              Text(post.title, style: theme.textTheme.titleSmall),
-              const SizedBox(height: 4),
-              Text(post.body),
-              if (media != null) ...[
-                const SizedBox(height: 8),
-                CalmGifPreview(
-                  key: DemoKeys.postCardMedia(post.id),
-                  stillUrl: media.stillUrl,
-                  animatedUrl: media.animatedUrl,
-                  title: media.title,
-                  imageBuilder: _buildDemoCalmMediaTile,
-                ),
-              ],
-              const SizedBox(height: 6),
-              Text(
-                '${post.authorName} · ${post.authorHandle}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          InkWell(
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => _PostDetail(post: post))),
+            child: Padding(
+              padding: const .all(12),
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  if (showSpaceName) ...[
+                    Text(
+                      post.spaceName,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                  Text(post.title, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(post.body),
+                  if (media != null) ...[
+                    const SizedBox(height: 8),
+                    CalmGifPreview(
+                      key: DemoKeys.postCardMedia(post.id),
+                      stillUrl: media.stillUrl,
+                      animatedUrl: media.animatedUrl,
+                      title: media.title,
+                      imageBuilder: _buildDemoCalmMediaTile,
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  Text(
+                    '${post.authorName} · ${post.authorHandle}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          if (onHide != null) HidePostButton(postId: post.id, onHide: onHide!),
+        ],
       ),
     );
   }
