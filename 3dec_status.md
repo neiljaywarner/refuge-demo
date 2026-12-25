@@ -1,16 +1,16 @@
 # 3 Dec status
 
 ## TLDR
-K-pop demo regression guards (`Part of #216`, `Part of #212`): drop a stale Attach Media pick after a preset switch, and keep the composer plus a newly sent DM clear of the `390×844` bottom nav. Local format, analyze, and 33 demo tests passed. This slice does not deploy.
+K-pop demo regression guards (`Part of #216`, `Part of #212`): drop a stale Attach Media pick after a preset switch, and keep the composer plus a newly sent DM clear of the `390×844` bottom nav. Local format, analyze, and 43 demo tests passed after merging `#217`. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T17:29:00-06:00`
+- Last updated: `2026-12-25T17:32:00-06:00`
 - WIP: K-pop Attach Media preset-switch guard and `390×844` bottom-nav clearance tests (`Part of #216`)
 - Waiting on: CI on the ready PR. Do not merge from this pass.
 - ETA:
 - Start: `2026-12-25T17:25:00-06:00`
-- End: `2026-12-25T17:29:00-06:00`
+- End: `2026-12-25T17:32:00-06:00`
 
 ## Next 3 mini-milestones
 1. Wait for CI on the K-pop regression-guard PR (`Part of #216`). Do not merge from this pass.

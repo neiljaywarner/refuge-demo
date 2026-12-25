@@ -6,7 +6,7 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-K-pop demo regression guards (`Part of #216`, `Part of #212`) drop a stale Attach Media pick after a preset switch and keep `Post update` plus a newly sent DM clear of the `390×844` bottom nav. Local format, analyze, and 33 demo tests passed. This work does not deploy.
+K-pop demo regression guards (`Part of #216`, `Part of #212`) drop a stale Attach Media pick after a preset switch and keep `Post update` plus a newly sent DM clear of the `390×844` bottom nav. Local format, analyze, and 43 demo tests passed after merging `#217`. This work does not deploy.
 
 ## WIP
 
@@ -33,6 +33,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 17:32 CT** — Merged `main` at `5be6a33` (`#217`) into the regression-guard branch. Attach Media generation guard stayed intact. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (43). — Push the merge. Do not merge the PR. Do not deploy.
 - **2026-12-25 17:29 CT** — Attach Media now drops a sheet pick when `_snapshotGeneration` or the active preset changed while the sheet was open (`Part of #216`). Added `390×844` K-pop widget tests for a 2-line composer `Post update` tap and a newly sent DM clearing the bottom nav. `main` already cleared that nav, so no layout change. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (33). — Open a ready PR. Do not merge. Do not deploy.
 - **2026-12-25 17:25 CT** — Started K-pop regression guards (`Part of #216`, `Part of #212`) from `main` at `0759734`. — Branch `cursor/kpop-regression-guards-1a86`. Attach Media currently applies a sheet pick after `_openAttachMediaSheet` without checking `_snapshotGeneration`. — Write the failing widget tests, then the minimal generation guard and any `390×844` padding fix. Do not merge. Do not deploy.
 - **2026-12-19 16:15 CT** — PR `#176` Play now starts a playback surface for configured HTTPS sources, refreshes runtime on tenant config change, and resets playback when the lesson source changes. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos packages/refuge_course_video` clean; `flutter test packages/refuge_course_video/test` printed `All tests passed!` (29). — Push the fix and wait for CI. Do not merge. Do not publish live.
