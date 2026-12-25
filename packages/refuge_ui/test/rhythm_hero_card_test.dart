@@ -54,25 +54,78 @@ void main() {
     expect(find.text('Week 4: Listening First'), findsOneWidget);
     expect(find.text('Study Episode'), findsOneWidget);
     expect(find.text('Next: Thu · 19:00 UTC'), findsOneWidget);
-    expect(find.byKey(RhythmHeroCardKeys.linkChip('Reading Guide')), findsOneWidget);
-    expect(find.byKey(RhythmHeroCardKeys.linkChip('Audio Intro')), findsOneWidget);
+    expect(find.text('Reading Guide'), findsOneWidget);
+    expect(find.text('Audio Intro'), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.linkChip(0, 'Reading Guide')), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.linkChip(1, 'Audio Intro')), findsOneWidget);
     expect(find.byKey(RhythmHeroCardKeys.primaryAction), findsOneWidget);
     expect(find.byKey(RhythmHeroCardKeys.joinCall), findsOneWidget);
 
-    final semantics = tester.widget<Semantics>(
-      find.descendant(of: find.byType(RhythmHeroCard), matching: find.byType(Semantics)).first,
-    );
+    final semanticsWidgets = tester
+        .widgetList<Semantics>(
+          find.descendant(of: find.byType(RhythmHeroCard), matching: find.byType(Semantics)),
+        )
+        .toList();
     expect(
-      semantics.properties.label,
+      semanticsWidgets.first.properties.label,
       'Study Episode: Week 4: Listening First. Next: Thu · 19:00 UTC.',
     );
+    final identifiers = {for (final s in semanticsWidgets) ?s.properties.identifier};
+    expect(
+      identifiers,
+      containsAll([
+        RhythmHeroCardKeys.linkChipId(0, 'Reading Guide'),
+        RhythmHeroCardKeys.linkChipId(1, 'Audio Intro'),
+        RhythmHeroCardKeys.primaryActionId,
+        RhythmHeroCardKeys.joinCallId,
+      ]),
+    );
 
-    await tester.tap(find.byKey(RhythmHeroCardKeys.linkChip('Reading Guide')));
+    await tester.tap(find.byKey(RhythmHeroCardKeys.linkChip(0, 'Reading Guide')));
     await tester.tap(find.byKey(RhythmHeroCardKeys.primaryAction));
     await tester.tap(find.byKey(RhythmHeroCardKeys.joinCall));
     expect(openedLink?.label, 'Reading Guide');
     expect(rsvpTapped, isTrue);
     expect(callTapped, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('duplicate resource link labels keep distinct sibling keys and identifiers (#165)', (
+    tester,
+  ) async {
+    const duplicateLinksConfig = WeeklyRhythmConfig(
+      provenanceId: 'system:dup-links',
+      kind: .studyEpisode,
+      title: 'Session Notes',
+      summary: 'Two links sharing the same label.',
+      weekday: DateTime.thursday,
+      hourUtc: 19,
+      minuteUtc: 0,
+      ctaLabel: 'RSVP Going',
+      links: [
+        .new(label: 'Notes', url: 'https://example.org/part-1'),
+        .new(label: 'Notes', url: 'https://example.org/part-2'),
+      ],
+    );
+    RhythmLink? opened;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SensoryThemeData.getTheme(.sage),
+        home: Scaffold(
+          body: RhythmHeroCard(
+            config: duplicateLinksConfig,
+            now: .utc(2026, 12, 22, 12),
+            onOpenLink: (link) => opened = link,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(RhythmHeroCardKeys.linkChip(0, 'Notes')), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.linkChip(1, 'Notes')), findsOneWidget);
+    await tester.tap(find.byKey(RhythmHeroCardKeys.linkChip(1, 'Notes')));
+    expect(opened?.url, 'https://example.org/part-2');
     expect(tester.takeException(), isNull);
   });
 
@@ -125,6 +178,9 @@ void main() {
     expect(find.text('Pace Groups'), findsOneWidget);
     expect(find.text('Saturday Lakeside Group Run'), findsOneWidget);
     expect(find.text('Next: Sat · 13:00 UTC'), findsOneWidget);
+    expect(find.text('Easy 11:00/mi'), findsOneWidget);
+    expect(find.text('Steady 9:30/mi'), findsOneWidget);
+    expect(find.text('Fast 8:00/mi'), findsOneWidget);
     expect(find.byKey(RhythmHeroCardKeys.slotChip('easy')), findsOneWidget);
     expect(find.byKey(RhythmHeroCardKeys.slotChip('steady')), findsOneWidget);
     expect(find.byKey(RhythmHeroCardKeys.slotChip('fast')), findsOneWidget);
