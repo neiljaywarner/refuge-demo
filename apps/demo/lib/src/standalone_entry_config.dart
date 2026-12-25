@@ -1,0 +1,53 @@
+import 'package:flutter/foundation.dart';
+
+import 'demo_presets.dart';
+
+/// Resolves whether `apps/demo` should launch as a host-driven standalone preset.
+class StandaloneEntryConfig {
+  /// Creates a resolved standalone entry decision.
+  const StandaloneEntryConfig({required this.standaloneMode, this.preset});
+
+  /// Compile-time preset override from `--dart-define=DEMO_STANDALONE_PRESET=`.
+  static const compileTimePreset = String.fromEnvironment('DEMO_STANDALONE_PRESET');
+
+  /// Compile-time host prefix from `--dart-define=DEMO_STANDALONE_HOST_PREFIX=`.
+  static const compileTimeHostPrefix = String.fromEnvironment(
+    'DEMO_STANDALONE_HOST_PREFIX',
+    defaultValue: defaultHostPrefix,
+  );
+
+  /// Generic dedicated-host prefix used when no override is compiled in.
+  static const defaultHostPrefix = 'kpopdemo';
+
+  /// Default standalone preset slug for the generic host prefix.
+  static const defaultPresetSlug = 'kpop-club';
+
+  /// True when the shell should force [preset] and hide developer chrome.
+  final bool standaloneMode;
+
+  /// Forced preset in standalone mode; null when [standaloneMode] is false.
+  final DemoPreset? preset;
+
+  /// Resolves standalone launch from a host prefix and compile-time defines.
+  ///
+  /// Host matching runs on web, or when [host] / [uri] is passed for tests.
+  /// Non-matching hosts leave query-param preset selection unchanged.
+  static StandaloneEntryConfig resolve({
+    Uri? uri,
+    String? host,
+    String? standalonePreset,
+    String? hostPrefix,
+    bool? isWeb,
+  }) {
+    final prefix = (hostPrefix ?? compileTimeHostPrefix).trim().toLowerCase();
+    final definePreset = (standalonePreset ?? compileTimePreset).trim();
+    final inspectHost = host != null || uri != null || (isWeb ?? kIsWeb);
+    final resolvedHost = (host ?? uri?.host ?? Uri.base.host).trim().toLowerCase();
+    final hostMatches = inspectHost && prefix.isNotEmpty && resolvedHost.startsWith(prefix);
+    if (definePreset.isEmpty && !hostMatches) {
+      return const StandaloneEntryConfig(standaloneMode: false);
+    }
+    final slug = definePreset.isEmpty ? defaultPresetSlug : definePreset;
+    return StandaloneEntryConfig(standaloneMode: true, preset: .fromSlug(slug));
+  }
+}
