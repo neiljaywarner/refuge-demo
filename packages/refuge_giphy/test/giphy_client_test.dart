@@ -6,17 +6,25 @@ import 'package:http/testing.dart';
 import 'package:refuge_giphy/refuge_giphy.dart';
 import 'package:test/test.dart';
 
-Map<String, dynamic> _gif(String id, String rating) => {
+Map<String, dynamic> _gif(
+  String id,
+  String rating, {
+  String? width,
+  String? height,
+  String? altText,
+}) => {
   'id': id,
   'title': 't$id',
   'rating': rating,
+  'alt_text': ?altText,
   'images': {
-    'fixed_width': {'url': 'https://m/$id/anim.gif'},
+    'fixed_width': {'url': 'https://m/$id/anim.gif', 'width': ?width, 'height': ?height},
     'fixed_width_still': {'url': 'https://m/$id/still.gif'},
   },
 };
 
-http.Response _ok(List<Map<String, dynamic>> data) => .new(jsonEncode({'data': data}), 200);
+http.Response _ok(List<Map<String, dynamic>> data, {Map<String, dynamic>? pagination}) =>
+    .new(jsonEncode({'data': data, 'pagination': ?pagination}), 200);
 
 final class _SpyHttpClient extends http.BaseClient {
   var closed = false;
@@ -32,13 +40,13 @@ final class _SpyHttpClient extends http.BaseClient {
 }
 
 void main() {
-  test('search sends key, query, and clamps rating to pg', () async {
+  test('search sends key, query, clamps rating to pg, and parses dimensions & altText', () async {
     late Uri seen;
     final client = GiphyClient(
       apiKey: 'k',
       httpClient: MockClient((r) async {
         seen = r.url;
-        return _ok([_gif('a', 'g')]);
+        return _ok([_gif('a', 'g', width: '200', height: '150', altText: 'Calm waving cat')]);
       }),
     );
     final gifs = await client.search('cats');
@@ -48,6 +56,102 @@ void main() {
     expect(seen.queryParameters['rating'], 'pg');
     expect(gifs.single.stillUrl, 'https://m/a/still.gif');
     expect(gifs.single.animatedUrl, 'https://m/a/anim.gif');
+    expect(gifs.single.width, 200);
+    expect(gifs.single.height, 150);
+    expect(gifs.single.altText, 'Calm waving cat');
+    expect(gifs.single.accessibleLabel, 'Calm waving cat');
+  });
+
+  test(
+    'searchPage and trendingPage expose pagination metadata and reject negative offset',
+    () async {
+      final seenUris = <Uri>[];
+      final client = GiphyClient(
+        apiKey: 'k',
+        httpClient: MockClient((r) async {
+          seenUris.add(r.url);
+          return _ok(
+            [_gif('a', 'g'), _gif('b', 'pg-13')],
+            pagination: {'total_count': 25, 'count': 12, 'offset': 12},
+          );
+        }),
+      );
+
+      final searchPage = await client.searchPage('peace', offset: 12);
+      expect(seenUris[0].path, '/v1/gifs/search');
+      expect(seenUris[0].queryParameters['offset'], '12');
+      expect(searchPage.items.map((g) => g.id), ['a']);
+      expect(searchPage.totalCount, 25);
+      expect(searchPage.count, 12);
+      expect(searchPage.offset, 12);
+      expect(searchPage.nextOffset, 24);
+      expect(searchPage.hasMore, isTrue);
+
+      final trendingPage = await client.trendingPage(offset: 24);
+      expect(seenUris[1].path, '/v1/gifs/trending');
+      expect(seenUris[1].queryParameters['offset'], '24');
+      expect(trendingPage.items.map((g) => g.id), ['a']);
+
+      await expectLater(() => client.searchPage('peace', offset: -1), throwsRangeError);
+      expect(() => client.trendingPage(offset: -1), throwsRangeError);
+    },
+  );
+
+  test('searchStickers and trendingStickers query sticker endpoints with PG ceiling', () async {
+    final seenUris = <Uri>[];
+    final client = GiphyClient(
+      apiKey: 'k',
+      ceiling: .g,
+      httpClient: MockClient((r) async {
+        seenUris.add(r.url);
+        return _ok(
+          [_gif('s1', 'g'), _gif('s2', 'pg')],
+          pagination: {'total_count': 2, 'count': 2, 'offset': 0},
+        );
+      }),
+    );
+
+    final search = await client.searchStickers('starlight', offset: 6);
+    expect(seenUris[0].path, '/v1/stickers/search');
+    expect(seenUris[0].queryParameters['q'], 'starlight');
+    expect(seenUris[0].queryParameters['rating'], 'g');
+    expect(seenUris[0].queryParameters['offset'], '6');
+    expect(search.items.map((g) => g.id), ['s1']);
+    expect(search.hasMore, isFalse);
+
+    final trending = await client.trendingStickers();
+    expect(seenUris[1].path, '/v1/stickers/trending');
+    expect(seenUris[1].queryParameters.containsKey('offset'), isFalse);
+    expect(trending.items.map((g) => g.id), ['s1']);
+
+    expect((await client.searchStickers('   ')).items, isEmpty);
+  });
+
+  test('getById encodes id, enforces rating ceiling, and returns null on 404 or blank', () async {
+    final seenUris = <Uri>[];
+    final client = GiphyClient(
+      apiKey: 'k',
+      ceiling: .pg,
+      httpClient: MockClient((r) async {
+        seenUris.add(r.url);
+        if (r.url.path.endsWith('/missing')) return .new('not found', 404);
+        if (r.url.path.endsWith('/restricted')) {
+          return .new(jsonEncode({'data': _gif('restricted', 'pg-13')}), 200);
+        }
+        return .new(jsonEncode({'data': _gif('ok1', 'pg')}), 200);
+      }),
+    );
+
+    expect(await client.getById('   '), isNull);
+    expect(seenUris, isEmpty);
+
+    final found = await client.getById('ok1');
+    expect(found?.id, 'ok1');
+    expect(found?.accessibleLabel, 'tok1');
+    expect(seenUris.last.path, '/v1/gifs/ok1');
+
+    expect(await client.getById('missing'), isNull);
+    expect(await client.getById('restricted'), isNull);
   });
 
   test('g ceiling is sent and drops pg results', () async {
@@ -127,14 +231,12 @@ void main() {
     expect(seen.toString(), contains('Peace+%26+Joy%21'));
     expect(memes, hasLength(2));
 
-    // Entry without a distinct static rendition leaves stillUrl null so UIs never auto-animate.
     expect(memes[0].kind, CalmMemeKind.animatedText);
     expect(memes[0].kind.wire, 'animated text');
     expect(memes[0].stillUrl, isNull);
     expect(memes[0].hasStaticPreview, isFalse);
     expect(memes[0].animatedUrl, 'https://m/m1/anim.gif');
 
-    // Entry with a genuine static rendition preserves both URLs.
     expect(memes[1].stillUrl, 'https://m/m2/still.gif');
     expect(memes[1].hasStaticPreview, isTrue);
     expect(memes[1].animatedUrl, 'https://m/m2/anim.gif');
@@ -153,6 +255,7 @@ void main() {
     expect(await client.animateTextMemes(''), isEmpty);
     expect(await client.search('  \t '), isEmpty);
     expect(await client.searchMemes(''), isEmpty);
+    expect((await client.searchPage('   ')).items, isEmpty);
     expect(calls, 0);
   });
 

@@ -28,14 +28,17 @@ enum GiphyRating {
   };
 }
 
-/// A GIF with a still preview and an animated rendition.
+/// A GIF or sticker with a still preview and an animated rendition.
 final class GiphyGif {
-  /// Creates a GIF result.
+  /// Creates a GIF or sticker result.
   const GiphyGif({
     required this.id,
     required this.title,
     required this.stillUrl,
     required this.animatedUrl,
+    this.width,
+    this.height,
+    this.altText = '',
   });
 
   /// GIPHY identifier.
@@ -49,6 +52,50 @@ final class GiphyGif {
 
   /// Animated rendition for tap-to-play.
   final String animatedUrl;
+
+  /// Optional intrinsic pixel width of the selected rendition.
+  final int? width;
+
+  /// Optional intrinsic pixel height of the selected rendition.
+  final int? height;
+
+  /// Optional accessibility description from GIPHY's `alt_text` field.
+  final String altText;
+
+  /// Best available accessible label, preferring [altText] then [title].
+  String get accessibleLabel => altText.trim().isNotEmpty ? altText.trim() : title.trim();
+}
+
+/// A paginated slice of [GiphyGif] entries returned by GIPHY search/trending.
+final class GiphyPage {
+  /// Creates a paginated GIPHY result page.
+  const GiphyPage({
+    required this.items,
+    required this.totalCount,
+    required this.count,
+    required this.offset,
+  });
+
+  /// Empty result page returned for blank queries without network calls.
+  static const empty = GiphyPage(items: [], totalCount: 0, count: 0, offset: 0);
+
+  /// Filtered items at or below the client's [GiphyRating] ceiling.
+  final List<GiphyGif> items;
+
+  /// Total items GIPHY reports matching the query.
+  final int totalCount;
+
+  /// Raw page count returned by GIPHY before client-side rating filtering.
+  final int count;
+
+  /// Zero-based starting offset of this page.
+  final int offset;
+
+  /// Offset to request for the following page.
+  int get nextOffset => offset + count;
+
+  /// Whether GIPHY reports additional items beyond this page.
+  bool get hasMore => count > 0 && nextOffset < totalCount;
 }
 
 /// Thrown for non-200 or malformed GIPHY responses.
@@ -114,10 +161,14 @@ final class GiphyClient {
   }
 
   /// Searches GIFs for [query]. Returns an empty list for blank queries.
-  Future<List<GiphyGif>> search(String query) async {
+  Future<List<GiphyGif>> search(String query) async => (await searchPage(query)).items;
+
+  /// Searches GIFs for [query] starting at zero-based [offset].
+  Future<GiphyPage> searchPage(String query, {int offset = 0}) async {
+    RangeError.checkNotNegative(offset, 'offset');
     final trimmed = query.trim();
-    if (trimmed.isEmpty) return const [];
-    return _fetch('/v1/gifs/search', {'q': trimmed});
+    if (trimmed.isEmpty) return .empty;
+    return _fetchPage('/v1/gifs/search', {'q': trimmed, if (offset > 0) 'offset': '$offset'});
   }
 
   /// Searches GIFs and maps them to [CalmMeme] entries (`kind: CalmMemeKind.gif`).
@@ -126,7 +177,53 @@ final class GiphyClient {
   ];
 
   /// Fetches trending GIFs.
-  Future<List<GiphyGif>> trending() => _fetch('/v1/gifs/trending', {});
+  Future<List<GiphyGif>> trending() async => (await trendingPage()).items;
+
+  /// Fetches trending GIFs starting at zero-based [offset].
+  Future<GiphyPage> trendingPage({int offset = 0}) {
+    RangeError.checkNotNegative(offset, 'offset');
+    return _fetchPage('/v1/gifs/trending', {if (offset > 0) 'offset': '$offset'});
+  }
+
+  /// Searches transparent stickers for [query] starting at zero-based [offset].
+  Future<GiphyPage> searchStickers(String query, {int offset = 0}) async {
+    RangeError.checkNotNegative(offset, 'offset');
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return .empty;
+    return _fetchPage('/v1/stickers/search', {'q': trimmed, if (offset > 0) 'offset': '$offset'});
+  }
+
+  /// Fetches trending transparent stickers starting at zero-based [offset].
+  Future<GiphyPage> trendingStickers({int offset = 0}) {
+    RangeError.checkNotNegative(offset, 'offset');
+    return _fetchPage('/v1/stickers/trending', {if (offset > 0) 'offset': '$offset'});
+  }
+
+  /// Fetches a single GIF by [id], returning `null` if blank, missing (HTTP 404),
+  /// or above this client's [ceiling].
+  Future<GiphyGif?> getById(String id) async {
+    final trimmed = id.trim();
+    if (trimmed.isEmpty) return null;
+    final uri = Uri.https(host, '/v1/gifs/${Uri.encodeComponent(trimmed)}', {
+      'api_key': apiKey,
+      'rating': ceiling.wire,
+    });
+    final response = await _http.get(uri);
+    if (response.statusCode == 404) return null;
+    if (response.statusCode != 200) {
+      throw GiphyException(
+        response.statusCode,
+        response.statusCode == 429 ? GiphyException.rateLimitMessage : null,
+      );
+    }
+    final decoded = _decodeObject(response.body);
+    final data = decoded['data'];
+    if (data is! Map<String, dynamic>) {
+      throw const GiphyException(200, 'unexpected response shape');
+    }
+    if (!ceiling.allows(data['rating'] as String?)) return null;
+    return _toGif(data);
+  }
 
   /// Animates a custom [phrase] via the text API. Returns empty for blank input.
   ///
@@ -136,7 +233,9 @@ final class GiphyClient {
   Future<List<GiphyGif>> animateText(String phrase) async {
     final trimmed = phrase.trim();
     if (trimmed.isEmpty) return const [];
-    return _fetch('/v1/text/animate', {'m': trimmed}, allowAnimatedStillFallback: true);
+    return (await _fetchPage('/v1/text/animate', {
+      'm': trimmed,
+    }, allowAnimatedStillFallback: true)).items;
   }
 
   /// Animates a custom [phrase] and maps results to [CalmMeme] entries
@@ -166,7 +265,7 @@ final class GiphyClient {
     }
   }
 
-  Future<List<GiphyGif>> _fetch(
+  Future<GiphyPage> _fetchPage(
     String path,
     Map<String, String> extra, {
     bool allowAnimatedStillFallback = false,
@@ -184,21 +283,34 @@ final class GiphyClient {
         response.statusCode == 429 ? GiphyException.rateLimitMessage : null,
       );
     }
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(response.body);
-    } on FormatException {
-      throw const GiphyException(200, 'invalid JSON payload');
-    }
-    if (decoded is! Map<String, dynamic> || decoded['data'] is! List<dynamic>) {
+    final decoded = _decodeObject(response.body);
+    if (decoded['data'] is! List<dynamic>) {
       throw const GiphyException(200, 'unexpected response shape');
     }
     final data = decoded['data'] as List<dynamic>;
-    return [
+    final items = [
       for (final item in data)
         if (item is Map<String, dynamic> && ceiling.allows(item['rating'] as String?))
           ?_toGif(item, allowAnimatedStillFallback: allowAnimatedStillFallback),
     ];
+    final pagination = decoded['pagination'] as Map<String, dynamic>?;
+    final count = _parseInt(pagination?['count']) ?? data.length;
+    final offset = _parseInt(pagination?['offset']) ?? _parseInt(extra['offset']) ?? 0;
+    final totalCount = _parseInt(pagination?['total_count']) ?? (offset + count);
+    return .new(items: items, totalCount: totalCount, count: count, offset: offset);
+  }
+
+  Map<String, dynamic> _decodeObject(String rawBody) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(rawBody);
+    } on FormatException {
+      throw const GiphyException(200, 'invalid JSON payload');
+    }
+    if (decoded is! Map<String, dynamic>) {
+      throw const GiphyException(200, 'unexpected response shape');
+    }
+    return decoded;
   }
 
   GiphyGif? _toGif(Map<String, dynamic> item, {bool allowAnimatedStillFallback = false}) {
@@ -216,6 +328,15 @@ final class GiphyClient {
       title: (item['title'] as String?) ?? '',
       stillUrl: stillUrl,
       animatedUrl: animUrl,
+      width: _parseInt(anim?['width']) ?? _parseInt(still?['width']),
+      height: _parseInt(anim?['height']) ?? _parseInt(still?['height']),
+      altText: (item['alt_text'] as String?) ?? '',
     );
   }
+
+  int? _parseInt(Object? raw) => switch (raw) {
+    final int value => value,
+    final String text => int.tryParse(text.trim()),
+    _ => null,
+  };
 }
