@@ -46,30 +46,30 @@ void main() {
 
     expect(find.text('Search GIFs'), findsOneWidget);
     expect(find.text('Animate Text'), findsOneWidget);
-    expect(find.byKey(const Key('giphy_attribution')), findsOneWidget);
+    expect(find.byKey(const .new('giphy_attribution')), findsOneWidget);
     expect(find.text('Powered by GIPHY'), findsOneWidget);
 
     // Secondary options stay collapsed under More until tapped.
     expect(find.text('Paste URL'), findsNothing);
-    await tester.tap(find.byKey(const Key('attach_media_more_button')));
+    await tester.tap(find.byKey(const .new('attach_media_more_button')));
     await tester.pump();
     expect(find.text('Paste URL'), findsOneWidget);
     await tester.tap(find.text('Paste URL'));
     expect(moreTapped, isTrue);
 
     // Pick GIF in 1 tap from Search GIFs tab.
-    await tester.tap(find.byKey(const Key('attach_media_pick_g1')));
+    await tester.tap(find.byKey(const .new('attach_media_pick_g1')));
     expect(selected?.id, 'g1');
 
     // Switch to Animate Text tab (tap 1) and pick item (tap 2).
     await tester.tap(find.text('Animate Text'));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('attach_media_pick_t1')));
+    await tester.tap(find.byKey(const .new('attach_media_pick_t1')));
     expect(selected?.id, 't1');
     expect(selected?.isAnimatedText, isTrue);
   });
 
-  testWidgets('sizes cleanly above mobile software keyboard with zero RenderFlex overflow', (
+  testWidgets('AttachMediaSheet.show stays usable above 340px keyboard on 360x640 viewport', (
     tester,
   ) async {
     tester.view
@@ -77,25 +77,43 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    AttachMediaOption? picked;
+
     await tester.pumpWidget(
       MaterialApp(
         theme: SensoryThemeData.getTheme(.clean),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(viewInsets: const .only(bottom: 300)),
+          data: MediaQuery.of(context).copyWith(viewInsets: const .only(bottom: 340)),
           child: child!,
         ),
         home: Scaffold(
-          body: AttachMediaSheet(
-            gifResults: const [sampleGif],
-            errorMessage: 'GIF search is taking a brief breather.',
-            imageBuilder: stubImage,
-            onSelect: (_) {},
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                picked = await AttachMediaSheet.show(
+                  context,
+                  gifResults: const [sampleGif],
+                  errorMessage: 'GIF search is taking a brief breather.',
+                  imageBuilder: stubImage,
+                );
+              },
+              child: const Text('Open Picker'),
+            ),
           ),
         ),
       ),
     );
 
-    expect(find.byKey(const Key('giphy_attribution')), findsOneWidget);
+    await tester.tap(find.text('Open Picker'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const .new('attach_media_search_field')), findsOneWidget);
+    expect(find.byKey(const .new('giphy_attribution')), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.byKey(const .new('attach_media_pick_g1')));
+    await tester.tap(find.byKey(const .new('attach_media_pick_g1')));
+    await tester.pumpAndSettle();
+    expect(picked?.id, 'g1');
   });
 }
