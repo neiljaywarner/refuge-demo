@@ -16,8 +16,8 @@ void main() {
     ctaLabel: 'RSVP Going',
     callRoomId: 'weekly-table-room',
     links: [
-      RhythmLink(label: 'Reading Guide', url: 'https://example.org/guide'),
-      RhythmLink(label: 'Audio Intro', url: 'https://example.org/audio'),
+      .new(label: 'Reading Guide', url: 'https://example.org/guide'),
+      .new(label: 'Audio Intro', url: 'https://example.org/audio'),
     ],
   );
 
@@ -25,7 +25,7 @@ void main() {
     tester,
   ) async {
     tester.view
-      ..physicalSize = const Size(1280, 900)
+      ..physicalSize = const .new(1280, 900)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -41,7 +41,7 @@ void main() {
             padding: const .all(24),
             child: RhythmHeroCard(
               config: studyConfig,
-              now: DateTime.utc(2026, 12, 22, 12),
+              now: .utc(2026, 12, 22, 12),
               onPrimaryAction: () => rsvpTapped = true,
               onJoinCall: () => callTapped = true,
               onOpenLink: (link) => openedLink = link,
@@ -59,6 +59,14 @@ void main() {
     expect(find.text('RSVP Going'), findsOneWidget);
     expect(find.text('Join Call'), findsOneWidget);
 
+    final semantics = tester.widget<Semantics>(
+      find.descendant(of: find.byType(RhythmHeroCard), matching: find.byType(Semantics)).first,
+    );
+    expect(
+      semantics.properties.label,
+      'Study Episode: Week 4: Listening First. Next: Thu · 19:00 UTC.',
+    );
+
     await tester.tap(find.text('Reading Guide'));
     await tester.tap(find.text('RSVP Going'));
     await tester.tap(find.text('Join Call'));
@@ -72,7 +80,7 @@ void main() {
     tester,
   ) async {
     tester.view
-      ..physicalSize = const Size(360, 800)
+      ..physicalSize = const .new(360, 800)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -92,7 +100,7 @@ void main() {
       MaterialApp(
         theme: SensoryThemeData.getTheme(.clean),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+          data: MediaQuery.of(context).copyWith(textScaler: const .linear(2)),
           child: child!,
         ),
         home: Scaffold(
@@ -100,10 +108,10 @@ void main() {
             padding: const .all(12),
             child: RhythmHeroCard(
               config: teeConfig,
-              now: DateTime.utc(2026, 12, 24, 12),
+              now: .utc(2026, 12, 24, 12),
               slotOptions: const [
-                RhythmSlotOption(id: 's1', label: '08:30', spotsRemaining: 2),
-                RhythmSlotOption(id: 's2', label: '09:00', spotsRemaining: 0),
+                .new(id: 's1', label: '08:30', spotsRemaining: 2),
+                .new(id: 's2', label: '09:00', spotsRemaining: 0),
               ],
               onSelectSlot: (slot) => picked = slot,
             ),
@@ -125,7 +133,7 @@ void main() {
 
   testWidgets('matches mobile sage and desktop dark goldens', (tester) async {
     tester.view
-      ..physicalSize = const Size(390, 560)
+      ..physicalSize = const .new(390, 560)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -138,7 +146,7 @@ void main() {
             padding: const .all(16),
             child: RhythmHeroCard(
               config: studyConfig,
-              now: DateTime.utc(2026, 12, 22, 12),
+              now: .utc(2026, 12, 22, 12),
               onPrimaryAction: () {},
               onJoinCall: () {},
               onOpenLink: (_) {},
@@ -154,7 +162,7 @@ void main() {
     );
 
     tester.view
-      ..physicalSize = const Size(1280, 520)
+      ..physicalSize = const .new(1280, 520)
       ..devicePixelRatio = 1;
     await tester.pumpWidget(
       MaterialApp(
@@ -165,7 +173,7 @@ void main() {
             padding: const .all(24),
             child: RhythmHeroCard(
               config: studyConfig,
-              now: DateTime.utc(2026, 12, 22, 12),
+              now: .utc(2026, 12, 22, 12),
               rsvpConfirmed: true,
               onPrimaryAction: () {},
               onJoinCall: () {},
