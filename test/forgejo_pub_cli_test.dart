@@ -67,6 +67,20 @@ dependencies:
     expect(rewritten, isNot(contains('path:')));
   });
 
+  test('rewrite preserves top-level version immediately after path-based refuge_core', () {
+    const raw = '''
+name: refuge_ui
+dependencies:
+  refuge_core:
+    path: ../refuge_core
+version: 0.2.0
+''';
+    final rewritten = rewritePubspecForPublish(raw, baseUrl: base);
+    expect(rewritten, contains('\nversion: 0.2.0\n'));
+    expect(rewritten, contains('    hosted: $base\n    version: ^0.2.0\n'));
+    expect(rewritten, isNot(contains('path:')));
+  });
+
   test('rewrite replaces an existing publish_to', () {
     const raw = '''
 name: refuge_core

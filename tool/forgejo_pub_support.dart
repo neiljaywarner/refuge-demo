@@ -58,10 +58,12 @@ String rewritePubspecForPublish(String raw, {required String baseUrl}) {
   final out = <String>[];
   var inDeps = false;
   var skipPathLine = false;
+  var refugeCoreIndent = 0;
 
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
     final trimmed = line.trim();
+    final indent = line.length - line.trimLeft().length;
 
     if (trimmed.startsWith('resolution:')) {
       continue;
@@ -80,16 +82,21 @@ String rewritePubspecForPublish(String raw, {required String baseUrl}) {
 
     if (trimmed == 'dependencies:' || trimmed == 'dev_dependencies:') {
       inDeps = true;
+      skipPathLine = false;
       out.add(line);
       continue;
     }
     if (inDeps && line.isNotEmpty && !line.startsWith(' ')) {
       inDeps = false;
+      skipPathLine = false;
     }
 
     if (skipPathLine) {
-      if (trimmed.startsWith('path:')) {
-        skipPathLine = false;
+      if (inDeps &&
+          indent > refugeCoreIndent &&
+          (trimmed.startsWith('path:') ||
+              trimmed.startsWith('hosted:') ||
+              trimmed.startsWith('version:'))) {
         continue;
       }
       skipPathLine = false;
@@ -98,7 +105,8 @@ String rewritePubspecForPublish(String raw, {required String baseUrl}) {
     if (inDeps && trimmed == 'refuge_core:') {
       out.add(line);
       out.add('    hosted: $baseUrl');
-      out.add('    version: ^0.1.0');
+      out.add('    version: ^0.2.0');
+      refugeCoreIndent = indent;
       skipPathLine = true;
       continue;
     }
