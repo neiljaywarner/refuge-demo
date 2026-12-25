@@ -43,8 +43,6 @@ void main() {
 
   testWidgets('exposes edit note action and Maestro identifier for organizers', (tester) async {
     var editTapped = false;
-    final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
 
     await tester.pumpWidget(
       wrap(
