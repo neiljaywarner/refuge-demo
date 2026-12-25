@@ -61,11 +61,16 @@ void main() {
       expect(find.text('Lakeside Run Club'), findsWidgets);
       expect(find.byKey(DemoKeys.sampleDataBanner), findsOneWidget);
       expect(find.text('Saturday Lakefront 5K & 10K'), findsOneWidget);
-      expect(find.text('8:30 min/mi · 4 left'), findsOneWidget);
 
-      await tester.tap(find.text('8:30 min/mi · 4 left'));
+      final paceChip = find.text('8:30 min/mi · 4 left');
+      expect(paceChip, findsOneWidget);
+      await tester.ensureVisible(paceChip);
+      await tester.tap(paceChip);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('RSVP Going'));
+
+      final rsvpButton = find.text('RSVP Going');
+      await tester.ensureVisible(rsvpButton);
+      await tester.tap(rsvpButton);
       await tester.pumpAndSettle();
 
       expect(find.text('Going'), findsOneWidget);
