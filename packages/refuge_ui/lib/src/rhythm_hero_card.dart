@@ -79,17 +79,17 @@ class RhythmHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final nextSession = config.nextSessionUtc(now ?? DateTime.now().toUtc());
+    final nextSession = config.nextSessionUtc(now ?? .now().toUtc());
     final scheduleLabel = _formatSessionUtc(nextSession);
 
     return Semantics(
       container: true,
-      label: '${_kindLabel(config.kind)}: ${config.title}. Next $scheduleLabel.',
+      label: '${_kindLabel(config.kind)}: ${config.title}. $scheduleLabel.',
       child: Card(
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: .circular(16),
-          side: BorderSide(color: colors.outlineVariant),
+          side: .new(color: colors.outlineVariant),
         ),
         child: Padding(
           padding: const .all(16),
