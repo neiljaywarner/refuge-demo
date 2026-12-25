@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 
 import 'src/demo_shell.dart';
+import 'src/standalone_entry_config.dart';
 
 void main() {
   var hasBinding = false;
@@ -13,8 +14,9 @@ void main() {
   } catch (_) {
     hasBinding = false;
   }
+  final standalone = StandaloneEntryConfig.resolve();
   if (!hasBinding) {
-    if (kDebugMode) {
+    if (kDebugMode && !standalone.standaloneMode) {
       MarionetteBinding.ensureInitialized();
     } else {
       WidgetsFlutterBinding.ensureInitialized();
@@ -23,5 +25,5 @@ void main() {
   if (kIsWeb) {
     SemanticsBinding.instance.ensureSemantics();
   }
-  runApp(const DemoApp());
+  runApp(DemoApp(standaloneConfig: standalone));
 }
