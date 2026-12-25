@@ -76,6 +76,72 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('running-club pace RSVP selects pace group and confirms Going at 360px (#166)', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const .new(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const paceConfig = WeeklyRhythmConfig(
+      provenanceId: 'system:run-club-rhythm',
+      kind: .paceSchedule,
+      title: 'Saturday Lakeside Group Run',
+      summary: 'Pick a pace group and tap RSVP so the pace leader knows who is joining.',
+      weekday: DateTime.saturday,
+      hourUtc: 13,
+      minuteUtc: 0,
+      ctaLabel: 'RSVP Going',
+    );
+    var selectedPaceId = 'easy';
+    var going = false;
+
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => MaterialApp(
+          theme: SensoryThemeData.getTheme(.sage),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const .all(12),
+              child: RhythmHeroCard(
+                config: paceConfig,
+                now: .utc(2026, 12, 24, 12),
+                rsvpConfirmed: going,
+                slotOptions: [
+                  .new(id: 'easy', label: 'Easy 11:00/mi', selected: selectedPaceId == 'easy'),
+                  .new(id: 'steady', label: 'Steady 9:30/mi', selected: selectedPaceId == 'steady'),
+                  .new(id: 'fast', label: 'Fast 8:00/mi', selected: selectedPaceId == 'fast'),
+                ],
+                onSelectSlot: (slot) => setState(() => selectedPaceId = slot.id),
+                onPrimaryAction: () => setState(() => going = !going),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Pace Groups'), findsOneWidget);
+    expect(find.text('Saturday Lakeside Group Run'), findsOneWidget);
+    expect(find.text('Next: Sat · 13:00 UTC'), findsOneWidget);
+    expect(find.text('Easy 11:00/mi'), findsOneWidget);
+    expect(find.text('Steady 9:30/mi'), findsOneWidget);
+    expect(find.text('Fast 8:00/mi'), findsOneWidget);
+    expect(find.text('RSVP Going'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Steady 9:30/mi'));
+    await tester.pump();
+    expect(selectedPaceId, 'steady');
+
+    await tester.tap(find.text('RSVP Going'));
+    await tester.pump();
+    expect(going, isTrue);
+    expect(find.text('Going'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('capped tee-sheet slots work on 360px mobile at 2.0x text scale with zero overflow', (
     tester,
   ) async {
