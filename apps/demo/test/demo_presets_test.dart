@@ -134,6 +134,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'rhythm notes sheet scrolls cleanly on 640x320 landscape at 2.0x text scale (#210)',
+      (tester) async {
+        tester.view.physicalSize = const .new(640, 320);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+        addTearDown(() {
+          tester.view.reset();
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+        });
+
+        for (final entry in [
+          ('kpop-club', 'Tracklist Notes', 'synchronized listening queue'),
+          ('study-group', 'Episode Notes', '5-minute weekly passage summary'),
+        ]) {
+          await tester.pumpWidget(
+            DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=${entry.$1}')),
+          );
+          await tester.pumpAndSettle();
+
+          final chip = find.text(entry.$2);
+          await tester.ensureVisible(chip);
+          await tester.tap(chip);
+          await tester.pumpAndSettle();
+
+          expect(find.byKey(DemoKeys.rhythmNotesSheet), findsOneWidget);
+          expect(find.textContaining(entry.$3), findsOneWidget);
+          final closeButton = find.text('Close');
+          await tester.ensureVisible(closeButton);
+          await tester.tap(closeButton);
+          await tester.pumpAndSettle();
+          expect(find.byKey(DemoKeys.rhythmNotesSheet), findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+
     testWidgets('switching presets isolates visitor posts per preset key in DemoLocalStore', (
       tester,
     ) async {
