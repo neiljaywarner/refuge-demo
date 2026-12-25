@@ -15,6 +15,8 @@ dependencies:
   patrol: 4.10.0
   refuge_core:
     path: ../../packages/refuge_core
+  refuge_ui:
+    path: ../../packages/refuge_ui
 
 dev_dependencies:
   flutter_test:

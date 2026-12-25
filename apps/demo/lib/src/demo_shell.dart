@@ -3,11 +3,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
+import 'package:refuge_ui/refuge_ui.dart';
 
 import 'browser_storage_stub.dart'
     if (dart.library.js_interop) 'browser_storage_web.dart'
     as browser_storage;
 import 'demo_keys.dart';
+import 'demo_presets.dart';
 
 /// Persistence adapter for visitor-created demo items across browser reloads.
 class DemoLocalStore {
@@ -21,6 +23,12 @@ class DemoLocalStore {
   static const _dmsKey = 'refuge_demo_dms_v1';
 
   final Map<String, String>? _backing;
+
+  static String _scopedKey(String base, String scopeKey) {
+    final normalized = scopeKey.trim().toLowerCase();
+    if (normalized.isEmpty || normalized == DemoPreset.maker.slug) return base;
+    return '$base:$normalized';
+  }
 
   String? _read(String key) {
     final map = _backing;
@@ -37,9 +45,9 @@ class DemoLocalStore {
     browser_storage.writeStorageValue(key, value);
   }
 
-  /// Loads visitor-authored posts saved in this store.
-  List<DemoPost> loadVisitorPosts() {
-    final raw = _read(_postsKey);
+  /// Loads visitor-authored posts saved in this store for [scopeKey].
+  List<DemoPost> loadVisitorPosts({String scopeKey = 'maker'}) {
+    final raw = _read(_scopedKey(_postsKey, scopeKey));
     if (raw == null || raw.isEmpty) return const [];
     try {
       final decoded = jsonDecode(raw);
@@ -52,13 +60,15 @@ class DemoLocalStore {
     }
   }
 
-  /// Persists visitor-authored posts cleanly as JSON, preserving optional [DemoPost.spaceId].
-  void saveVisitorPosts(List<DemoPost> posts) =>
-      _write(_postsKey, jsonEncode([for (final post in posts) post.toJson()]));
+  /// Persists visitor-authored posts cleanly as JSON under [scopeKey], preserving [DemoPost.spaceId].
+  void saveVisitorPosts(List<DemoPost> posts, {String scopeKey = 'maker'}) => _write(
+    _scopedKey(_postsKey, scopeKey),
+    jsonEncode([for (final post in posts) post.toJson()]),
+  );
 
-  /// Loads visitor-authored direct messages saved in this store.
-  List<DemoDirectMessage> loadDirectMessages() {
-    final raw = _read(_dmsKey);
+  /// Loads visitor-authored direct messages saved in this store for [scopeKey].
+  List<DemoDirectMessage> loadDirectMessages({String scopeKey = 'maker'}) {
+    final raw = _read(_scopedKey(_dmsKey, scopeKey));
     if (raw == null || raw.isEmpty) return const [];
     try {
       final decoded = jsonDecode(raw);
@@ -72,19 +82,19 @@ class DemoLocalStore {
     }
   }
 
-  /// Persists visitor-authored direct messages cleanly as JSON.
-  void saveDirectMessages(List<DemoDirectMessage> messages) {
-    final encoded = jsonEncode([for (final message in messages) message.toJson()]);
-    _write(_dmsKey, encoded);
-  }
+  /// Persists visitor-authored direct messages cleanly as JSON under [scopeKey].
+  void saveDirectMessages(List<DemoDirectMessage> messages, {String scopeKey = 'maker'}) => _write(
+    _scopedKey(_dmsKey, scopeKey),
+    jsonEncode([for (final message in messages) message.toJson()]),
+  );
 }
 
-/// Neutral web shell for the maker-collective demo.
+/// Neutral web shell for the maker-collective demo and vertical preset previews (`#171`).
 ///
 /// BEMA colors, church framing, and production data stay out of this app.
-class DemoApp extends StatelessWidget {
-  /// Creates the shell. [client] and [store] are optional overrides for tests.
-  const DemoApp({super.key, this.client, this.store});
+class DemoApp extends StatefulWidget {
+  /// Creates the shell. [client], [store], [initialUri], and [initialPreset] are optional overrides.
+  const DemoApp({super.key, this.client, this.store, this.initialUri, this.initialPreset});
 
   /// Snapshot client. Null means this app owns a same-origin client.
   final RefugeDemoApiClient? client;
@@ -92,28 +102,70 @@ class DemoApp extends StatelessWidget {
   /// Persistence adapter for visitor-authored posts. Null uses browser storage.
   final DemoLocalStore? store;
 
+  /// Optional URI override for `?preset=` resolution in tests. Defaults to [Uri.base].
+  final Uri? initialUri;
+
+  /// Optional explicit preset override taking precedence over [initialUri].
+  final DemoPreset? initialPreset;
+
+  @override
+  State<DemoApp> createState() => _DemoAppState();
+}
+
+class _DemoAppState extends State<DemoApp> {
+  late DemoPreset _preset;
+
+  @override
+  void initState() {
+    super.initState();
+    _preset = widget.initialPreset ?? DemoPreset.fromUri(widget.initialUri ?? Uri.base);
+  }
+
+  @override
+  void didUpdateWidget(covariant DemoApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialPreset != widget.initialPreset ||
+        oldWidget.initialUri != widget.initialUri) {
+      _preset = widget.initialPreset ?? DemoPreset.fromUri(widget.initialUri ?? Uri.base);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: DemoFlavor.demo.communityName,
+    title: _preset.communityName,
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
+      colorScheme: ColorScheme.fromSeed(seedColor: _preset.seedColor),
       useMaterial3: true,
     ),
-    home: DemoShell(client: client, store: store),
+    home: DemoShell(
+      client: widget.client,
+      store: widget.store,
+      preset: _preset,
+      onSelectPreset: (next) {
+        if (next == _preset) return;
+        setState(() => _preset = next);
+      },
+    ),
   );
 }
 
-/// Home, feed, and profile shell for the neutral demo.
+/// Home, feed, and profile shell for the neutral demo and vertical presets.
 class DemoShell extends StatefulWidget {
-  /// Creates the shell around optional [client] and [store] overrides.
-  const DemoShell({super.key, this.client, this.store});
+  /// Creates the shell around optional [client], [store], and [preset] overrides.
+  const DemoShell({super.key, this.client, this.store, this.preset = .maker, this.onSelectPreset});
 
   /// Optional injected API client.
   final RefugeDemoApiClient? client;
 
   /// Optional persistence store for reload survival across tests or web runs.
   final DemoLocalStore? store;
+
+  /// Active vertical preset controlling copy, rhythm card, and isolated local persistence.
+  final DemoPreset preset;
+
+  /// Optional callback invoked when a visitor switches presets in-app.
+  final ValueChanged<DemoPreset>? onSelectPreset;
 
   @override
   State<DemoShell> createState() => _DemoShellState();
@@ -131,6 +183,8 @@ class _DemoShellState extends State<DemoShell> {
   List<DemoPost> _visitorPosts = const [];
   List<DemoDirectMessage> _directMessages = const [];
   String? _dmRecipientId;
+  bool _rsvpConfirmed = false;
+  String? _selectedSlotId;
   _Section _section = .home;
 
   @override
@@ -141,15 +195,31 @@ class _DemoShellState extends State<DemoShell> {
     _store = widget.store ?? DemoLocalStore.browser();
     _postController = TextEditingController();
     _dmController = TextEditingController();
-    _visitorPosts = _store.loadVisitorPosts();
-    _directMessages = _store.loadDirectMessages();
-    // Show the fixture space and post first, then replace them if the server
-    // returns live rows while keeping visitor-authored posts pinned on top.
-    _snapshot = _withVisitorPosts(fallbackSnapshot(.demo));
-    if (_snapshot.personas.isNotEmpty) {
-      _dmRecipientId = _snapshot.personas.first.id;
+    _loadPresetState(widget.preset);
+  }
+
+  @override
+  void didUpdateWidget(covariant DemoShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.preset != widget.preset) {
+      _postController.clear();
+      _dmController.clear();
+      _loadPresetState(widget.preset);
     }
-    unawaited(_loadSnapshot());
+  }
+
+  void _loadPresetState(DemoPreset preset) {
+    _visitorPosts = _store.loadVisitorPosts(scopeKey: preset.slug);
+    _directMessages = _store.loadDirectMessages(scopeKey: preset.slug);
+    _rsvpConfirmed = false;
+    _selectedSlotId = null;
+    // Show the fixture space and post first, then replace them if the server
+    // returns live rows (for the default maker demo) while keeping visitor posts on top.
+    _snapshot = _withVisitorPosts(preset.buildSnapshot());
+    _dmRecipientId = _snapshot.personas.isNotEmpty ? _snapshot.personas.first.id : null;
+    if (!preset.isPresetPreview) {
+      unawaited(_loadSnapshot());
+    }
   }
 
   DemoSnapshot _withVisitorPosts(DemoSnapshot base) {
@@ -172,7 +242,7 @@ class _DemoShellState extends State<DemoShell> {
 
   Future<void> _loadSnapshot() async {
     final next = await _client.fetchSnapshot();
-    if (!mounted) return;
+    if (!mounted || widget.preset.isPresetPreview) return;
     setState(() {
       _snapshot = _withVisitorPosts(next);
       if (_dmRecipientId == null && _snapshot.personas.isNotEmpty) {
@@ -184,18 +254,19 @@ class _DemoShellState extends State<DemoShell> {
   void _submitVisitorPost() {
     final text = _postController.text.trim();
     if (text.isEmpty) return;
+    final spaceName = widget.preset.primarySpaceName;
     final newPost = DemoPost(
       id: 'visitor-${DateTime.now().microsecondsSinceEpoch}',
       authorId: 'visitor',
       authorName: 'Demo Visitor',
       authorHandle: '@visitor',
-      spaceName: 'Show & Tell',
+      spaceName: spaceName,
       title: text,
-      body: 'Shared in Show & Tell · saved in this browser.',
+      body: 'Shared in $spaceName · saved in this browser.',
       createdAt: DateTime.now().toUtc(),
     );
     final updatedVisitorPosts = [newPost, ..._visitorPosts];
-    _store.saveVisitorPosts(updatedVisitorPosts);
+    _store.saveVisitorPosts(updatedVisitorPosts, scopeKey: widget.preset.slug);
     _postController.clear();
     setState(() {
       _visitorPosts = updatedVisitorPosts;
@@ -216,7 +287,7 @@ class _DemoShellState extends State<DemoShell> {
       createdAt: DateTime.now().toUtc(),
     );
     final updated = [message, ..._directMessages];
-    _store.saveDirectMessages(updated);
+    _store.saveDirectMessages(updated, scopeKey: widget.preset.slug);
     _dmController.clear();
     setState(() => _directMessages = updated);
   }
@@ -233,7 +304,7 @@ class _DemoShellState extends State<DemoShell> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Northstar Maker Collective', key: DemoKeys.collectiveTitle)),
+    appBar: AppBar(title: Text(widget.preset.communityName, key: DemoKeys.collectiveTitle)),
     body: _sectionBody(_snapshot),
     bottomNavigationBar: NavigationBar(
       selectedIndex: _section.index,
@@ -257,7 +328,13 @@ class _DemoShellState extends State<DemoShell> {
 
   Widget _sectionBody(DemoSnapshot data) => switch (_section) {
     .home => _Home(
+      preset: widget.preset,
+      onSelectPreset: widget.onSelectPreset,
       snapshot: data,
+      rsvpConfirmed: _rsvpConfirmed,
+      selectedSlotId: _selectedSlotId,
+      onToggleRsvp: () => setState(() => _rsvpConfirmed = !_rsvpConfirmed),
+      onSelectSlot: (slot) => setState(() => _selectedSlotId = slot.id),
       postController: _postController,
       onSubmitPost: _submitVisitorPost,
       dmController: _dmController,
@@ -273,7 +350,13 @@ class _DemoShellState extends State<DemoShell> {
 
 class _Home extends StatelessWidget {
   const _Home({
+    required this.preset,
+    required this.onSelectPreset,
     required this.snapshot,
+    required this.rsvpConfirmed,
+    required this.selectedSlotId,
+    required this.onToggleRsvp,
+    required this.onSelectSlot,
     required this.postController,
     required this.onSubmitPost,
     required this.dmController,
@@ -283,7 +366,13 @@ class _Home extends StatelessWidget {
     required this.onSubmitDirectMessage,
   });
 
+  final DemoPreset preset;
+  final ValueChanged<DemoPreset>? onSelectPreset;
   final DemoSnapshot snapshot;
+  final bool rsvpConfirmed;
+  final String? selectedSlotId;
+  final VoidCallback onToggleRsvp;
+  final ValueChanged<RhythmSlotOption> onSelectSlot;
   final TextEditingController postController;
   final VoidCallback onSubmitPost;
   final TextEditingController dmController;
@@ -296,19 +385,31 @@ class _Home extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final call = snapshot.calls.isEmpty ? null : snapshot.calls.first;
+    final rhythm = preset.weeklyRhythm;
+    final primarySpace = preset.primarySpaceName;
+    final showSampleBanner = preset.isPresetPreview || snapshot.isOfflineFallback;
     final spaceOrder = <String>[];
     for (final post in snapshot.posts) {
       if (!spaceOrder.contains(post.spaceName)) {
         spaceOrder.add(post.spaceName);
       }
     }
-    if (spaceOrder.remove('Show & Tell')) {
-      spaceOrder.insert(0, 'Show & Tell');
+    if (spaceOrder.remove(primarySpace)) {
+      spaceOrder.insert(0, primarySpace);
     }
     final postsBySpace = <String, List<DemoPost>>{};
     for (final post in snapshot.posts) {
       postsBySpace.putIfAbsent(post.spaceName, () => []).add(post);
     }
+    final slotOptions = [
+      for (final slot in preset.slotOptions)
+        RhythmSlotOption(
+          id: slot.id,
+          label: slot.label,
+          spotsRemaining: slot.spotsRemaining,
+          selected: slot.id == selectedSlotId,
+        ),
+    ];
 
     return SingleChildScrollView(
       padding: const .fromLTRB(16, 10, 16, 16),
@@ -329,30 +430,61 @@ class _Home extends StatelessWidget {
                     crossAxisAlignment: .center,
                     children: [
                       Text(snapshot.displayName, style: theme.textTheme.titleLarge),
-                      if (snapshot.isOfflineFallback)
+                      if (showSampleBanner)
                         Container(
                           padding: const .symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: theme.colorScheme.surfaceContainerHighest,
                             borderRadius: .circular(999),
                           ),
-                          child: Text('Offline preview', style: theme.textTheme.labelSmall),
+                          child: Text(
+                            preset.isPresetPreview ? 'Preset preview' : 'Offline preview',
+                            style: theme.textTheme.labelSmall,
+                          ),
                         ),
                     ],
                   ),
-                  if (snapshot.isOfflineFallback) ...[
+                  if (showSampleBanner) ...[
                     const SizedBox(height: 2),
                     Text(
                       'Sample data, saved in this browser only.',
+                      key: DemoKeys.sampleDataBanner,
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
                   const SizedBox(height: 4),
-                  const Text('A calm place for fictional maker demos. No real members.'),
+                  Text(preset.tagline),
+                  if (onSelectPreset != null) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final item in DemoPreset.values)
+                          ChoiceChip(
+                            key: DemoKeys.presetChip(item.slug),
+                            label: Text(item.shortLabel),
+                            selected: item == preset,
+                            onSelected: (_) => onSelectPreset!(item),
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
+          if (rhythm != null) ...[
+            const SizedBox(height: 10),
+            RhythmHeroCard(
+              key: DemoKeys.rhythmCard,
+              config: rhythm,
+              rsvpConfirmed: rsvpConfirmed,
+              onPrimaryAction: onToggleRsvp,
+              slotOptions: slotOptions,
+              onSelectSlot: slotOptions.isEmpty ? null : onSelectSlot,
+            ),
+          ],
           const SizedBox(height: 10),
           if (snapshot.features.community) ...[
             Card(
@@ -373,11 +505,11 @@ class _Home extends StatelessWidget {
                       maxLines: 2,
                       textInputAction: .send,
                       onSubmitted: (_) => onSubmitPost(),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         isDense: true,
-                        labelText: 'Share a note in Show & Tell',
-                        hintText: 'Share a quick build note...',
-                        border: OutlineInputBorder(),
+                        labelText: 'Share a note in $primarySpace',
+                        hintText: 'Share a quick update...',
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 8),

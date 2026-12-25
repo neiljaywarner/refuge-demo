@@ -5,6 +5,15 @@ abstract final class DemoKeys {
   /// App bar title on the shell.
   static const collectiveTitle = ValueKey<String>('demo-collective-title');
 
+  /// Honest sample-data notice shown for offline and vertical preset previews (`#171`).
+  static const sampleDataBanner = ValueKey<String>('demo-sample-data-banner');
+
+  /// Weekly rhythm hero card rendered for vertical presets (`#171`).
+  static const rhythmCard = ValueKey<String>('demo-rhythm-card');
+
+  /// Preset switcher chip for [slug] (`maker`, `study-group`, `run-club`, `golf-league`).
+  static ValueKey<String> presetChip(String slug) => ValueKey<String>('demo-preset-$slug');
+
   /// Bottom-nav icon for Home.
   static const homeTab = ValueKey<String>('demo-nav-home');
 
