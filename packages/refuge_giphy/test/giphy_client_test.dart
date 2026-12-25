@@ -102,7 +102,7 @@ void main() {
     expect(gifs.single.stillUrl, 'https://m/t/anim.gif');
   });
 
-  test('animateTextMemes encodes special phrases and maps CalmMeme kind animated text', () async {
+  test('animateTextMemes encodes special phrases and enforces static-only stillUrl', () async {
     late Uri seen;
     final client = GiphyClient(
       apiKey: 'k',
@@ -117,6 +117,7 @@ void main() {
               'fixed_width': {'url': 'https://m/m1/anim.gif'},
             },
           },
+          _gif('m2', 'g'),
         ]);
       }),
     );
@@ -124,10 +125,19 @@ void main() {
     expect(seen.queryParameters['m'], 'Peace & Joy!');
     expect(seen.queryParameters['rating'], 'pg');
     expect(seen.toString(), contains('Peace+%26+Joy%21'));
-    expect(memes.single.kind, CalmMemeKind.animatedText);
-    expect(memes.single.kind.wire, 'animated text');
-    expect(memes.single.stillUrl, 'https://m/m1/anim.gif');
-    expect(memes.single.animatedUrl, 'https://m/m1/anim.gif');
+    expect(memes, hasLength(2));
+
+    // Entry without a distinct static rendition leaves stillUrl null so UIs never auto-animate.
+    expect(memes[0].kind, CalmMemeKind.animatedText);
+    expect(memes[0].kind.wire, 'animated text');
+    expect(memes[0].stillUrl, isNull);
+    expect(memes[0].hasStaticPreview, isFalse);
+    expect(memes[0].animatedUrl, 'https://m/m1/anim.gif');
+
+    // Entry with a genuine static rendition preserves both URLs.
+    expect(memes[1].stillUrl, 'https://m/m2/still.gif');
+    expect(memes[1].hasStaticPreview, isTrue);
+    expect(memes[1].animatedUrl, 'https://m/m2/anim.gif');
   });
 
   test('empty or whitespace input returns empty without issuing network requests', () async {

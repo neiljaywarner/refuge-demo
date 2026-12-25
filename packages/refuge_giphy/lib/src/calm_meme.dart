@@ -27,10 +27,15 @@ final class CalmMeme {
   });
 
   /// Maps a [GiphyGif] into a [CalmMeme] tagged with [kind].
+  ///
+  /// Only preserves [GiphyGif.stillUrl] when it is a genuine static rendition
+  /// distinct from [GiphyGif.animatedUrl]. When GIPHY omits a still rendition
+  /// (common for animated text), [stillUrl] is `null` so consumers never load
+  /// animated media prior to an explicit member tap.
   factory CalmMeme.fromGiphyGif(GiphyGif gif, {required CalmMemeKind kind}) => .new(
     id: gif.id,
     title: gif.title,
-    stillUrl: gif.stillUrl,
+    stillUrl: gif.stillUrl == gif.animatedUrl ? null : gif.stillUrl,
     animatedUrl: gif.animatedUrl,
     kind: kind,
   );
@@ -41,12 +46,16 @@ final class CalmMeme {
   /// Accessible caption or phrase text.
   final String title;
 
-  /// Static preview URL shown until the member taps to animate.
-  final String stillUrl;
+  /// Static preview URL shown until the member taps to animate, or `null` when
+  /// the source response did not provide a distinct static rendition.
+  final String? stillUrl;
 
   /// Animated rendition URL shown only on explicit tap.
   final String animatedUrl;
 
   /// Whether this entry is a standard GIF or animated text.
   final CalmMemeKind kind;
+
+  /// Whether a genuine static preview image is available before tap.
+  bool get hasStaticPreview => stillUrl != null;
 }
