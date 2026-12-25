@@ -130,8 +130,8 @@ class VideoCallSession extends ChangeNotifier {
           joined = true;
           lastError = null;
         } on VideoCallException catch (error) {
+          await _abandonTransport();
           if (_owns(epoch)) {
-            await _abandonTransport();
             lastError = error;
             joined = false;
             token = null;
@@ -241,6 +241,7 @@ class VideoCallSession extends ChangeNotifier {
   /// Invalidates prior in-flight operations, clears [lastError], and joins again.
   Future<void> retry(VideoCallTokenRequest request) async {
     _operationEpoch += 1;
+    joining = false;
     lastError = null;
     joined = false;
     _notify();
