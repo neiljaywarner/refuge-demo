@@ -65,6 +65,36 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('switching presets while Attach Media is open discards the stale pick (#216)', (
+      tester,
+    ) async {
+      final store = DemoLocalStore.memory();
+      await tester.pumpWidget(DemoApp(store: store, initialPreset: .kpopClub));
+      await tester.pumpAndSettle();
+
+      final attachButton = find.byKey(DemoKeys.postAttachMedia);
+      await tester.ensureVisible(attachButton);
+      await tester.tap(attachButton);
+      await tester.pumpAndSettle();
+      expect(find.byType(AttachMediaSheet), findsOneWidget);
+
+      await tester.pumpWidget(DemoApp(store: store, initialPreset: .maker));
+      await tester.pump();
+      expect(find.byType(AttachMediaSheet), findsOneWidget);
+      expect(find.text('Northstar Maker Collective'), findsWidgets);
+
+      final vinylPick = find.byKey(const Key('attach_media_pick_kpop-vinyl-spin'));
+      await tester.ensureVisible(vinylPick);
+      await tester.tap(vinylPick);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AttachMediaSheet), findsNothing);
+      expect(find.byKey(DemoKeys.postAttachedPreview), findsNothing);
+      expect(store.loadVisitorPosts(scopeKey: 'maker'), isEmpty);
+      expect(store.loadVisitorPosts(scopeKey: 'kpop-club'), isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('reduced motion keeps CalmGifPreview strictly still on tap', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
         disableAnimations: true,

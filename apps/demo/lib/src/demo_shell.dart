@@ -253,8 +253,11 @@ class _DemoShellState extends State<DemoShell> {
   }
 
   Future<void> _openAttachMediaSheet() async {
-    final selected = await _showDemoAttachMediaSheet(context, widget.preset);
+    final generation = _snapshotGeneration;
+    final preset = widget.preset;
+    final selected = await _showDemoAttachMediaSheet(context, preset);
     if (!mounted || selected == null) return;
+    if (generation != _snapshotGeneration || widget.preset != preset) return;
     setState(() => _pendingMedia = selected);
   }
 

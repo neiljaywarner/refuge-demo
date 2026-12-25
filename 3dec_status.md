@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-`packages/refuge_course_video` 0.1.0 (`Part of #151`) now starts an injectable playback surface from Play for configured HTTPS sources. Unconfigured sources and disabled tenants keep the offline stub. This pull request does not publish to the live Forgejo registry and does not deploy.
+K-pop demo regression guards (`Part of #216`, `Part of #212`): drop a stale Attach Media pick after a preset switch, and keep the composer plus a newly sent DM clear of the `390×844` bottom nav. Local format, analyze, and 33 demo tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-19T16:15:00-06:00`
-- WIP: CodeRabbit playback fix on PR `#176` (`Part of #151`)
-- Waiting on: CI on the updated PR. Do not merge from this pass.
+- Last updated: `2026-12-25T17:29:00-06:00`
+- WIP: K-pop Attach Media preset-switch guard and `390×844` bottom-nav clearance tests (`Part of #216`)
+- Waiting on: CI on the ready PR. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-19T14:22:00-06:00`
-- End:
+- Start: `2026-12-25T17:25:00-06:00`
+- End: `2026-12-25T17:29:00-06:00`
 
 ## Next 3 mini-milestones
-1. Land the `refuge_course_video` playback fix on PR `#176` (`Part of #151`) after CI is green. Do not publish from this pass.
-2. Rework `neiljaywarner/refuge-powersync-demo#197` to depend on this package.
-3. Redeploy `demo` to verify `#107`/`#108` live at Grade `B+`.
+1. Wait for CI on the K-pop regression-guard PR (`Part of #216`). Do not merge from this pass.
+2. Leave standalone host entry (`#217`) and spotlight wiring (`#218`) on their own branches.
+3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)

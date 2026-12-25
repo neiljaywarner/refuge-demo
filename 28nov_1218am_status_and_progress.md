@@ -6,7 +6,15 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-`packages/refuge_course_video` 0.1.0 (`Part of #151`) now starts an injectable playback surface from Play for configured HTTPS sources. Unconfigured sources keep the offline stub. Local format, analyze, and 29 tests passed. This work does not publish to the live registry and does not deploy.
+K-pop demo regression guards (`Part of #216`, `Part of #212`) drop a stale Attach Media pick after a preset switch and keep `Post update` plus a newly sent DM clear of the `390×844` bottom nav. Local format, analyze, and 33 demo tests passed. This work does not deploy.
+
+## WIP
+
+K-pop regression-guard PR on `cursor/kpop-regression-guards-1a86`.
+
+## Waiting
+
+CI on the ready PR. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -25,6 +33,8 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 17:29 CT** — Attach Media now drops a sheet pick when `_snapshotGeneration` or the active preset changed while the sheet was open (`Part of #216`). Added `390×844` K-pop widget tests for a 2-line composer `Post update` tap and a newly sent DM clearing the bottom nav. `main` already cleared that nav, so no layout change. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (33). — Open a ready PR. Do not merge. Do not deploy.
+- **2026-12-25 17:25 CT** — Started K-pop regression guards (`Part of #216`, `Part of #212`) from `main` at `0759734`. — Branch `cursor/kpop-regression-guards-1a86`. Attach Media currently applies a sheet pick after `_openAttachMediaSheet` without checking `_snapshotGeneration`. — Write the failing widget tests, then the minimal generation guard and any `390×844` padding fix. Do not merge. Do not deploy.
 - **2026-12-19 16:15 CT** — PR `#176` Play now starts a playback surface for configured HTTPS sources, refreshes runtime on tenant config change, and resets playback when the lesson source changes. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos packages/refuge_course_video` clean; `flutter test packages/refuge_course_video/test` printed `All tests passed!` (29). — Push the fix and wait for CI. Do not merge. Do not publish live.
 - **2026-12-19 14:32 CT** — `packages/refuge_course_video` 0.1.0 tests passed for `#151`: tenant isolation, URL building, invalid input, offline fallback, disabled tenants, and widget rendering. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos packages/refuge_course_video` clean; `flutter test packages/refuge_course_video/test` printed `All tests passed!` (24). — Open a ready PR. Do not merge. Do not publish live.
 - **2026-12-19 14:25 CT** — Started `packages/refuge_course_video` 0.1.0 for `#151`: tenant registry, playback source, calm-media player, workspace/CI/Forgejo defaults. — Branch `cursor/refuge-course-video-151-cae8` from `main`. — Format, analyze, and tests, then open a ready PR. Do not merge. Do not publish live.
