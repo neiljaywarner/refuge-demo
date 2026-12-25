@@ -32,6 +32,29 @@ Map<String, Object?> encodeCalmMedia(AttachMediaOption option) => {
   if (option.isAnimatedText) 'isAnimatedText': true,
 };
 
+/// Calm organizer-pinned spotlight copy for a vertical preset (`#212`).
+final class DemoOrganizerSpotlight {
+  /// Creates a [DemoOrganizerSpotlight].
+  const DemoOrganizerSpotlight({
+    required this.title,
+    required this.hostName,
+    required this.hostNote,
+    this.moods = const [],
+  });
+
+  /// Headline for the spotlight moment.
+  final String title;
+
+  /// Display name of the host pinning this note.
+  final String hostName;
+
+  /// Warm, spoiler-free welcome message from the organizer.
+  final String hostNote;
+
+  /// Optional calm reaction check-in chips.
+  final List<SpotlightMoodOption> moods;
+}
+
 /// Instant white-glove vertical presets selectable via `?preset=` or the switcher (`#171`, `#160`).
 enum DemoPreset {
   /// Default neutral maker collective demo (`demo.refugesite.com`).
@@ -264,6 +287,23 @@ enum DemoPreset {
       ),
     ];
   }
+
+  /// Listening Party / Comeback spotlight shown only on `?preset=kpop-club` (`#212`).
+  DemoOrganizerSpotlight? get organizerSpotlight => switch (this) {
+    .kpopClub => const .new(
+      title: 'Listening Party / Comeback Spotlight',
+      hostName: 'Minji Seo',
+      hostNote:
+          'Settle in with headphones at a comfortable volume. Chat stays spoiler-free until the '
+          'recap wave, and cameras stay optional.',
+      moods: [
+        .new(id: 'cozy', label: 'Cozy', count: 6),
+        .new(id: 'first-listen', label: 'First listen', count: 3),
+        .new(id: 'on-repeat', label: 'On repeat', count: 4),
+      ],
+    ),
+    _ => null,
+  };
 
   /// Calm in-app guide bullets shown when a member taps a [RhythmLink] chip (`#203`).
   List<String> rhythmLinkNotes(RhythmLink link) => switch (this) {

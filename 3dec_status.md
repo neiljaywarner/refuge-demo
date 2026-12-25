@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-K-pop demo regression guards (`Part of #216`, `Part of #212`): drop a stale Attach Media pick after a preset switch, and keep the composer plus a newly sent DM clear of the `390×844` bottom nav. Local format, analyze, and 43 demo tests passed after merging `#217`. This slice does not deploy.
+Rebased K-pop `OrganizerSpotlightCard` wiring PR `#218` (`Part of #212`) onto `main` at `56e9cfb`. Spotlight stays on `?preset=kpop-club`. Main’s bottom-nav clearance and web icons stay. Local format, analyze, and 47 demo tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T17:32:00-06:00`
-- WIP: K-pop Attach Media preset-switch guard and `390×844` bottom-nav clearance tests (`Part of #216`)
-- Waiting on: CI on the ready PR. Do not merge from this pass.
+- Last updated: `2026-12-25T18:40:00-06:00`
+- WIP: Rebased K-pop spotlight wiring PR `#218` (`Part of #212`)
+- Waiting on: CI on the rebased PR. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-25T17:25:00-06:00`
-- End: `2026-12-25T17:32:00-06:00`
+- Start: `2026-12-25T18:37:00-06:00`
+- End: `2026-12-25T18:40:00-06:00`
 
 ## Next 3 mini-milestones
-1. Wait for CI on the K-pop regression-guard PR (`Part of #216`). Do not merge from this pass.
-2. Leave standalone host entry (`#217`) and spotlight wiring (`#218`) on their own branches.
+1. Push the rebased `#218` branch and wait for CI. Do not merge from this pass.
+2. Keep moderation preview `#228` on its own branch.
 3. Live deploy and visual check stay a later manual step.
 
 ## Tracks

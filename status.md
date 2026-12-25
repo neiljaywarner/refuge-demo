@@ -2,18 +2,18 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-25 17:32 CT` · **Base checked:** `5be6a33` (`main`, `#217`)
+> **Last Updated:** `2026-12-25 18:40 CT` · **Base checked:** `56e9cfb` (`main`, `#227`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-25 17:32 CT` |
+| Field | Live Status at `2026-12-25 18:40 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | K-pop regression-guard PR `#226` (`Part of #216`, `Part of #212`) is open. Attach Media drops a stale pick after a preset switch. `390×844` tests cover a 2-line composer and a newly sent DM. Local format, analyze, and 43 demo tests passed after merging `#217`. This slice does not deploy and does not merge. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, and `#217` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Wait for CI on the K-pop regression-guard PR (`Part of #216`) -> **2.** Leave `#217` and `#218` on their own branches -> **3.** Live deploy and visual check stay a later manual step |
+| **Actively Happening Right Now** | Rebased K-pop `OrganizerSpotlightCard` wiring PR `#218` (`Part of #212`) onto `main` at `56e9cfb` (`#227`). Spotlight stays on `?preset=kpop-club`. Main’s `390×844` nav clearance and web icons stay. Local format, analyze, and 47 demo tests passed. This slice does not deploy and does not merge. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, and `#227` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Push the rebased `#218` branch and wait for CI -> **2.** Keep `#228` independent of this branch -> **3.** Live deploy and visual check stay a later manual step |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---

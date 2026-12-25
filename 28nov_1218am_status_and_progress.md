@@ -6,15 +6,15 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-K-pop demo regression guards (`Part of #216`, `Part of #212`) drop a stale Attach Media pick after a preset switch and keep `Post update` plus a newly sent DM clear of the `390×844` bottom nav. Local format, analyze, and 43 demo tests passed after merging `#217`. This work does not deploy.
+Rebased K-pop `OrganizerSpotlightCard` wiring PR `#218` (`Part of #212`) onto `main` at `56e9cfb` (`#226`/`#227`). Spotlight stays on `?preset=kpop-club`. Main’s `390×844` nav clearance and web icons stay. Local format, analyze, and 47 demo tests passed. This work does not deploy.
 
 ## WIP
 
-K-pop regression-guard PR on `cursor/kpop-regression-guards-1a86`.
+K-pop spotlight wiring PR `#218` on `cursor/kpop-organizer-spotlight-522d`. Do not merge. Do not deploy.
 
 ## Waiting
 
-CI on the ready PR. Do not merge. Do not deploy.
+CI on the rebased PR. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,9 +33,12 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 18:40 CT** — Rebased `#218` onto `main` at `56e9cfb` after `#226` (`e0e1299`) and `#227` (`56e9cfb`). Status-file conflicts only. Spotlight wiring stayed on `?preset=kpop-club`. Main’s nav clearance and web icons stayed. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (47). — Push the rebased branch. Do not merge. Do not deploy.
 - **2026-12-25 17:32 CT** — Merged `main` at `5be6a33` (`#217`) into the regression-guard branch. Attach Media generation guard stayed intact. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (43). — Push the merge. Do not merge the PR. Do not deploy.
 - **2026-12-25 17:29 CT** — Attach Media now drops a sheet pick when `_snapshotGeneration` or the active preset changed while the sheet was open (`Part of #216`). Added `390×844` K-pop widget tests for a 2-line composer `Post update` tap and a newly sent DM clearing the bottom nav. `main` already cleared that nav, so no layout change. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (33). — Open a ready PR. Do not merge. Do not deploy.
 - **2026-12-25 17:25 CT** — Started K-pop regression guards (`Part of #216`, `Part of #212`) from `main` at `0759734`. — Branch `cursor/kpop-regression-guards-1a86`. Attach Media currently applies a sheet pick after `_openAttachMediaSheet` without checking `_snapshotGeneration`. — Write the failing widget tests, then the minimal generation guard and any `390×844` padding fix. Do not merge. Do not deploy.
+- **2026-12-25 17:19 CT** — Wired `OrganizerSpotlightCard` onto `?preset=kpop-club` as the Listening Party / Comeback spotlight with an organizer-pinned host note (`Part of #212`). Other presets stay unchanged. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (32). — Open a ready PR. Do not merge. Do not deploy.
+- **2026-12-25 17:13 CT** — Started wiring `OrganizerSpotlightCard` onto `?preset=kpop-club` (`Part of #212`) from `main` at `0759734` (`#213`/`#214`). — Branch `cursor/kpop-organizer-spotlight-522d`. — Add the spotlight card, keys, and widget/BDD tests. Do not merge. Do not deploy.
 - **2026-12-19 16:15 CT** — PR `#176` Play now starts a playback surface for configured HTTPS sources, refreshes runtime on tenant config change, and resets playback when the lesson source changes. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos packages/refuge_course_video` clean; `flutter test packages/refuge_course_video/test` printed `All tests passed!` (29). — Push the fix and wait for CI. Do not merge. Do not publish live.
 - **2026-12-19 14:32 CT** — `packages/refuge_course_video` 0.1.0 tests passed for `#151`: tenant isolation, URL building, invalid input, offline fallback, disabled tenants, and widget rendering. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos packages/refuge_course_video` clean; `flutter test packages/refuge_course_video/test` printed `All tests passed!` (24). — Open a ready PR. Do not merge. Do not publish live.
 - **2026-12-19 14:25 CT** — Started `packages/refuge_course_video` 0.1.0 for `#151`: tenant registry, playback source, calm-media player, workspace/CI/Forgejo defaults. — Branch `cursor/refuge-course-video-151-cae8` from `main`. — Format, analyze, and tests, then open a ready PR. Do not merge. Do not publish live.

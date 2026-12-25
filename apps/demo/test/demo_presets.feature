@@ -28,6 +28,13 @@ Feature: Query-param vertical preset preview (#171, #160)
     And I see the weekly rhythm card "Friday Comeback Listening Party"
     And I see zero real agency or artist trademarks
 
+  Scenario: Opening ?preset=kpop-club shows the Listening Party / Comeback spotlight
+    Given the demo URL includes "?preset=kpop-club"
+    When the demo shell loads
+    Then I see the organizer spotlight "Listening Party / Comeback Spotlight"
+    And I see the organizer-pinned host note
+    And maker, study-group, run-club, and golf-league do not show the K-pop spotlight card
+
   Scenario: Attaching a calm GIF in ?preset=kpop-club persists via PostMetadata.extra and respects reduced motion
     Given the demo URL includes "?preset=kpop-club"
     When I tap "Attach GIF" and pick "Cozy vinyl spin" from the Attach Media sheet

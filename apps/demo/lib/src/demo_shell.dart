@@ -453,6 +453,7 @@ class _Home extends StatelessWidget {
     final theme = Theme.of(context);
     final call = snapshot.calls.isEmpty ? null : snapshot.calls.first;
     final rhythm = preset.weeklyRhythm;
+    final spotlight = preset.organizerSpotlight;
     final primarySpace = preset.primarySpaceName;
     final showSampleBanner =
         !standaloneMode && (preset.isPresetPreview || snapshot.isOfflineFallback);
@@ -552,6 +553,16 @@ class _Home extends StatelessWidget {
               onOpenLink: (link) => unawaited(_showRhythmNotesSheet(context, preset, link)),
               slotOptions: slotOptions,
               onSelectSlot: slotOptions.isEmpty ? null : onSelectSlot,
+            ),
+          ],
+          if (spotlight != null) ...[
+            const SizedBox(height: 10),
+            OrganizerSpotlightCard(
+              key: DemoKeys.kpopSpotlight,
+              title: spotlight.title,
+              hostName: spotlight.hostName,
+              hostNote: spotlight.hostNote,
+              moods: spotlight.moods,
             ),
           ],
           const SizedBox(height: 10),
