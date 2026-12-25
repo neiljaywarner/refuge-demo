@@ -1,4 +1,4 @@
-Feature: Query-param vertical preset preview (#171)
+Feature: Query-param vertical preset preview (#171, #160)
 
   Scenario: Opening the demo with ?preset=study-group loads the study rhythm card and honest banner
     Given the demo URL includes "?preset=study-group"
@@ -21,8 +21,21 @@ Feature: Query-param vertical preset preview (#171)
     And I see the weekly rhythm card "Sunday Morning 9-Hole League"
     And I see "08:20 · Full"
 
+  Scenario: Opening the demo with ?preset=kpop-club shows calm comeback watch-party without trademarks
+    Given the demo URL includes "?preset=kpop-club"
+    When the demo shell loads
+    Then I see "Starlight Listening Club"
+    And I see the weekly rhythm card "Friday Comeback Listening Party"
+    And I see zero real agency or artist trademarks
+
   Scenario: Visitor writes stay isolated per preset key in DemoLocalStore
     Given a shared DemoLocalStore
     When I post a note under "run-club" and switch to "golf-league"
     Then the "run-club" note does not appear in "golf-league"
     And switching back to "run-club" restores the saved note
+
+  Scenario: Stale maker snapshot completion after preset round-trip cannot overwrite newer live data
+    Given an in-flight maker snapshot request A
+    When I switch away to "run-club" and return to "maker" starting request B
+    And request B completes before request A
+    Then request A is rejected by the generation guard
