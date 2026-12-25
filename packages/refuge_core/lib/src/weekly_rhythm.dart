@@ -19,7 +19,10 @@ enum WeeklyRhythmKind {
 
   /// Parses [raw] or throws a [FormatException] when unrecognized.
   static WeeklyRhythmKind parse(Object? raw) {
-    final value = (raw ?? '').toString().trim();
+    if (raw is! String) {
+      throw FormatException('Unsupported weekly_rhythm.kind "$raw".');
+    }
+    final value = raw.trim();
     for (final kind in WeeklyRhythmKind.values) {
       if (kind.wireValue == value) return kind;
     }
@@ -34,8 +37,13 @@ class RhythmLink {
 
   /// Parses a [RhythmLink] from a JSON map.
   factory RhythmLink.fromJson(Map<String, dynamic> json) {
-    final label = (json['label'] ?? '').toString().trim();
-    final url = (json['url'] ?? '').toString().trim();
+    final rawLabel = json['label'];
+    final rawUrl = json['url'];
+    if (rawLabel is! String || rawUrl is! String) {
+      throw const FormatException('weekly_rhythm.links entries require string label and url.');
+    }
+    final label = rawLabel.trim();
+    final url = rawUrl.trim();
     if (label.isEmpty || url.isEmpty) {
       throw const FormatException('weekly_rhythm.links entries require non-empty label and url.');
     }
@@ -70,34 +78,55 @@ class WeeklyRhythmConfig {
 
   /// Parses and validates a [WeeklyRhythmConfig] from JSON.
   factory WeeklyRhythmConfig.fromJson(Map<String, dynamic> json) {
-    final provenanceId = (json['provenanceId'] ?? json['provenance_id'] ?? '').toString().trim();
+    final rawProvenance = json['provenanceId'] ?? json['provenance_id'];
+    final provenanceId = rawProvenance is String ? rawProvenance.trim() : '';
     if (!provenanceId.startsWith('system:')) {
       throw FormatException(
         'weekly_rhythm.provenanceId must start with "system:" so prompts stay distinct from '
-        'member authors (got "$provenanceId").',
+        'member authors (got "$rawProvenance").',
       );
     }
-    final title = (json['title'] ?? '').toString().trim();
-    final summary = (json['summary'] ?? '').toString().trim();
+    final rawTitle = json['title'];
+    final rawSummary = json['summary'];
+    if (rawTitle is! String || rawSummary is! String) {
+      throw const FormatException('weekly_rhythm requires string title and summary.');
+    }
+    final title = rawTitle.trim();
+    final summary = rawSummary.trim();
     if (title.isEmpty || summary.isEmpty) {
       throw const FormatException('weekly_rhythm requires non-empty title and summary.');
     }
     final weekday = _readBoundedInt(json['weekday'], 'weekly_rhythm.weekday', 1, 7);
     final hourUtc = _readBoundedInt(json['hourUtc'] ?? json['hour_utc'], 'hourUtc', 0, 23);
-    final minuteUtc = _readBoundedInt(
-      json['minuteUtc'] ?? json['minute_utc'] ?? 0,
-      'minuteUtc',
-      0,
-      59,
-    );
-    final rawCta = (json['ctaLabel'] ?? json['cta_label'] ?? 'RSVP Going').toString().trim();
-    final rawCall = (json['callRoomId'] ?? json['call_room_id'] ?? '').toString().trim();
-    final rawLinks = json['links'];
-    final links = <RhythmLink>[
-      if (rawLinks is List<dynamic>)
-        for (final item in rawLinks)
-          if (item is Map) RhythmLink.fromJson(Map<String, dynamic>.from(item)),
-    ];
+    final hasMinute = json.containsKey('minuteUtc') || json.containsKey('minute_utc');
+    if (!hasMinute) {
+      throw const FormatException('weekly_rhythm requires minuteUtc.');
+    }
+    final minuteUtc = _readBoundedInt(json['minuteUtc'] ?? json['minute_utc'], 'minuteUtc', 0, 59);
+    final hasCta = json.containsKey('ctaLabel') || json.containsKey('cta_label');
+    final rawCtaObj = json['ctaLabel'] ?? json['cta_label'];
+    if (hasCta && rawCtaObj is! String) {
+      throw const FormatException('weekly_rhythm.ctaLabel must be a string.');
+    }
+    final rawCta = rawCtaObj is String ? rawCtaObj.trim() : 'RSVP Going';
+    final rawCallObj = json['callRoomId'] ?? json['call_room_id'];
+    if (rawCallObj != null && rawCallObj is! String) {
+      throw const FormatException('weekly_rhythm.callRoomId must be a string or null.');
+    }
+    final rawCall = rawCallObj is String ? rawCallObj.trim() : '';
+    final links = <RhythmLink>[];
+    if (json.containsKey('links')) {
+      final rawLinks = json['links'];
+      if (rawLinks is! List<dynamic>) {
+        throw const FormatException('weekly_rhythm.links must be an array of objects.');
+      }
+      for (final item in rawLinks) {
+        if (item is! Map) {
+          throw const FormatException('Each weekly_rhythm.links entry must be an object.');
+        }
+        links.add(RhythmLink.fromJson(Map<String, dynamic>.from(item)));
+      }
+    }
     return WeeklyRhythmConfig(
       provenanceId: provenanceId,
       kind: WeeklyRhythmKind.parse(json['kind']),
@@ -172,9 +201,8 @@ class WeeklyRhythmConfig {
 }
 
 int _readBoundedInt(Object? raw, String field, int min, int max) {
-  final parsed = raw is int ? raw : int.tryParse((raw ?? '').toString());
-  if (parsed == null || parsed < min || parsed > max) {
+  if (raw is! int || raw < min || raw > max) {
     throw FormatException('Expected $field to be an integer in $min..$max (got "$raw").');
   }
-  return parsed;
+  return raw;
 }

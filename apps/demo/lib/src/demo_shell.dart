@@ -52,23 +52,9 @@ class DemoLocalStore {
     }
   }
 
-  /// Persists visitor-authored posts cleanly as JSON.
-  void saveVisitorPosts(List<DemoPost> posts) {
-    final encoded = jsonEncode([
-      for (final post in posts)
-        <String, Object?>{
-          'id': post.id,
-          'authorId': post.authorId,
-          'authorName': post.authorName,
-          'authorHandle': post.authorHandle,
-          'spaceName': post.spaceName,
-          'title': post.title,
-          'body': post.body,
-          'createdAt': post.createdAt.toUtc().toIso8601String(),
-        },
-    ]);
-    _write(_postsKey, encoded);
-  }
+  /// Persists visitor-authored posts cleanly as JSON, preserving optional [DemoPost.spaceId].
+  void saveVisitorPosts(List<DemoPost> posts) =>
+      _write(_postsKey, jsonEncode([for (final post in posts) post.toJson()]));
 
   /// Loads visitor-authored direct messages saved in this store.
   List<DemoDirectMessage> loadDirectMessages() {

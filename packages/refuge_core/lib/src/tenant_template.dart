@@ -245,15 +245,26 @@ class SpaceCategory {
 
   /// Parses a category from `tenant_template.schema.json`.
   factory SpaceCategory.fromJson(Map<String, dynamic> json) {
-    final key = (json['key'] ?? json['slug'] ?? '').toString().trim();
-    final id = (json['id'] ?? key).toString().trim();
-    final name = (json['name'] ?? '').toString().trim();
+    final rawKey = json['key'] ?? json['slug'];
+    final rawId = json['id'] ?? rawKey;
+    final rawName = json['name'];
     final position = json['position'];
-    final posInt = position is int ? position : int.tryParse((position ?? '').toString());
-    if (key.isEmpty || name.isEmpty || posInt == null || posInt < 0) {
+    if (rawKey is! String ||
+        rawId is! String ||
+        rawName is! String ||
+        position is! int ||
+        position < 0) {
+      throw const FormatException(
+        'categories items require string key/name and int position >= 0.',
+      );
+    }
+    final key = rawKey.trim();
+    final id = rawId.trim();
+    final name = rawName.trim();
+    if (key.isEmpty || id.isEmpty || name.isEmpty) {
       throw const FormatException('categories items require key, name, and non-negative position.');
     }
-    return SpaceCategory(id: id, slug: key, name: name, position: posInt);
+    return SpaceCategory(id: id, slug: key, name: name, position: position);
   }
 
   /// Stable category identifier.
@@ -268,8 +279,8 @@ class SpaceCategory {
   /// Zero-based sort index.
   final int position;
 
-  /// Serializes this category to schema JSON.
-  Map<String, Object?> toJson() => {'key': slug, 'name': name, 'position': position};
+  /// Serializes this category to schema JSON, preserving explicit [id].
+  Map<String, Object?> toJson() => {'id': id, 'key': slug, 'name': name, 'position': position};
 }
 
 /// Tenant-neutral community space definition (`#63`).
@@ -293,33 +304,68 @@ class Space {
 
   /// Parses a [Space] from `tenant_template.schema.json`.
   factory Space.fromJson(Map<String, dynamic> json, {String? tenantSlug}) {
-    final key = (json['key'] ?? json['slug'] ?? '').toString().trim();
-    final fallbackId = tenantSlug == null ? key : '$tenantSlug:$key';
-    final id = (json['id'] ?? fallbackId).toString().trim();
-    final name = (json['name'] ?? '').toString().trim();
-    final emoji = (json['emoji'] ?? '').toString().trim();
-    final description = (json['description'] ?? '').toString().trim();
-    final category = (json['category'] ?? json['categoryId'] ?? '').toString().trim();
-    final posRaw = json['position'];
-    final position = posRaw is int ? posRaw : int.tryParse((posRaw ?? '').toString());
+    final rawKey = json['key'] ?? json['slug'];
+    final rawName = json['name'];
+    final rawEmoji = json['emoji'];
+    final rawDescription = json['description'];
+    final rawCategory = json['category'] ?? json['categoryId'];
+    final position = json['position'];
     final pinned = json['pinned'];
+    if (rawKey is! String ||
+        rawName is! String ||
+        rawEmoji is! String ||
+        rawDescription is! String ||
+        rawCategory is! String ||
+        position is! int ||
+        position < 0 ||
+        pinned is! bool) {
+      throw FormatException('Invalid space definition for key="$rawKey".');
+    }
+    final key = rawKey.trim();
+    final fallbackId = tenantSlug == null ? key : '$tenantSlug:$key';
+    final id = switch (json['id']) {
+      null => fallbackId.trim(),
+      final String value => value.trim(),
+      final other => throw FormatException(
+        'space.id must be a string for key="$key" (got "$other").',
+      ),
+    };
+    final name = rawName.trim();
+    final emoji = rawEmoji.trim();
+    final description = rawDescription.trim();
+    final category = rawCategory.trim();
     if (key.isEmpty ||
+        id.isEmpty ||
         name.isEmpty ||
         emoji.isEmpty ||
         description.isEmpty ||
-        category.isEmpty ||
-        position == null ||
-        position < 0 ||
-        pinned is! bool) {
+        category.isEmpty) {
       throw FormatException('Invalid space definition for key="$key".');
     }
-    final rawAllowed = json['allowedRoles'];
-    final allowedRoles = <String>[
-      if (rawAllowed is List<dynamic>)
-        for (final role in rawAllowed)
-          if (role.toString().trim().isNotEmpty) role.toString().trim(),
-    ];
-    final archivedRaw = json['archivedAt']?.toString().trim();
+    final rawWhoCanPost = json['whoCanPost'];
+    if (rawWhoCanPost is! String) {
+      throw FormatException('space.whoCanPost is required and must be a string for key="$key".');
+    }
+    final allowedRoles = <String>[];
+    if (json.containsKey('allowedRoles') && json['allowedRoles'] != null) {
+      final rawAllowed = json['allowedRoles'];
+      if (rawAllowed is! List<dynamic>) {
+        throw FormatException('space.allowedRoles must be an array of strings for key="$key".');
+      }
+      for (final role in rawAllowed) {
+        if (role is! String || role.trim().isEmpty) {
+          throw FormatException('space.allowedRoles entries must be non-empty strings.');
+        }
+        allowedRoles.add(role.trim());
+      }
+    }
+    final archivedRaw = switch (json['archivedAt']) {
+      null => null,
+      final String value => value.trim(),
+      final other => throw FormatException(
+        'space.archivedAt must be an ISO-8601 string or null for key="$key" (got "$other").',
+      ),
+    };
     return Space(
       id: id,
       slug: key,
@@ -331,7 +377,7 @@ class Space {
       position: position,
       pinned: pinned,
       visibility: SpaceVisibility.parse(json['visibility']),
-      whoCanPost: SpaceWhoCanPost.parse(json['whoCanPost'] ?? 'members'),
+      whoCanPost: SpaceWhoCanPost.parse(rawWhoCanPost),
       allowedRoles: List.unmodifiable(allowedRoles),
       archivedAt: (archivedRaw == null || archivedRaw.isEmpty)
           ? null
@@ -383,6 +429,7 @@ class Space {
 
   /// Returns a copy with updated fields.
   Space copyWith({
+    String? id,
     String? name,
     String? emoji,
     String? description,
@@ -391,7 +438,7 @@ class Space {
     DateTime? archivedAt,
     bool clearArchivedAt = false,
   }) => Space(
-    id: id,
+    id: id ?? this.id,
     slug: slug,
     name: name ?? this.name,
     emoji: emoji ?? this.emoji,
@@ -505,11 +552,20 @@ class TenantTemplate {
     }
     final tenant = TenantConfig.fromJson(Map<String, dynamic>.from(rawTenant));
     final features = TenantFeatures.fromJson(Map<String, dynamic>.from(rawFeatures));
-    final roleAliases = <String, String>{
-      for (final entry in rawRoles.entries)
-        if (entry.key.toString().trim().isNotEmpty)
-          entry.key.toString().trim(): entry.value.toString().trim(),
-    };
+    final roleAliases = <String, String>{};
+    for (final entry in rawRoles.entries) {
+      final rawKey = entry.key;
+      final rawValue = entry.value;
+      if (rawKey is! String || rawValue is! String) {
+        throw const FormatException('roles keys and values must be strings.');
+      }
+      final roleKey = rawKey.trim();
+      final roleLabel = rawValue.trim();
+      if (roleKey.isEmpty || roleLabel.isEmpty) {
+        throw const FormatException('roles entries require non-empty string keys and values.');
+      }
+      roleAliases[roleKey] = roleLabel;
+    }
     final categories = <SpaceCategory>[
       for (final item in rawCategories)
         if (item is Map)
@@ -524,11 +580,19 @@ class TenantTemplate {
         else
           throw const FormatException('Each spaces entry must be an object.'),
     ];
+    final hasWeeklyRhythm = json.containsKey('weekly_rhythm') || json.containsKey('weeklyRhythm');
     final rawRhythm = json['weekly_rhythm'] ?? json['weeklyRhythm'];
+    if (hasWeeklyRhythm && rawRhythm is! Map) {
+      throw const FormatException('weekly_rhythm must be a JSON object when provided.');
+    }
     final weeklyRhythm = rawRhythm is Map
         ? WeeklyRhythmConfig.fromJson(Map<String, dynamic>.from(rawRhythm))
         : null;
-    final seedPack = json['seedPack']?.toString().trim();
+    final seedPack = switch (json['seedPack']) {
+      null => null,
+      final String value => value.trim(),
+      final other => throw FormatException('seedPack must be a string or null (got "$other").'),
+    };
     return TenantTemplate(
       schemaVersion: 1,
       tenant: tenant,
@@ -566,19 +630,27 @@ class TenantTemplate {
   final WeeklyRhythmConfig? weeklyRhythm;
 
   /// Produces deterministic sorted categories and spaces to provision (`#63`).
+  ///
+  /// When [targetTenant] has a different [TenantConfig.slug], spaces whose [Space.id]
+  /// starts with the source tenant prefix (`<sourceSlug>:`) are rebound to `<targetSlug>:<slug>`.
   AppliedTenantPack applyTo({TenantConfig? targetTenant, bool includeArchived = false}) {
+    final destination = targetTenant ?? tenant;
+    final rebindPrefix = destination.slug != tenant.slug ? '${tenant.slug}:' : null;
     final orderedCategories = [...categories]..sort((a, b) => a.position.compareTo(b.position));
     final orderedSpaces =
         [
           for (final space in spaces)
-            if (includeArchived || !space.isArchived) space,
+            if (includeArchived || !space.isArchived)
+              rebindPrefix != null && space.id.startsWith(rebindPrefix)
+                  ? space.copyWith(id: '${destination.slug}:${space.slug}')
+                  : space,
         ]..sort((a, b) {
           if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
           final byPos = a.position.compareTo(b.position);
           return byPos != 0 ? byPos : a.slug.compareTo(b.slug);
         });
     return AppliedTenantPack(
-      tenant: targetTenant ?? tenant,
+      tenant: destination,
       categories: List.unmodifiable(orderedCategories),
       spaces: List.unmodifiable(orderedSpaces),
     );

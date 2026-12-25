@@ -83,6 +83,32 @@ void main() {
       },
     );
 
+    test('applyTo rebinds source-tenant space IDs when retargeting to another tenant (#179)', () {
+      const target = TenantConfig(
+        slug: 'harbor-woodshop',
+        displayName: 'Harbor Woodshop',
+        locale: 'en-US',
+        colors: TenantColors(primary: '#115E59', surface: '#F8FAFC'),
+      );
+      final applied = makerTenantTemplate.applyTo(targetTenant: target);
+
+      expect(applied.tenant.slug, 'harbor-woodshop');
+      expect(applied.spaces.map((s) => s.id), everyElement(startsWith('harbor-woodshop:')));
+      expect(applied.spaces.first.id, 'harbor-woodshop:show-and-tell');
+    });
+
+    test('SpaceCategory.toJson preserves explicit id across round-trips (#179)', () {
+      const category = SpaceCategory(
+        id: 'cat-custom-id',
+        slug: 'commons',
+        name: 'Commons',
+        position: 0,
+      );
+      final parsed = SpaceCategory.fromJson(category.toJson());
+      expect(parsed.id, 'cat-custom-id');
+      expect(parsed.slug, 'commons');
+    });
+
     test('rejects invalid schemaVersion, missing slug, bad hex colors, and unknown enums', () {
       final valid = makerTenantTemplate.toJson();
 
@@ -112,6 +138,52 @@ void main() {
         throwsA(isA<FormatException>()),
       );
     });
+
+    test(
+      'rejects malformed primitive types, missing whoCanPost, and non-object weekly_rhythm (#179)',
+      () {
+        final valid = makerTenantTemplate.toJson();
+        final validSpace = Map<String, Object?>.from(
+          (valid['spaces']! as List<Object?>).first! as Map<String, Object?>,
+        );
+
+        expect(
+          () => TenantTemplate.fromJson({
+            ...valid,
+            'roles': {'admin': 42},
+          }),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => TenantTemplate.fromJson({...valid, 'seedPack': 123}),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => TenantTemplate.fromJson({...valid, 'weekly_rhythm': null}),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => TenantTemplate.fromJson({...valid, 'weekly_rhythm': 'not-an-object'}),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => SpaceCategory.fromJson({'key': 'commons', 'name': 'Commons', 'position': '0'}),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => Space.fromJson({...validSpace, 'position': '0'}),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => Space.fromJson({...validSpace}..remove('whoCanPost')),
+          throwsA(isA<FormatException>()),
+        );
+        expect(
+          () => Space.fromJson({...validSpace, 'allowedRoles': 'admin'}),
+          throwsA(isA<FormatException>()),
+        );
+      },
+    );
 
     test('DemoPost resolves space display name from Space list while keeping legacy fallback', () {
       final spaces = makerTenantTemplate.applyTo().spaces;
@@ -148,6 +220,49 @@ void main() {
       expect(legacy.spaceId, isNull);
       expect(legacy.resolveSpaceName(spaces), 'Show & Tell');
     });
+
+    test('DemoPost.resolveSpaceName prefers exact id match over earlier slug match (#179)', () {
+      const collidingSpaces = [
+        Space(
+          id: 'tenant-a:shared-key',
+          slug: 'shared-key',
+          name: 'Slug Collision Space',
+          emoji: '💬',
+          description: 'Matches only by slug.',
+          kind: .feed,
+          categoryId: 'commons',
+          position: 0,
+          pinned: false,
+          visibility: .members,
+          whoCanPost: .members,
+        ),
+        Space(
+          id: 'shared-key',
+          slug: 'other-slug',
+          name: 'Exact ID Space',
+          emoji: '🎯',
+          description: 'Matches by exact id.',
+          kind: .feed,
+          categoryId: 'commons',
+          position: 1,
+          pinned: false,
+          visibility: .members,
+          whoCanPost: .members,
+        ),
+      ];
+      final post = DemoPost(
+        id: 'post-exact',
+        authorId: 'p1',
+        authorName: 'Alex',
+        authorHandle: '@alex',
+        spaceName: 'Fallback',
+        spaceId: 'shared-key',
+        title: 'Title',
+        body: 'Body',
+        createdAt: DateTime.utc(2026, 12, 24),
+      );
+      expect(post.resolveSpaceName(collidingSpaces), 'Exact ID Space');
+    });
   });
 
   group('WeeklyRhythmConfig & rolling schedule helper (#157, #164)', () {
@@ -180,7 +295,7 @@ void main() {
       expect(reserialized.weeklyRhythm?.callRoomId, 'open-bench-weekly');
     });
 
-    test('rejects non-system provenanceId or out-of-range weekday/time values', () {
+    test('rejects non-system provenanceId, missing minuteUtc, or malformed links (#179)', () {
       expect(
         () => WeeklyRhythmConfig.fromJson({
           'provenanceId': 'alex_member',
@@ -202,6 +317,43 @@ void main() {
           'weekday': 9,
           'hourUtc': 12,
           'minuteUtc': 0,
+        }),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => WeeklyRhythmConfig.fromJson({
+          'provenanceId': 'system:rhythm:no-minute',
+          'kind': 'study_episode',
+          'title': 'Missing minuteUtc',
+          'summary': 'Schema requires minuteUtc.',
+          'weekday': 4,
+          'hourUtc': 18,
+        }),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => WeeklyRhythmConfig.fromJson({
+          'provenanceId': 'system:rhythm:bad-links',
+          'kind': 'study_episode',
+          'title': 'Bad links type',
+          'summary': 'Links must be an array.',
+          'weekday': 4,
+          'hourUtc': 18,
+          'minuteUtc': 0,
+          'links': 'https://example.com',
+        }),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => WeeklyRhythmConfig.fromJson({
+          'provenanceId': 'system:rhythm:bad-link-item',
+          'kind': 'study_episode',
+          'title': 'Bad link item',
+          'summary': 'Links items must be objects.',
+          'weekday': 4,
+          'hourUtc': 18,
+          'minuteUtc': 0,
+          'links': ['not-an-object'],
         }),
         throwsA(isA<FormatException>()),
       );

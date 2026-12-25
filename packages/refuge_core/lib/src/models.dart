@@ -226,7 +226,10 @@ class DemoPost {
     final target = spaceId;
     if (target != null) {
       for (final space in spaces) {
-        if (space.id == target || space.slug == target) return space.name;
+        if (space.id == target) return space.name;
+      }
+      for (final space in spaces) {
+        if (space.slug == target) return space.name;
       }
     }
     return spaceName;
