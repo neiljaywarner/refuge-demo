@@ -3,6 +3,33 @@
 import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 
+/// Stable widget keys and Maestro semantic identifiers exposed by [RhythmHeroCard] (`#165`).
+abstract final class RhythmHeroCardKeys {
+  /// Semantic identifier for the primary RSVP / claim-spot button.
+  static const primaryActionId = 'rhythm-hero-primary-action';
+
+  /// Semantic identifier for the optional 1-tap Join Call button.
+  static const joinCallId = 'rhythm-hero-join-call';
+
+  /// Primary RSVP / claim-spot button key (Patrol).
+  static const primaryAction = ValueKey<String>(primaryActionId);
+
+  /// Optional 1-tap Join Call button key (Patrol).
+  static const joinCall = ValueKey<String>(joinCallId);
+
+  /// Semantic identifier for a resource link chip disambiguated by [index] and [label].
+  static String linkChipId(int index, String label) => 'rhythm-hero-link-$index-$label';
+
+  /// Resource link chip key disambiguated by [index] and [label] so duplicate labels never collide.
+  static ValueKey<String> linkChip(int index, String label) => .new(linkChipId(index, label));
+
+  /// Semantic identifier for a selectable pace/tee/wave slot chip for [id].
+  static String slotChipId(String id) => 'rhythm-hero-slot-$id';
+
+  /// Selectable pace/tee/wave slot chip key for [id] (Patrol).
+  static ValueKey<String> slotChip(String id) => .new(slotChipId(id));
+}
+
 /// Selectable pace-group or tee-time slot rendered inside [RhythmHeroCard].
 final class RhythmSlotOption {
   /// Creates a [RhythmSlotOption].
@@ -36,7 +63,7 @@ final class RhythmSlotOption {
   };
 }
 
-/// Shared rhythm-first home hero card pinned above the community feed (`#158`).
+/// Shared rhythm-first home hero card pinned above the community feed (`#158`, `#165`).
 class RhythmHeroCard extends StatelessWidget {
   /// Creates a [RhythmHeroCard] driven by a [WeeklyRhythmConfig].
   const RhythmHeroCard({
@@ -120,11 +147,15 @@ class RhythmHeroCard extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final link in config.links)
-                      ActionChip(
-                        avatar: const Icon(Icons.open_in_new_rounded, size: 16),
-                        label: Text(link.label),
-                        onPressed: onOpenLink == null ? null : () => onOpenLink!(link),
+                    for (var i = 0; i < config.links.length; i++)
+                      Semantics(
+                        identifier: RhythmHeroCardKeys.linkChipId(i, config.links[i].label),
+                        child: ActionChip(
+                          key: RhythmHeroCardKeys.linkChip(i, config.links[i].label),
+                          avatar: const Icon(Icons.open_in_new_rounded, size: 16),
+                          label: Text(config.links[i].label),
+                          onPressed: onOpenLink == null ? null : () => onOpenLink!(config.links[i]),
+                        ),
                       ),
                   ],
                 ),
@@ -136,12 +167,16 @@ class RhythmHeroCard extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     for (final slot in slotOptions)
-                      ChoiceChip(
-                        label: Text(slot.chipLabel),
-                        selected: slot.selected,
-                        onSelected: slot.isFull || onSelectSlot == null
-                            ? null
-                            : (_) => onSelectSlot!(slot),
+                      Semantics(
+                        identifier: RhythmHeroCardKeys.slotChipId(slot.id),
+                        child: ChoiceChip(
+                          key: RhythmHeroCardKeys.slotChip(slot.id),
+                          label: Text(slot.chipLabel),
+                          selected: slot.selected,
+                          onSelected: slot.isFull || onSelectSlot == null
+                              ? null
+                              : (_) => onSelectSlot!(slot),
+                        ),
                       ),
                   ],
                 ),
@@ -153,18 +188,26 @@ class RhythmHeroCard extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     if (onPrimaryAction != null)
-                      FilledButton.icon(
-                        onPressed: onPrimaryAction,
-                        icon: Icon(
-                          rsvpConfirmed ? Icons.check_circle_outline : Icons.event_available,
+                      Semantics(
+                        identifier: RhythmHeroCardKeys.primaryActionId,
+                        child: FilledButton.icon(
+                          key: RhythmHeroCardKeys.primaryAction,
+                          onPressed: onPrimaryAction,
+                          icon: Icon(
+                            rsvpConfirmed ? Icons.check_circle_outline : Icons.event_available,
+                          ),
+                          label: Text(rsvpConfirmed ? 'Going' : config.ctaLabel),
                         ),
-                        label: Text(rsvpConfirmed ? 'Going' : config.ctaLabel),
                       ),
                     if (config.callRoomId != null && onJoinCall != null)
-                      OutlinedButton.icon(
-                        onPressed: onJoinCall,
-                        icon: const Icon(Icons.videocam_outlined),
-                        label: const Text('Join Call'),
+                      Semantics(
+                        identifier: RhythmHeroCardKeys.joinCallId,
+                        child: OutlinedButton.icon(
+                          key: RhythmHeroCardKeys.joinCall,
+                          onPressed: onJoinCall,
+                          icon: const Icon(Icons.videocam_outlined),
+                          label: const Text('Join Call'),
+                        ),
                       ),
                   ],
                 ),
