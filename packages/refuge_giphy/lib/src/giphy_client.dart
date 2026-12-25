@@ -49,28 +49,38 @@ final class GiphyGif {
   final String animatedUrl;
 }
 
-/// Thrown for non-200 GIPHY responses.
+/// Thrown for non-200 or malformed GIPHY responses.
 final class GiphyException implements Exception {
   /// Creates an exception for [statusCode].
-  const GiphyException(this.statusCode);
+  const GiphyException(this.statusCode, [this.message]);
 
   /// HTTP status returned by GIPHY.
   final int statusCode;
 
+  /// Optional diagnostic detail (never includes secrets).
+  final String? message;
+
   @override
-  String toString() => 'GiphyException(status $statusCode)';
+  String toString() => message == null
+      ? 'GiphyException(status $statusCode)'
+      : 'GiphyException(status $statusCode: $message)';
 }
 
 /// Pure-Dart GIPHY client. [apiKey] is supplied at runtime, never committed.
 final class GiphyClient {
   /// Creates a client; inject [httpClient] for tests.
+  ///
+  /// When [httpClient] is omitted, this client creates and owns an internal
+  /// `http.Client` that callers should release via [close]. Injected clients
+  /// remain caller-owned and are not closed by [close].
   GiphyClient({
     required this.apiKey,
     this.ceiling = .pg,
     http.Client? httpClient,
     this.host = 'api.giphy.com',
     this.limit = 12,
-  }) : _http = httpClient ?? http.Client();
+  }) : _http = httpClient ?? .new(),
+       _ownsHttpClient = httpClient == null;
 
   /// Runtime API key; never commit this.
   final String apiKey;
@@ -84,7 +94,15 @@ final class GiphyClient {
   /// Results per request.
   final int limit;
   final http.Client _http;
+  final bool _ownsHttpClient;
   int _latest = 0;
+
+  /// Closes the internally created HTTP client, if any.
+  ///
+  /// Injected `httpClient` instances remain owned by the caller.
+  void close() {
+    if (_ownsHttpClient) _http.close();
+  }
 
   /// Searches GIFs for [query].
   Future<List<GiphyGif>> search(String query) => _fetch('/v1/gifs/search', {'q': query});
@@ -101,11 +119,17 @@ final class GiphyClient {
       _fetch('/v1/text/animate', {'m': phrase}, allowAnimatedStillFallback: true);
 
   /// Like [search], but resolves to null when a newer call has started, so
-  /// a slow older query can never overwrite newer results.
+  /// a slow older query (whether it succeeds or fails) can never overwrite or
+  /// disrupt newer results.
   Future<List<GiphyGif>?> searchLatest(String query) async {
     final ticket = ++_latest;
-    final result = await search(query);
-    return ticket == _latest ? result : null;
+    try {
+      final result = await search(query);
+      return ticket == _latest ? result : null;
+    } catch (_) {
+      if (ticket != _latest) return null;
+      rethrow;
+    }
   }
 
   Future<List<GiphyGif>> _fetch(
@@ -123,28 +147,35 @@ final class GiphyClient {
     if (response.statusCode != 200) {
       throw GiphyException(response.statusCode);
     }
-    final data = (jsonDecode(response.body) as Map<String, dynamic>)['data'];
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      throw const GiphyException(200, 'invalid JSON payload');
+    }
+    if (decoded is! Map<String, dynamic> || decoded['data'] is! List<dynamic>) {
+      throw const GiphyException(200, 'unexpected response shape');
+    }
+    final data = decoded['data'] as List<dynamic>;
     return [
-      for (final item in data as List<dynamic>)
+      for (final item in data)
         if (item is Map<String, dynamic> && ceiling.allows(item['rating'] as String?))
           ?_toGif(item, allowAnimatedStillFallback: allowAnimatedStillFallback),
     ];
   }
 
-  GiphyGif? _toGif(
-    Map<String, dynamic> item, {
-    bool allowAnimatedStillFallback = false,
-  }) {
+  GiphyGif? _toGif(Map<String, dynamic> item, {bool allowAnimatedStillFallback = false}) {
+    final id = item['id'];
+    if (id is! String || id.isEmpty) return null;
     final images = item['images'] as Map<String, dynamic>?;
     final still =
         (images?['fixed_width_still'] ?? images?['downsized_still']) as Map<String, dynamic>?;
     final anim = (images?['fixed_width'] ?? images?['downsized']) as Map<String, dynamic>?;
     final animUrl = anim?['url'] as String?;
-    final stillUrl =
-        (still?['url'] as String?) ?? (allowAnimatedStillFallback ? animUrl : null);
+    final stillUrl = (still?['url'] as String?) ?? (allowAnimatedStillFallback ? animUrl : null);
     if (stillUrl == null || animUrl == null) return null;
-    return GiphyGif(
-      id: item['id'] as String,
+    return .new(
+      id: id,
       title: (item['title'] as String?) ?? '',
       stillUrl: stillUrl,
       animatedUrl: animUrl,

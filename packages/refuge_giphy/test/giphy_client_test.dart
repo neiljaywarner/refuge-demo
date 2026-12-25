@@ -16,8 +16,20 @@ Map<String, dynamic> _gif(String id, String rating) => {
   },
 };
 
-http.Response _ok(List<Map<String, dynamic>> data) =>
-    http.Response(jsonEncode({'data': data}), 200);
+http.Response _ok(List<Map<String, dynamic>> data) => .new(jsonEncode({'data': data}), 200);
+
+final class _SpyHttpClient extends http.BaseClient {
+  var closed = false;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async => throw UnimplementedError();
+
+  @override
+  void close() {
+    closed = true;
+    super.close();
+  }
+}
 
 void main() {
   test('search sends key, query, and clamps rating to pg', () async {
@@ -42,7 +54,7 @@ void main() {
     late Uri seen;
     final client = GiphyClient(
       apiKey: 'k',
-      ceiling: GiphyRating.g,
+      ceiling: .g,
       httpClient: MockClient((r) async {
         seen = r.url;
         return _ok([_gif('a', 'g'), _gif('b', 'pg')]);
@@ -91,11 +103,33 @@ void main() {
   });
 
   test('non-200 throws GiphyException', () {
-    final client = GiphyClient(
-      apiKey: 'k',
-      httpClient: MockClient((_) async => http.Response('no', 429)),
-    );
+    final client = GiphyClient(apiKey: 'k', httpClient: MockClient((_) async => .new('no', 429)));
     expect(client.search('x'), throwsA(isA<GiphyException>()));
+  });
+
+  test('malformed JSON throws GiphyException and skips items without valid id', () async {
+    final badJson = GiphyClient(
+      apiKey: 'k',
+      httpClient: MockClient((_) async => .new('{not-json', 200)),
+    );
+    await expectLater(badJson.search('x'), throwsA(isA<GiphyException>()));
+
+    final partial = GiphyClient(
+      apiKey: 'k',
+      httpClient: MockClient(
+        (_) async => _ok([
+          {
+            'rating': 'g',
+            'images': {
+              'fixed_width': {'url': 'https://m/bad/anim.gif'},
+              'fixed_width_still': {'url': 'https://m/bad/still.gif'},
+            },
+          },
+          _gif('ok', 'g'),
+        ]),
+      ),
+    );
+    expect((await partial.search('x')).map((g) => g.id), ['ok']);
   });
 
   test('searchLatest returns null for a superseded slow query', () async {
@@ -112,5 +146,33 @@ void main() {
     slow.complete(_ok([_gif('old', 'g')]));
     expect(await old, isNull);
     expect(fresh!.single.id, 'new');
+  });
+
+  test('searchLatest suppresses failures from superseded queries but rethrows current', () async {
+    final slow = Completer<http.Response>();
+    final client = GiphyClient(
+      apiKey: 'k',
+      httpClient: MockClient((r) async {
+        if (r.url.queryParameters['q'] == 'old') return slow.future;
+        if (r.url.queryParameters['q'] == 'fail') return .new('rate limit', 429);
+        return _ok([_gif('new', 'g')]);
+      }),
+    );
+    final old = client.searchLatest('old');
+    final fresh = await client.searchLatest('new');
+    slow.complete(.new('rate limit', 429));
+    expect(await old, isNull);
+    expect(fresh!.single.id, 'new');
+
+    await expectLater(client.searchLatest('fail'), throwsA(isA<GiphyException>()));
+  });
+
+  test('close releases internally created client without closing injected client', () {
+    final spy = _SpyHttpClient();
+    GiphyClient(apiKey: 'k', httpClient: spy).close();
+    expect(spy.closed, isFalse);
+
+    final owned = GiphyClient(apiKey: 'k');
+    expect(owned.close, returnsNormally);
   });
 }
