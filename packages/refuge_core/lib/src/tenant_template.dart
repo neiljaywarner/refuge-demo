@@ -354,7 +354,7 @@ class Space {
       }
       for (final role in rawAllowed) {
         if (role is! String || role.trim().isEmpty) {
-          throw FormatException('space.allowedRoles entries must be non-empty strings.');
+          throw const FormatException('space.allowedRoles entries must be non-empty strings.');
         }
         allowedRoles.add(role.trim());
       }
