@@ -10,6 +10,7 @@ import 'browser_storage_stub.dart'
     as browser_storage;
 import 'demo_keys.dart';
 import 'demo_presets.dart';
+import 'standalone_entry_config.dart';
 
 /// Persistence adapter for visitor-created demo items across browser reloads.
 class DemoLocalStore {
@@ -94,7 +95,14 @@ class DemoLocalStore {
 /// BEMA colors, church framing, and production data stay out of this app.
 class DemoApp extends StatefulWidget {
   /// Creates the shell. [client], [store], [initialUri], and [initialPreset] are optional overrides.
-  const DemoApp({super.key, this.client, this.store, this.initialUri, this.initialPreset});
+  const DemoApp({
+    super.key,
+    this.client,
+    this.store,
+    this.initialUri,
+    this.initialPreset,
+    this.standaloneConfig,
+  });
 
   /// Snapshot client. Null means this app owns a same-origin client.
   final RefugeDemoApiClient? client;
@@ -106,7 +114,13 @@ class DemoApp extends StatefulWidget {
   final Uri? initialUri;
 
   /// Optional explicit preset override taking precedence over [initialUri].
+  ///
+  /// When set, this wins over [standaloneConfig] so tests can pin a preset.
+  /// Standalone chrome still follows [standaloneConfig].
   final DemoPreset? initialPreset;
+
+  /// Optional standalone launch decision. Null resolves from [initialUri] or [Uri.base].
+  final StandaloneEntryConfig? standaloneConfig;
 
   @override
   State<DemoApp> createState() => _DemoAppState();
@@ -114,19 +128,32 @@ class DemoApp extends StatefulWidget {
 
 class _DemoAppState extends State<DemoApp> {
   late DemoPreset _preset;
+  late StandaloneEntryConfig _standalone;
+
+  StandaloneEntryConfig _resolveStandalone() =>
+      widget.standaloneConfig ?? .resolve(uri: widget.initialUri ?? .base);
+
+  DemoPreset _resolvePreset() {
+    if (widget.initialPreset != null) return widget.initialPreset!;
+    if (_standalone.standaloneMode) return _standalone.preset ?? .kpopClub;
+    return .fromUri(widget.initialUri ?? .base);
+  }
 
   @override
   void initState() {
     super.initState();
-    _preset = widget.initialPreset ?? .fromUri(widget.initialUri ?? .base);
+    _standalone = _resolveStandalone();
+    _preset = _resolvePreset();
   }
 
   @override
   void didUpdateWidget(covariant DemoApp oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialPreset != widget.initialPreset ||
-        oldWidget.initialUri != widget.initialUri) {
-      _preset = widget.initialPreset ?? .fromUri(widget.initialUri ?? .base);
+        oldWidget.initialUri != widget.initialUri ||
+        oldWidget.standaloneConfig != widget.standaloneConfig) {
+      _standalone = _resolveStandalone();
+      _preset = _resolvePreset();
     }
   }
 
@@ -139,10 +166,13 @@ class _DemoAppState extends State<DemoApp> {
       client: widget.client,
       store: widget.store,
       preset: _preset,
-      onSelectPreset: (next) {
-        if (next == _preset) return;
-        setState(() => _preset = next);
-      },
+      standaloneMode: _standalone.standaloneMode,
+      onSelectPreset: _standalone.standaloneMode
+          ? null
+          : (next) {
+              if (next == _preset) return;
+              setState(() => _preset = next);
+            },
     ),
   );
 }
@@ -150,7 +180,14 @@ class _DemoAppState extends State<DemoApp> {
 /// Home, feed, and profile shell for the neutral demo and vertical presets.
 class DemoShell extends StatefulWidget {
   /// Creates the shell around optional [client], [store], and [preset] overrides.
-  const DemoShell({super.key, this.client, this.store, this.preset = .maker, this.onSelectPreset});
+  const DemoShell({
+    super.key,
+    this.client,
+    this.store,
+    this.preset = .maker,
+    this.onSelectPreset,
+    this.standaloneMode = false,
+  });
 
   /// Optional injected API client.
   final RefugeDemoApiClient? client;
@@ -163,6 +200,9 @@ class DemoShell extends StatefulWidget {
 
   /// Optional callback invoked when a visitor switches presets in-app.
   final ValueChanged<DemoPreset>? onSelectPreset;
+
+  /// Hides developer chrome when the dedicated standalone host is active.
+  final bool standaloneMode;
 
   @override
   State<DemoShell> createState() => _DemoShellState();
@@ -342,6 +382,7 @@ class _DemoShellState extends State<DemoShell> {
     .home => _Home(
       preset: widget.preset,
       onSelectPreset: widget.onSelectPreset,
+      standaloneMode: widget.standaloneMode,
       snapshot: data,
       rsvpConfirmed: _rsvpConfirmed,
       selectedSlotId: _selectedSlotId,
@@ -367,6 +408,7 @@ class _Home extends StatelessWidget {
   const _Home({
     required this.preset,
     required this.onSelectPreset,
+    required this.standaloneMode,
     required this.snapshot,
     required this.rsvpConfirmed,
     required this.selectedSlotId,
@@ -386,6 +428,7 @@ class _Home extends StatelessWidget {
 
   final DemoPreset preset;
   final ValueChanged<DemoPreset>? onSelectPreset;
+  final bool standaloneMode;
   final DemoSnapshot snapshot;
   final bool rsvpConfirmed;
   final String? selectedSlotId;
@@ -408,7 +451,8 @@ class _Home extends StatelessWidget {
     final call = snapshot.calls.isEmpty ? null : snapshot.calls.first;
     final rhythm = preset.weeklyRhythm;
     final primarySpace = preset.primarySpaceName;
-    final showSampleBanner = preset.isPresetPreview || snapshot.isOfflineFallback;
+    final showSampleBanner =
+        !standaloneMode && (preset.isPresetPreview || snapshot.isOfflineFallback);
     final spaceOrder = <String>[];
     for (final post in snapshot.posts) {
       if (!spaceOrder.contains(post.spaceName)) {
@@ -696,8 +740,7 @@ class _Home extends StatelessWidget {
             const SizedBox(height: 8),
             _CallCard(call: call),
           ],
-          const SizedBox(height: 10),
-          const _ProposedOfferCard(),
+          if (!standaloneMode) ...[const SizedBox(height: 10), const _ProposedOfferCard()],
         ],
       ),
     );
