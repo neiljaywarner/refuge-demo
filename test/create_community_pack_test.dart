@@ -26,7 +26,31 @@ void _assertMatchesTenantSchema(Map<String, dynamic> pack, Map<String, dynamic> 
     expect(features[flag], isA<bool>());
   }
 
+  final roles = pack['roles'] as Map<String, dynamic>;
+  expect(roles, isNotEmpty);
+  for (final entry in roles.entries) {
+    expect(entry.key.trim(), isNotEmpty);
+    expect(entry.value, isA<String>());
+    expect((entry.value as String).trim(), isNotEmpty);
+  }
+
   final props = schema['properties'] as Map<String, dynamic>;
+  final categoriesSchema =
+      (props['categories'] as Map<String, dynamic>)['items'] as Map<String, dynamic>;
+  final requiredCategoryKeys = (categoriesSchema['required'] as List<dynamic>).cast<String>();
+  final categories = pack['categories'] as List<dynamic>;
+  expect(categories, isNotEmpty);
+  for (final raw in categories) {
+    final category = raw as Map<String, dynamic>;
+    for (final key in requiredCategoryKeys) {
+      expect(category.containsKey(key), isTrue, reason: 'Category missing "$key".');
+    }
+    expect((category['key'] as String).trim(), isNotEmpty);
+    expect((category['name'] as String).trim(), isNotEmpty);
+    expect(category['position'], isA<int>());
+    expect(category['position'] as int, greaterThanOrEqualTo(0));
+  }
+
   final spacesSchema = (props['spaces'] as Map<String, dynamic>)['items'] as Map<String, dynamic>;
   final spaceProps = spacesSchema['properties'] as Map<String, dynamic>;
   final requiredSpaceKeys = (spacesSchema['required'] as List<dynamic>).cast<String>();
@@ -44,19 +68,29 @@ void _assertMatchesTenantSchema(Map<String, dynamic> pack, Map<String, dynamic> 
     expect(allowedKinds, contains(space['kind']));
     expect(allowedVis, contains(space['visibility']));
     expect(allowedWho, contains(space['whoCanPost']));
+    expect(space['pinned'], isA<bool>());
+    expect(space['position'], isA<int>());
+    expect(space['position'] as int, greaterThanOrEqualTo(0));
   }
 
   final rhythm = pack['weekly_rhythm'] as Map<String, dynamic>;
   final rhythmSchema = props['weekly_rhythm'] as Map<String, dynamic>;
+  final rhythmProps = rhythmSchema['properties'] as Map<String, dynamic>;
   final requiredRhythmKeys = (rhythmSchema['required'] as List<dynamic>).cast<String>();
   for (final key in requiredRhythmKeys) {
     expect(rhythm.containsKey(key), isTrue, reason: 'weekly_rhythm missing "$key".');
   }
   expect(rhythm['provenanceId'] as String, startsWith('system:'));
-  final allowedRhythmKinds =
-      ((rhythmSchema['properties'] as Map<String, dynamic>)['kind'] as Map<String, dynamic>)['enum']
-          as List<dynamic>;
+  final allowedRhythmKinds = (rhythmProps['kind'] as Map<String, dynamic>)['enum'] as List<dynamic>;
   expect(allowedRhythmKinds, contains(rhythm['kind']));
+  expect((rhythm['title'] as String).trim(), isNotEmpty);
+  expect((rhythm['summary'] as String).trim(), isNotEmpty);
+  expect(rhythm['weekday'], inInclusiveRange(1, 7));
+  expect(rhythm['hourUtc'], inInclusiveRange(0, 23));
+  expect(rhythm['minuteUtc'], inInclusiveRange(0, 59));
+  if (rhythm.containsKey('ctaLabel')) {
+    expect((rhythm['ctaLabel'] as String).trim(), isNotEmpty);
+  }
 }
 
 void main() {
@@ -64,7 +98,7 @@ void main() {
       jsonDecode(File('packages/refuge_core/schema/tenant_template.schema.json').readAsStringSync())
           as Map<String, dynamic>;
 
-  group('tool/create_community_pack.dart support (#167, #159)', () {
+  group('tool/create_community_pack.dart support (#167, #159, #200)', () {
     test('all named calm palettes meet WCAG 2.1 AA >= 4.5:1 contrast', () {
       expect(wcagContrastRatio('#000000', '#FFFFFF'), closeTo(21.0, 0.01));
       for (final entry in namedCalmPalettes.entries) {
@@ -118,13 +152,18 @@ void main() {
       );
     });
 
-    test('rejects cross-tenant brand tokens, emails, and secret keys', () {
-      for (final badName in const [
-        'Northstar Copy Club',
-        'Auxano Mirror Group',
-        'Contact member@example.org',
-        'Key sk_live_placeholder',
-      ]) {
+    test('rejects cross-tenant tokens, newline-evasion attempts, synthetic emails, and keys', () {
+      const syntheticLocal = 'member';
+      const syntheticDomain = 'example.org';
+      final cases = <(String label, String input)>[
+        ('northstar brand', 'Northstar Copy Club'),
+        ('newline-separated northstar', 'Harbor\nNorthstar'),
+        ('newline-separated maker collective', 'Maker\nCollective'),
+        ('auxano brand', 'Auxano Mirror Group'),
+        ('synthetic email address', 'Contact $syntheticLocal@$syntheticDomain'),
+        ('secret key prefix', 'Key sk_live_placeholder'),
+      ];
+      for (final (label, badName) in cases) {
         final options = CommunityPackOptions.fromArgs([
           '--slug',
           'clean-slug',
@@ -144,7 +183,7 @@ void main() {
               contains('Cross-tenant leak guard'),
             ),
           ),
-          reason: badName,
+          reason: label,
         );
       }
     });

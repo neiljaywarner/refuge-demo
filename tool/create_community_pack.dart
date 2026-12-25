@@ -3,15 +3,19 @@ import 'dart:io';
 import 'community_pack_support.dart';
 
 const _usage = '''
-Usage: dart run tool/create_community_pack.dart --slug <kebab-slug> --name "<Community Name>" [options]
+Usage: dart run tool/create_community_pack.dart
+         --slug <kebab-slug> --name "<Community Name>" [options]
 
 Options:
   --slug <slug>        Lowercase kebab-case tenant slug (required)
   --name <name>        Human-readable community name (required)
-  --palette <palette>  Preset (calm-teal | lakeside-blue | fairway-green | warm-slate | monastic-dark)
-                       or "#RRGGBB,#RRGGBB" primary,surface pair (default: calm-teal)
-  --rhythm <kind>      study_episode | pace_schedule | tee_sheet | watch_party (default: study_episode)
-  --out <path>         Destination template.json path (default: tenants/<slug>/template.json)
+  --palette <palette>  Preset: calm-teal | lakeside-blue | fairway-green |
+                       warm-slate | monastic-dark, or "#RRGGBB,#RRGGBB"
+                       primary,surface pair (default: calm-teal)
+  --rhythm <kind>      study_episode | pace_schedule | tee_sheet | watch_party
+                       (default: study_episode)
+  --out <path>         Destination template.json path
+                       (default: tenants/<slug>/template.json)
   --stdout             Print generated JSON to stdout instead of writing a file
   --help, -h           Show this usage message
 ''';

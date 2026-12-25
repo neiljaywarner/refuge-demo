@@ -105,7 +105,7 @@ final class CommunityPackOptions {
     }
 
     final colors = resolvePalette(palette);
-    return CommunityPackOptions(
+    return .new(
       slug: slug,
       displayName: name,
       primaryHex: colors.primary,
@@ -167,9 +167,9 @@ double _relativeLuminance(String hex) {
   if (!_hexPattern.hasMatch(hex)) {
     throw CommunityPackValidationException('Expected #RRGGBB hex color, got "$hex".');
   }
-  final r = _linearizeChannel(int.parse(hex.substring(1, 3), radix: 16));
-  final g = _linearizeChannel(int.parse(hex.substring(3, 5), radix: 16));
-  final b = _linearizeChannel(int.parse(hex.substring(5, 7), radix: 16));
+  final r = _linearizeChannel(.parse(hex.substring(1, 3), radix: 16));
+  final g = _linearizeChannel(.parse(hex.substring(3, 5), radix: 16));
+  final b = _linearizeChannel(.parse(hex.substring(5, 7), radix: 16));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -179,33 +179,67 @@ double _linearizeChannel(int channel) {
 }
 
 final List<({String label, RegExp pattern})> _leakRules = [
-  (label: 'Northstar demo brand token', pattern: RegExp(r'\bnorthstar\b', caseSensitive: false)),
+  (label: 'Northstar demo brand token', pattern: .new(r'\bnorthstar\b', caseSensitive: false)),
   (
     label: 'Maker Collective demo brand token',
-    pattern: RegExp(r'maker\s+collective', caseSensitive: false),
+    pattern: .new(r'maker\s+collective', caseSensitive: false),
   ),
-  (label: 'Maker seed space token', pattern: RegExp(r'show\s*&\s*tell', caseSensitive: false)),
-  (label: 'Maker seedPack token', pattern: RegExp(r'neutral-maker-v1', caseSensitive: false)),
-  (label: 'Auxano tenant token', pattern: RegExp(r'\bauxano\b', caseSensitive: false)),
-  (label: 'BEMA tenant token', pattern: RegExp(r'\bbema(?:demo)?\b', caseSensitive: false)),
+  (label: 'Maker seed space token', pattern: .new(r'show\s*&\s*tell', caseSensitive: false)),
+  (label: 'Maker seedPack token', pattern: .new(r'neutral-maker-v1', caseSensitive: false)),
+  (label: 'Auxano tenant token', pattern: .new(r'\bauxano\b', caseSensitive: false)),
+  (label: 'BEMA tenant token', pattern: .new(r'\bbema(?:demo)?\b', caseSensitive: false)),
   (
     label: 'Push or secret key material',
-    pattern: RegExp(
-      r'(?:fcm_server_key|apns_key|sk_live_|whsec_|private_key)',
-      caseSensitive: false,
-    ),
+    pattern: .new(r'(?:fcm_server_key|apns_key|sk_live_|whsec_|private_key)', caseSensitive: false),
   ),
   (
     label: 'Email address / PII token',
-    pattern: RegExp(r'\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b', caseSensitive: false),
+    pattern: .new(r'\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b', caseSensitive: false),
   ),
 ];
 
+/// Recursively collects decoded strings in [value] and checks them against leak rules (`#200`).
+List<String> findCrossTenantLeakViolationsInValue(Object? value) {
+  final strings = <String>[];
+  void collect(Object? node) {
+    if (node is String) {
+      strings.add(node);
+    } else if (node is List<Object?>) {
+      for (final item in node) {
+        collect(item);
+      }
+    } else if (node is Map<Object?, Object?>) {
+      for (final entry in node.entries) {
+        collect(entry.key);
+        collect(entry.value);
+      }
+    }
+  }
+
+  collect(value);
+  final violations = <String>{};
+  for (final text in strings) {
+    for (final rule in _leakRules) {
+      if (rule.pattern.hasMatch(text)) violations.add(rule.label);
+    }
+  }
+  return violations.toList();
+}
+
 /// Returns any cross-tenant brand, push-key, or PII leak violations found in [jsonText].
-List<String> findCrossTenantLeakViolations(String jsonText) => [
-  for (final rule in _leakRules)
-    if (rule.pattern.hasMatch(jsonText)) rule.label,
-];
+///
+/// Decodes JSON first when valid so embedded control characters (such as `\n`) are scanned as
+/// real whitespace before JSON escaping (`#200`).
+List<String> findCrossTenantLeakViolations(String jsonText) {
+  try {
+    return findCrossTenantLeakViolationsInValue(jsonDecode(jsonText));
+  } on FormatException {
+    return [
+      for (final rule in _leakRules)
+        if (rule.pattern.hasMatch(jsonText)) rule.label,
+    ];
+  }
+}
 
 /// Generated community pack payload together with its verified WCAG contrast ratio.
 final class GeneratedCommunityPack {
@@ -232,20 +266,21 @@ GeneratedCommunityPack generateCommunityPack(CommunityPackOptions options) {
   if (ratio < minWcagContrastRatio) {
     throw CommunityPackValidationException(
       'WCAG contrast ratio ${ratio.toStringAsFixed(2)}:1 for ${options.primaryHex} on '
-      '${options.surfaceHex} is below the required ${minWcagContrastRatio.toStringAsFixed(1)}:1 minimum.',
+      '${options.surfaceHex} is below the required '
+      '${minWcagContrastRatio.toStringAsFixed(1)}:1 minimum.',
     );
   }
 
   final template = _buildTemplateMap(options);
-  final formatted = '${const JsonEncoder.withIndent('  ').convert(template)}\n';
-  final leaks = findCrossTenantLeakViolations(formatted);
+  final leaks = findCrossTenantLeakViolationsInValue(template);
   if (leaks.isNotEmpty) {
     throw CommunityPackValidationException(
       'Cross-tenant leak guard rejected generated pack: ${leaks.join('; ')}.',
     );
   }
 
-  return GeneratedCommunityPack(template: template, formattedJson: formatted, contrastRatio: ratio);
+  final formatted = '${const JsonEncoder.withIndent('  ').convert(template)}\n';
+  return .new(template: template, formattedJson: formatted, contrastRatio: ratio);
 }
 
 Map<String, Object?> _buildTemplateMap(CommunityPackOptions options) {
