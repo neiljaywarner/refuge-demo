@@ -119,6 +119,18 @@ void main() {
       expect(find.textContaining('HYBE'), findsNothing);
       expect(find.textContaining('Weverse'), findsNothing);
       expect(find.textContaining('BTS'), findsNothing);
+
+      final tracklistChip = find.text('Tracklist Notes');
+      expect(tracklistChip, findsOneWidget);
+      await tester.ensureVisible(tracklistChip);
+      await tester.tap(tracklistChip);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(DemoKeys.rhythmNotesSheet), findsOneWidget);
+      expect(find.textContaining('synchronized listening queue'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(DemoKeys.rhythmNotesSheet), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
