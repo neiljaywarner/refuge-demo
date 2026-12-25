@@ -141,9 +141,7 @@ Future<void> ensureClubSchema(pg.Pool<void> pool, {DateTime? now}) async {
       pg.Sql.named('''
         INSERT INTO club_slots (id, club, label, starts_at, capacity)
         VALUES (@id, @club, @label, @starts_at, @capacity)
-        ON CONFLICT (id) DO UPDATE
-          SET starts_at = EXCLUDED.starts_at
-          WHERE club_slots.starts_at < @now;
+        ON CONFLICT (id) DO NOTHING;
       '''),
       parameters: {
         'id': slot.id,
@@ -151,14 +149,53 @@ Future<void> ensureClubSchema(pg.Pool<void> pool, {DateTime? now}) async {
         'label': slot.label,
         'starts_at': slot.startsAt,
         'capacity': slot.capacity,
-        'now': anchor,
       },
     );
   }
+  await _rollExpiredSeedSlots(pool, anchor: anchor);
+}
+
+Future<void> _rollExpiredSeedSlots(
+  pg.Pool<void> pool, {
+  required DateTime anchor,
+  String? club,
+}) async {
+  final seeds = [
+    for (final slot in buildSeedClubSlots(anchor))
+      if (club == null || slot.club == club) slot,
+  ];
+  if (seeds.isEmpty) return;
+  await pool.runTx((tx) async {
+    for (final slot in seeds) {
+      final updated = await tx.execute(
+        pg.Sql.named('''
+          UPDATE club_slots
+          SET starts_at = @starts_at
+          WHERE id = @id AND starts_at < @now
+          RETURNING id
+        '''),
+        parameters: {'id': slot.id, 'starts_at': slot.startsAt, 'now': anchor},
+      );
+      if (updated.isNotEmpty) {
+        await tx.execute(
+          pg.Sql.named('DELETE FROM club_signups WHERE slot_id = @id'),
+          parameters: {'id': slot.id},
+        );
+      }
+    }
+  });
 }
 
 /// Returns [club]'s slots with signups, earliest start first.
-Future<List<ClubSlotRecord>> fetchClubSlots(pg.Pool<void> pool, String club) async {
+///
+/// Advances any expired recurring seed slots for [club] to their next upcoming
+/// occurrence and clears their previous-session signups before reading.
+Future<List<ClubSlotRecord>> fetchClubSlots(
+  pg.Pool<void> pool,
+  String club, {
+  DateTime? now,
+}) async {
+  await _rollExpiredSeedSlots(pool, anchor: (now ?? .now()).toUtc(), club: club);
   final rows = await pool.execute(
     pg.Sql.named('''
       SELECT s.id, s.club, s.label, s.starts_at, s.capacity,

@@ -50,126 +50,157 @@ DateTime nextUpcomingWeekdayUtc({
 
 /// Builds the recurring upcoming-week Cedar Hollow golf and Lakeside Run Club
 /// seed slots relative to [now] so demo sheets never stay stuck in past dates (`#164`).
+///
+/// Each slot computes its next occurrence independently from its own weekday,
+/// hour, and minute so remaining slots in an active window stay on today's sheet.
 List<ClubSeedSlot> buildSeedClubSlots(DateTime now) {
   final anchor = now.toUtc();
-  final nextSatGolf = nextUpcomingWeekdayUtc(
-    now: anchor,
-    weekday: DateTime.saturday,
-    hourUtc: 13,
-    minuteUtc: 30,
+
+  ClubSeedSlot slot({
+    required String id,
+    required String club,
+    required String label,
+    required int weekday,
+    required int hourUtc,
+    int minuteUtc = 0,
+    int? capacity,
+  }) => .new(
+    id: id,
+    club: club,
+    label: label,
+    startsAt: nextUpcomingWeekdayUtc(
+      now: anchor,
+      weekday: weekday,
+      hourUtc: hourUtc,
+      minuteUtc: minuteUtc,
+    ),
+    capacity: capacity,
   );
-  final nextTueRun = nextUpcomingWeekdayUtc(now: anchor, weekday: DateTime.tuesday, hourUtc: 12);
-  // Thursday 6:00 PM America/Chicago (CST, UTC-6) == Friday 00:00 UTC.
-  final nextThuRun = nextUpcomingWeekdayUtc(now: anchor, weekday: DateTime.friday, hourUtc: 0);
-  final nextSatRun = nextUpcomingWeekdayUtc(now: anchor, weekday: DateTime.saturday, hourUtc: 13);
 
   return [
     // Cedar Hollow Golf (Saturday 7:30-8:20 AM CST, cap 4).
-    .new(
+    slot(
       id: 'cedar-0730',
       club: 'cedar-hollow',
       label: '7:30 AM',
-      startsAt: nextSatGolf,
+      weekday: DateTime.saturday,
+      hourUtc: 13,
+      minuteUtc: 30,
       capacity: 4,
     ),
-    .new(
+    slot(
       id: 'cedar-0740',
       club: 'cedar-hollow',
       label: '7:40 AM',
-      startsAt: nextSatGolf.add(const .new(minutes: 10)),
+      weekday: DateTime.saturday,
+      hourUtc: 13,
+      minuteUtc: 40,
       capacity: 4,
     ),
-    .new(
+    slot(
       id: 'cedar-0750',
       club: 'cedar-hollow',
       label: '7:50 AM',
-      startsAt: nextSatGolf.add(const .new(minutes: 20)),
+      weekday: DateTime.saturday,
+      hourUtc: 13,
+      minuteUtc: 50,
       capacity: 4,
     ),
-    .new(
+    slot(
       id: 'cedar-0800',
       club: 'cedar-hollow',
       label: '8:00 AM',
-      startsAt: nextSatGolf.add(const .new(minutes: 30)),
+      weekday: DateTime.saturday,
+      hourUtc: 14,
       capacity: 4,
     ),
-    .new(
+    slot(
       id: 'cedar-0810',
       club: 'cedar-hollow',
       label: '8:10 AM',
-      startsAt: nextSatGolf.add(const .new(minutes: 40)),
+      weekday: DateTime.saturday,
+      hourUtc: 14,
+      minuteUtc: 10,
       capacity: 4,
     ),
-    .new(
+    slot(
       id: 'cedar-0820',
       club: 'cedar-hollow',
       label: '8:20 AM',
-      startsAt: nextSatGolf.add(const .new(minutes: 50)),
+      weekday: DateTime.saturday,
+      hourUtc: 14,
+      minuteUtc: 20,
       capacity: 4,
     ),
-    // Lakeside Run Club (Tuesday, Thursday evening, Saturday; uncapped).
-    .new(
+    // Lakeside Run Club (Tuesday, Thursday evening == Friday 00:00 UTC, Saturday; uncapped).
+    slot(
       id: 'lakeside-tue-easy',
       club: 'lakeside-tuesday',
       label: 'Easy · 11:00+ /mi',
-      startsAt: nextTueRun,
-      capacity: null,
+      weekday: DateTime.tuesday,
+      hourUtc: 12,
     ),
-    .new(
+    slot(
       id: 'lakeside-tue-steady',
       club: 'lakeside-tuesday',
       label: 'Steady · 9:30 /mi',
-      startsAt: nextTueRun.add(const .new(minutes: 1)),
-      capacity: null,
+      weekday: DateTime.tuesday,
+      hourUtc: 12,
+      minuteUtc: 1,
     ),
-    .new(
+    slot(
       id: 'lakeside-tue-fast',
       club: 'lakeside-tuesday',
       label: 'Fast · 8:00 /mi',
-      startsAt: nextTueRun.add(const .new(minutes: 2)),
-      capacity: null,
+      weekday: DateTime.tuesday,
+      hourUtc: 12,
+      minuteUtc: 2,
     ),
-    .new(
+    slot(
       id: 'lakeside-thu-walk',
       club: 'lakeside-thursday',
       label: 'Walk/Run · 13:00+ /mi',
-      startsAt: nextThuRun,
-      capacity: null,
+      weekday: DateTime.friday,
+      hourUtc: 0,
     ),
-    .new(
+    slot(
       id: 'lakeside-thu-easy',
       club: 'lakeside-thursday',
       label: 'Easy · 11:00 /mi',
-      startsAt: nextThuRun.add(const .new(minutes: 1)),
-      capacity: null,
+      weekday: DateTime.friday,
+      hourUtc: 0,
+      minuteUtc: 1,
     ),
-    .new(
+    slot(
       id: 'lakeside-thu-steady',
       club: 'lakeside-thursday',
       label: 'Steady · 9:30 /mi',
-      startsAt: nextThuRun.add(const .new(minutes: 2)),
-      capacity: null,
+      weekday: DateTime.friday,
+      hourUtc: 0,
+      minuteUtc: 2,
     ),
-    .new(
+    slot(
       id: 'lakeside-sat-easy',
       club: 'lakeside-saturday',
       label: 'Easy · 11:00+ /mi',
-      startsAt: nextSatRun,
-      capacity: null,
+      weekday: DateTime.saturday,
+      hourUtc: 13,
     ),
-    .new(
+    slot(
       id: 'lakeside-sat-steady',
       club: 'lakeside-saturday',
       label: 'Steady · 9:30 /mi',
-      startsAt: nextSatRun.add(const .new(minutes: 1)),
-      capacity: null,
+      weekday: DateTime.saturday,
+      hourUtc: 13,
+      minuteUtc: 1,
     ),
-    .new(
+    slot(
       id: 'lakeside-sat-fast',
       club: 'lakeside-saturday',
       label: 'Fast · 8:00 /mi',
-      startsAt: nextSatRun.add(const .new(minutes: 2)),
-      capacity: null,
+      weekday: DateTime.saturday,
+      hourUtc: 13,
+      minuteUtc: 2,
     ),
   ];
 }

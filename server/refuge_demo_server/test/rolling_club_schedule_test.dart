@@ -26,6 +26,19 @@ void main() {
     );
   });
 
+  test(
+    'mid-window rollover advances past slots independently while keeping upcoming slots today',
+    () {
+      final midWindow = DateTime.utc(2026, 12, 26, 13, 35); // Saturday 13:35 UTC
+      final slots = buildSeedClubSlots(midWindow);
+      final first = slots.firstWhere((s) => s.id == 'cedar-0730');
+      final second = slots.firstWhere((s) => s.id == 'cedar-0740');
+
+      expect(first.startsAt, DateTime.utc(2027, 1, 2, 13, 30));
+      expect(second.startsAt, DateTime.utc(2026, 12, 26, 13, 40));
+    },
+  );
+
   test('year boundary rollover from Dec 31 computes upcoming January sessions', () {
     final nye = DateTime.utc(2026, 12, 31, 23, 59); // Thursday
     final slots = buildSeedClubSlots(nye);
