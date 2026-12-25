@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:postgres/postgres.dart' as pg;
 import 'package:serverpod/serverpod.dart';
 
+import 'rolling_club_schedule.dart';
+
 /// Why a club signup or cancel did not change the sheet.
 enum ClubSignupStatus {
   /// The write was stored, or a cancel had nothing left to remove.
@@ -106,7 +108,7 @@ class ClubSlotRecord {
 }
 
 /// Creates club tables and the Cedar Hollow tee times. Safe to run twice.
-Future<void> ensureClubSchema(pg.Pool<void> pool) async {
+Future<void> ensureClubSchema(pg.Pool<void> pool, {DateTime? now}) async {
   await pool.execute('''
     CREATE TABLE IF NOT EXISTS club_slots (
       id TEXT PRIMARY KEY,
@@ -133,38 +135,67 @@ Future<void> ensureClubSchema(pg.Pool<void> pool) async {
     CREATE INDEX IF NOT EXISTS idx_club_signups_client
       ON club_signups (client_id);
   ''');
-  // Saturday 28 Nov 2026, America/Chicago (CST, UTC-6). Idempotent.
-  await pool.execute('''
-    INSERT INTO club_slots (id, club, label, starts_at, capacity) VALUES
-      ('cedar-0730', 'cedar-hollow', '7:30 AM', '2026-11-28T13:30:00Z', 4),
-      ('cedar-0740', 'cedar-hollow', '7:40 AM', '2026-11-28T13:40:00Z', 4),
-      ('cedar-0750', 'cedar-hollow', '7:50 AM', '2026-11-28T13:50:00Z', 4),
-      ('cedar-0800', 'cedar-hollow', '8:00 AM', '2026-11-28T14:00:00Z', 4),
-      ('cedar-0810', 'cedar-hollow', '8:10 AM', '2026-11-28T14:10:00Z', 4),
-      ('cedar-0820', 'cedar-hollow', '8:20 AM', '2026-11-28T14:20:00Z', 4)
-    ON CONFLICT (id) DO NOTHING;
-  ''');
-  // Lakeside Run Club pace groups. capacity NULL means no cap.
-  // One club slug per group run, so the existing move keeps a guest in a
-  // single pace group for that run and still allows a different run.
-  // Times are America/Chicago (CST, UTC-6). Idempotent.
-  await pool.execute('''
-    INSERT INTO club_slots (id, club, label, starts_at, capacity) VALUES
-      ('lakeside-tue-easy', 'lakeside-tuesday', 'Easy · 11:00+ /mi', '2026-11-24T12:00:00Z', NULL),
-      ('lakeside-tue-steady', 'lakeside-tuesday', 'Steady · 9:30 /mi', '2026-11-24T12:01:00Z', NULL),
-      ('lakeside-tue-fast', 'lakeside-tuesday', 'Fast · 8:00 /mi', '2026-11-24T12:02:00Z', NULL),
-      ('lakeside-thu-walk', 'lakeside-thursday', 'Walk/Run · 13:00+ /mi', '2026-11-27T00:00:00Z', NULL),
-      ('lakeside-thu-easy', 'lakeside-thursday', 'Easy · 11:00 /mi', '2026-11-27T00:01:00Z', NULL),
-      ('lakeside-thu-steady', 'lakeside-thursday', 'Steady · 9:30 /mi', '2026-11-27T00:02:00Z', NULL),
-      ('lakeside-sat-easy', 'lakeside-saturday', 'Easy · 11:00+ /mi', '2026-11-28T13:00:00Z', NULL),
-      ('lakeside-sat-steady', 'lakeside-saturday', 'Steady · 9:30 /mi', '2026-11-28T13:01:00Z', NULL),
-      ('lakeside-sat-fast', 'lakeside-saturday', 'Fast · 8:00 /mi', '2026-11-28T13:02:00Z', NULL)
-    ON CONFLICT (id) DO NOTHING;
-  ''');
+  final anchor = (now ?? .now()).toUtc();
+  for (final slot in buildSeedClubSlots(anchor)) {
+    await pool.execute(
+      pg.Sql.named('''
+        INSERT INTO club_slots (id, club, label, starts_at, capacity)
+        VALUES (@id, @club, @label, @starts_at, @capacity)
+        ON CONFLICT (id) DO NOTHING;
+      '''),
+      parameters: {
+        'id': slot.id,
+        'club': slot.club,
+        'label': slot.label,
+        'starts_at': slot.startsAt,
+        'capacity': slot.capacity,
+      },
+    );
+  }
+  await _rollExpiredSeedSlots(pool, anchor: anchor);
+}
+
+Future<void> _rollExpiredSeedSlots(
+  pg.Pool<void> pool, {
+  required DateTime anchor,
+  String? club,
+}) async {
+  final seeds = [
+    for (final slot in buildSeedClubSlots(anchor))
+      if (club == null || slot.club == club) slot,
+  ];
+  if (seeds.isEmpty) return;
+  await pool.runTx((tx) async {
+    for (final slot in seeds) {
+      final updated = await tx.execute(
+        pg.Sql.named('''
+          UPDATE club_slots
+          SET starts_at = @starts_at
+          WHERE id = @id AND starts_at < @now
+          RETURNING id
+        '''),
+        parameters: {'id': slot.id, 'starts_at': slot.startsAt, 'now': anchor},
+      );
+      if (updated.isNotEmpty) {
+        await tx.execute(
+          pg.Sql.named('DELETE FROM club_signups WHERE slot_id = @id'),
+          parameters: {'id': slot.id},
+        );
+      }
+    }
+  });
 }
 
 /// Returns [club]'s slots with signups, earliest start first.
-Future<List<ClubSlotRecord>> fetchClubSlots(pg.Pool<void> pool, String club) async {
+///
+/// Advances any expired recurring seed slots for [club] to their next upcoming
+/// occurrence and clears their previous-session signups before reading.
+Future<List<ClubSlotRecord>> fetchClubSlots(
+  pg.Pool<void> pool,
+  String club, {
+  DateTime? now,
+}) async {
+  await _rollExpiredSeedSlots(pool, anchor: (now ?? .now()).toUtc(), club: club);
   final rows = await pool.execute(
     pg.Sql.named('''
       SELECT s.id, s.club, s.label, s.starts_at, s.capacity,
