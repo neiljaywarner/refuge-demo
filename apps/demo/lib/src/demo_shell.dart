@@ -864,7 +864,7 @@ Future<void> _showRhythmNotesSheet(BuildContext context, DemoPreset preset, Rhyt
         final theme = Theme.of(sheetContext);
         final notes = preset.rhythmLinkNotes(link);
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             key: DemoKeys.rhythmNotesSheet,
             padding: const .fromLTRB(20, 8, 20, 24),
             child: Column(
