@@ -54,10 +54,10 @@ void main() {
     expect(find.text('Week 4: Listening First'), findsOneWidget);
     expect(find.text('Study Episode'), findsOneWidget);
     expect(find.text('Next: Thu · 19:00 UTC'), findsOneWidget);
-    expect(find.text('Reading Guide'), findsOneWidget);
-    expect(find.text('Audio Intro'), findsOneWidget);
-    expect(find.text('RSVP Going'), findsOneWidget);
-    expect(find.text('Join Call'), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.linkChip('Reading Guide')), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.linkChip('Audio Intro')), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.primaryAction), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.joinCall), findsOneWidget);
 
     final semantics = tester.widget<Semantics>(
       find.descendant(of: find.byType(RhythmHeroCard), matching: find.byType(Semantics)).first,
@@ -67,9 +67,9 @@ void main() {
       'Study Episode: Week 4: Listening First. Next: Thu · 19:00 UTC.',
     );
 
-    await tester.tap(find.text('Reading Guide'));
-    await tester.tap(find.text('RSVP Going'));
-    await tester.tap(find.text('Join Call'));
+    await tester.tap(find.byKey(RhythmHeroCardKeys.linkChip('Reading Guide')));
+    await tester.tap(find.byKey(RhythmHeroCardKeys.primaryAction));
+    await tester.tap(find.byKey(RhythmHeroCardKeys.joinCall));
     expect(openedLink?.label, 'Reading Guide');
     expect(rsvpTapped, isTrue);
     expect(callTapped, isTrue);
@@ -125,17 +125,17 @@ void main() {
     expect(find.text('Pace Groups'), findsOneWidget);
     expect(find.text('Saturday Lakeside Group Run'), findsOneWidget);
     expect(find.text('Next: Sat · 13:00 UTC'), findsOneWidget);
-    expect(find.text('Easy 11:00/mi'), findsOneWidget);
-    expect(find.text('Steady 9:30/mi'), findsOneWidget);
-    expect(find.text('Fast 8:00/mi'), findsOneWidget);
-    expect(find.text('RSVP Going'), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.slotChip('easy')), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.slotChip('steady')), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.slotChip('fast')), findsOneWidget);
+    expect(find.byKey(RhythmHeroCardKeys.primaryAction), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Steady 9:30/mi'));
+    await tester.tap(find.byKey(RhythmHeroCardKeys.slotChip('steady')));
     await tester.pump();
     expect(selectedPaceId, 'steady');
 
-    await tester.tap(find.text('RSVP Going'));
+    await tester.tap(find.byKey(RhythmHeroCardKeys.primaryAction));
     await tester.pump();
     expect(going, isTrue);
     expect(find.text('Going'), findsOneWidget);
@@ -189,10 +189,10 @@ void main() {
     expect(find.text('08:30 · 2 left'), findsOneWidget);
     expect(find.text('09:00 · Full'), findsOneWidget);
 
-    await tester.tap(find.text('09:00 · Full'));
+    await tester.tap(find.byKey(RhythmHeroCardKeys.slotChip('s2')));
     expect(picked, isNull);
 
-    await tester.tap(find.text('08:30 · 2 left'));
+    await tester.tap(find.byKey(RhythmHeroCardKeys.slotChip('s1')));
     expect(picked?.id, 's1');
     expect(tester.takeException(), isNull);
   });
