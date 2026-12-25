@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'ollama_triage_support.dart';
@@ -18,13 +19,25 @@ Options:
 
 /// Routes bounded local triage, log compression, or test-draft prompts to loopback Ollama (`#174`).
 Future<void> main(List<String> args) async {
-  if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
+  if (args.contains('--help') || args.contains('-h')) {
     stdout.write(_usage);
     return;
   }
 
+  final hasExplicitPrompt = args.contains('--prompt') || args.contains('--input');
+  final hasPipedStdin = !stdin.hasTerminal;
+  if (args.isEmpty && !hasPipedStdin) {
+    stdout.write(_usage);
+    return;
+  }
+
+  String? stdinFallback;
+  if (!hasExplicitPrompt && hasPipedStdin) {
+    stdinFallback = await utf8.decoder.bind(stdin).join();
+  }
+
   try {
-    final options = OllamaTriageOptions.fromArgs(args);
+    final options = OllamaTriageOptions.fromArgs(args, stdinFallback: stdinFallback);
     final output = await runOllamaGenerate(options);
     stdout.writeln(output);
   } on OllamaTriageException catch (error) {

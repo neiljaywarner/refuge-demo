@@ -27,5 +27,5 @@ dart run tool/ollama_triage.dart --task compress --input /tmp/build.log
 
 - **Loopback-only:** `tool/ollama_triage.dart` refuses non-loopback `--host` values.
 - **Zero secrets in prompts:** Never paste `.env` contents, tokens, private keys, or private links; the CLI rejects common secret prefixes before issuing a request.
-- **Always verify drafts:** Treat local model output as a first draft — run `dart format --output=none --set-exit-if-changed`, `dart analyze --fatal-infos`, and `dart test` / `flutter test` before committing.
+- **Always verify drafts:** Treat local model output as a first draft — run `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos`, and `dart test` / `flutter test` before committing.
 - **HookWidget discipline:** Call hooks unconditionally at the top of `build`, use `useTextEditingController` / `useState` / `useEffect` cleanup, and never call `setState` inside a `HookWidget`.

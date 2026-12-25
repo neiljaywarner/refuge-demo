@@ -212,10 +212,12 @@ Future<String> runOllamaGenerate(
 }) async {
   final ownsClient = httpClient == null;
   final client = httpClient ?? HttpClient();
+  // Never route loopback prompts through ambient http_proxy environment variables.
+  client.findProxy = (_) => 'DIRECT';
   try {
     final uri = options.baseUri.resolve('/api/generate');
     final request = await client.postUrl(uri).timeout(timeout);
-    request.headers.contentType = ContentType.json;
+    request.headers.contentType = .json;
     request.write(jsonEncode(buildOllamaGenerateRequest(options)));
     final response = await request.close().timeout(timeout);
     final body = await response.transform(utf8.decoder).join().timeout(timeout);
