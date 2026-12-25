@@ -272,7 +272,9 @@ class _DemoShellState extends State<DemoShell> {
       title: text.isNotEmpty ? text : (media!.title.isEmpty ? 'Shared a calm GIF' : media.title),
       body: 'Shared in $spaceName · saved in this browser.',
       createdAt: DateTime.now().toUtc(),
-      metadata: media == null ? null : PostMetadata(extra: {kCalmMediaExtraKey: encodeCalmMedia(media)}),
+      metadata: media == null
+          ? null
+          : PostMetadata(extra: {kCalmMediaExtraKey: encodeCalmMedia(media)}),
     );
     final updatedVisitorPosts = [newPost, ..._visitorPosts];
     _store.saveVisitorPosts(updatedVisitorPosts, scopeKey: widget.preset.slug);
@@ -963,7 +965,8 @@ Future<AttachMediaOption?> _showDemoAttachMediaSheet(BuildContext context, DemoP
 }
 
 Widget _buildDemoCalmMediaTile(BuildContext context, String url, {required bool isPlaying}) {
-  final colors = Theme.of(context).colorScheme;
+  final theme = Theme.of(context);
+  final colors = theme.colorScheme;
   if (!url.startsWith('sample://')) {
     return Image.network(
       url,
@@ -998,7 +1001,7 @@ Widget _buildDemoCalmMediaTile(BuildContext context, String url, {required bool 
           const SizedBox(height: 6),
           Text(
             isPlaying ? 'Playing calm sample loop' : 'Still sample frame',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onPrimaryContainer),
+            style: theme.textTheme.labelSmall?.copyWith(color: colors.onPrimaryContainer),
           ),
         ],
       ),
