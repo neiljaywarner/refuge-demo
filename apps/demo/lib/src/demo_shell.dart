@@ -114,6 +114,9 @@ class DemoApp extends StatefulWidget {
   final Uri? initialUri;
 
   /// Optional explicit preset override taking precedence over [initialUri].
+  ///
+  /// When set, this wins over [standaloneConfig] so tests can pin a preset.
+  /// Standalone chrome still follows [standaloneConfig].
   final DemoPreset? initialPreset;
 
   /// Optional standalone launch decision. Null resolves from [initialUri] or [Uri.base].

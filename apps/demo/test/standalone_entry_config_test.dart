@@ -43,9 +43,21 @@ void main() {
       expect(config.preset, DemoPreset.kpopClub);
     });
 
+    test('unknown DEMO_STANDALONE_PRESET falls back to kpop-club, not maker', () {
+      final config = StandaloneEntryConfig.resolve(
+        host: 'demo.example.com',
+        standalonePreset: 'not-a-preset',
+        hostPrefix: 'kpopdemo',
+        isWeb: true,
+      );
+
+      expect(config.standaloneMode, isTrue);
+      expect(config.preset, DemoPreset.kpopClub);
+    });
+
     test('non-matching hosts keep standard query-param preset behavior', () {
       final config = StandaloneEntryConfig.resolve(
-        uri: Uri.parse('https://demo.example.com/?preset=kpop-club'),
+        uri: .parse('https://demo.example.com/?preset=kpop-club'),
         standalonePreset: '',
         hostPrefix: 'kpopdemo',
         isWeb: true,
@@ -54,10 +66,10 @@ void main() {
       expect(config.standaloneMode, isFalse);
       expect(config.preset, isNull);
       expect(
-        DemoPreset.fromUri(Uri.parse('https://demo.example.com/?preset=kpop-club')),
+        DemoPreset.fromUri(.parse('https://demo.example.com/?preset=kpop-club')),
         DemoPreset.kpopClub,
       );
-      expect(DemoPreset.fromUri(Uri.parse('https://demo.example.com/')), DemoPreset.maker);
+      expect(DemoPreset.fromUri(.parse('https://demo.example.com/')), DemoPreset.maker);
     });
 
     test('passed host still matches off-web so the resolver stays testable', () {
@@ -93,10 +105,7 @@ void main() {
         addTearDown(tester.view.reset);
 
         await tester.pumpWidget(
-          DemoApp(
-            store: DemoLocalStore.memory(),
-            initialUri: .parse('https://kpopdemo.example.com/'),
-          ),
+          DemoApp(store: .memory(), initialUri: .parse('https://kpopdemo.example.com/')),
         );
         await tester.pumpAndSettle();
 
@@ -121,7 +130,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        DemoApp(store: DemoLocalStore.memory(), initialUri: .parse('https://demo.example.com/')),
+        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/')),
       );
       await tester.pumpAndSettle();
 
@@ -135,10 +144,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        DemoApp(
-          store: DemoLocalStore.memory(),
-          initialUri: .parse('https://demo.example.com/?preset=kpop-club'),
-        ),
+        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/?preset=kpop-club')),
       );
       await tester.pumpAndSettle();
 

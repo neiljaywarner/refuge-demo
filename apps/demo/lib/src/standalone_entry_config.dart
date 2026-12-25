@@ -45,9 +45,18 @@ class StandaloneEntryConfig {
     final resolvedHost = (host ?? uri?.host ?? Uri.base.host).trim().toLowerCase();
     final hostMatches = inspectHost && prefix.isNotEmpty && resolvedHost.startsWith(prefix);
     if (definePreset.isEmpty && !hostMatches) {
-      return const StandaloneEntryConfig(standaloneMode: false);
+      return const .new(standaloneMode: false);
     }
-    final slug = definePreset.isEmpty ? defaultPresetSlug : definePreset;
-    return StandaloneEntryConfig(standaloneMode: true, preset: .fromSlug(slug));
+    return .new(standaloneMode: true, preset: _standalonePreset(definePreset));
+  }
+
+  /// Known slug, or [defaultPresetSlug] when the override is empty or unknown.
+  static DemoPreset _standalonePreset(String raw) {
+    final normalized = raw.trim().toLowerCase();
+    if (normalized.isEmpty) return .fromSlug(defaultPresetSlug);
+    for (final preset in DemoPreset.values) {
+      if (preset.slug == normalized) return preset;
+    }
+    return .fromSlug(defaultPresetSlug);
   }
 }
