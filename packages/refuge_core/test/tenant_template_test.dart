@@ -88,7 +88,7 @@ void main() {
         slug: 'harbor-woodshop',
         displayName: 'Harbor Woodshop',
         locale: 'en-US',
-        colors: TenantColors(primary: '#115E59', surface: '#F8FAFC'),
+        colors: .new(primary: '#115E59', surface: '#F8FAFC'),
       );
       final applied = makerTenantTemplate.applyTo(targetTenant: target);
 
@@ -259,7 +259,7 @@ void main() {
         spaceId: 'shared-key',
         title: 'Title',
         body: 'Body',
-        createdAt: DateTime.utc(2026, 12, 24),
+        createdAt: .utc(2026, 12, 24),
       );
       expect(post.resolveSpaceName(collidingSpaces), 'Exact ID Space');
     });
