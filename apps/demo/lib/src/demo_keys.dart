@@ -11,6 +11,9 @@ abstract final class DemoKeys {
   /// Weekly rhythm hero card rendered for vertical presets (`#171`).
   static const rhythmCard = ValueKey<String>('demo-rhythm-card');
 
+  /// In-app modal sheet displaying calm rhythm notes when a link chip is tapped (`#203`).
+  static const rhythmNotesSheet = ValueKey<String>('demo-rhythm-notes-sheet');
+
   /// Preset switcher chip for [slug] (`maker`, `study-group`, `run-club`, `golf-league`, `kpop-club`).
   static ValueKey<String> presetChip(String slug) => .new('demo-preset-$slug');
 

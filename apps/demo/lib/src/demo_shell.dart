@@ -480,6 +480,7 @@ class _Home extends StatelessWidget {
               config: rhythm,
               rsvpConfirmed: rsvpConfirmed,
               onPrimaryAction: onToggleRsvp,
+              onOpenLink: (link) => unawaited(_showRhythmNotesSheet(context, preset, link)),
               slotOptions: slotOptions,
               onSelectSlot: slotOptions.isEmpty ? null : onSelectSlot,
             ),
@@ -853,3 +854,53 @@ class _CallDetail extends StatelessWidget {
     ),
   );
 }
+
+Future<void> _showRhythmNotesSheet(BuildContext context, DemoPreset preset, RhythmLink link) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        final notes = preset.rhythmLinkNotes(link);
+        return SafeArea(
+          child: Padding(
+            key: DemoKeys.rhythmNotesSheet,
+            padding: const .fromLTRB(20, 8, 20, 24),
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
+              children: [
+                Text(link.label, style: theme.textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  '${preset.communityName} · Sample preview notes',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                for (final bullet in notes) ...[
+                  Row(
+                    crossAxisAlignment: .start,
+                    children: [
+                      const Text('• '),
+                      Expanded(child: Text(bullet)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                const SizedBox(height: 8),
+                Align(
+                  alignment: .centerRight,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    child: const Text('Close'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );

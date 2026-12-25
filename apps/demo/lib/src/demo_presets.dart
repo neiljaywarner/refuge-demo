@@ -111,7 +111,12 @@ enum DemoPreset {
       minuteUtc: 30,
       ctaLabel: 'RSVP Going',
       callRoomId: 'study-group-thursday',
-      links: [.new(label: 'Episode Notes', url: 'https://demo.refugesite.com/?preset=study-group')],
+      links: [
+        .new(
+          label: 'Episode Notes',
+          url: 'https://demo.refugesite.com/?preset=study-group#episode-notes',
+        ),
+      ],
     ),
     .runClub => const .new(
       provenanceId: 'system:preset-run-club',
@@ -144,7 +149,12 @@ enum DemoPreset {
       minuteUtc: 0,
       ctaLabel: 'RSVP Going',
       callRoomId: 'starlight-listening-friday',
-      links: [.new(label: 'Tracklist Notes', url: 'https://demo.refugesite.com/?preset=kpop-club')],
+      links: [
+        .new(
+          label: 'Tracklist Notes',
+          url: 'https://demo.refugesite.com/?preset=kpop-club#tracklist-notes',
+        ),
+      ],
     ),
   };
 
@@ -166,6 +176,21 @@ enum DemoPreset {
       .new(id: 'wave-countdown', label: 'Live Countdown', spotsRemaining: 4),
       .new(id: 'wave-recap', label: 'Spoiler-Free Recap', spotsRemaining: 8),
     ],
+  };
+
+  /// Calm in-app guide bullets shown when a member taps a [RhythmLink] chip (`#203`).
+  List<String> rhythmLinkNotes(RhythmLink link) => switch (this) {
+    .studyGroup => const [
+      'Read the 5-minute weekly passage summary at your own pace before Thursday.',
+      'Bring one question or observation—there is no pressure to speak on camera.',
+      'Recap notes stay pinned in Weekly Study for members who join asynchronously.',
+    ],
+    .kpopClub => const [
+      'Pre-Show Chat (22:30 UTC): share favorite acoustic B-sides and calm predictions.',
+      'Live Countdown (23:00 UTC): synchronized listening queue with zero auto-playing strobes.',
+      'Spoiler-Free Recap: mark chorus or MV discussions clearly so late listeners can catch up.',
+    ],
+    _ => [link.url],
   };
 
   /// Builds the deterministic fictional sample snapshot for this preset.
