@@ -90,8 +90,8 @@ jobs:
       - name: Format, analyze, test & check ratchet script
         run: |
           dart pub get
-          dart format --output=none --set-exit-if-changed packages/refuge_core packages/refuge_course_video packages/refuge_ui tool apps/demo apps/golfclub apps/runclub test
-          dart analyze --fatal-infos packages/refuge_core packages/refuge_course_video packages/refuge_ui tool apps/demo apps/golfclub apps/runclub test
+          dart format --output=none --set-exit-if-changed packages/refuge_core packages/refuge_course_video packages/refuge_video_call packages/refuge_ui tool apps/demo apps/golfclub apps/runclub test
+          dart analyze --fatal-infos packages/refuge_core packages/refuge_course_video packages/refuge_video_call packages/refuge_ui tool apps/demo apps/golfclub apps/runclub test
           dart test --coverage-path coverage/refuge_core.lcov packages/refuge_core
           dart test test/firebase_test_lab_support_test.dart
           dart test test/forgejo_pub_cli_test.dart
@@ -99,6 +99,7 @@ jobs:
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
           flutter test packages/refuge_ui/test
           flutter test packages/refuge_course_video/test
+          flutter test packages/refuge_video_call/test
           flutter test apps/demo/test
           flutter test apps/golfclub/test
           flutter test apps/runclub/test
