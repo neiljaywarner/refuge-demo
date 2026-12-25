@@ -97,6 +97,40 @@ void main() {
     },
   );
 
+  test(
+    'throws GiphyException on malformed pagination and handles absent total_count (#207)',
+    () async {
+      final malformed = GiphyClient(
+        apiKey: 'k',
+        httpClient: MockClient((_) async => .new(jsonEncode({'data': [], 'pagination': []}), 200)),
+      );
+      await expectLater(malformed.searchPage('cats'), throwsA(isA<GiphyException>()));
+      await expectLater(malformed.search('cats'), throwsA(isA<GiphyException>()));
+
+      final omittedTotalFullPage = GiphyClient(
+        apiKey: 'k',
+        limit: 2,
+        httpClient: MockClient(
+          (_) async => _ok([_gif('a', 'g'), _gif('b', 'g')], pagination: {'count': 2, 'offset': 0}),
+        ),
+      );
+      final fullPage = await omittedTotalFullPage.searchPage('cats');
+      expect(fullPage.totalCount, isNull);
+      expect(fullPage.hasMore, isTrue);
+
+      final omittedTotalLastPage = GiphyClient(
+        apiKey: 'k',
+        limit: 2,
+        httpClient: MockClient(
+          (_) async => _ok([_gif('a', 'g')], pagination: {'count': 1, 'offset': 2}),
+        ),
+      );
+      final lastPage = await omittedTotalLastPage.searchPage('cats', offset: 2);
+      expect(lastPage.totalCount, isNull);
+      expect(lastPage.hasMore, isFalse);
+    },
+  );
+
   test('searchStickers and trendingStickers query sticker endpoints with PG ceiling', () async {
     final seenUris = <Uri>[];
     final client = GiphyClient(
