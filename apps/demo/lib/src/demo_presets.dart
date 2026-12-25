@@ -2,6 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 import 'package:refuge_ui/refuge_ui.dart';
 
+/// Metadata key storing calm GIF or animated-text previews inside [PostMetadata.extra] (`#212`).
+const kCalmMediaExtraKey = 'calm_media';
+
+/// Reads a validated [AttachMediaOption] stored under [kCalmMediaExtraKey] on [post].
+AttachMediaOption? readCalmMedia(DemoPost post) {
+  final raw = post.metadata?.extra[kCalmMediaExtraKey];
+  if (raw is! Map) return null;
+  final id = raw['id']?.toString().trim() ?? '';
+  final title = raw['title']?.toString().trim() ?? '';
+  final stillUrl = raw['stillUrl']?.toString().trim() ?? '';
+  final animatedUrl = raw['animatedUrl']?.toString().trim() ?? '';
+  if (id.isEmpty || stillUrl.isEmpty || animatedUrl.isEmpty) return null;
+  return AttachMediaOption(
+    id: id,
+    title: title,
+    stillUrl: stillUrl,
+    animatedUrl: animatedUrl,
+    isAnimatedText: raw['isAnimatedText'] == true,
+  );
+}
+
+/// Encodes [option] for storage inside [PostMetadata.extra] (`#212`).
+Map<String, Object?> encodeCalmMedia(AttachMediaOption option) => {
+  'id': option.id,
+  'title': option.title,
+  'stillUrl': option.stillUrl,
+  'animatedUrl': option.animatedUrl,
+  if (option.isAnimatedText) 'isAnimatedText': true,
+};
+
 /// Instant white-glove vertical presets selectable via `?preset=` or the switcher (`#171`, `#160`).
 enum DemoPreset {
   /// Default neutral maker collective demo (`demo.refugesite.com`).
@@ -177,6 +207,63 @@ enum DemoPreset {
       .new(id: 'wave-recap', label: 'Spoiler-Free Recap', spotsRemaining: 8),
     ],
   };
+
+  /// Deterministic zero-trademark sample GIFs for [AttachMediaSheet] (`#212`).
+  List<AttachMediaOption> get calmGifOptions => switch (this) {
+    .kpopClub => const [
+      .new(
+        id: 'kpop-lightstick-wave',
+        title: 'Calm lightstick wave',
+        stillUrl: 'sample://starlight/lightstick-still',
+        animatedUrl: 'sample://starlight/lightstick-animated',
+      ),
+      .new(
+        id: 'kpop-vinyl-spin',
+        title: 'Cozy vinyl spin',
+        stillUrl: 'sample://starlight/vinyl-still',
+        animatedUrl: 'sample://starlight/vinyl-animated',
+      ),
+      .new(
+        id: 'kpop-stage-glow',
+        title: 'Soft stage glow',
+        stillUrl: 'sample://starlight/glow-still',
+        animatedUrl: 'sample://starlight/glow-animated',
+      ),
+    ],
+    _ => const [
+      .new(
+        id: 'calm-tea-steam',
+        title: 'Warm tea steam',
+        stillUrl: 'sample://calm/tea-still',
+        animatedUrl: 'sample://calm/tea-animated',
+      ),
+      .new(
+        id: 'calm-sparkle-nod',
+        title: 'Quiet sparkle nod',
+        stillUrl: 'sample://calm/sparkle-still',
+        animatedUrl: 'sample://calm/sparkle-animated',
+      ),
+    ],
+  };
+
+  /// Offline-safe animated-text candidates built from [phrase] (`#212`).
+  List<AttachMediaOption> calmAnimatedTextOptions(String phrase) {
+    final trimmed = phrase.trim();
+    final label = trimmed.isEmpty
+        ? (this == .kpopClub ? 'Calm comeback!' : 'Warm welcome!')
+        : trimmed;
+    final slug = label.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+    final safeSlug = slug.isEmpty ? 'text' : slug;
+    return [
+      .new(
+        id: 'text-soft-$safeSlug',
+        title: label,
+        stillUrl: 'sample://text/soft-still',
+        animatedUrl: 'sample://text/soft-animated',
+        isAnimatedText: true,
+      ),
+    ];
+  }
 
   /// Calm in-app guide bullets shown when a member taps a [RhythmLink] chip (`#203`).
   List<String> rhythmLinkNotes(RhythmLink link) => switch (this) {
@@ -424,6 +511,9 @@ DemoSnapshot _kpopClubSnapshot() => .new(
           'No auto-playing strobe clips here — calm spoiler-free track notes only. '
           'Fictional sample fan club saved locally in this browser.',
       createdAt: .utc(2026, 12, 12, 20),
+      metadata: PostMetadata(
+        extra: {kCalmMediaExtraKey: encodeCalmMedia(DemoPreset.kpopClub.calmGifOptions.first)},
+      ),
     ),
     .new(
       id: 'kp-post-2',

@@ -28,6 +28,14 @@ Feature: Query-param vertical preset preview (#171, #160)
     And I see the weekly rhythm card "Friday Comeback Listening Party"
     And I see zero real agency or artist trademarks
 
+  Scenario: Attaching a calm GIF in ?preset=kpop-club persists via PostMetadata.extra and respects reduced motion
+    Given the demo URL includes "?preset=kpop-club"
+    When I tap "Attach GIF" and pick "Cozy vinyl spin" from the Attach Media sheet
+    And I submit the note
+    Then the posted card renders a static-first CalmGifPreview
+    And tapping the preview toggles playback unless reduced motion is enabled
+    And the attachment metadata is saved in DemoLocalStore
+
   Scenario: Visitor writes stay isolated per preset key in DemoLocalStore
     Given a shared DemoLocalStore
     When I post a note under "run-club" and switch to "golf-league"

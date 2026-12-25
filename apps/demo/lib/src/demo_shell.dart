@@ -180,6 +180,7 @@ class _DemoShellState extends State<DemoShell> {
   List<DemoPost> _visitorPosts = const [];
   List<DemoDirectMessage> _directMessages = const [];
   String? _dmRecipientId;
+  AttachMediaOption? _pendingMedia;
   bool _rsvpConfirmed = false;
   String? _selectedSlotId;
   var _snapshotGeneration = 0;
@@ -210,6 +211,7 @@ class _DemoShellState extends State<DemoShell> {
     final generation = ++_snapshotGeneration;
     _visitorPosts = _store.loadVisitorPosts(scopeKey: preset.slug);
     _directMessages = _store.loadDirectMessages(scopeKey: preset.slug);
+    _pendingMedia = null;
     _rsvpConfirmed = false;
     _selectedSlotId = null;
     // Show the fixture space and post first, then replace them if the server
@@ -250,9 +252,16 @@ class _DemoShellState extends State<DemoShell> {
     });
   }
 
+  Future<void> _openAttachMediaSheet() async {
+    final selected = await _showDemoAttachMediaSheet(context, widget.preset);
+    if (!mounted || selected == null) return;
+    setState(() => _pendingMedia = selected);
+  }
+
   void _submitVisitorPost() {
     final text = _postController.text.trim();
-    if (text.isEmpty) return;
+    final media = _pendingMedia;
+    if (text.isEmpty && media == null) return;
     final spaceName = widget.preset.primarySpaceName;
     final newPost = DemoPost(
       id: 'visitor-${DateTime.now().microsecondsSinceEpoch}',
@@ -260,14 +269,16 @@ class _DemoShellState extends State<DemoShell> {
       authorName: 'Demo Visitor',
       authorHandle: '@visitor',
       spaceName: spaceName,
-      title: text,
+      title: text.isNotEmpty ? text : (media!.title.isEmpty ? 'Shared a calm GIF' : media.title),
       body: 'Shared in $spaceName · saved in this browser.',
       createdAt: DateTime.now().toUtc(),
+      metadata: media == null ? null : PostMetadata(extra: {kCalmMediaExtraKey: encodeCalmMedia(media)}),
     );
     final updatedVisitorPosts = [newPost, ..._visitorPosts];
     _store.saveVisitorPosts(updatedVisitorPosts, scopeKey: widget.preset.slug);
     _postController.clear();
     setState(() {
+      _pendingMedia = null;
       _visitorPosts = updatedVisitorPosts;
       _snapshot = _snapshot.prependPost(newPost);
     });
@@ -335,6 +346,9 @@ class _DemoShellState extends State<DemoShell> {
       onToggleRsvp: () => setState(() => _rsvpConfirmed = !_rsvpConfirmed),
       onSelectSlot: (slot) => setState(() => _selectedSlotId = slot.id),
       postController: _postController,
+      pendingMedia: _pendingMedia,
+      onAttachMedia: () => unawaited(_openAttachMediaSheet()),
+      onClearMedia: () => setState(() => _pendingMedia = null),
       onSubmitPost: _submitVisitorPost,
       dmController: _dmController,
       directMessages: _directMessages,
@@ -357,6 +371,9 @@ class _Home extends StatelessWidget {
     required this.onToggleRsvp,
     required this.onSelectSlot,
     required this.postController,
+    required this.pendingMedia,
+    required this.onAttachMedia,
+    required this.onClearMedia,
     required this.onSubmitPost,
     required this.dmController,
     required this.directMessages,
@@ -373,6 +390,9 @@ class _Home extends StatelessWidget {
   final VoidCallback onToggleRsvp;
   final ValueChanged<RhythmSlotOption> onSelectSlot;
   final TextEditingController postController;
+  final AttachMediaOption? pendingMedia;
+  final VoidCallback onAttachMedia;
+  final VoidCallback onClearMedia;
   final VoidCallback onSubmitPost;
   final TextEditingController dmController;
   final List<DemoDirectMessage> directMessages;
@@ -512,15 +532,50 @@ class _Home extends StatelessWidget {
                         border: const OutlineInputBorder(),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: .centerRight,
-                      child: FilledButton.icon(
-                        key: DemoKeys.postSubmit,
-                        onPressed: onSubmitPost,
-                        icon: const Icon(Icons.send_outlined),
-                        label: const Text('Post update'),
+                    if (pendingMedia case final media?) ...[
+                      const SizedBox(height: 8),
+                      Stack(
+                        children: [
+                          CalmGifPreview(
+                            key: DemoKeys.postAttachedPreview,
+                            stillUrl: media.stillUrl,
+                            animatedUrl: media.animatedUrl,
+                            title: media.title,
+                            imageBuilder: _buildDemoCalmMediaTile,
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: IconButton.filledTonal(
+                              key: DemoKeys.postAttachmentClear,
+                              tooltip: 'Remove attached GIF',
+                              onPressed: onClearMedia,
+                              icon: const Icon(Icons.close, size: 18),
+                            ),
+                          ),
+                        ],
                       ),
+                    ],
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: .spaceBetween,
+                      crossAxisAlignment: .center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        TextButton.icon(
+                          key: DemoKeys.postAttachMedia,
+                          onPressed: onAttachMedia,
+                          icon: const Icon(Icons.gif_box_outlined),
+                          label: const Text('Attach GIF'),
+                        ),
+                        FilledButton.icon(
+                          key: DemoKeys.postSubmit,
+                          onPressed: onSubmitPost,
+                          icon: const Icon(Icons.send_outlined),
+                          label: const Text('Post update'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -717,6 +772,7 @@ class _PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final media = readCalmMedia(post);
     return Card(
       key: DemoKeys.postCard(post.id),
       margin: const .only(bottom: 8),
@@ -740,6 +796,16 @@ class _PostCard extends StatelessWidget {
               Text(post.title, style: theme.textTheme.titleSmall),
               const SizedBox(height: 4),
               Text(post.body),
+              if (media != null) ...[
+                const SizedBox(height: 8),
+                CalmGifPreview(
+                  key: DemoKeys.postCardMedia(post.id),
+                  stillUrl: media.stillUrl,
+                  animatedUrl: media.animatedUrl,
+                  title: media.title,
+                  imageBuilder: _buildDemoCalmMediaTile,
+                ),
+              ],
               const SizedBox(height: 6),
               Text(
                 '${post.authorName} · ${post.authorHandle}',
@@ -817,20 +883,32 @@ class _PostDetail extends StatelessWidget {
   final DemoPost post;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(post.spaceName)),
-    body: ListView(
-      padding: const .all(16),
-      children: [
-        Text(post.title, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        Text(post.authorName),
-        Text(post.authorHandle),
-        const SizedBox(height: 16),
-        Text(post.body),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final media = readCalmMedia(post);
+    return Scaffold(
+      appBar: AppBar(title: Text(post.spaceName)),
+      body: ListView(
+        padding: const .all(16),
+        children: [
+          Text(post.title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(post.authorName),
+          Text(post.authorHandle),
+          if (media != null) ...[
+            const SizedBox(height: 16),
+            CalmGifPreview(
+              stillUrl: media.stillUrl,
+              animatedUrl: media.animatedUrl,
+              title: media.title,
+              imageBuilder: _buildDemoCalmMediaTile,
+            ),
+          ],
+          const SizedBox(height: 16),
+          Text(post.body),
+        ],
+      ),
+    );
+  }
 }
 
 class _CallDetail extends StatelessWidget {
@@ -851,6 +929,79 @@ class _CallDetail extends StatelessWidget {
         const SizedBox(height: 16),
         const Text('This is a sample upcoming gathering. Video calls are not in this demo yet.'),
       ],
+    ),
+  );
+}
+
+Future<AttachMediaOption?> _showDemoAttachMediaSheet(BuildContext context, DemoPreset preset) {
+  var gifQuery = '';
+  var phraseQuery = '';
+  return showModalBottomSheet<AttachMediaOption>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (_, setSheetState) {
+        final q = gifQuery.trim().toLowerCase();
+        final gifs = q.isEmpty
+            ? preset.calmGifOptions
+            : [
+                for (final item in preset.calmGifOptions)
+                  if (item.title.toLowerCase().contains(q)) item,
+              ];
+        return AttachMediaSheet(
+          gifResults: gifs,
+          animatedTextResults: preset.calmAnimatedTextOptions(phraseQuery),
+          onSearchGifs: (value) => setSheetState(() => gifQuery = value),
+          onAnimateText: (value) => setSheetState(() => phraseQuery = value),
+          imageBuilder: _buildDemoCalmMediaTile,
+          onSelect: (option) => Navigator.of(sheetContext).pop(option),
+        );
+      },
+    ),
+  );
+}
+
+Widget _buildDemoCalmMediaTile(BuildContext context, String url, {required bool isPlaying}) {
+  final colors = Theme.of(context).colorScheme;
+  if (!url.startsWith('sample://')) {
+    return Image.network(
+      url,
+      fit: .cover,
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) =>
+          Center(child: Icon(Icons.broken_image_outlined, color: colors.onSurfaceVariant)),
+    );
+  }
+  final icon = url.contains('vinyl')
+      ? Icons.album_outlined
+      : url.contains('lightstick')
+      ? Icons.music_note_outlined
+      : url.contains('tea')
+      ? Icons.local_cafe_outlined
+      : Icons.auto_awesome_outlined;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: .topLeft,
+        end: .bottomRight,
+        colors: isPlaying
+            ? [colors.primaryContainer, colors.tertiaryContainer]
+            : [colors.surfaceContainerHighest, colors.primaryContainer.withValues(alpha: 0.55)],
+      ),
+    ),
+    child: Center(
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          Icon(icon, size: 32, color: colors.onPrimaryContainer),
+          const SizedBox(height: 6),
+          Text(
+            isPlaying ? 'Playing calm sample loop' : 'Still sample frame',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onPrimaryContainer),
+          ),
+        ],
+      ),
     ),
   );
 }

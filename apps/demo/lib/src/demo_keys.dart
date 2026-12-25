@@ -32,6 +32,15 @@ abstract final class DemoKeys {
   /// Show & Tell submit button. Same value the shell already uses.
   static const postSubmit = ValueKey<String>('composer.postSubmit');
 
+  /// Opens the unified two-tap Attach Media sheet from the composer (`#212`).
+  static const postAttachMedia = ValueKey<String>('composer.attachMedia');
+
+  /// Selected calm media preview shown inside the composer before posting (`#212`).
+  static const postAttachedPreview = ValueKey<String>('composer.attachedPreview');
+
+  /// Clears the selected calm media preview in the composer (`#212`).
+  static const postAttachmentClear = ValueKey<String>('composer.attachmentClear');
+
   /// Direct message compose field.
   static const dmInput = ValueKey<String>('dm.messageInput');
 
@@ -43,6 +52,9 @@ abstract final class DemoKeys {
 
   /// Card for the post [id].
   static ValueKey<String> postCard(String id) => .new('post-card-$id');
+
+  /// Calm media preview attached to post [id] (`#212`).
+  static ValueKey<String> postCardMedia(String id) => .new('post-card-media-$id');
 
   /// Card for the gathering [id].
   static ValueKey<String> callCard(String id) => .new('call-card-$id');
