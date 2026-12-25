@@ -1,38 +1,47 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:demo/src/demo_keys.dart';
 import 'package:demo/src/demo_presets.dart';
 import 'package:demo/src/demo_shell.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:refuge_core/refuge_core.dart';
 
 void main() {
-  group('DemoPreset URI parsing (#171)', () {
-    test('maps study-group, run-club, and golf-league query params and falls back to maker', () {
+  group('DemoPreset URI parsing (#171, #160)', () {
+    test('maps study-group, run-club, golf-league, and kpop-club query params', () {
       expect(
-        DemoPreset.fromUri(Uri.parse('https://demo.refugesite.com/?preset=study-group')),
+        DemoPreset.fromUri(.parse('https://demo.refugesite.com/?preset=study-group')),
         DemoPreset.studyGroup,
       );
       expect(
-        DemoPreset.fromUri(Uri.parse('https://demo.refugesite.com/?preset=RUN-CLUB')),
+        DemoPreset.fromUri(.parse('https://demo.refugesite.com/?preset=RUN-CLUB')),
         DemoPreset.runClub,
       );
       expect(
-        DemoPreset.fromUri(Uri.parse('https://demo.refugesite.com/?preset=golf-league')),
+        DemoPreset.fromUri(.parse('https://demo.refugesite.com/?preset=golf-league')),
         DemoPreset.golfLeague,
       );
       expect(
-        DemoPreset.fromUri(Uri.parse('https://demo.refugesite.com/?preset=unknown')),
+        DemoPreset.fromUri(.parse('https://demo.refugesite.com/?preset=kpop-club')),
+        DemoPreset.kpopClub,
+      );
+      expect(
+        DemoPreset.fromUri(.parse('https://demo.refugesite.com/?preset=unknown')),
         DemoPreset.maker,
       );
-      expect(DemoPreset.fromUri(Uri.parse('https://demo.refugesite.com/')), DemoPreset.maker);
+      expect(DemoPreset.fromUri(.parse('https://demo.refugesite.com/')), DemoPreset.maker);
     });
   });
 
-  group('Vertical preset preview UI & isolated DemoLocalStore (#171)', () {
+  group('Vertical preset preview UI & isolated DemoLocalStore (#171, #160, #199)', () {
     testWidgets('?preset=study-group renders study rhythm card and honest sample-data banner', (
       tester,
     ) async {
       await tester.pumpWidget(
-        DemoApp(initialUri: Uri.parse('https://demo.refugesite.com/?preset=study-group')),
+        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=study-group')),
       );
       await tester.pumpAndSettle();
 
@@ -49,12 +58,12 @@ void main() {
     testWidgets('?preset=run-club renders pace schedule card, slot selection, and RSVP toggle', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(360, 800);
+      tester.view.physicalSize = const .new(360, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(
-        DemoApp(initialUri: Uri.parse('https://demo.refugesite.com/?preset=run-club')),
+        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=run-club')),
       );
       await tester.pumpAndSettle();
 
@@ -79,7 +88,7 @@ void main() {
 
     testWidgets('?preset=golf-league renders tee sheet with full slot disabled', (tester) async {
       await tester.pumpWidget(
-        DemoApp(initialUri: Uri.parse('https://demo.refugesite.com/?preset=golf-league')),
+        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=golf-league')),
       );
       await tester.pumpAndSettle();
 
@@ -90,15 +99,35 @@ void main() {
       expect(find.byKey(DemoKeys.sampleDataBanner), findsOneWidget);
     });
 
+    testWidgets('?preset=kpop-club renders calm watch-party preset with zero trademarks (#160)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const .new(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=kpop-club')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Starlight Listening Club'), findsWidgets);
+      expect(find.text('Friday Comeback Listening Party'), findsOneWidget);
+      expect(find.text('Watch Party'), findsOneWidget);
+      expect(find.text('Live Countdown · 4 left'), findsOneWidget);
+      expect(find.byKey(DemoKeys.sampleDataBanner), findsOneWidget);
+      expect(find.textContaining('HYBE'), findsNothing);
+      expect(find.textContaining('Weverse'), findsNothing);
+      expect(find.textContaining('BTS'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('switching presets isolates visitor posts per preset key in DemoLocalStore', (
       tester,
     ) async {
       final store = DemoLocalStore.memory();
       await tester.pumpWidget(
-        DemoApp(
-          store: store,
-          initialUri: Uri.parse('https://demo.refugesite.com/?preset=run-club'),
-        ),
+        DemoApp(store: store, initialUri: .parse('https://demo.refugesite.com/?preset=run-club')),
       );
       await tester.pumpAndSettle();
 
@@ -153,5 +182,77 @@ void main() {
       expect(find.text('Bring extra gloves for the lakefront breeze'), findsNothing);
       expect(find.text('Looking for a 4th at 08:00'), findsNothing);
     });
+
+    testWidgets(
+      'rejects stale maker snapshot completion after switching away and returning (#199)',
+      (tester) async {
+        final firstRequest = Completer<http.Response>();
+        final secondRequest = Completer<http.Response>();
+        var calls = 0;
+
+        final client = RefugeDemoApiClient(
+          baseUrl: 'https://demo.refugesite.com',
+          flavor: .demo,
+          httpClient: MockClient((_) {
+            calls++;
+            return calls == 1 ? firstRequest.future : secondRequest.future;
+          }),
+        );
+        addTearDown(client.dispose);
+
+        await tester.pumpWidget(DemoApp(client: client, store: DemoLocalStore.memory()));
+        await tester.pump();
+        expect(calls, 1);
+
+        // Switch away to run-club, then back to maker (starts request B).
+        await tester.tap(find.byKey(DemoKeys.presetChip('run-club')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(DemoKeys.presetChip('maker')));
+        await tester.pump();
+        expect(calls, 2);
+
+        // Request B finishes first with live data.
+        secondRequest.complete(http.Response(jsonEncode(_freshMakerPayload), 200));
+        await tester.pumpAndSettle();
+        expect(find.text('Fresh Live Maker Post'), findsOneWidget);
+        expect(find.text('Offline preview'), findsNothing);
+
+        // Request A completes late with an error (which client turns into offline fallback).
+        firstRequest.complete(http.Response('upstream error', 503));
+        await tester.pumpAndSettle();
+
+        // Generation guard rejects stale request A so Fresh Live Maker Post remains intact.
+        expect(find.text('Fresh Live Maker Post'), findsOneWidget);
+        expect(find.text('Offline preview'), findsNothing);
+      },
+    );
   });
 }
+
+const _freshMakerPayload = {
+  'flavor': 'demo',
+  'displayName': 'Fresh Live Demo',
+  'personas': [
+    {
+      'id': 'p1',
+      'handle': '@fresh',
+      'displayName': 'Taylor Reed',
+      'roleLabel': 'Member',
+      'avatarColor': '#0F766E',
+      'bio': 'Fictional bio',
+    },
+  ],
+  'posts': [
+    {
+      'id': 'post-fresh',
+      'authorId': 'p1',
+      'authorName': 'Taylor Reed',
+      'authorHandle': '@fresh',
+      'spaceName': 'Show & Tell',
+      'title': 'Fresh Live Maker Post',
+      'body': 'Live DB post from request B',
+      'createdAt': '2026-12-25T07:00:00Z',
+    },
+  ],
+  'calls': <Object?>[],
+};

@@ -11,8 +11,8 @@ abstract final class DemoKeys {
   /// Weekly rhythm hero card rendered for vertical presets (`#171`).
   static const rhythmCard = ValueKey<String>('demo-rhythm-card');
 
-  /// Preset switcher chip for [slug] (`maker`, `study-group`, `run-club`, `golf-league`).
-  static ValueKey<String> presetChip(String slug) => ValueKey<String>('demo-preset-$slug');
+  /// Preset switcher chip for [slug] (`maker`, `study-group`, `run-club`, `golf-league`, `kpop-club`).
+  static ValueKey<String> presetChip(String slug) => .new('demo-preset-$slug');
 
   /// Bottom-nav icon for Home.
   static const homeTab = ValueKey<String>('demo-nav-home');
@@ -36,14 +36,13 @@ abstract final class DemoKeys {
   static const dmSubmit = ValueKey<String>('dm.messageSubmit');
 
   /// Recipient chip for persona [id].
-  static ValueKey<String> dmRecipient(String personaId) =>
-      ValueKey<String>('dm.recipient.$personaId');
+  static ValueKey<String> dmRecipient(String personaId) => .new('dm.recipient.$personaId');
 
   /// Card for the post [id].
-  static ValueKey<String> postCard(String id) => ValueKey<String>('post-card-$id');
+  static ValueKey<String> postCard(String id) => .new('post-card-$id');
 
   /// Card for the gathering [id].
-  static ValueKey<String> callCard(String id) => ValueKey<String>('call-card-$id');
+  static ValueKey<String> callCard(String id) => .new('call-card-$id');
 
   /// Coming-soon pilot CTA on Home (`#60`).
   static const pilotCta = ValueKey<String>('marketing.pilotCta');

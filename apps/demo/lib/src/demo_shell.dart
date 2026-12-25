@@ -89,7 +89,7 @@ class DemoLocalStore {
   );
 }
 
-/// Neutral web shell for the maker-collective demo and vertical preset previews (`#171`).
+/// Neutral web shell for the maker-collective demo and vertical preset previews (`#171`, `#160`).
 ///
 /// BEMA colors, church framing, and production data stay out of this app.
 class DemoApp extends StatefulWidget {
@@ -118,7 +118,7 @@ class _DemoAppState extends State<DemoApp> {
   @override
   void initState() {
     super.initState();
-    _preset = widget.initialPreset ?? DemoPreset.fromUri(widget.initialUri ?? Uri.base);
+    _preset = widget.initialPreset ?? .fromUri(widget.initialUri ?? .base);
   }
 
   @override
@@ -126,7 +126,7 @@ class _DemoAppState extends State<DemoApp> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialPreset != widget.initialPreset ||
         oldWidget.initialUri != widget.initialUri) {
-      _preset = widget.initialPreset ?? DemoPreset.fromUri(widget.initialUri ?? Uri.base);
+      _preset = widget.initialPreset ?? .fromUri(widget.initialUri ?? .base);
     }
   }
 
@@ -134,10 +134,7 @@ class _DemoAppState extends State<DemoApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: _preset.communityName,
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: _preset.seedColor),
-      useMaterial3: true,
-    ),
+    theme: ThemeData(colorScheme: .fromSeed(seedColor: _preset.seedColor), useMaterial3: true),
     home: DemoShell(
       client: widget.client,
       store: widget.store,
@@ -185,6 +182,7 @@ class _DemoShellState extends State<DemoShell> {
   String? _dmRecipientId;
   bool _rsvpConfirmed = false;
   String? _selectedSlotId;
+  var _snapshotGeneration = 0;
   _Section _section = .home;
 
   @override
@@ -209,6 +207,7 @@ class _DemoShellState extends State<DemoShell> {
   }
 
   void _loadPresetState(DemoPreset preset) {
+    final generation = ++_snapshotGeneration;
     _visitorPosts = _store.loadVisitorPosts(scopeKey: preset.slug);
     _directMessages = _store.loadDirectMessages(scopeKey: preset.slug);
     _rsvpConfirmed = false;
@@ -218,7 +217,7 @@ class _DemoShellState extends State<DemoShell> {
     _snapshot = _withVisitorPosts(preset.buildSnapshot());
     _dmRecipientId = _snapshot.personas.isNotEmpty ? _snapshot.personas.first.id : null;
     if (!preset.isPresetPreview) {
-      unawaited(_loadSnapshot());
+      unawaited(_loadSnapshot(generation));
     }
   }
 
@@ -240,9 +239,9 @@ class _DemoShellState extends State<DemoShell> {
     );
   }
 
-  Future<void> _loadSnapshot() async {
+  Future<void> _loadSnapshot(int generation) async {
     final next = await _client.fetchSnapshot();
-    if (!mounted || widget.preset.isPresetPreview) return;
+    if (!mounted || widget.preset.isPresetPreview || generation != _snapshotGeneration) return;
     setState(() {
       _snapshot = _withVisitorPosts(next);
       if (_dmRecipientId == null && _snapshot.personas.isNotEmpty) {
@@ -401,9 +400,9 @@ class _Home extends StatelessWidget {
     for (final post in snapshot.posts) {
       postsBySpace.putIfAbsent(post.spaceName, () => []).add(post);
     }
-    final slotOptions = [
+    final slotOptions = <RhythmSlotOption>[
       for (final slot in preset.slotOptions)
-        RhythmSlotOption(
+        .new(
           id: slot.id,
           label: slot.label,
           spotsRemaining: slot.spotsRemaining,
@@ -505,7 +504,7 @@ class _Home extends StatelessWidget {
                       maxLines: 2,
                       textInputAction: .send,
                       onSubmitted: (_) => onSubmitPost(),
-                      decoration: InputDecoration(
+                      decoration: .new(
                         isDense: true,
                         labelText: 'Share a note in $primarySpace',
                         hintText: 'Share a quick update...',
@@ -589,7 +588,7 @@ class _Home extends StatelessWidget {
                         maxLines: 2,
                         textInputAction: .send,
                         onSubmitted: (_) => onSubmitDirectMessage(),
-                        decoration: const InputDecoration(
+                        decoration: const .new(
                           isDense: true,
                           labelText: 'Message',
                           hintText: 'Say hello to a fictional member...',

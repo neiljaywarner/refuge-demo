@@ -11,7 +11,7 @@ enum DemoPreset {
     communityName: 'Northstar Maker Collective',
     tagline: 'A calm place for fictional maker demos. No real members.',
     primarySpaceName: 'Show & Tell',
-    seedColor: Color(0xFF0F766E),
+    seedColor: .new(0xFF0F766E),
   ),
 
   /// Weekly reading and discussion study group (`?preset=study-group`).
@@ -21,7 +21,7 @@ enum DemoPreset {
     communityName: 'Text & Context Study Group',
     tagline: 'Weekly study group preview with calm reading prompts. Fictional sample data.',
     primarySpaceName: 'Weekly Study',
-    seedColor: Color(0xFF0F766E),
+    seedColor: .new(0xFF0F766E),
   ),
 
   /// Weekly pace-group running club (`?preset=run-club`).
@@ -31,7 +31,7 @@ enum DemoPreset {
     communityName: 'Lakeside Run Club',
     tagline: 'Weekly pace-group run preview with route notes. Fictional sample data.',
     primarySpaceName: 'Pace Groups',
-    seedColor: Color(0xFF1D4ED8),
+    seedColor: .new(0xFF1D4ED8),
   ),
 
   /// Weekly tee-sheet golf league (`?preset=golf-league`).
@@ -41,7 +41,18 @@ enum DemoPreset {
     communityName: 'Meadowbrook Golf League',
     tagline: 'Weekly tee-sheet league preview with foursome spots. Fictional sample data.',
     primarySpaceName: 'Tee Sheet',
-    seedColor: Color(0xFF15803D),
+    seedColor: .new(0xFF15803D),
+  ),
+
+  /// Zero-trademark K-pop comeback listening club (`?preset=kpop-club`).
+  kpopClub(
+    slug: 'kpop-club',
+    shortLabel: 'K-Pop Club',
+    communityName: 'Starlight Listening Club',
+    tagline:
+        'Weekly comeback watch-party preview with calm sensory defaults. Fictional sample data.',
+    primarySpaceName: 'Listening Party',
+    seedColor: .new(0xFF6D28D9),
   );
 
   const DemoPreset({
@@ -89,7 +100,7 @@ enum DemoPreset {
   /// Optional weekly rhythm hero configuration for vertical walkthroughs.
   WeeklyRhythmConfig? get weeklyRhythm => switch (this) {
     .maker => null,
-    .studyGroup => const WeeklyRhythmConfig(
+    .studyGroup => const .new(
       provenanceId: 'system:preset-study-group',
       kind: .studyEpisode,
       title: 'Session 4: Listening Together',
@@ -100,11 +111,9 @@ enum DemoPreset {
       minuteUtc: 30,
       ctaLabel: 'RSVP Going',
       callRoomId: 'study-group-thursday',
-      links: [
-        RhythmLink(label: 'Episode Notes', url: 'https://demo.refugesite.com/?preset=study-group'),
-      ],
+      links: [.new(label: 'Episode Notes', url: 'https://demo.refugesite.com/?preset=study-group')],
     ),
-    .runClub => const WeeklyRhythmConfig(
+    .runClub => const .new(
       provenanceId: 'system:preset-run-club',
       kind: .paceSchedule,
       title: 'Saturday Lakefront 5K & 10K',
@@ -114,7 +123,7 @@ enum DemoPreset {
       minuteUtc: 0,
       ctaLabel: 'RSVP Going',
     ),
-    .golfLeague => const WeeklyRhythmConfig(
+    .golfLeague => const .new(
       provenanceId: 'system:preset-golf-league',
       kind: .teeSheet,
       title: 'Sunday Morning 9-Hole League',
@@ -124,20 +133,38 @@ enum DemoPreset {
       minuteUtc: 30,
       ctaLabel: 'Claim Spot',
     ),
+    .kpopClub => const .new(
+      provenanceId: 'system:preset-kpop-club',
+      kind: .watchParty,
+      title: 'Friday Comeback Listening Party',
+      summary:
+          'Join the calm comeback countdown and share spoiler-free track notes with fellow fans.',
+      weekday: DateTime.friday,
+      hourUtc: 23,
+      minuteUtc: 0,
+      ctaLabel: 'RSVP Going',
+      callRoomId: 'starlight-listening-friday',
+      links: [.new(label: 'Tracklist Notes', url: 'https://demo.refugesite.com/?preset=kpop-club')],
+    ),
   };
 
-  /// Optional selectable pace-group or tee-time slots for [RhythmHeroCard].
+  /// Optional selectable pace-group, tee-time, or watch-party slots for [RhythmHeroCard].
   List<RhythmSlotOption> get slotOptions => switch (this) {
     .maker || .studyGroup => const [],
     .runClub => const [
-      RhythmSlotOption(id: 'pace-830', label: '8:30 min/mi', spotsRemaining: 4),
-      RhythmSlotOption(id: 'pace-930', label: '9:30 min/mi', spotsRemaining: 6),
-      RhythmSlotOption(id: 'pace-walk', label: 'Walk / Jog', spotsRemaining: 8),
+      .new(id: 'pace-830', label: '8:30 min/mi', spotsRemaining: 4),
+      .new(id: 'pace-930', label: '9:30 min/mi', spotsRemaining: 6),
+      .new(id: 'pace-walk', label: 'Walk / Jog', spotsRemaining: 8),
     ],
     .golfLeague => const [
-      RhythmSlotOption(id: 'tee-0800', label: '08:00', spotsRemaining: 2),
-      RhythmSlotOption(id: 'tee-0810', label: '08:10', spotsRemaining: 1),
-      RhythmSlotOption(id: 'tee-0820', label: '08:20', spotsRemaining: 0),
+      .new(id: 'tee-0800', label: '08:00', spotsRemaining: 2),
+      .new(id: 'tee-0810', label: '08:10', spotsRemaining: 1),
+      .new(id: 'tee-0820', label: '08:20', spotsRemaining: 0),
+    ],
+    .kpopClub => const [
+      .new(id: 'wave-preshow', label: 'Pre-Show Chat', spotsRemaining: 6),
+      .new(id: 'wave-countdown', label: 'Live Countdown', spotsRemaining: 4),
+      .new(id: 'wave-recap', label: 'Spoiler-Free Recap', spotsRemaining: 8),
     ],
   };
 
@@ -147,15 +174,16 @@ enum DemoPreset {
     .studyGroup => _studyGroupSnapshot(),
     .runClub => _runClubSnapshot(),
     .golfLeague => _golfLeagueSnapshot(),
+    .kpopClub => _kpopClubSnapshot(),
   };
 }
 
-DemoSnapshot _studyGroupSnapshot() => DemoSnapshot(
+DemoSnapshot _studyGroupSnapshot() => .new(
   flavor: .demo,
   displayName: DemoPreset.studyGroup.communityName,
   isOfflineFallback: true,
   personas: const [
-    DemoPersona(
+    .new(
       id: 'sg-p1',
       handle: '@hannah_notes',
       displayName: 'Hannah Brooks',
@@ -163,7 +191,7 @@ DemoSnapshot _studyGroupSnapshot() => DemoSnapshot(
       avatarHex: '#0F766E',
       bio: 'Hosts the Thursday reading guide and keeps discussions unhurried.',
     ),
-    DemoPersona(
+    .new(
       id: 'sg-p2',
       handle: '@devon_reads',
       displayName: 'Devon Park',
@@ -171,7 +199,7 @@ DemoSnapshot _studyGroupSnapshot() => DemoSnapshot(
       avatarHex: '#0369A1',
       bio: 'Shares weekly historical context notes and study questions.',
     ),
-    DemoPersona(
+    .new(
       id: 'sg-p3',
       handle: '@samira_group',
       displayName: 'Samira Patel',
@@ -181,7 +209,7 @@ DemoSnapshot _studyGroupSnapshot() => DemoSnapshot(
     ),
   ],
   posts: [
-    DemoPost(
+    .new(
       id: 'sg-post-1',
       authorId: 'sg-p1',
       authorName: 'Hannah Brooks',
@@ -191,9 +219,9 @@ DemoSnapshot _studyGroupSnapshot() => DemoSnapshot(
       body:
           'Share a single observation from this week’s audio episode. '
           'Everything here is fictional sample data saved only in this browser.',
-      createdAt: DateTime.utc(2026, 12, 10, 18),
+      createdAt: .utc(2026, 12, 10, 18),
     ),
-    DemoPost(
+    .new(
       id: 'sg-post-2',
       authorId: 'sg-p2',
       authorName: 'Devon Park',
@@ -201,26 +229,26 @@ DemoSnapshot _studyGroupSnapshot() => DemoSnapshot(
       spaceName: 'Takeaways',
       title: 'Calm reading pace checklist for busy weeks',
       body: 'Ten quiet minutes with one chapter note is plenty before Thursday’s conversation.',
-      createdAt: DateTime.utc(2026, 12, 11, 14),
+      createdAt: .utc(2026, 12, 11, 14),
     ),
   ],
   calls: [
-    DemoCall(
+    .new(
       id: 'sg-call-1',
       title: 'Thursday Evening Study Huddle',
       hostName: 'Hannah Brooks',
-      startsAt: DateTime.utc(2026, 12, 17, 23, 30),
+      startsAt: .utc(2026, 12, 17, 23, 30),
       roomCode: 'study-group-thursday',
     ),
   ],
 );
 
-DemoSnapshot _runClubSnapshot() => DemoSnapshot(
+DemoSnapshot _runClubSnapshot() => .new(
   flavor: .demo,
   displayName: DemoPreset.runClub.communityName,
   isOfflineFallback: true,
   personas: const [
-    DemoPersona(
+    .new(
       id: 'rc-p1',
       handle: '@jordan_paces',
       displayName: 'Jordan Ellis',
@@ -228,7 +256,7 @@ DemoSnapshot _runClubSnapshot() => DemoSnapshot(
       avatarHex: '#1D4ED8',
       bio: 'Leads the 9:30 min/mi conversational pace group every Saturday.',
     ),
-    DemoPersona(
+    .new(
       id: 'rc-p2',
       handle: '@nadia_miles',
       displayName: 'Nadia Kim',
@@ -236,7 +264,7 @@ DemoSnapshot _runClubSnapshot() => DemoSnapshot(
       avatarHex: '#0F766E',
       bio: 'Checks lakefront trail conditions and posts turnaround markers.',
     ),
-    DemoPersona(
+    .new(
       id: 'rc-p3',
       handle: '@carlos_stride',
       displayName: 'Carlos Vega',
@@ -246,7 +274,7 @@ DemoSnapshot _runClubSnapshot() => DemoSnapshot(
     ),
   ],
   posts: [
-    DemoPost(
+    .new(
       id: 'rc-post-1',
       authorId: 'rc-p1',
       authorName: 'Jordan Ellis',
@@ -256,9 +284,9 @@ DemoSnapshot _runClubSnapshot() => DemoSnapshot(
       body:
           'Pick a pace chip above so pacers know who is rolling out from the boathouse. '
           'Fictional sample roster for previewing a running club.',
-      createdAt: DateTime.utc(2026, 12, 12, 13),
+      createdAt: .utc(2026, 12, 12, 13),
     ),
-    DemoPost(
+    .new(
       id: 'rc-post-2',
       authorId: 'rc-p2',
       authorName: 'Nadia Kim',
@@ -266,18 +294,18 @@ DemoSnapshot _runClubSnapshot() => DemoSnapshot(
       spaceName: 'Route Notes',
       title: 'North path water stops and post-run coffee spot',
       body: 'Trail is clear and dry; optional coffee meetup two blocks west after the cool-down.',
-      createdAt: DateTime.utc(2026, 12, 12, 16),
+      createdAt: .utc(2026, 12, 12, 16),
     ),
   ],
   calls: const [],
 );
 
-DemoSnapshot _golfLeagueSnapshot() => DemoSnapshot(
+DemoSnapshot _golfLeagueSnapshot() => .new(
   flavor: .demo,
   displayName: DemoPreset.golfLeague.communityName,
   isOfflineFallback: true,
   personas: const [
-    DemoPersona(
+    .new(
       id: 'gl-p1',
       handle: '@morgan_tee',
       displayName: 'Morgan Blake',
@@ -285,7 +313,7 @@ DemoSnapshot _golfLeagueSnapshot() => DemoSnapshot(
       avatarHex: '#15803D',
       bio: 'Posts weekly Sunday pairings and keeps 9-hole rounds relaxed.',
     ),
-    DemoPersona(
+    .new(
       id: 'gl-p2',
       handle: '@tessa_greens',
       displayName: 'Tessa Grant',
@@ -293,7 +321,7 @@ DemoSnapshot _golfLeagueSnapshot() => DemoSnapshot(
       avatarHex: '#0F766E',
       bio: 'Walks the front nine every Sunday morning.',
     ),
-    DemoPersona(
+    .new(
       id: 'gl-p3',
       handle: '@owen_fairway',
       displayName: 'Owen Sato',
@@ -303,7 +331,7 @@ DemoSnapshot _golfLeagueSnapshot() => DemoSnapshot(
     ),
   ],
   posts: [
-    DemoPost(
+    .new(
       id: 'gl-post-1',
       authorId: 'gl-p1',
       authorName: 'Morgan Blake',
@@ -313,9 +341,9 @@ DemoSnapshot _golfLeagueSnapshot() => DemoSnapshot(
       body:
           'Grab one of the remaining 08:00 or 08:10 spots above. '
           'Fictional sample tee sheet saved locally in this browser.',
-      createdAt: DateTime.utc(2026, 12, 11, 19),
+      createdAt: .utc(2026, 12, 11, 19),
     ),
-    DemoPost(
+    .new(
       id: 'gl-post-2',
       authorId: 'gl-p3',
       authorName: 'Owen Sato',
@@ -323,8 +351,73 @@ DemoSnapshot _golfLeagueSnapshot() => DemoSnapshot(
       spaceName: 'Clubhouse Notes',
       title: 'Frost delay check-in protocol for early groups',
       body: 'We post any 15-minute frost shift here by 7:00 AM Sunday.',
-      createdAt: DateTime.utc(2026, 12, 12, 12),
+      createdAt: .utc(2026, 12, 12, 12),
     ),
   ],
   calls: const [],
+);
+
+DemoSnapshot _kpopClubSnapshot() => .new(
+  flavor: .demo,
+  displayName: DemoPreset.kpopClub.communityName,
+  isOfflineFallback: true,
+  personas: const [
+    .new(
+      id: 'kp-p1',
+      handle: '@minji_notes',
+      displayName: 'Minji Seo',
+      roleLabel: 'Host',
+      avatarHex: '#6D28D9',
+      bio: 'Coordinates Friday listening rooms and keeps spoilers clearly tagged.',
+    ),
+    .new(
+      id: 'kp-p2',
+      handle: '@hana_playlists',
+      displayName: 'Hana Park',
+      roleLabel: 'Curator',
+      avatarHex: '#0F766E',
+      bio: 'Builds acoustic and B-side listening queues for quiet evening sessions.',
+    ),
+    .new(
+      id: 'kp-p3',
+      handle: '@eli_stems',
+      displayName: 'Eli Cho',
+      roleLabel: 'Member',
+      avatarHex: '#1D4ED8',
+      bio: 'Breaks down chorus harmonies, synth layers, and live-band arrangements.',
+    ),
+  ],
+  posts: [
+    .new(
+      id: 'kp-post-1',
+      authorId: 'kp-p1',
+      authorName: 'Minji Seo',
+      authorHandle: '@minji_notes',
+      spaceName: 'Listening Party',
+      title: 'Friday comeback countdown: pick your listening wave above',
+      body:
+          'No auto-playing strobe clips here — calm spoiler-free track notes only. '
+          'Fictional sample fan club saved locally in this browser.',
+      createdAt: .utc(2026, 12, 12, 20),
+    ),
+    .new(
+      id: 'kp-post-2',
+      authorId: 'kp-p2',
+      authorName: 'Hana Park',
+      authorHandle: '@hana_playlists',
+      spaceName: 'B-Side Gems',
+      title: 'Favorite late-night acoustic bridges from this season',
+      body: 'Drop one mellow B-side track you keep on repeat while studying or commuting.',
+      createdAt: .utc(2026, 12, 13, 15),
+    ),
+  ],
+  calls: [
+    .new(
+      id: 'kp-call-1',
+      title: 'Friday Listening Room Countdown',
+      hostName: 'Minji Seo',
+      startsAt: .utc(2026, 12, 18, 23, 0),
+      roomCode: 'starlight-listening-friday',
+    ),
+  ],
 );
