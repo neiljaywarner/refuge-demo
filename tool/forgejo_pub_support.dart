@@ -102,10 +102,11 @@ String rewritePubspecForPublish(String raw, {required String baseUrl}) {
       skipPathLine = false;
     }
 
-    if (inDeps && trimmed == 'refuge_core:') {
+    if (inDeps &&
+        (trimmed == 'refuge_core:' || trimmed == 'refuge_testing:' || trimmed == 'refuge_ui:')) {
       out.add(line);
       out.add('    hosted: $baseUrl');
-      out.add('    version: ^0.2.0');
+      out.add(trimmed == 'refuge_testing:' ? '    version: ^0.1.0' : '    version: ^0.2.0');
       refugeCoreIndent = indent;
       skipPathLine = true;
       continue;

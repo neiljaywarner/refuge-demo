@@ -1,0 +1,29 @@
+# Patrol integration tests: `include: package:refuge_bdd_steps/bdd_patrol_options.yaml`
+testMethodName: patrolTest
+testerName: $
+testerType: PatrolIntegrationTester
+includeIntegrationTestBinding: false
+stepFolderName: step
+customHeaders:
+  - "import 'package:flutter/material.dart';"
+  - "import 'package:flutter_test/flutter_test.dart';"
+  - "import 'package:patrol/patrol.dart';"
+  - "import 'package:patrol_finders/patrol_finders.dart';"
+externalSteps:
+  - package:refuge_bdd_steps/patrol_step/i_am_signed_in_as_the_demo_member.dart
+  - package:refuge_bdd_steps/patrol_step/i_dont_see_id.dart
+  - package:refuge_bdd_steps/patrol_step/i_enter_into_id.dart
+  - package:refuge_bdd_steps/patrol_step/i_go_back.dart
+  - package:refuge_bdd_steps/patrol_step/i_open_the_tab.dart
+  - package:refuge_bdd_steps/patrol_step/i_scroll_until_i_see_id.dart
+  - package:refuge_bdd_steps/patrol_step/i_see.dart
+  - package:refuge_bdd_steps/patrol_step/i_see_n_items_in_id.dart
+  - package:refuge_bdd_steps/patrol_step/i_see_semantics_label_on.dart
+  - package:refuge_bdd_steps/patrol_step/i_tap.dart
+  - package:refuge_bdd_steps/patrol_step/is_disabled_while_busy.dart
+  - package:refuge_bdd_steps/patrol_step/shows_a_spinner.dart
+  - package:refuge_bdd_steps/patrol_step/sensory_mode_is.dart
+  - package:refuge_bdd_steps/patrol_step/font_scale_is.dart
+  - package:refuge_bdd_steps/patrol_step/the_app_is_running_as_tenant.dart
+  - package:refuge_bdd_steps/patrol_step/the_device_is_offline.dart
+  - package:refuge_bdd_steps/patrol_step/the_device_is_online.dart

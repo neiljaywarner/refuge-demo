@@ -6,15 +6,15 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-Landed RedBot polish on PR `#235` (`Part of #212`): pearl-on-indigo Starlight header contrast, a Member/Organizer role pill, spoiler reveal semantics with a readable scrim, and mood chip toggle-off. Local format, analyze, and widget tests passed. This work does not deploy.
+Merged `origin/main` at `197b570` (`#233`, `#235`) into PR `#149` (`#143` / `#142`). Status-file conflicts kept main’s `#233`/`#235` notes. `packages/refuge_testing` and `packages/refuge_bdd_steps` stayed intact. Format, analyze, `refuge_testing` 3/3, forgejo 8/8, and `refuge_bdd_steps` 12/12 passed. Does not deploy.
 
 ## WIP
 
-Waiting on CI for the `#235` polish commit. Do not merge. Do not deploy.
+PR `#149` on `cursor/refuge-bdd-steps-4828` after merging `main` at `197b570`. Do not merge from this pass. Do not deploy.
 
 ## Waiting
 
-CI on PR `#235`. Do not merge. Do not deploy.
+CI on PR `#149` after the `main` merge. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 22:27 CT** — Merged `origin/main` at `197b570` (`#233`, `#235`) into `#149`. Status conflicts kept main’s handoff notes. Workspace packages `refuge_testing` and `refuge_bdd_steps` stayed. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `dart test packages/refuge_testing` 3/3; `dart test test/forgejo_pub_cli_test.dart` 8/8; `flutter test` in `refuge_bdd_steps` 12/12. — Push the merge and wait for CI. Do not merge the PR. Do not deploy.
 - **2026-12-25 21:58 CT** — Landed RedBot polish on PR `#235` (`Part of #212`): `KpopStarlightBanner` now overrides the inherited theme so header text stays pearl on indigo, the role pill follows Member/Organizer, spoiler reveal is a labeled button with a scrim, and tapping the selected mood chip toggles it off. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (58). — Push the polish commit and wait for CI. Do not merge. Do not deploy.
 - **2026-12-25 21:49 CT** — Started RedBot polish on PR `#235` (`Part of #212`): dark-on-dark Starlight header contrast, hardcoded Organizer pill, spoiler reveal semantics, and mood chip toggle-off. — PR `#235` CI was green on `0e53525` before this polish. — Apply the four fixes in one commit. Do not merge. Do not deploy.
 - **2026-12-25 21:41 CT** — Landed the K-pop 10:30 PM CT sprint (`Part of #212`): interactive spotlight mood chips, compact Attach Media non-overlap, Starlight banner and space tints, K-pop countdown/spoilers, music-club tracklist notes, and shared DM Guardrails / Report Post queue. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (58); `flutter test packages/refuge_ui/test` printed `All tests passed!` (19). — Open a ready PR. Do not merge. Do not deploy.
@@ -131,6 +132,7 @@ Newest first.
 
 ## WIP
 
+- PR `#149` (`#143` / `#142`) on `cursor/refuge-bdd-steps-4828` after merging `main` at `197b570`. Do not merge from this pass. Do not deploy.
 - Organizer/Member moderation preview PR (`Part of #212`) on `cursor/organizer-member-moderation-preview-15b9`. Do not merge. Do not deploy.
 - `packages/refuge_course_video` playback fix on PR `#176` (`Part of #151`). Do not publish to the live Forgejo registry. This pull request does not deploy.
 - Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
@@ -140,6 +142,7 @@ Newest first.
 
 ## Waiting
 
+- `#149`: CI after merging `main` (`#233`, `#235`). Do not merge. Do not deploy.
 - `#212`: CI on the Organizer/Member moderation preview PR. Do not merge. Do not deploy.
 - `#151`: CI on the updated `refuge_course_video` PR `#176`. Do not merge. Do not publish live.
 - #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
