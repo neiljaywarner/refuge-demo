@@ -110,7 +110,7 @@ class _MusicClubListeningPartyCardState extends State<MusicClubListeningPartyCar
             Text('Listening Party & Tracklist Notes', style: theme.textTheme.titleSmall),
             const SizedBox(height: 4),
             Text(
-              'Pinned music-club notes. Sample tracks only.',
+              'Add a note at any moment in a song.',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 8),

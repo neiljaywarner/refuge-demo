@@ -113,14 +113,15 @@ void main() {
 
       expect(find.text('Starlight Listening Club'), findsWidgets);
       expect(find.text('Friday Comeback Listening Party'), findsOneWidget);
-      expect(find.text('Watch Party'), findsOneWidget);
-      expect(find.text('Live Countdown · 4 left'), findsOneWidget);
+      expect(find.text('Listening Party'), findsWidgets);
+      expect(find.text('Watch Party'), findsNothing);
+      expect(find.text('Live countdown · 4 spots open'), findsOneWidget);
       expect(find.byKey(DemoKeys.sampleDataBanner), findsOneWidget);
       expect(find.textContaining('HYBE'), findsNothing);
       expect(find.textContaining('Weverse'), findsNothing);
       expect(find.textContaining('BTS'), findsNothing);
 
-      final tracklistChip = find.text('Tracklist Notes');
+      final tracklistChip = find.text('See the listening plan');
       expect(tracklistChip, findsOneWidget);
       await tester.ensureVisible(tracklistChip);
       await tester.tap(tracklistChip);
@@ -146,7 +147,7 @@ void main() {
         });
 
         for (final entry in [
-          ('kpop-club', 'Tracklist Notes', 'synchronized listening queue'),
+          ('kpop-club', 'See the listening plan', 'synchronized listening queue'),
           ('study-group', 'Episode Notes', '5-minute weekly passage summary'),
         ]) {
           await tester.pumpWidget(

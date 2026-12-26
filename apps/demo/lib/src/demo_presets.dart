@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 import 'package:refuge_ui/refuge_ui.dart';
 
+import 'kpop_club_preset_extras.dart';
+
 /// Metadata key storing calm GIF or animated-text previews inside [PostMetadata.extra] (`#212`).
 const kCalmMediaExtraKey = 'calm_media';
 
@@ -102,8 +104,7 @@ enum DemoPreset {
     slug: 'kpop-club',
     shortLabel: 'K-Pop Club',
     communityName: 'Starlight Listening Club',
-    tagline:
-        'Weekly comeback watch-party preview with calm sensory defaults. Fictional sample data.',
+    tagline: 'A calm, invite-only space for weekly comeback listening parties.',
     primarySpaceName: 'Listening Party',
     seedColor: .new(0xFF6D28D9),
   );
@@ -200,11 +201,11 @@ enum DemoPreset {
       weekday: DateTime.friday,
       hourUtc: 23,
       minuteUtc: 0,
-      ctaLabel: 'RSVP Going',
+      ctaLabel: 'Count me in',
       callRoomId: 'starlight-listening-friday',
       links: [
         .new(
-          label: 'Tracklist Notes',
+          label: 'See the listening plan',
           url: 'https://demo.refugesite.com/?preset=kpop-club#tracklist-notes',
         ),
       ],
@@ -225,9 +226,9 @@ enum DemoPreset {
       .new(id: 'tee-0820', label: '08:20', spotsRemaining: 0),
     ],
     .kpopClub => const [
-      .new(id: 'wave-preshow', label: 'Pre-Show Chat', spotsRemaining: 6),
-      .new(id: 'wave-countdown', label: 'Live Countdown', spotsRemaining: 4),
-      .new(id: 'wave-recap', label: 'Spoiler-Free Recap', spotsRemaining: 8),
+      .new(id: 'wave-preshow', label: 'Pre-show chat', spotsRemaining: 6),
+      .new(id: 'wave-countdown', label: 'Live countdown', spotsRemaining: 4),
+      .new(id: 'wave-recap', label: 'Spoiler-free recap', spotsRemaining: 8),
     ],
   };
 
@@ -300,7 +301,7 @@ enum DemoPreset {
   /// Listening Party / Comeback spotlight shown only on `?preset=kpop-club` (`#212`).
   DemoOrganizerSpotlight? get organizerSpotlight => switch (this) {
     .kpopClub => const .new(
-      title: 'Listening Party / Comeback Spotlight',
+      title: 'Note from your organizer',
       hostName: 'Minji Seo',
       hostNote:
           'Settle in with headphones at a comfortable volume. Chat stays spoiler-free until the '
@@ -322,8 +323,8 @@ enum DemoPreset {
       'Recap notes stay pinned in Weekly Study for members who join asynchronously.',
     ],
     .kpopClub => const [
-      'Pre-Show Chat (22:30 UTC): share favorite acoustic B-sides and calm predictions.',
-      'Live Countdown (23:00 UTC): synchronized listening queue with zero auto-playing strobes.',
+      'Pre-show chat (30 minutes before): share favorite acoustic B-sides and calm predictions.',
+      'At start time: live countdown. synchronized listening queue with zero auto-playing strobes.',
       'Spoiler-Free Recap: mark chorus or MV discussions clearly so late listeners can catch up.',
     ],
     _ => [link.url],
@@ -577,9 +578,7 @@ DemoSnapshot _kpopClubSnapshot() => .new(
       authorHandle: '@minji_notes',
       spaceName: 'Listening Party',
       title: 'Friday comeback countdown: pick your listening wave above',
-      body:
-          'No auto-playing strobe clips here — calm spoiler-free track notes only. '
-          'Fictional sample fan club saved locally in this browser.',
+      body: 'No auto-playing strobe clips here — calm spoiler-free track notes only.',
       createdAt: .utc(2026, 12, 12, 20),
       metadata: PostMetadata(
         extra: {kCalmMediaExtraKey: encodeCalmMedia(DemoPreset.kpopClub.calmGifOptions.first)},
@@ -601,7 +600,7 @@ DemoSnapshot _kpopClubSnapshot() => .new(
       id: 'kp-call-1',
       title: 'Friday Listening Room Countdown',
       hostName: 'Minji Seo',
-      startsAt: .utc(2026, 12, 18, 23, 0),
+      startsAt: kpopListeningPartyAt(),
       roomCode: 'starlight-listening-friday',
     ),
   ],

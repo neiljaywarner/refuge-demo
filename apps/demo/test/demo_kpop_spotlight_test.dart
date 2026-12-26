@@ -8,7 +8,7 @@ void main() {
   final kpopHostNote = DemoPreset.kpopClub.organizerSpotlight!.hostNote;
 
   group('?preset=kpop-club OrganizerSpotlightCard (#212)', () {
-    testWidgets('renders Listening Party / Comeback spotlight and organizer-pinned host note', (
+    testWidgets('renders Note from your organizer and the organizer-pinned host note', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -18,7 +18,7 @@ void main() {
 
       expect(find.byKey(DemoKeys.kpopSpotlight), findsOneWidget);
       expect(find.byKey(OrganizerSpotlightKeys.card), findsOneWidget);
-      expect(find.text('Listening Party / Comeback Spotlight'), findsOneWidget);
+      expect(find.text('Note from your organizer'), findsOneWidget);
       expect(find.text('Pinned by host'), findsOneWidget);
       expect(find.text(kpopHostNote), findsOneWidget);
       expect(find.byKey(OrganizerSpotlightKeys.editNote), findsNothing);
@@ -34,7 +34,7 @@ void main() {
 
         expect(find.byKey(DemoKeys.kpopSpotlight), findsNothing);
         expect(find.byKey(OrganizerSpotlightKeys.card), findsNothing);
-        expect(find.text('Listening Party / Comeback Spotlight'), findsNothing);
+        expect(find.text('Note from your organizer'), findsNothing);
         expect(find.text(kpopHostNote), findsNothing);
         expect(tester.takeException(), isNull);
       }
