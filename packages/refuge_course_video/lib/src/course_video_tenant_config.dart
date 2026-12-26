@@ -47,6 +47,7 @@ class CourseVideoCopy {
     this.playSemantics = 'Play lesson video',
     this.playingMessage = 'Playing lesson video',
     this.fallbackMessage = 'Video is unavailable until a playback source is configured.',
+    this.previewPlaceholderMessage = 'Lesson video preview',
     this.offlinePreviewMessage = 'Preview unavailable offline',
     this.disabledMessage = 'Course video is turned off.',
   });
@@ -66,6 +67,9 @@ class CourseVideoCopy {
   /// Unconfigured and offline fallback copy.
   final String fallbackMessage;
 
+  /// Neutral copy shown when no thumbnail exists or while it is loading.
+  final String previewPlaceholderMessage;
+
   /// Copy shown when the thumbnail cannot load.
   final String offlinePreviewMessage;
 
@@ -81,6 +85,7 @@ class CourseVideoCopy {
           playSemantics == other.playSemantics &&
           playingMessage == other.playingMessage &&
           fallbackMessage == other.fallbackMessage &&
+          previewPlaceholderMessage == other.previewPlaceholderMessage &&
           offlinePreviewMessage == other.offlinePreviewMessage &&
           disabledMessage == other.disabledMessage;
 
@@ -91,6 +96,7 @@ class CourseVideoCopy {
     playSemantics,
     playingMessage,
     fallbackMessage,
+    previewPlaceholderMessage,
     offlinePreviewMessage,
     disabledMessage,
   );
