@@ -6,6 +6,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 
+import 'demo_entry_widgets.dart';
+import 'demo_event_copy.dart';
 import 'demo_keys.dart';
 import 'refuge_preteen_safety_preview.dart';
 
@@ -85,8 +87,8 @@ String formatKpopComebackCountdown(DateTime now, DateTime comebackAt) {
   return 'Starts in ${_plural(days, 'day', 'days')}, ${_plural(hours, 'hour', 'hours')}';
 }
 
-/// Clear local-time label so tests stay deterministic across host clocks.
-String formatKpopLocalTimeZone(DateTime _) => 'local time';
+/// Viewer's time zone label, such as `CST`, or `(Local)` when it has no short form.
+String formatKpopLocalTimeZone(DateTime utc) => shortTimeZoneLabel(utc.toLocal().timeZoneName);
 
 /// Viewer's local 12-hour clock, such as `5:00 PM`.
 String formatKpopLocalClock(DateTime utc) {
@@ -214,20 +216,22 @@ class KpopStarlightBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: .start,
                   children: [
-                    const Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        KeyedSubtree(
-                          key: DemoKeys.inviteOnlyBadge,
-                          child: _StarlightPill(
-                            key: KpopClubPresetKeys.inviteOnlyPill,
-                            label: 'Invite-only',
+                    if (!DemoModeScope.of(context)) ...[
+                      const Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          KeyedSubtree(
+                            key: DemoKeys.inviteOnlyBadge,
+                            child: _StarlightPill(
+                              key: KpopClubPresetKeys.inviteOnlyPill,
+                              label: 'Invite-only',
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     child,
                   ],
                 ),
@@ -540,6 +544,12 @@ class KpopReportedPosts extends StatelessWidget {
                 Wrap(
                   spacing: 8,
                   children: [
+                    if (preview.onBlur case final blur?)
+                      TextButton(
+                        key: ValueKey<String>('refuge-blur-reported-${post.id}'),
+                        onPressed: () => blur(post.id),
+                        child: const Text('Blur Spoiler'),
+                      ),
                     TextButton(
                       key: RefugeSafetyPreviewKeys.dismissReport(post.id),
                       onPressed: () => onDismiss(post.id),

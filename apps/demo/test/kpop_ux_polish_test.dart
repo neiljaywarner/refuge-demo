@@ -1,3 +1,4 @@
+import 'package:demo/src/demo_entry_widgets.dart';
 import 'package:demo/src/demo_keys.dart';
 import 'package:demo/src/demo_presets.dart';
 import 'package:demo/src/demo_shell.dart';
@@ -36,13 +37,12 @@ void main() {
       expect(config.preset, DemoPreset.kpopClub);
     });
 
-    testWidgets('bare K-pop host URL opens Starlight without a preset query', (tester) async {
+    testWidgets('bare K-pop host URL opens the invite-only entry screen', (tester) async {
       await tester.pumpWidget(DemoApp(store: .memory(), initialUri: .parse(_kpopHostUri)));
       await tester.pumpAndSettle();
 
-      expect(find.text('Starlight Listening Club'), findsWidgets);
-      expect(find.text('Friday Comeback Listening Party'), findsOneWidget);
-      expect(find.byKey(DemoKeys.presetChip('kpop-club')), findsNothing);
+      expect(find.byKey(DemoEntryKeys.inviteGate), findsOneWidget);
+      expect(find.text('Friday Comeback Listening Party'), findsNothing);
     });
 
     testWidgets('explicit ?preset=maker overrides the K-pop host default', (tester) async {
@@ -63,17 +63,15 @@ void main() {
       final label = formatKpopSchedulePill(session, now);
       final zone = formatKpopLocalTimeZone(session);
 
-      expect(label, contains('local time'));
-      expect(zone, 'local time');
+      expect(zone, isNotEmpty);
+      expect(label, endsWith(zone));
     });
 
     testWidgets('1280x800 Home, Feed, and Profile keep a centered max-width column', (
       tester,
     ) async {
       _setViewport(tester, _desktop);
-      await tester.pumpWidget(
-        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       _expectCenteredColumn(tester);
@@ -89,9 +87,7 @@ void main() {
 
     testWidgets('390x844 Home column still uses the phone width', (tester) async {
       _setViewport(tester, _phone);
-      await tester.pumpWidget(
-        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final column = tester.getRect(find.byKey(DemoKeys.contentColumn));
@@ -101,9 +97,7 @@ void main() {
 
     testWidgets('Organizer preview banner is visible on Home and Feed', (tester) async {
       _setViewport(tester, _phone);
-      await tester.pumpWidget(
-        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       expect(find.byKey(DemoKeys.organizerPreviewBanner), findsNothing);
@@ -132,18 +126,15 @@ void main() {
     });
 
     testWidgets('home schedule shows the local timezone label', (tester) async {
-      await tester.pumpWidget(
-        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('local time'), findsWidgets);
+      final zone = formatKpopLocalTimeZone(kpopListeningPartyAt(.now().toUtc()));
+      expect(find.textContaining(zone), findsWidgets);
     });
 
     testWidgets('Listening Party GIF placeholder uses finished preview copy', (tester) async {
-      await tester.pumpWidget(
-        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(DemoKeys.feedTab));
@@ -155,9 +146,7 @@ void main() {
 
     testWidgets('Home, Feed, and Profile keep extra scroll padding under the bars', (tester) async {
       _setViewport(tester, _phone);
-      await tester.pumpWidget(
-        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       _expectScrollPadding(tester);

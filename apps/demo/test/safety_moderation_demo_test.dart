@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:refuge_core/refuge_core.dart';
 
-const _kpopUri = 'https://demo.refugesite.com/?preset=kpop-club';
 const _makerUri = 'https://demo.refugesite.com/';
 
 void main() {
@@ -19,7 +18,7 @@ void main() {
 
     testWidgets('kpop-club blocks a DM until both members opt in', (tester) async {
       final store = DemoLocalStore.memory();
-      await tester.pumpWidget(DemoApp(store: store, initialUri: .parse(_kpopUri)));
+      await tester.pumpWidget(DemoApp(store: store, initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       const body = 'Quiet hello after both members opted in.';
@@ -66,7 +65,7 @@ void main() {
     });
 
     testWidgets('organizer sees mute and the audit log after a report', (tester) async {
-      await tester.pumpWidget(DemoApp(store: .memory(), initialUri: .parse(_kpopUri)));
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final report = find.byKey(RefugeSafetyPreviewKeys.reportPost('kp-post-1'));
@@ -90,7 +89,7 @@ void main() {
 
     testWidgets('blocked DM send explains that mutual opt-in is still off', (tester) async {
       final store = DemoLocalStore.memory();
-      await tester.pumpWidget(DemoApp(store: store, initialUri: .parse(_kpopUri)));
+      await tester.pumpWidget(DemoApp(store: store, initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       const blocked = 'Direct messages stay off until both members allow them.';
@@ -108,7 +107,7 @@ void main() {
     testWidgets('Report Post on Home and Feed does not duplicate the shared audit row', (
       tester,
     ) async {
-      await tester.pumpWidget(DemoApp(store: .memory(), initialUri: .parse(_kpopUri)));
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final homeReport = find.byKey(RefugeSafetyPreviewKeys.reportPost('kp-post-1'));
@@ -138,7 +137,7 @@ void main() {
     });
 
     testWidgets('Dismiss clears the demo queue and the shared moderator queue', (tester) async {
-      await tester.pumpWidget(DemoApp(store: .memory(), initialUri: .parse(_kpopUri)));
+      await tester.pumpWidget(DemoApp(store: .memory(), initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final report = find.byKey(RefugeSafetyPreviewKeys.reportPost('kp-post-1'));

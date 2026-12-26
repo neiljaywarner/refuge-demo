@@ -106,16 +106,14 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
-        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(const DemoApp(initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       expect(find.text('Starlight Listening Club'), findsWidgets);
       expect(find.text('Friday Comeback Listening Party'), findsOneWidget);
       expect(find.text('Listening Party'), findsWidgets);
       expect(find.text('Watch Party'), findsNothing);
-      expect(find.text('Live countdown · 4 spots open'), findsOneWidget);
+      expect(find.text('Live countdown · 128 going'), findsOneWidget);
       expect(find.byKey(DemoKeys.sampleDataBanner), findsOneWidget);
       expect(find.textContaining('HYBE'), findsNothing);
       expect(find.textContaining('Weverse'), findsNothing);

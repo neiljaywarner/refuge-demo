@@ -10,9 +10,7 @@ void main() {
     testWidgets('seeded listening party post renders static-first CalmGifPreview and toggles', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(const DemoApp(initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final preview = find.byKey(DemoKeys.postCardMedia('kp-post-1'));
@@ -32,9 +30,7 @@ void main() {
       tester,
     ) async {
       final store = DemoLocalStore.memory();
-      await tester.pumpWidget(
-        DemoApp(store: store, initialUri: .parse('https://demo.refugesite.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(DemoApp(store: store, initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final attachButton = find.byKey(DemoKeys.postAttachMedia);
@@ -102,9 +98,7 @@ void main() {
       );
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
-      await tester.pumpWidget(
-        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(const DemoApp(initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final preview = find.byKey(DemoKeys.postCardMedia('kp-post-1'));

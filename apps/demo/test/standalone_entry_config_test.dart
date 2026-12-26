@@ -1,3 +1,4 @@
+import 'package:demo/src/demo_entry_widgets.dart';
 import 'package:demo/src/demo_keys.dart';
 import 'package:demo/src/demo_presets.dart';
 import 'package:demo/src/demo_shell.dart';
@@ -105,7 +106,10 @@ void main() {
         addTearDown(tester.view.reset);
 
         await tester.pumpWidget(
-          DemoApp(store: .memory(), initialUri: .parse('https://kpopdemo.example.com/')),
+          DemoApp(
+            store: .memory(),
+            initialUri: .parse('https://kpopdemo.example.com/demo/kpop-club'),
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -140,18 +144,22 @@ void main() {
       expect(find.byKey(DemoKeys.pilotCta), findsOneWidget);
     });
 
-    testWidgets('query-param kpop-club on a standard host still shows the preset picker', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        DemoApp(store: .memory(), initialUri: .parse('https://demo.example.com/?preset=kpop-club')),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'query-param kpop-club on a standard host redirects to Demo Mode without a preset picker',
+      (tester) async {
+        await tester.pumpWidget(
+          DemoApp(
+            store: .memory(),
+            initialUri: .parse('https://demo.example.com/?preset=kpop-club'),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Starlight Listening Club'), findsWidgets);
-      expect(find.byKey(DemoKeys.presetChip('kpop-club')), findsOneWidget);
-      expect(find.text('Preset preview'), findsOneWidget);
-      expect(find.byKey(DemoKeys.sampleDataBanner), findsOneWidget);
-    });
+        expect(find.text('Starlight Listening Club'), findsWidgets);
+        expect(find.byKey(DemoKeys.presetChip('kpop-club')), findsNothing);
+        expect(find.text('Preset preview'), findsNothing);
+        expect(find.byKey(DemoEntryKeys.demoBanner), findsOneWidget);
+      },
+    );
   });
 }

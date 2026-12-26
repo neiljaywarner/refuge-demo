@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:refuge_ui/refuge_ui.dart';
 
-const _kpopUri = 'https://demo.refugesite.com/?preset=kpop-club';
 const _spoilerTitle = 'Spoiler: chorus harmony stack after the second verse';
 const _reportTitle = 'Friday comeback countdown: pick your listening wave above';
 
@@ -43,14 +42,14 @@ String _localWeekday(DateTime utc) => _weekdays[utc.toLocal().weekday - 1];
 String _gatheringStart(DateTime utc) {
   final local = utc.toLocal();
   return '${_localWeekday(utc)}, ${_months[local.month - 1]} ${local.day} at ${_localClock(utc)} '
-      'local time';
+      '${formatKpopLocalTimeZone(utc)}';
 }
 
 Future<void> _pumpKpop(WidgetTester tester, {Size size = const Size(390, 844)}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(DemoApp(store: DemoLocalStore.memory(), initialUri: .parse(_kpopUri)));
+  await tester.pumpWidget(DemoApp(store: DemoLocalStore.memory(), initialPreset: .kpopClub));
   await tester.pumpAndSettle();
 }
 
@@ -456,7 +455,7 @@ void main() {
       expect(find.text('Starts in 45 minutes'), findsOneWidget);
     });
 
-    testWidgets('listening party uses local time, spots open, and choice confirmation', (
+    testWidgets('listening party uses local time, headcounts, and choice confirmation', (
       tester,
     ) async {
       await _pumpKpop(tester);
@@ -469,15 +468,15 @@ void main() {
       expect(find.text('See the listening plan'), findsOneWidget);
       expect(find.text('Tracklist Notes'), findsNothing);
       expect(find.text('Which part will you join?'), findsOneWidget);
-      expect(find.text('Pre-show chat · 6 spots open'), findsOneWidget);
-      expect(find.text('Live countdown · 4 spots open'), findsOneWidget);
-      expect(find.text('Spoiler-free recap · 8 spots open'), findsOneWidget);
+      expect(find.text('Pre-show chat · 142 going'), findsOneWidget);
+      expect(find.text('Live countdown · 128 going'), findsOneWidget);
+      expect(find.text('Spoiler-free recap · 96 going'), findsOneWidget);
       expect(find.text('Count me in'), findsOneWidget);
       expect(find.textContaining(weekday), findsWidgets);
       expect(find.textContaining(clock), findsWidgets);
       _expectNoKpopTimerJargon();
 
-      final slot = find.text('Pre-show chat · 6 spots open');
+      final slot = find.text('Pre-show chat · 142 going');
       await tester.ensureVisible(slot);
       await tester.tap(slot);
       await tester.pumpAndSettle();
@@ -545,11 +544,11 @@ void main() {
 
       await pumpPreset('run-club');
       expect(find.text('8:30 min/mi · 4 left'), findsOneWidget);
-      expect(find.textContaining('spots open'), findsNothing);
+      expect(find.textContaining(' going'), findsNothing);
 
       await pumpPreset('golf-league');
       expect(find.text('08:00 · 2 left'), findsOneWidget);
-      expect(find.textContaining('spots open'), findsNothing);
+      expect(find.textContaining(' going'), findsNothing);
 
       await tester.pumpWidget(DemoApp(store: DemoLocalStore.memory()));
       await tester.pumpAndSettle();
