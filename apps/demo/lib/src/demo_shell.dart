@@ -1351,9 +1351,15 @@ class _PostCard extends StatelessWidget {
         crossAxisAlignment: .stretch,
         children: [
           InkWell(
-            onTap: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute<void>(builder: (_) => _PostDetail(post: post))),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => _PostDetail(
+                  post: post,
+                  hideSpoiler: hideSpoiler,
+                  onRevealSpoiler: onRevealSpoiler,
+                ),
+              ),
+            ),
             child: Padding(
               padding: const .all(12),
               child: Column(
@@ -1471,20 +1477,48 @@ class _ProposedOfferCard extends StatelessWidget {
   );
 }
 
-class _PostDetail extends StatelessWidget {
-  const _PostDetail({required this.post});
+class _PostDetail extends StatefulWidget {
+  const _PostDetail({required this.post, this.hideSpoiler = false, this.onRevealSpoiler});
 
   final DemoPost post;
+  final bool hideSpoiler;
+  final VoidCallback? onRevealSpoiler;
+
+  @override
+  State<_PostDetail> createState() => _PostDetailState();
+}
+
+class _PostDetailState extends State<_PostDetail> {
+  late var _hideSpoiler = widget.hideSpoiler;
+
+  void _revealSpoiler() {
+    widget.onRevealSpoiler?.call();
+    setState(() => _hideSpoiler = false);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final post = widget.post;
     final media = readCalmMedia(post);
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(post.spaceName)),
       body: ListView(
         padding: const .all(16),
         children: [
-          Text(post.title, style: Theme.of(context).textTheme.titleLarge),
+          KpopSpoilerBody(
+            postId: post.id,
+            hidden: _hideSpoiler,
+            onReveal: _revealSpoiler,
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                Text(post.title, style: theme.textTheme.titleLarge),
+                const SizedBox(height: 16),
+                Text(post.body),
+              ],
+            ),
+          ),
           const SizedBox(height: 8),
           Text(post.authorName),
           Text(post.authorHandle),
@@ -1497,8 +1531,6 @@ class _PostDetail extends StatelessWidget {
               imageBuilder: _buildDemoCalmMediaTile,
             ),
           ],
-          const SizedBox(height: 16),
-          Text(post.body),
         ],
       ),
     );
