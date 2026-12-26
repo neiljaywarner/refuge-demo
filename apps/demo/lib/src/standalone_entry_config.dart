@@ -7,7 +7,10 @@ class StandaloneEntryConfig {
   /// Creates a resolved standalone entry decision.
   const StandaloneEntryConfig({required this.standaloneMode, this.preset});
 
-  /// Compile-time preset override from `--dart-define=DEMO_STANDALONE_PRESET=`.
+  /// Compile-time preset from `--dart-define=DEFAULT_PRESET=`.
+  static const compileTimeDefaultPreset = String.fromEnvironment('DEFAULT_PRESET');
+
+  /// Older compile-time preset from `--dart-define=DEMO_STANDALONE_PRESET=`.
   static const compileTimePreset = String.fromEnvironment('DEMO_STANDALONE_PRESET');
 
   /// Compile-time host prefix from `--dart-define=DEMO_STANDALONE_HOST_PREFIX=`.
@@ -17,7 +20,7 @@ class StandaloneEntryConfig {
   );
 
   /// Generic dedicated-host prefix used when no override is compiled in.
-  static const defaultHostPrefix = 'kpopdemo';
+  static const defaultHostPrefix = 'kpop';
 
   /// Default standalone preset slug for the generic host prefix.
   static const defaultPresetSlug = 'kpop-club';
@@ -36,11 +39,17 @@ class StandaloneEntryConfig {
     Uri? uri,
     String? host,
     String? standalonePreset,
+    String? defaultPreset,
     String? hostPrefix,
     bool? isWeb,
   }) {
     final prefix = (hostPrefix ?? compileTimeHostPrefix).trim().toLowerCase();
-    final definePreset = (standalonePreset ?? compileTimePreset).trim();
+    final definePreset = _firstNonEmpty([
+      standalonePreset,
+      defaultPreset,
+      compileTimeDefaultPreset,
+      compileTimePreset,
+    ]);
     final inspectHost = host != null || uri != null || (isWeb ?? kIsWeb);
     final resolvedHost = (host ?? uri?.host ?? Uri.base.host).trim().toLowerCase();
     final hostMatches = inspectHost && prefix.isNotEmpty && resolvedHost.startsWith(prefix);
@@ -48,6 +57,15 @@ class StandaloneEntryConfig {
       return const .new(standaloneMode: false);
     }
     return .new(standaloneMode: true, preset: _standalonePreset(definePreset));
+  }
+
+  /// First non-blank value, or an empty string when every candidate is blank.
+  static String _firstNonEmpty(List<String?> values) {
+    for (final value in values) {
+      final trimmed = value?.trim() ?? '';
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+    return '';
   }
 
   /// Known slug, or [defaultPresetSlug] when the override is empty or unknown.

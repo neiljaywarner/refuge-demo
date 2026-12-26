@@ -42,7 +42,8 @@ String _localWeekday(DateTime utc) => _weekdays[utc.toLocal().weekday - 1];
 
 String _gatheringStart(DateTime utc) {
   final local = utc.toLocal();
-  return '${_localWeekday(utc)}, ${_months[local.month - 1]} ${local.day} at ${_localClock(utc)}';
+  return '${_localWeekday(utc)}, ${_months[local.month - 1]} ${local.day} at ${_localClock(utc)} '
+      'local time';
 }
 
 Future<void> _pumpKpop(WidgetTester tester, {Size size = const Size(390, 844)}) async {

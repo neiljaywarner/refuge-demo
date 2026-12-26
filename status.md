@@ -2,7 +2,7 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-25 23:25 CT` · **Base checked:** `4a2bc3b` (`main`, `#238`)
+> **Last Updated:** `2026-12-26 11:48 CT` · **Base checked:** `1ba1dab` (`main`, `#244`)
 
 ---
 
@@ -10,11 +10,11 @@
 
 | Field | Live Status at `2026-12-25 23:25 CT` |
 | :--- | :--- |
-| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This coverage PR does not deploy. |
-| **Actively Happening Right Now** | Rebased coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. Local format, analyze, and tests passed. This slice does not deploy. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, and `#238` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Push the rebased `#175` branch and wait for CI -> **2.** Consume shared `#149` steps in a later slice -> **3.** Live Maestro against deployed hosts |
-| **Recent Cross-Repo Actions** | `#149` (`refuge_bdd_steps`) is on `main` and is not consumed by this coverage slice. `refuge_video_call` is on `main`. |
+| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This K-pop UX slice does not deploy. |
+| **Actively Happening Right Now** | K-pop UX polish for `#247` and `#248` is implemented on `cursor/kpop-ux-preset-polish-8b44`. Dedicated `kpop*` hosts open `/` without a preset query. Local format, analyze, and `flutter test apps/demo/test` passed (84). This slice does not deploy. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, and `#244` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Open the `#247`/`#248` PR and wait for CI -> **2.** After deploy, remove the live Caddy `302` from `/` to `/?preset=kpop-club` -> **3.** Live check that `/` stays on the bare K-pop URL |
+| **Recent Cross-Repo Actions** | Live dedicated K-pop host currently `302`s `/` to `/?preset=kpop-club`. That redirect is not in `infra/Caddyfile`. |
 
 ---
 

@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-Rebased coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. Local format, analyze, and tests passed. This slice does not deploy or re-grade the live host.
+K-pop UX polish for `#247` and `#248` is ready: dedicated `kpop*` hosts open `/` without `?preset=kpop-club`, desktop content is capped, event times say `local time`, Organizer preview is explicit, and the sample GIF copy is finished. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T23:25:00-06:00`
-- WIP: Rebased `cursor/bdd-maestro-coverage-741c` onto latest `main`
-- Waiting on: CI on the rebased PR
+- Last updated: `2026-12-26T11:48:00-06:00`
+- WIP: `cursor/kpop-ux-preset-polish-8b44` ready for PR
+- Waiting on: CI after the PR opens
 - ETA:
-- Start: `2026-12-25T23:23:00-06:00`
-- End: `2026-12-25T23:25:00-06:00`
+- Start: `2026-12-26T11:43:00-06:00`
+- End: `2026-12-26T11:48:00-06:00`
 
 ## Next 3 mini-milestones
-1. Push the rebased `#175` branch and wait for CI.
-2. Keep `#149`, `#238`, and coverage Semantics ids intact.
-3. Live Maestro against deployed hosts stays a later check.
+1. Open the `#247`/`#248` PR and wait for CI.
+2. After deploy, remove the live Caddy `302` from `/` to `/?preset=kpop-club`.
+3. Confirm a dedicated K-pop host stays on the bare `/` URL.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)

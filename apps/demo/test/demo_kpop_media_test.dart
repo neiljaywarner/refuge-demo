@@ -17,7 +17,7 @@ void main() {
 
       final preview = find.byKey(DemoKeys.postCardMedia('kp-post-1'));
       expect(preview, findsOneWidget);
-      expect(find.text('Still sample frame'), findsOneWidget);
+      expect(find.text('Calm still preview'), findsOneWidget);
       expect(find.text('Playing calm sample loop'), findsNothing);
 
       await tester.ensureVisible(preview);
@@ -112,7 +112,7 @@ void main() {
       await tester.tap(preview);
       await tester.pumpAndSettle();
 
-      expect(find.text('Still sample frame'), findsOneWidget);
+      expect(find.text('Calm still preview'), findsOneWidget);
       expect(find.text('Playing calm sample loop'), findsNothing);
       expect(find.text('GIF · Still'), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -84,6 +84,9 @@ String formatKpopComebackCountdown(DateTime now, DateTime comebackAt) {
   return 'Starts in ${_plural(days, 'day', 'days')}, ${_plural(hours, 'hour', 'hours')}';
 }
 
+/// Clear local-time label so tests stay deterministic across host clocks.
+String formatKpopLocalTimeZone(DateTime _) => 'local time';
+
 /// Viewer's local 12-hour clock, such as `5:00 PM`.
 String formatKpopLocalClock(DateTime utc) {
   final local = utc.toLocal();
@@ -97,18 +100,19 @@ String formatKpopSchedulePill(DateTime sessionUtc, DateTime now) {
   final local = sessionUtc.toLocal();
   final weekday = _kpopWeekdays[local.weekday - 1];
   final clock = formatKpopLocalClock(sessionUtc);
+  final zone = formatKpopLocalTimeZone(sessionUtc);
   final remaining = sessionUtc.difference(now);
   if (remaining.inDays >= 1) {
-    return 'Starts in ${_plural(remaining.inDays, 'day', 'days')} · $weekday $clock';
+    return 'Starts in ${_plural(remaining.inDays, 'day', 'days')} · $weekday $clock $zone';
   }
-  return '$weekday at $clock';
+  return '$weekday at $clock $zone';
 }
 
 /// Gathering detail start time, such as `Friday, December 18 at 5:00 PM`.
 String formatKpopGatheringStart(DateTime utc) {
   final local = utc.toLocal();
   return '${_kpopWeekdays[local.weekday - 1]}, ${_kpopMonths[local.month - 1]} ${local.day} '
-      'at ${formatKpopLocalClock(utc)}';
+      'at ${formatKpopLocalClock(utc)} ${formatKpopLocalTimeZone(utc)}';
 }
 
 /// Whether [post] is tagged as a K-pop tenant spoiler sample.
@@ -314,6 +318,52 @@ class KpopHideSpoilersToggle extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
+    );
+  }
+}
+
+/// Calm Organizer-preview banner with a one-tap return to Member view.
+class KpopOrganizerPreviewBanner extends StatelessWidget {
+  /// Creates the Organizer preview banner.
+  const KpopOrganizerPreviewBanner({super.key, required this.onBackToMember});
+
+  /// Switches the demo preview back to Member view.
+  final VoidCallback onBackToMember;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      identifier: 'kpop_organizer_preview',
+      container: true,
+      label: 'Organizer preview',
+      child: Card(
+        key: DemoKeys.organizerPreviewBanner,
+        elevation: 0,
+        color: theme.colorScheme.secondaryContainer,
+        child: Padding(
+          padding: const .fromLTRB(12, 10, 12, 8),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text('Organizer preview', style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                'You are viewing organizer tools. Switch back to Member when you are done.',
+                style: theme.textTheme.bodySmall,
+              ),
+              Align(
+                alignment: .centerLeft,
+                child: TextButton(
+                  key: DemoKeys.organizerPreviewBackToMember,
+                  onPressed: onBackToMember,
+                  child: const Text('Back to Member'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

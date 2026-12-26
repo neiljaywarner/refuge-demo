@@ -139,8 +139,11 @@ class _DemoAppState extends State<DemoApp> {
 
   DemoPreset _resolvePreset() {
     if (widget.initialPreset != null) return widget.initialPreset!;
+    final uri = widget.initialUri ?? .base;
+    final query = uri.queryParameters['preset']?.trim();
+    if (query != null && query.isNotEmpty) return .fromSlug(query);
     if (_standalone.standaloneMode) return _standalone.preset ?? .kpopClub;
-    return .fromUri(widget.initialUri ?? .base);
+    return .fromUri(uri);
   }
 
   @override
@@ -678,12 +681,30 @@ class _Home extends StatelessWidget {
         ),
     ];
 
-    return SingleChildScrollView(
-      padding: .fromLTRB(16, 10, 16, 24 + MediaQuery.viewPaddingOf(context).bottom),
+    return _DemoSectionFrame(
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
+          if (preset == .kpopClub && moderation.isOrganizer) ...[
+            KpopOrganizerPreviewBanner(
+              onBackToMember: () {
+                moderation.setRole(.member);
+                onModerationChanged();
+              },
+            ),
+            const SizedBox(height: 10),
+          ],
           _headerCard(theme: theme, snapshot: snapshot, showSampleBanner: showSampleBanner),
+          if (preset == .kpopClub) ...[
+            const SizedBox(height: 10),
+            KpopDemoPreviewSwitch(
+              isOrganizer: moderation.isOrganizer,
+              onChanged: (organizer) {
+                moderation.setRole(organizer ? .organizer : .member);
+                onModerationChanged();
+              },
+            ),
+          ],
           if (rhythm != null) ...[
             const SizedBox(height: 10),
             RhythmHeroCard(
@@ -1077,18 +1098,49 @@ class _Home extends StatelessWidget {
             _CallCard(call: call),
           ],
           if (!standaloneMode) ...[const SizedBox(height: 10), const _ProposedOfferCard()],
-          if (preset == .kpopClub) ...[
-            const SizedBox(height: 12),
-            KpopDemoPreviewSwitch(
-              isOrganizer: moderation.isOrganizer,
-              onChanged: (organizer) {
-                moderation.setRole(organizer ? .organizer : .member);
-                onModerationChanged();
-              },
-            ),
-          ],
         ],
       ),
+    );
+  }
+}
+
+/// Centered max-width column with calm scroll padding for Home, Feed, and Profile.
+class _DemoSectionFrame extends StatelessWidget {
+  const _DemoSectionFrame({this.child, this.children, this.list = false});
+
+  static const maxWidth = 700.0;
+  static const desktopBreakpoint = 960.0;
+
+  final Widget? child;
+  final List<Widget>? children;
+  final bool list;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = EdgeInsets.fromLTRB(16, 20, 16, 40 + MediaQuery.viewPaddingOf(context).bottom);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth <= desktopBreakpoint ? constraints.maxWidth : maxWidth;
+        return Align(
+          alignment: .topCenter,
+          child: SizedBox(
+            key: DemoKeys.contentColumn,
+            width: width,
+            height: constraints.maxHeight,
+            child: list
+                ? ListView(
+                    key: DemoKeys.sectionScroll,
+                    padding: padding,
+                    children: children ?? const <Widget>[],
+                  )
+                : SingleChildScrollView(
+                    key: DemoKeys.sectionScroll,
+                    padding: padding,
+                    child: child,
+                  ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1159,9 +1211,18 @@ class _Feed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => snapshot.features.community
-      ? ListView(
-          padding: const .all(16),
+      ? _DemoSectionFrame(
+          list: true,
           children: [
+            if (preset == .kpopClub && moderation.isOrganizer) ...[
+              KpopOrganizerPreviewBanner(
+                onBackToMember: () {
+                  moderation.setRole(.member);
+                  onModerationChanged();
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
             if (moderation.spacePaused) const PausedSpaceBanner(),
             if (moderation.isOrganizer) ...[
               OrganizerSpaceControls(preview: moderation, onChanged: onModerationChanged),
@@ -1242,8 +1303,8 @@ class _Profile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListView(
-      padding: const .all(16),
+    return _DemoSectionFrame(
+      list: true,
       children: [
         Text('Members', style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
@@ -1560,7 +1621,7 @@ Widget _buildDemoCalmMediaTile(BuildContext context, String url, {required bool 
             Icon(icon, size: 22, color: colors.onPrimaryContainer),
             const SizedBox(height: 4),
             Text(
-              isPlaying ? 'Playing calm sample loop' : 'Still sample frame',
+              isPlaying ? 'Playing calm sample loop' : 'Calm still preview',
               maxLines: 1,
               overflow: .ellipsis,
               textAlign: .center,
