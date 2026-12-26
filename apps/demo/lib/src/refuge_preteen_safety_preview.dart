@@ -44,6 +44,18 @@ abstract final class RefugeSafetyPreviewKeys {
 
   /// Hide action for reported post [id].
   static ValueKey<String> hideReported(String id) => .new('refuge-hide-reported-$id');
+
+  /// Visitor opt-in for direct messages under preteen-safe defaults.
+  static const visitorDmOptIn = ValueKey<String>('refuge-visitor-dm-opt-in');
+
+  /// Demo-preview recipient opt-in for the selected member.
+  static const recipientDmOptIn = ValueKey<String>('refuge-recipient-dm-opt-in');
+
+  /// Organizer-visible audit log card.
+  static const auditLog = ValueKey<String>('refuge-moderation-audit-log');
+
+  /// Organizer mute action for member [id].
+  static ValueKey<String> muteMember(String id) => .new('refuge-mute-member-$id');
 }
 
 /// Visible DM Guardrails badge labeled as a shared Refuge demo preview.
@@ -146,6 +158,123 @@ class OrganizerReportQueue extends StatelessWidget {
                   ],
                 ),
               ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Calm opt-in switches shown when a preset requires mutual DM consent.
+class MutualDmOptInControls extends StatelessWidget {
+  /// Creates visitor and recipient opt-in switches for the demo preview.
+  const MutualDmOptInControls({
+    super.key,
+    required this.visitorAllows,
+    required this.recipientAllows,
+    required this.recipientName,
+    required this.onVisitorChanged,
+    required this.onRecipientChanged,
+  });
+
+  /// Whether the visitor currently allows direct messages.
+  final bool visitorAllows;
+
+  /// Whether the selected recipient currently allows direct messages.
+  final bool recipientAllows;
+
+  /// Display name of the selected recipient.
+  final String recipientName;
+
+  /// Updates the visitor opt-in.
+  final ValueChanged<bool> onVisitorChanged;
+
+  /// Updates the selected recipient opt-in in this demo preview.
+  final ValueChanged<bool> onRecipientChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: .stretch,
+    children: [
+      SwitchListTile(
+        key: RefugeSafetyPreviewKeys.visitorDmOptIn,
+        contentPadding: .zero,
+        dense: true,
+        title: const Text('I allow direct messages'),
+        value: visitorAllows,
+        onChanged: onVisitorChanged,
+      ),
+      SwitchListTile(
+        key: RefugeSafetyPreviewKeys.recipientDmOptIn,
+        contentPadding: .zero,
+        dense: true,
+        title: Text('$recipientName allows direct messages · Demo preview'),
+        value: recipientAllows,
+        onChanged: onRecipientChanged,
+      ),
+    ],
+  );
+}
+
+/// Organizer-only mute chips and the shared audit log.
+class OrganizerSafetyTools extends StatelessWidget {
+  /// Creates mute controls and the audit log for [safety].
+  const OrganizerSafetyTools({
+    super.key,
+    required this.safety,
+    required this.members,
+    required this.onMute,
+  });
+
+  /// Shared moderation toolkit for this preset session.
+  final SafetyModeration safety;
+
+  /// Members an organizer can mute in this demo preview.
+  final List<DemoPersona> members;
+
+  /// Mutes the member with this id.
+  final ValueChanged<String> onMute;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      elevation: 0,
+      child: Padding(
+        padding: const .all(12),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Text('Mute a member', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final member in members)
+                  TextButton(
+                    key: RefugeSafetyPreviewKeys.muteMember(member.id),
+                    onPressed: safety.isMuted(member.id) ? null : () => onMute(member.id),
+                    child: Text(
+                      safety.isMuted(member.id)
+                          ? '${member.displayName} muted'
+                          : 'Mute ${member.displayName}',
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Audit log',
+              key: RefugeSafetyPreviewKeys.auditLog,
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            if (safety.auditLog.isEmpty)
+              Text('No moderation actions yet.', style: theme.textTheme.bodySmall)
+            else
+              for (final entry in safety.auditLog.reversed)
+                Text('${entry.action.name} · ${entry.targetId}', style: theme.textTheme.bodySmall),
           ],
         ),
       ),

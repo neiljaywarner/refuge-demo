@@ -139,6 +139,9 @@ enum DemoPreset {
   /// Whether this preset runs as an isolated client-side vertical preview.
   bool get isPresetPreview => this != .maker;
 
+  /// Shared safety defaults. Only `kpop-club` turns on preteen-safe DM opt-in.
+  SafetyPolicy get safetyPolicy => this == .kpopClub ? .preteenSafe : .open;
+
   /// Resolves a [DemoPreset] from a query value, falling back to [DemoPreset.maker].
   static DemoPreset fromSlug(String? raw) {
     final normalized = raw?.trim().toLowerCase();

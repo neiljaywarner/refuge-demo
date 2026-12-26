@@ -1,5 +1,6 @@
 import 'package:demo/src/demo_keys.dart';
 import 'package:demo/src/demo_shell.dart';
+import 'package:demo/src/refuge_preteen_safety_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,6 +45,13 @@ void main() {
       const body = 'Saving a seat for the quiet recap wave.';
       await tester.ensureVisible(find.byKey(DemoKeys.dmRecipient('kp-p2')));
       await tester.tap(find.byKey(DemoKeys.dmRecipient('kp-p2')));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(RefugeSafetyPreviewKeys.visitorDmOptIn));
+      await tester.tap(find.byKey(RefugeSafetyPreviewKeys.visitorDmOptIn));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(RefugeSafetyPreviewKeys.recipientDmOptIn));
+      await tester.tap(find.byKey(RefugeSafetyPreviewKeys.recipientDmOptIn));
       await tester.pumpAndSettle();
 
       final input = find.byKey(DemoKeys.dmInput);
