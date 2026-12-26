@@ -231,6 +231,8 @@ class _DemoShellState extends State<DemoShell> {
   _Section _section = .home;
   final _moderation = DemoModerationPreview();
   final _safety = RefugePreteenSafetyPreview();
+  SafetyModeration _safetyTools = .new();
+  static const _visitorId = 'visitor';
   String? _selectedMoodId;
   var _hideSpoilers = true;
   final _revealedSpoilerIds = <String>{};
@@ -265,6 +267,7 @@ class _DemoShellState extends State<DemoShell> {
     _selectedSlotId = null;
     _moderation.reset();
     _safety.reset();
+    _safetyTools = .new(policy: preset.safetyPolicy);
     _selectedMoodId = null;
     _hideSpoilers = true;
     _revealedSpoilerIds.clear();
@@ -317,6 +320,7 @@ class _DemoShellState extends State<DemoShell> {
 
   void _submitVisitorPost() {
     if (!_moderation.membersCanPost && !_moderation.isOrganizer) return;
+    if (!_safetyTools.canPost(_visitorId) && !_moderation.isOrganizer) return;
     final text = _postController.text.trim();
     final media = _pendingMedia;
     if (text.isEmpty && media == null) return;
@@ -348,6 +352,7 @@ class _DemoShellState extends State<DemoShell> {
     final body = _dmController.text.trim();
     final recipientId = _dmRecipientId;
     if (body.isEmpty || recipientId == null) return;
+    if (!_safetyTools.canSendDirectMessage(fromId: _visitorId, toId: recipientId)) return;
     final recipient = _snapshot.personas.firstWhere((persona) => persona.id == recipientId);
     final message = DemoDirectMessage(
       id: 'dm-${DateTime.now().microsecondsSinceEpoch}',
@@ -421,6 +426,15 @@ class _DemoShellState extends State<DemoShell> {
     features: data.features,
   );
 
+  void _onModerationChanged() {
+    if (_moderation.spacePaused && !_safetyTools.spacePaused) {
+      _safetyTools.pauseSpace(actorId: 'organizer');
+    } else if (!_moderation.spacePaused && _safetyTools.spacePaused) {
+      _safetyTools.resumeSpace(actorId: 'organizer');
+    }
+    setState(() {});
+  }
+
   Widget _sectionBody(DemoSnapshot data) => switch (_section) {
     .home => _Home(
       preset: widget.preset,
@@ -428,8 +442,10 @@ class _DemoShellState extends State<DemoShell> {
       standaloneMode: widget.standaloneMode,
       snapshot: _visibleSnapshot(data),
       moderation: _moderation,
-      onModerationChanged: () => setState(() {}),
+      onModerationChanged: _onModerationChanged,
       safety: _safety,
+      safetyTools: _safetyTools,
+      visitorId: _visitorId,
       selectedMoodId: _selectedMoodId,
       onSelectMood: (mood) => setState(() {
         _selectedMoodId = _selectedMoodId == mood.id ? null : mood.id;
@@ -452,12 +468,14 @@ class _DemoShellState extends State<DemoShell> {
       dmRecipientId: _dmRecipientId,
       onDmRecipientChanged: (id) => setState(() => _dmRecipientId = id),
       onSubmitDirectMessage: _submitDirectMessage,
+      onSafetyChanged: () => setState(() {}),
     ),
     .feed => _Feed(
       snapshot: _visibleSnapshot(data),
       moderation: _moderation,
-      onModerationChanged: () => setState(() {}),
+      onModerationChanged: _onModerationChanged,
       safety: _safety,
+      safetyTools: _safetyTools,
       hideSpoilers: _hideSpoilers,
       revealedSpoilerIds: _revealedSpoilerIds,
       onRevealSpoiler: (id) => setState(() => _revealedSpoilerIds.add(id)),
@@ -475,6 +493,9 @@ class _Home extends StatelessWidget {
     required this.moderation,
     required this.onModerationChanged,
     required this.safety,
+    required this.safetyTools,
+    required this.visitorId,
+    required this.onSafetyChanged,
     required this.selectedMoodId,
     required this.onSelectMood,
     required this.hideSpoilers,
@@ -504,6 +525,9 @@ class _Home extends StatelessWidget {
   final DemoModerationPreview moderation;
   final VoidCallback onModerationChanged;
   final RefugePreteenSafetyPreview safety;
+  final SafetyModeration safetyTools;
+  final String visitorId;
+  final VoidCallback onSafetyChanged;
   final String? selectedMoodId;
   final ValueChanged<SpotlightMoodOption> onSelectMood;
   final bool hideSpoilers;
@@ -705,7 +729,17 @@ class _Home extends StatelessWidget {
               onHide: (id) {
                 safety.dismiss(id);
                 moderation.hidePost(id);
+                safetyTools.hide(targetId: id, actorId: 'organizer');
                 onModerationChanged();
+              },
+            ),
+            const SizedBox(height: 8),
+            OrganizerSafetyTools(
+              safety: safetyTools,
+              members: snapshot.personas,
+              onMute: (id) {
+                safetyTools.mute(memberId: id, actorId: 'organizer');
+                onSafetyChanged();
               },
             ),
           ],
@@ -850,6 +884,37 @@ class _Home extends StatelessWidget {
                         Text('Direct Messages', style: theme.textTheme.titleSmall),
                         const SizedBox(height: 6),
                         const DmGuardrailsBadge(),
+                        if (safetyTools.policy.requireMutualDmOptIn) ...[
+                          const SizedBox(height: 6),
+                          MutualDmOptInControls(
+                            visitorAllows: safetyTools.allowsDirectMessages(visitorId),
+                            recipientAllows:
+                                dmRecipientId != null &&
+                                safetyTools.allowsDirectMessages(dmRecipientId!),
+                            recipientName: snapshot.personas
+                                .firstWhere(
+                                  (persona) => persona.id == dmRecipientId,
+                                  orElse: () => snapshot.personas.first,
+                                )
+                                .displayName,
+                            onVisitorChanged: (allowed) {
+                              safetyTools.setDirectMessageOptIn(
+                                memberId: visitorId,
+                                allowed: allowed,
+                              );
+                              onSafetyChanged();
+                            },
+                            onRecipientChanged: (allowed) {
+                              final recipientId = dmRecipientId;
+                              if (recipientId == null) return;
+                              safetyTools.setDirectMessageOptIn(
+                                memberId: recipientId,
+                                allowed: allowed,
+                              );
+                              onSafetyChanged();
+                            },
+                          ),
+                        ],
                         const SizedBox(height: 6),
                         Text('Write a direct message', style: theme.textTheme.bodySmall),
                         const SizedBox(height: 8),
@@ -948,11 +1013,13 @@ class _Home extends StatelessWidget {
                       ? null
                       : () {
                           safety.report(post);
+                          safetyTools.report(kind: .post, targetId: post.id, reporterId: visitorId);
                           onModerationChanged();
                         },
                   onHide: moderation.isOrganizer
                       ? () {
                           moderation.hidePost(post.id);
+                          safetyTools.hide(targetId: post.id, actorId: 'organizer');
                           onModerationChanged();
                         }
                       : null,
@@ -1016,6 +1083,7 @@ class _Feed extends StatelessWidget {
     required this.moderation,
     required this.onModerationChanged,
     required this.safety,
+    required this.safetyTools,
     required this.hideSpoilers,
     required this.revealedSpoilerIds,
     required this.onRevealSpoiler,
@@ -1025,6 +1093,7 @@ class _Feed extends StatelessWidget {
   final DemoModerationPreview moderation;
   final VoidCallback onModerationChanged;
   final RefugePreteenSafetyPreview safety;
+  final SafetyModeration safetyTools;
   final bool hideSpoilers;
   final Set<String> revealedSpoilerIds;
   final ValueChanged<String> onRevealSpoiler;
@@ -1047,6 +1116,16 @@ class _Feed extends StatelessWidget {
                 onHide: (id) {
                   safety.dismiss(id);
                   moderation.hidePost(id);
+                  safetyTools.hide(targetId: id, actorId: 'organizer');
+                  onModerationChanged();
+                },
+              ),
+              const SizedBox(height: 8),
+              OrganizerSafetyTools(
+                safety: safetyTools,
+                members: snapshot.personas,
+                onMute: (id) {
+                  safetyTools.mute(memberId: id, actorId: 'organizer');
                   onModerationChanged();
                 },
               ),
@@ -1065,11 +1144,13 @@ class _Feed extends StatelessWidget {
                     ? null
                     : () {
                         safety.report(post);
+                        safetyTools.report(kind: .post, targetId: post.id, reporterId: 'visitor');
                         onModerationChanged();
                       },
                 onHide: moderation.isOrganizer
                     ? () {
                         moderation.hidePost(post.id);
+                        safetyTools.hide(targetId: post.id, actorId: 'organizer');
                         onModerationChanged();
                       }
                     : null,
