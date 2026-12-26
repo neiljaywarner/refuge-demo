@@ -28,7 +28,8 @@ Future<void> tapSemanticsId(WidgetTester tester, String id) async {
   final finder = RefugeBddFinders.bySemanticsId(id);
   if (tester.any(finder)) {
     await tester.tap(finder);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
     return;
   }
   RefugeBddFinders.failMissingSemanticsId(tester, id, action: 'tap');

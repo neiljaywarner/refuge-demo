@@ -9,11 +9,15 @@ Future<void> iScrollUntilISeeId(WidgetTester tester, String id) async {
   for (var i = 0; i < attempts; i++) {
     await tester.pump(const Duration(milliseconds: 16));
     if (tester.any(finder)) {
-      await tester.pumpAndSettle();
+      await tester.pump();
       return;
     }
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -240));
-    await tester.pumpAndSettle();
+    final scrollables = find.byType(Scrollable);
+    if (!tester.any(scrollables)) {
+      break;
+    }
+    await tester.drag(scrollables.first, const Offset(0, -240));
+    await tester.pump(const Duration(milliseconds: 100));
   }
   RefugeBddFinders.failMissingSemanticsId(tester, id, action: 'scroll until seeing');
 }

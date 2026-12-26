@@ -69,6 +69,9 @@ targets:
           - test/**.feature
         options:
           include: package:refuge_bdd_steps/bdd_options.yaml
+          customHeaders:
+            - "import 'package:flutter/material.dart';"
+            - "import 'package:flutter_test/flutter_test.dart';"
   integration_bdd:
     sources:
       - integration_test/**
@@ -82,14 +85,7 @@ targets:
           include: package:refuge_bdd_steps/bdd_patrol_options.yaml
 ```
 
-Alternatively, tag a single feature file (when you do not want a separate build target):
-
-```gherkin
-@testMethodName:patrolTest
-@testerType:PatrolIntegrationTester
-@testerName:$
-Feature: My flow
-```
+For a single Patrol feature file, keep the `include: package:refuge_bdd_steps/bdd_patrol_options.yaml` builder option (which supplies Patrol headers and `externalSteps`); feature tags only override the test method and tester identifiers.
 
 For native taps outside Flutter, add per-scenario `@scenarioParams:nativeAutomation:true` on its own line.
 

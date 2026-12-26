@@ -6,15 +6,15 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-Rebased Organizer/Member moderation preview PR `#228` (`Part of #212`) onto `main` at `16f3926` (`#218`). Role switch, Invite-only badge, pause space, and hide/restore stay. K-pop `OrganizerSpotlightCard` wiring from `#218` stays. Main’s `390×844` nav clearance stays. Local format, analyze, and 53 demo tests passed. This work does not deploy.
+Rebased draft PR `#149` (`#143` / `#142`) onto `main` at `5c7e0cc`. Workspace lists `refuge_giphy`, `refuge_testing`, and `refuge_bdd_steps`. Forgejo rewrite keeps main’s indent-aware skip and `^0.2.0` for `refuge_core`/`refuge_ui`, and hosts `refuge_testing` at `^0.1.0`. CodeRabbit pump/scroll README fixes stayed. Format, analyze, `refuge_testing` 3/3, forgejo 8/8, and `refuge_bdd_steps` 12/12 passed. Does not deploy.
 
 ## WIP
 
-Organizer/Member moderation preview PR `#228` on `cursor/organizer-member-moderation-preview-15b9`. Do not merge. Do not deploy.
+Draft PR `#149` on `cursor/refuge-bdd-steps-4828` after rebase onto `main`. Do not merge from this pass. Do not deploy.
 
 ## Waiting
 
-CI on the rebased PR. Do not merge. Do not deploy.
+CI on rebased PR `#149`. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 21:26 CT** — Rebased `#149` onto `main` at `5c7e0cc`. Kept `refuge_giphy` plus `refuge_testing`/`refuge_bdd_steps` in `workspace:`. Forgejo rewrite kept main indent skip and `^0.2.0`, and still hosts `refuge_testing`/`refuge_ui`. Restored CodeRabbit pump, scroll, and README notes. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `dart test packages/refuge_testing` 3/3; `dart test test/forgejo_pub_cli_test.dart` 8/8; `flutter test` in `refuge_bdd_steps` 12/12. — Force-push with lease. Do not merge. Do not deploy.
 - **2026-12-25 18:50 CT** — Rebased `#228` onto `main` at `16f3926` after `#218` squash-merged. Status-file conflicts only. Spotlight wiring and moderation preview both stayed in `demo_shell.dart`. Main’s nav clearance stayed. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `flutter analyze apps/demo` and `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (53). — Push the rebased branch. Do not merge. Do not deploy.
 - **2026-12-25 18:48 CT** — Started rebase of `#228` onto `main` at `16f3926` after `#218` squash-merged. Status-file conflicts only. Spotlight wiring and moderation preview both stayed in `demo_shell.dart`. — Conflict markers in `status.md`, `3dec_status.md`, and this handoff. — Finish format, analyze, and tests, then push. Do not merge. Do not deploy.
 - **2026-12-25 18:41 CT** — Rebased `#228` onto `main` at `56e9cfb` after `#226` (`e0e1299`) and `#227` (`56e9cfb`). Composer conflict kept pause/hide behavior and main’s `_RevealBottomOnChange` nav clearance. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (51). — Push the rebased branch. Do not merge. Do not deploy.
@@ -124,6 +125,7 @@ Newest first.
 
 ## WIP
 
+- Draft PR `#149` (`#143` / `#142`) on `cursor/refuge-bdd-steps-4828`, rebased onto `main` at `5c7e0cc`. Do not merge from this pass. Do not deploy.
 - Organizer/Member moderation preview PR (`Part of #212`) on `cursor/organizer-member-moderation-preview-15b9`. Do not merge. Do not deploy.
 - `packages/refuge_course_video` playback fix on PR `#176` (`Part of #151`). Do not publish to the live Forgejo registry. This pull request does not deploy.
 - Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
@@ -133,6 +135,7 @@ Newest first.
 
 ## Waiting
 
+- `#149`: CI on the rebased `refuge_bdd_steps` draft. Do not merge. Do not deploy.
 - `#212`: CI on the Organizer/Member moderation preview PR. Do not merge. Do not deploy.
 - `#151`: CI on the updated `refuge_course_video` PR `#176`. Do not merge. Do not publish live.
 - #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
