@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-Rebasing coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. This slice does not deploy or re-grade the live host.
+Rebased coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. Local format, analyze, and tests passed. This slice does not deploy or re-grade the live host.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T23:23:00-06:00`
-- WIP: Rebase `cursor/bdd-maestro-coverage-741c` onto latest `main`
-- Waiting on: format, analyze, tests, then CI on the rebased PR
-- ETA: in progress
+- Last updated: `2026-12-25T23:25:00-06:00`
+- WIP: Rebased `cursor/bdd-maestro-coverage-741c` onto latest `main`
+- Waiting on: CI on the rebased PR
+- ETA:
 - Start: `2026-12-25T23:23:00-06:00`
-- End:
+- End: `2026-12-25T23:25:00-06:00`
 
 ## Next 3 mini-milestones
-1. Finish local gates on the rebased coverage branch.
-2. Push the rebased `#175` branch and wait for CI.
-3. Keep `#149`, `#238`, and coverage Semantics ids intact.
+1. Push the rebased `#175` branch and wait for CI.
+2. Keep `#149`, `#238`, and coverage Semantics ids intact.
+3. Live Maestro against deployed hosts stays a later check.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)
