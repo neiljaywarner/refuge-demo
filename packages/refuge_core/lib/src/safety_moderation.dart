@@ -124,8 +124,9 @@ final class SafetyModeration {
   /// Whether the active space is paused.
   bool get spacePaused => _paused;
 
-  /// Whether [targetId] is hidden or removed from member view.
-  bool isHidden(String targetId) => _hiddenIds.contains(targetId);
+  /// Whether [targetId] of [kind] is hidden or removed from member view.
+  bool isHidden(String targetId, {required SafetyTargetKind kind}) =>
+      _hiddenIds.contains(_targetKey(kind, targetId));
 
   /// Whether [memberId] is muted.
   bool isMuted(String memberId) => _mutedIds.contains(memberId);
@@ -148,13 +149,19 @@ final class SafetyModeration {
       allowed ? _dmOptInIds.add(memberId) : _dmOptInIds.remove(memberId);
 
   /// Adds a post or message report to the moderator queue.
+  ///
+  /// A second report of the same [kind] and [targetId] returns the waiting
+  /// report and does not add another audit row.
   SafetyReport report({
     required SafetyTargetKind kind,
     required String targetId,
     required String reporterId,
     DateTime? at,
   }) {
-    final createdAt = at ?? DateTime.now().toUtc();
+    for (final existing in _reports) {
+      if (existing.kind == kind && existing.targetId == targetId) return existing;
+    }
+    final createdAt = _utc(at);
     final entry = SafetyReport(
       id: 'report-${++_seq}',
       kind: kind,
@@ -167,43 +174,61 @@ final class SafetyModeration {
     return entry;
   }
 
-  /// Hides [targetId] and clears matching reports from the queue.
-  void hide({required String targetId, required String actorId, DateTime? at}) {
-    _hiddenIds.add(targetId);
-    _reports.removeWhere((report) => report.targetId == targetId);
-    _record(.hide, actorId, targetId, at ?? DateTime.now().toUtc());
+  /// Drops matching reports from the queue without hiding the target.
+  void dismiss({required SafetyTargetKind kind, required String targetId}) =>
+      _reports.removeWhere((report) => report.kind == kind && report.targetId == targetId);
+
+  /// Hides [targetId] of [kind] and clears matching reports from the queue.
+  void hide({
+    required SafetyTargetKind kind,
+    required String targetId,
+    required String actorId,
+    DateTime? at,
+  }) {
+    _hiddenIds.add(_targetKey(kind, targetId));
+    dismiss(kind: kind, targetId: targetId);
+    _record(.hide, actorId, targetId, _utc(at));
   }
 
-  /// Removes [targetId] from member view and clears matching reports.
-  void remove({required String targetId, required String actorId, DateTime? at}) {
-    _hiddenIds.add(targetId);
-    _reports.removeWhere((report) => report.targetId == targetId);
-    _record(.remove, actorId, targetId, at ?? DateTime.now().toUtc());
+  /// Removes [targetId] of [kind] from member view and clears matching reports.
+  void remove({
+    required SafetyTargetKind kind,
+    required String targetId,
+    required String actorId,
+    DateTime? at,
+  }) {
+    _hiddenIds.add(_targetKey(kind, targetId));
+    dismiss(kind: kind, targetId: targetId);
+    _record(.remove, actorId, targetId, _utc(at));
   }
 
   /// Mutes [memberId] so they cannot post or send direct messages.
   void mute({required String memberId, required String actorId, DateTime? at}) {
     _mutedIds.add(memberId);
-    _record(.mute, actorId, memberId, at ?? DateTime.now().toUtc());
+    _record(.mute, actorId, memberId, _utc(at));
   }
 
   /// Lifts a mute for [memberId].
   void unmute({required String memberId, required String actorId, DateTime? at}) {
     _mutedIds.remove(memberId);
-    _record(.unmute, actorId, memberId, at ?? DateTime.now().toUtc());
+    _record(.unmute, actorId, memberId, _utc(at));
   }
 
   /// Pauses the space so members cannot post.
   void pauseSpace({required String actorId, DateTime? at}) {
     _paused = true;
-    _record(.pause, actorId, 'space', at ?? DateTime.now().toUtc());
+    _record(.pause, actorId, 'space', _utc(at));
   }
 
   /// Resumes posting in the space.
   void resumeSpace({required String actorId, DateTime? at}) {
     _paused = false;
-    _record(.resume, actorId, 'space', at ?? DateTime.now().toUtc());
+    _record(.resume, actorId, 'space', _utc(at));
   }
+
+  DateTime _utc(DateTime? at) => at?.toUtc() ?? DateTime.now().toUtc();
+
+  String _targetKey(SafetyTargetKind kind, String targetId) => '${kind.name}:$targetId';
 
   void _record(SafetyAuditAction action, String actorId, String targetId, DateTime at) =>
       _audit.add(.new(action: action, actorId: actorId, targetId: targetId, at: at));
