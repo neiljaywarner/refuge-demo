@@ -141,7 +141,6 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
                 Semantics(
                   identifier: CourseVideoPlayer.fallbackSemanticsId,
                   liveRegion: true,
-                  label: copy.fallbackMessage,
                   child: Text(
                     copy.fallbackMessage,
                     style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
@@ -152,7 +151,6 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
                 Semantics(
                   identifier: CourseVideoPlayer.playerSemanticsId,
                   liveRegion: true,
-                  label: copy.playingMessage,
                   child: Text(
                     copy.playingMessage,
                     style: theme.textTheme.bodyMedium,
@@ -222,34 +220,46 @@ class _CourseVideoFrame extends StatelessWidget {
   Widget _posterOrStub(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final thumbnail = showPoster ? playback.thumbnailUri : null;
-    final fallback = _CourseVideoStubArt(
+    final neutralStub = _CourseVideoStubArt(
       playing: false,
       configured: playback.isConfigured,
       copy: copy,
     );
+    final offlineStub = _CourseVideoStubArt(
+      playing: false,
+      configured: playback.isConfigured,
+      copy: copy,
+      offlineFailure: true,
+    );
     if (thumbnail == null) {
-      return fallback;
+      return neutralStub;
     }
     return Image.network(
       thumbnail.toString(),
       fit: .cover,
-      errorBuilder: (context, error, stackTrace) => fallback,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) {
+      errorBuilder: (context, error, stackTrace) => offlineStub,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || frame != null) {
           return child;
         }
-        return ColoredBox(color: scheme.surfaceContainerHighest, child: fallback);
+        return ColoredBox(color: scheme.surfaceContainerHighest, child: neutralStub);
       },
     );
   }
 }
 
 class _CourseVideoStubArt extends StatelessWidget {
-  const _CourseVideoStubArt({required this.playing, required this.configured, required this.copy});
+  const _CourseVideoStubArt({
+    required this.playing,
+    required this.configured,
+    required this.copy,
+    this.offlineFailure = false,
+  });
 
   final bool playing;
   final bool configured;
   final CourseVideoCopy copy;
+  final bool offlineFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -260,10 +270,15 @@ class _CourseVideoStubArt extends StatelessWidget {
         ? Icons.play_circle_outline
         : Icons.videocam_off_outlined;
     final label = configured
-        ? (playing ? copy.playingMessage : copy.offlinePreviewMessage)
+        ? (playing
+              ? copy.playingMessage
+              : offlineFailure
+              ? copy.offlinePreviewMessage
+              : copy.previewPlaceholderMessage)
         : copy.fallbackMessage;
 
     return Semantics(
+      container: true,
       label: label,
       child: ColoredBox(
         color: scheme.primaryContainer,

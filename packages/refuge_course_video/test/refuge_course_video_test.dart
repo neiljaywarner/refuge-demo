@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 // Keep the Flutter SDK import for compatibility with older Flutter releases.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -222,6 +225,7 @@ void main() {
       copy.playSemantics,
       copy.playingMessage,
       copy.fallbackMessage,
+      copy.previewPlaceholderMessage,
       copy.offlinePreviewMessage,
       copy.disabledMessage,
     ].join(' ').toLowerCase();
@@ -260,6 +264,11 @@ void main() {
     expect(find.bySemanticsIdentifier(CourseVideoPlayer.fallbackSemanticsId), findsOneWidget);
     expect(find.text(const CourseVideoCopy().fallbackMessage), findsOneWidget);
     expect(find.text('Play'), findsNothing);
+    final fallbackSemantics = tester.widget<Semantics>(
+      find.bySemanticsIdentifier(CourseVideoPlayer.fallbackSemanticsId),
+    );
+    expect(fallbackSemantics.properties.label, isNull);
+    expect(fallbackSemantics.properties.liveRegion, isTrue);
   });
 
   testWidgets('invalid playback id falls back without crashing', (tester) async {
@@ -313,6 +322,65 @@ void main() {
     expect(find.text(const CourseVideoCopy().playingMessage), findsWidgets);
     expect(find.bySemanticsIdentifier(CourseVideoPlayer.playerSemanticsId), findsWidgets);
     expect(find.text('Play'), findsNothing);
+    final playerStatus = tester.widget<Semantics>(
+      find.ancestor(
+        of: find.text(const CourseVideoCopy().playingMessage),
+        matching: find.bySemanticsIdentifier(CourseVideoPlayer.playerSemanticsId),
+      ),
+    );
+    expect(playerStatus.properties.label, isNull);
+    expect(playerStatus.properties.liveRegion, isTrue);
+  });
+
+  testWidgets('null thumbnail uses the neutral preview label, not offline', (tester) async {
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha'),
+        source: const CourseVideoSource(videoUrl: 'https://cdn.example/lesson.mp4'),
+      ),
+    );
+
+    expect(
+      find.bySemanticsLabel(const CourseVideoCopy().previewPlaceholderMessage),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(const CourseVideoCopy().offlinePreviewMessage), findsNothing);
+  });
+
+  testWidgets('loading thumbnail uses the neutral preview label, not offline', (tester) async {
+    debugNetworkImageHttpClientProvider = _PendingHttpClient.new;
+    try {
+      await tester.pumpWidget(
+        app(
+          config: tenant(slug: 'alpha', thumbnailHost: 'img.loading.example'),
+          source: const CourseVideoSource(playbackId: sampleId),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(Image), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(const CourseVideoCopy().previewPlaceholderMessage),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(const CourseVideoCopy().offlinePreviewMessage), findsNothing);
+    } finally {
+      debugNetworkImageHttpClientProvider = null;
+    }
+  });
+
+  testWidgets('thumbnail load error uses the offline preview label', (tester) async {
+    await tester.pumpWidget(
+      app(
+        config: tenant(slug: 'alpha'),
+        source: const CourseVideoSource(playbackId: sampleId),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.bySemanticsLabel(const CourseVideoCopy().offlinePreviewMessage), findsOneWidget);
+    expect(find.bySemanticsLabel(const CourseVideoCopy().previewPlaceholderMessage), findsNothing);
   });
 
   testWidgets('play starts a playback surface for a valid HTTPS videoUrl', (tester) async {
@@ -440,4 +508,9 @@ void main() {
     expect(find.text('Lesson video'), findsOneWidget);
     expect(find.text('Play'), findsOneWidget);
   });
+}
+
+class _PendingHttpClient extends Fake implements HttpClient {
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) => Completer<HttpClientRequest>().future;
 }
