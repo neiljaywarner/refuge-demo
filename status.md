@@ -8,6 +8,8 @@
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
+**2026-12-26 K-pop preteen safety and moderation (draft PR stacked on `#252`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server. Not exercised with live sign-in.
+
 **2026-12-26 K-pop invite-only auth and server roles (draft PR stacked on `#251`, not deployed):** adds `/api/v1/club-auth/**` (Firebase ID token checks, hashed revocable invites, organizer/moderator/member enforced on the server) and the sign-in flow. Stays off until a Firebase project ID and web API key are configured. No live sign-in has been run yet.
 
 **2026-12-26 K-pop Demo Mode routing (`#251`, replaces `#250`):** `/demo/kpop-club` is the zero-login demo and `/` on `kpop*` hosts is the invite-only entry.

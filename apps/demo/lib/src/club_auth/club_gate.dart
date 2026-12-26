@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 
+import 'club_safety_panel.dart';
+
 /// Keys for the invite-only club flow.
 abstract final class ClubGateKeys {
   /// Email field.
@@ -64,6 +66,7 @@ class ClubGate extends StatefulWidget {
     super.key,
     required this.auth,
     required this.membership,
+    required this.safety,
     required this.onTryDemo,
     required this.readRefreshToken,
     required this.writeRefreshToken,
@@ -74,6 +77,9 @@ class ClubGate extends StatefulWidget {
 
   /// Club server calls.
   final ClubMembershipClient membership;
+
+  /// Posting and moderation server calls.
+  final ClubSafetyClient safety;
 
   /// Opens the no-login Demo Mode.
   final VoidCallback onTryDemo;
@@ -402,16 +408,23 @@ class _ClubGateState extends State<ClubGate> {
   List<Widget> _home(BuildContext context) {
     final me = _member!;
     final organizer = me.role == 'organizer';
+    final moderator = organizer || me.role == 'moderator';
     final heading = Theme.of(context).textTheme.titleMedium;
     return [
       Text('Welcome, ${me.displayName}', textAlign: TextAlign.center),
       Text('Your role: ${me.role}', textAlign: TextAlign.center),
+      ClubSafetyPanel(client: widget.safety, call: _authed, me: me, members: _members),
       Text('Members', style: heading),
       for (final member in _members)
         ListTile(
           title: Text(member.displayName),
           subtitle: Text(member.role),
-          trailing: organizer && member.uid != me.uid ? _memberMenu(member) : null,
+          trailing:
+              member.uid != me.uid &&
+                  member.role != 'organizer' &&
+                  (organizer || moderator && member.role == 'member')
+              ? _memberMenu(member, organizer: organizer)
+              : null,
         ),
       if (organizer) ...[
         Text('Invites', style: heading),
@@ -443,18 +456,29 @@ class _ClubGateState extends State<ClubGate> {
     ];
   }
 
-  Widget _memberMenu(ClubMemberView member) => PopupMenuButton<String>(
+  Widget _memberMenu(ClubMemberView member, {required bool organizer}) => PopupMenuButton<String>(
     enabled: !_busy,
     tooltip: 'Manage ${member.displayName}',
     onSelected: (choice) => _manage(
-      (token) => choice == 'remove'
-          ? widget.membership.removeMember(token, member.uid)
-          : widget.membership.setRole(token, member.uid, choice),
+      (token) => switch (choice) {
+        'remove' => widget.membership.removeMember(token, member.uid),
+        'mute1' => widget.safety.mute(token, member.uid, hours: 1),
+        'mute24' => widget.safety.mute(token, member.uid, hours: 24),
+        'mute' => widget.safety.mute(token, member.uid),
+        'unmute' => widget.safety.unmute(token, member.uid),
+        _ => widget.membership.setRole(token, member.uid, choice),
+      },
     ),
-    itemBuilder: (_) => const [
-      PopupMenuItem(value: 'moderator', child: Text('Make moderator')),
-      PopupMenuItem(value: 'member', child: Text('Make member')),
-      PopupMenuItem(value: 'remove', child: Text('Remove from club')),
+    itemBuilder: (_) => [
+      const PopupMenuItem(value: 'mute1', child: Text('Mute for 1 hour')),
+      const PopupMenuItem(value: 'mute24', child: Text('Mute for 24 hours')),
+      const PopupMenuItem(value: 'mute', child: Text('Mute until lifted')),
+      const PopupMenuItem(value: 'unmute', child: Text('Unmute')),
+      if (organizer) ...const [
+        PopupMenuItem(value: 'moderator', child: Text('Make moderator')),
+        PopupMenuItem(value: 'member', child: Text('Make member')),
+        PopupMenuItem(value: 'remove', child: Text('Remove from club')),
+      ],
     ],
   );
 

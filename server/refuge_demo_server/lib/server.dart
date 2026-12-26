@@ -10,6 +10,7 @@ import 'club_auth/club_auth_route.dart';
 import 'club_auth/club_auth_service.dart';
 import 'club_auth/firebase_token_verifier.dart';
 import 'club_auth/postgres_club_store.dart';
+import 'club_auth/postgres_safety_store.dart';
 import 'club_slots.dart';
 import 'sync_batch.dart';
 
@@ -276,12 +277,14 @@ Future<ClubAuthService?> openClubAuth(pg.Pool<void> pool, Map<String, String> en
   final projectId = env['FIREBASE_PROJECT_ID']?.trim() ?? '';
   if (projectId.isEmpty) return null;
   await ensureClubAuthSchema(pool);
+  await ensureClubSafetySchema(pool);
   return ClubAuthService(
     verifier: FirebaseTokenVerifier(
       projectId: projectId,
       fetchCertificates: fetchGoogleCertificates,
     ),
     store: PostgresClubStore(pool),
+    safety: PostgresSafetyStore(pool),
     bootstrapOrganizerEmail: env['CLUB_BOOTSTRAP_ORGANIZER_EMAIL'] ?? '',
   );
 }

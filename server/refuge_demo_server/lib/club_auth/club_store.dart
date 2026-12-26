@@ -24,6 +24,9 @@ enum ClubPermission {
   /// Act on reported content.
   moderate,
 
+  /// Change club-wide safety settings such as direct messages.
+  manageSettings,
+
   /// Read the moderation audit log.
   readAuditLog,
 }

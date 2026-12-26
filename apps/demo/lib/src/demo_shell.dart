@@ -113,6 +113,7 @@ class DemoApp extends StatefulWidget {
     this.store,
     this.clubAuth,
     this.clubMembership,
+    this.clubSafety,
     this.initialUri,
     this.initialPreset,
     this.standaloneConfig,
@@ -130,6 +131,9 @@ class DemoApp extends StatefulWidget {
 
   /// Club server client. Null calls the same origin.
   final ClubMembershipClient? clubMembership;
+
+  /// Posting and moderation client. Null calls the same origin.
+  final ClubSafetyClient? clubSafety;
 
   /// Optional URI override for `?preset=` resolution in tests. Defaults to [Uri.base].
   final Uri? initialUri;
@@ -158,6 +162,7 @@ class _DemoAppState extends State<DemoApp> {
   late final FirebaseAuthRestClient? _clubAuth =
       widget.clubAuth ?? (_apiKey.isEmpty ? null : FirebaseAuthRestClient(apiKey: _apiKey));
   late final ClubMembershipClient _clubMembership = widget.clubMembership ?? ClubMembershipClient();
+  late final ClubSafetyClient _clubSafety = widget.clubSafety ?? ClubSafetyClient();
 
   Widget _inviteGate() {
     void tryDemo() => _go(.demoMode, demoModePath);
@@ -166,6 +171,7 @@ class _DemoAppState extends State<DemoApp> {
     return ClubGate(
       auth: auth,
       membership: _clubMembership,
+      safety: _clubSafety,
       onTryDemo: tryDemo,
       readRefreshToken: () => browser_storage.readStorageValue(_refreshTokenKey),
       writeRefreshToken: (token) => browser_storage.writeStorageValue(_refreshTokenKey, token),

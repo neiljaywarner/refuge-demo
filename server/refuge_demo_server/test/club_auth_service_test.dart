@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:refuge_demo_server/club_auth/club_auth_service.dart';
 import 'package:refuge_demo_server/club_auth/club_store.dart';
 import 'package:refuge_demo_server/club_auth/firebase_token_verifier.dart';
+import 'package:refuge_demo_server/club_auth/memory_safety_store.dart';
 import 'package:test/test.dart';
 
 /// A fake implementation of [TokenVerifier] for testing purposes.
@@ -41,6 +42,7 @@ void main() {
     service = ClubAuthService(
       verifier: verifier,
       store: store,
+      safety: InMemorySafetyStore(),
       bootstrapOrganizerEmail: 'ORG@example.com',
       clock: () => now,
     );

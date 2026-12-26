@@ -105,6 +105,7 @@ Future<void> pumpGate(
       home: ClubGate(
         auth: FirebaseAuthRestClient(apiKey: 'k', httpClient: b.client),
         membership: ClubMembershipClient(baseUrl: 'https://x.test', httpClient: b.client),
+        safety: ClubSafetyClient(baseUrl: 'https://x.test', httpClient: b.client),
         onTryDemo: onTryDemo ?? () {},
         readRefreshToken: () => saved,
         writeRefreshToken: (t) => writes?.add(t),
