@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-Hide Spoilers author-line leak (`Part of #237`) is fixed on `cursor/hide-spoilers-detail-guard-3e3f`. Post detail keeps the spoiler guard until explicit reveal. Local format, analyze, and tests passed. The branch is pushed. The pull request is not opened yet. This slice does not deploy or re-grade the live host.
+Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. CI on `abea62b` was 6/6 green. Format, analyze, and 33 course tests passed after the rebase. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T12:50:00-06:00`
-- WIP: `cursor/hide-spoilers-detail-guard-3e3f` for `#237`
-- Waiting on: coordinated pull-request slot
+- Last updated: `2026-12-26T14:54:00-06:00`
+- WIP: Force-with-lease push the rebased `cursor/refuge-courses-mvp-8d9c` branch
+- Waiting on: push, then CI. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-26T12:44:00-06:00`
-- End: `2026-12-26T12:50:00-06:00`
+- Start: `2026-12-26T14:42:00-06:00`
+- End: `2026-12-26T14:54:00-06:00`
 
 ## Next 3 mini-milestones
-1. Open the `#237` pull request on the coordinated review slot.
-2. Wait for CI. Do not deploy.
-3. Live Maestro against deployed hosts stays a later check.
+1. Force-with-lease push the rebased `#234` branch.
+2. Wait for CI on PR `#234`. Do not merge from this pass.
+3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)
