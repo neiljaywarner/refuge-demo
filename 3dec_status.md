@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-Draft PR `#233` (`Part of #173`) stops CodeRabbit Dart style churn and adds stale-async plus Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. This slice does not deploy.
+K-pop 10:30 PM CT sprint (`Part of #212`) is ready for review. Mood chips, compact Attach Media overlap, Starlight refresh, and three thin-wrapper layers landed locally. 58 demo tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T20:26:00-06:00`
-- WIP: Draft PR `#233` (`Part of #173`) on `cursor/coderabbit-workflow-quick-wins-b821`
-- Waiting on: CI on draft PR `#233`. Do not merge from this pass.
+- Last updated: `2026-12-25T21:41:00-06:00`
+- WIP: K-pop Starlight sprint (`Part of #212`) on `cursor/kpop-starlight-sprint-e40b`
+- Waiting on: CI on the ready PR. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-25T20:20:00-06:00`
-- End: `2026-12-25T20:26:00-06:00`
+- Start: `2026-12-25T21:31:00-06:00`
+- End: `2026-12-25T21:41:00-06:00`
 
 ## Next 3 mini-milestones
-1. Wait for CI on draft PR `#233`. Do not request `@coderabbitai review`. Do not merge.
-2. Keep Dart style enforcement on `dart analyze` and `dart format`, not CodeRabbit comments.
+1. Open the ready PR and wait for CI. Do not merge from this pass.
+2. Keep `390×844` composer and DM bottom-nav clearance intact.
 3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
