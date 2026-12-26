@@ -6,15 +6,15 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-K-pop 10:30 PM CT sprint (`Part of #212`) is ready for review. Mood chips are interactive, compact Attach Media playing text clears the Pause GIF pill, and Starlight plus three thin-wrapper layers landed. Local format, analyze, 58 demo tests, and 19 `refuge_ui` tests passed. This work does not deploy.
+Landed RedBot polish on PR `#235` (`Part of #212`): pearl-on-indigo Starlight header contrast, a Member/Organizer role pill, spoiler reveal semantics with a readable scrim, and mood chip toggle-off. Local format, analyze, and widget tests passed. This work does not deploy.
 
 ## WIP
 
-K-pop Starlight sprint on `cursor/kpop-starlight-sprint-e40b`. Do not merge. Do not deploy.
+Waiting on CI for the `#235` polish commit. Do not merge. Do not deploy.
 
 ## Waiting
 
-CI on the ready PR. Do not merge. Do not deploy.
+CI on PR `#235`. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,8 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 21:58 CT** — Landed RedBot polish on PR `#235` (`Part of #212`): `KpopStarlightBanner` now overrides the inherited theme so header text stays pearl on indigo, the role pill follows Member/Organizer, spoiler reveal is a labeled button with a scrim, and tapping the selected mood chip toggles it off. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (58). — Push the polish commit and wait for CI. Do not merge. Do not deploy.
+- **2026-12-25 21:49 CT** — Started RedBot polish on PR `#235` (`Part of #212`): dark-on-dark Starlight header contrast, hardcoded Organizer pill, spoiler reveal semantics, and mood chip toggle-off. — PR `#235` CI was green on `0e53525` before this polish. — Apply the four fixes in one commit. Do not merge. Do not deploy.
 - **2026-12-25 21:41 CT** — Landed the K-pop 10:30 PM CT sprint (`Part of #212`): interactive spotlight mood chips, compact Attach Media non-overlap, Starlight banner and space tints, K-pop countdown/spoilers, music-club tracklist notes, and shared DM Guardrails / Report Post queue. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (58); `flutter test packages/refuge_ui/test` printed `All tests passed!` (19). — Open a ready PR. Do not merge. Do not deploy.
 - **2026-12-25 21:35 CT** — Started K-pop 10:30 PM CT sprint (`Part of #212`) from `main` at `5c7e0cc` (`#228`). — Branch `cursor/kpop-starlight-sprint-e40b`. Mood chips are still read-only because `onSelectMood` is unwired. Compact Attach Media tiles can overlap playing text with the Pause GIF pill. — Write the Gherkin scenario and widget tests, then the P1 fixes, Starlight refresh, and three thin-wrapper layers. Do not merge. Do not deploy.
 - **2026-12-25 20:26 CT** — Opened draft PR `#233` (`Part of #173`) for the CodeRabbit workflow quick wins. — https://github.com/neiljaywarner/refuge-demo/pull/233 — Wait for CI. Do not request a review. Do not merge. Do not deploy.

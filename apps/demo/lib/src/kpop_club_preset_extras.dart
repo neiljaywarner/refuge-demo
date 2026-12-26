@@ -48,8 +48,8 @@ abstract final class KpopClubPresetKeys {
   /// Invite-Only pill on the Starlight banner.
   static const inviteOnlyPill = ValueKey<String>('kpop-invite-only-pill');
 
-  /// Organizer pill on the Starlight banner.
-  static const organizerPill = ValueKey<String>('kpop-organizer-pill');
+  /// Active Member / Organizer role pill on the Starlight banner.
+  static const rolePill = ValueKey<String>('kpop-role-pill');
 
   /// Live Comeback Countdown chip inside the organizer spotlight.
   static const countdownChip = ValueKey<String>('kpop-comeback-countdown');
@@ -67,43 +67,79 @@ abstract final class KpopClubPresetKeys {
 /// Soft twilight-indigo / lavender-pearl header chrome for the K-pop tenant preset.
 class KpopStarlightBanner extends StatelessWidget {
   /// Creates the Starlight banner around [child] header content.
-  const KpopStarlightBanner({super.key, required this.child});
+  const KpopStarlightBanner({super.key, required this.child, required this.roleLabel});
 
   /// Existing header copy, role switch, and preset chips.
   final Widget child;
 
+  /// Active demo-preview role shown on the banner pill (`Member` or `Organizer`).
+  final String roleLabel;
+
   @override
-  Widget build(BuildContext context) => Card(
-    key: KpopClubPresetKeys.starlightBanner,
-    elevation: 1.5,
-    color: kKpopStarlightHeader,
-    shadowColor: kKpopStarlightHeader.withValues(alpha: 0.28),
-    shape: RoundedRectangleBorder(borderRadius: .circular(16)),
-    child: Padding(
-      padding: const .fromLTRB(16, 14, 16, 14),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(color: kKpopStarlightPearl),
-        child: IconTheme.merge(
-          data: const IconThemeData(color: kKpopStarlightPearl),
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              const Wrap(
-                spacing: 8,
-                runSpacing: 6,
+  Widget build(BuildContext context) {
+    final base = Theme.of(context);
+    final pearl = kKpopStarlightPearl;
+    final scheme = base.colorScheme.copyWith(
+      brightness: .dark,
+      primary: pearl,
+      onPrimary: kKpopStarlightHeader,
+      onSurface: pearl,
+      onSurfaceVariant: pearl.withValues(alpha: 0.88),
+      surface: kKpopStarlightHeader,
+      surfaceContainerHighest: pearl.withValues(alpha: 0.16),
+      outline: pearl.withValues(alpha: 0.45),
+      outlineVariant: pearl.withValues(alpha: 0.32),
+    );
+    final textTheme = base.textTheme.apply(bodyColor: pearl, displayColor: pearl);
+    return Card(
+      key: KpopClubPresetKeys.starlightBanner,
+      elevation: 1.5,
+      color: kKpopStarlightHeader,
+      shadowColor: kKpopStarlightHeader.withValues(alpha: 0.28),
+      shape: RoundedRectangleBorder(borderRadius: .circular(16)),
+      child: Theme(
+        data: base.copyWith(
+          colorScheme: scheme,
+          textTheme: textTheme,
+          iconTheme: const IconThemeData(color: kKpopStarlightPearl),
+          chipTheme: base.chipTheme.copyWith(
+            backgroundColor: pearl.withValues(alpha: 0.12),
+            selectedColor: pearl.withValues(alpha: 0.28),
+            labelStyle: textTheme.labelLarge?.copyWith(color: pearl),
+            secondaryLabelStyle: textTheme.labelLarge?.copyWith(color: pearl),
+            side: BorderSide(color: pearl.withValues(alpha: 0.45)),
+          ),
+        ),
+        child: Padding(
+          padding: const .fromLTRB(16, 14, 16, 14),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(color: kKpopStarlightPearl),
+            child: IconTheme.merge(
+              data: const IconThemeData(color: kKpopStarlightPearl),
+              child: Column(
+                crossAxisAlignment: .start,
                 children: [
-                  _StarlightPill(key: KpopClubPresetKeys.inviteOnlyPill, label: 'Invite-Only'),
-                  _StarlightPill(key: KpopClubPresetKeys.organizerPill, label: 'Organizer'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      const _StarlightPill(
+                        key: KpopClubPresetKeys.inviteOnlyPill,
+                        label: 'Invite-Only',
+                      ),
+                      _StarlightPill(key: KpopClubPresetKeys.rolePill, label: roleLabel),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  child,
                 ],
               ),
-              const SizedBox(height: 10),
-              child,
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _StarlightPill extends StatelessWidget {
@@ -201,15 +237,32 @@ class KpopSpoilerBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!hidden) return child;
-    return GestureDetector(
+    final theme = Theme.of(context);
+    return Semantics(
       key: KpopClubPresetKeys.spoilerBody(postId),
+      container: true,
+      button: true,
+      label: 'Spoiler hidden, tap to reveal',
+      excludeSemantics: true,
       onTap: onReveal,
-      child: Stack(
-        alignment: .center,
-        children: [
-          ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6), child: child),
-          Text('Spoiler hidden · tap to reveal', style: Theme.of(context).textTheme.labelMedium),
-        ],
+      child: GestureDetector(
+        onTap: onReveal,
+        child: Stack(
+          alignment: .center,
+          children: [
+            ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6), child: child),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface.withValues(alpha: 0.88),
+                borderRadius: .circular(999),
+              ),
+              child: Padding(
+                padding: const .symmetric(horizontal: 10, vertical: 4),
+                child: Text('Spoiler hidden · tap to reveal', style: theme.textTheme.labelMedium),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

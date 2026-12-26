@@ -3,6 +3,8 @@ import 'package:demo/src/demo_shell.dart';
 import 'package:demo/src/kpop_club_preset_extras.dart';
 import 'package:demo/src/music_club_listening_party.dart';
 import 'package:demo/src/refuge_preteen_safety_preview.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:refuge_ui/refuge_ui.dart';
@@ -25,6 +27,16 @@ void _expectNoOverlap(WidgetTester tester, Finder a, Finder b) {
   expect(first.overlaps(second), isFalse);
 }
 
+double _contrastRatio(Color a, Color b) {
+  double linear(double channel) =>
+      channel <= 0.03928 ? channel / 12.92 : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
+  double luminance(Color color) =>
+      0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+  final lighter = math.max(luminance(a), luminance(b));
+  final darker = math.min(luminance(a), luminance(b));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 void main() {
   group('K-pop Starlight sprint (Part of #212)', () {
     testWidgets('mood chips on OrganizerSpotlightCard update selection cleanly', (tester) async {
@@ -41,6 +53,11 @@ void main() {
       expect(tester.widget<FilterChip>(cozy).selected, isTrue);
       expect(find.text('Cozy · 7'), findsOneWidget);
       expect(tester.widget<FilterChip>(cozy).onSelected, isNotNull);
+
+      await tester.tap(cozy);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilterChip>(cozy).selected, isFalse);
+      expect(find.text('Cozy · 6'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -81,9 +98,37 @@ void main() {
 
       expect(find.byKey(KpopClubPresetKeys.starlightBanner), findsOneWidget);
       expect(find.byKey(KpopClubPresetKeys.inviteOnlyPill), findsOneWidget);
-      expect(find.byKey(KpopClubPresetKeys.organizerPill), findsOneWidget);
+      expect(find.byKey(KpopClubPresetKeys.rolePill), findsOneWidget);
       expect(find.text('Invite-Only'), findsWidgets);
-      expect(find.text('Organizer'), findsWidgets);
+      expect(
+        find.descendant(of: find.byKey(KpopClubPresetKeys.rolePill), matching: find.text('Member')),
+        findsOneWidget,
+      );
+
+      final title = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(KpopClubPresetKeys.starlightBanner),
+          matching: find.text('Starlight Listening Club'),
+        ),
+      );
+      final sample = tester.widget<Text>(find.byKey(DemoKeys.sampleDataBanner));
+      expect(title.style?.color, kKpopStarlightPearl);
+      expect(sample.style?.color, kKpopStarlightPearl);
+      expect(_contrastRatio(kKpopStarlightPearl, kKpopStarlightHeader), greaterThanOrEqualTo(4.5));
+
+      await tester.ensureVisible(find.byKey(DemoKeys.roleOrganizer));
+      await tester.tap(find.byKey(DemoKeys.roleOrganizer));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(KpopClubPresetKeys.rolePill),
+          matching: find.text('Organizer'),
+        ),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.byKey(DemoKeys.roleMember));
+      await tester.tap(find.byKey(DemoKeys.roleMember));
+      await tester.pumpAndSettle();
 
       for (final space in ['Announcements', 'Comeback Lounge', 'Listening Party', 'Fan Art']) {
         final header = find.byKey(KpopClubPresetKeys.spaceHeader(space));
@@ -106,6 +151,15 @@ void main() {
 
       final reveal = find.byKey(KpopClubPresetKeys.spoilerBody('kp-post-spoiler'));
       await tester.ensureVisible(reveal);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(reveal),
+        matchesSemantics(
+          isButton: true,
+          hasTapAction: true,
+          label: 'Spoiler hidden, tap to reveal',
+        ),
+      );
       await tester.tap(reveal);
       await tester.pumpAndSettle();
 

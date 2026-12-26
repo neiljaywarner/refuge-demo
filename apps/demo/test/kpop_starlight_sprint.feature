@@ -5,6 +5,8 @@ Feature: K-pop Starlight sprint (Part of #212)
     When I tap the "Cozy" mood chip
     Then the "Cozy" chip is selected
     And the check-in count updates cleanly
+    When I tap the selected "Cozy" chip again
+    Then the "Cozy" chip is no longer selected
 
   Scenario: Compact Attach Media playing text never overlaps the Pause GIF pill
     Given the demo URL includes "?preset=kpop-club" on a 390x844 viewport
@@ -15,7 +17,11 @@ Feature: K-pop Starlight sprint (Part of #212)
   Scenario: Starlight K-pop preset shows the twilight banner, space tints, countdown, and spoiler toggle
     Given the demo URL includes "?preset=kpop-club"
     When the demo shell loads
-    Then I see the Starlight twilight banner with Invite-Only and Organizer pills
+    Then I see the Starlight twilight banner with Invite-Only and Member pills
+    And header text on the dark indigo banner uses light pearl contrast
+    When I switch View as to Organizer
+    Then the banner role pill reads Organizer
+    When I switch View as back to Member
     And I see distinct space accents for Announcements, Comeback Lounge, Listening Party, and Fan Art
     And I see the Comeback Countdown chip inside the organizer spotlight
     And Hide Spoilers blurs a spoiler-tagged post until I tap to reveal

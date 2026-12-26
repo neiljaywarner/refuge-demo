@@ -416,7 +416,9 @@ class _DemoShellState extends State<DemoShell> {
       onModerationChanged: () => setState(() {}),
       safety: _safety,
       selectedMoodId: _selectedMoodId,
-      onSelectMood: (mood) => setState(() => _selectedMoodId = mood.id),
+      onSelectMood: (mood) => setState(() {
+        _selectedMoodId = _selectedMoodId == mood.id ? null : mood.id;
+      }),
       hideSpoilers: _hideSpoilers,
       onHideSpoilersChanged: (value) => setState(() => _hideSpoilers = value),
       revealedSpoilerIds: _revealedSpoilerIds,
@@ -513,7 +515,7 @@ class _Home extends StatelessWidget {
     required DemoSnapshot snapshot,
     required bool showSampleBanner,
   }) {
-    final body = Column(
+    Widget bodyFor(ThemeData headerTheme) => Column(
       crossAxisAlignment: .start,
       children: [
         Wrap(
@@ -521,17 +523,17 @@ class _Home extends StatelessWidget {
           runSpacing: 4,
           crossAxisAlignment: .center,
           children: [
-            Text(snapshot.displayName, style: theme.textTheme.titleLarge),
+            Text(snapshot.displayName, style: headerTheme.textTheme.titleLarge),
             if (showSampleBanner)
               Container(
                 padding: const .symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
+                  color: headerTheme.colorScheme.surfaceContainerHighest,
                   borderRadius: .circular(999),
                 ),
                 child: Text(
                   preset.isPresetPreview ? 'Preset preview' : 'Offline preview',
-                  style: theme.textTheme.labelSmall,
+                  style: headerTheme.textTheme.labelSmall,
                 ),
               ),
           ],
@@ -541,11 +543,11 @@ class _Home extends StatelessWidget {
           Text(
             'Sample data, saved in this browser only.',
             key: DemoKeys.sampleDataBanner,
-            style: theme.textTheme.bodySmall,
+            style: headerTheme.textTheme.bodySmall,
           ),
         ],
         const SizedBox(height: 4),
-        Text(preset.tagline),
+        Text(preset.tagline, style: headerTheme.textTheme.bodyMedium),
         const SizedBox(height: 6),
         DemoModerationHeader(preview: moderation, onChanged: onModerationChanged),
         if (onSelectPreset != null) ...[
@@ -566,11 +568,19 @@ class _Home extends StatelessWidget {
         ],
       ],
     );
-    if (preset == .kpopClub) return KpopStarlightBanner(child: body);
+    if (preset == .kpopClub) {
+      return KpopStarlightBanner(
+        roleLabel: moderation.isOrganizer ? 'Organizer' : 'Member',
+        child: Builder(builder: (context) => bodyFor(Theme.of(context))),
+      );
+    }
     return Card(
       elevation: 0,
       color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-      child: Padding(padding: const .symmetric(horizontal: 14, vertical: 10), child: body),
+      child: Padding(
+        padding: const .symmetric(horizontal: 14, vertical: 10),
+        child: bodyFor(theme),
+      ),
     );
   }
 

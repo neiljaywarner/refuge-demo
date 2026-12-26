@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-K-pop 10:30 PM CT sprint (`Part of #212`) is ready for review. Mood chips, compact Attach Media overlap, Starlight refresh, and three thin-wrapper layers landed locally. 58 demo tests passed. This slice does not deploy.
+Landed RedBot polish on PR `#235` (`Part of #212`): Starlight contrast, dynamic role pill, spoiler semantics, and mood toggle-off. Local gates passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T21:41:00-06:00`
-- WIP: K-pop Starlight sprint (`Part of #212`) on `cursor/kpop-starlight-sprint-e40b`
-- Waiting on: CI on the ready PR. Do not merge from this pass.
+- Last updated: `2026-12-25T21:58:00-06:00`
+- WIP: Waiting on CI for the `#235` polish commit
+- Waiting on: CI on PR `#235`. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-25T21:31:00-06:00`
-- End: `2026-12-25T21:41:00-06:00`
+- Start: `2026-12-25T21:49:00-06:00`
+- End: `2026-12-25T21:58:00-06:00`
 
 ## Next 3 mini-milestones
-1. Open the ready PR and wait for CI. Do not merge from this pass.
-2. Keep `390×844` composer and DM bottom-nav clearance intact.
+1. Wait for CI on the `#235` polish commit.
+2. Leave the PR unmerged from this pass.
 3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
