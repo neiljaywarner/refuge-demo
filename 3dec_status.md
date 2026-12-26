@@ -1,19 +1,19 @@
 # 3 Dec status
 
 ## TLDR
-CodeRabbit workflow quick wins (`Part of #173`) are ready: `.coderabbit.yaml` no longer asks for Dart style nits, and `AGENTS.md` adds stale-async plus Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. Draft PR only. This slice does not deploy.
+Draft PR `#233` (`Part of #173`) stops CodeRabbit Dart style churn and adds stale-async plus Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
 - Last updated: `2026-12-25T20:26:00-06:00`
-- WIP: CodeRabbit workflow quick wins (`Part of #173`) on `cursor/coderabbit-workflow-quick-wins-b821`
-- Waiting on: CI on the draft PR. Do not merge from this pass.
+- WIP: Draft PR `#233` (`Part of #173`) on `cursor/coderabbit-workflow-quick-wins-b821`
+- Waiting on: CI on draft PR `#233`. Do not merge from this pass.
 - ETA:
 - Start: `2026-12-25T20:20:00-06:00`
-- End:
+- End: `2026-12-25T20:26:00-06:00`
 
 ## Next 3 mini-milestones
-1. Open the draft workflow PR and wait for CI. Do not request `@coderabbitai review`. Do not merge.
+1. Wait for CI on draft PR `#233`. Do not request `@coderabbitai review`. Do not merge.
 2. Keep Dart style enforcement on `dart analyze` and `dart format`, not CodeRabbit comments.
 3. Live deploy and visual check stay a later manual step.
 

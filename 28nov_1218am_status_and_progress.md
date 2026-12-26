@@ -6,15 +6,15 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-CodeRabbit workflow quick wins (`Part of #173`) are ready on `cursor/coderabbit-workflow-quick-wins-b821`: `.coderabbit.yaml` tells CodeRabbit not to comment on Dart style nits, and `AGENTS.md` adds stale-async and Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. Draft PR only. This work does not deploy.
+Draft PR `#233` (`Part of #173`) stops CodeRabbit Dart style churn and adds stale-async plus Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. This work does not deploy.
 
 ## WIP
 
-CodeRabbit workflow quick wins on `cursor/coderabbit-workflow-quick-wins-b821`. Draft PR only. Do not request `@coderabbitai review`. Do not merge. Do not deploy.
+Draft PR `#233` on `cursor/coderabbit-workflow-quick-wins-b821`. Do not request `@coderabbitai review`. Do not merge. Do not deploy.
 
 ## Waiting
 
-CI after the draft PR opens. Do not merge. Do not deploy.
+CI on draft PR `#233`. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 20:26 CT** — Opened draft PR `#233` (`Part of #173`) for the CodeRabbit workflow quick wins. — https://github.com/neiljaywarner/refuge-demo/pull/233 — Wait for CI. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-25 20:26 CT** — Applied CodeRabbit workflow quick wins (`Part of #173`): `.coderabbit.yaml` now tells CodeRabbit not to comment on Dart dot shorthands, expression bodies, or lines over 100 characters, and `AGENTS.md` adds stale-async plus Maestro Semantics/pre-push rules. The style verifier now checks the do-not-comment instruction. — YAML parsed; `bash infra/scripts/verify_dart_style_rules.sh` printed `dart style enforcement wiring ok`; `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (53). — Open a draft PR. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-25 20:20 CT** — Started CodeRabbit workflow quick wins (`Part of #173`) from `main` at `5c7e0cc` (`#228`). `.coderabbit.yaml` currently asks CodeRabbit to flag expression bodies, Dart 3.10 dot shorthands, and lines over 100 characters. — Branch `cursor/coderabbit-workflow-quick-wins-b821`. — Invert those path instructions, add the two `AGENTS.md` standing rules, then open a draft PR. Do not request a review. Do not merge. Do not deploy.
 - **2026-12-25 18:50 CT** — Rebased `#228` onto `main` at `16f3926` after `#218` squash-merged. Status-file conflicts only. Spotlight wiring and moderation preview both stayed in `demo_shell.dart`. Main’s nav clearance stayed. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `flutter analyze apps/demo` and `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (53). — Push the rebased branch. Do not merge. Do not deploy.

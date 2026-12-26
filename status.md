@@ -11,9 +11,9 @@
 | Field | Live Status at `2026-12-25 20:26 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | CodeRabbit workflow quick wins (`Part of #173`) are ready for a draft PR: `.coderabbit.yaml` no longer asks for Dart style nits, and `AGENTS.md` adds stale-async plus Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. Do not request `@coderabbitai review`. Do not merge. Do not deploy. |
+| **Actively Happening Right Now** | Draft PR `#233` (`Part of #173`) stops CodeRabbit Dart style churn and adds stale-async plus Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. Do not request `@coderabbitai review`. Do not merge. Do not deploy. |
 | **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, and `#228` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Open the draft workflow PR -> **2.** Wait for CI. Do not merge from this pass -> **3.** Live deploy and visual check stay a later manual step |
+| **Next Up (Priority Queue)** | **1.** Wait for CI on draft PR `#233` -> **2.** Do not merge from this pass -> **3.** Live deploy and visual check stay a later manual step |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---
