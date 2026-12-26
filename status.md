@@ -2,18 +2,18 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-25 18:50 CT` · **Base checked:** `16f3926` (`main`, `#218`)
+> **Last Updated:** `2026-12-25 20:26 CT` · **Base checked:** `5c7e0cc` (`main`, `#228`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-25 18:50 CT` |
+| Field | Live Status at `2026-12-25 20:26 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Rebased Organizer/Member moderation preview PR `#228` (`Part of #212`) onto `main` at `16f3926` (`#218`). Role switch, Invite-only badge, pause space, and hide/restore stay. K-pop `OrganizerSpotlightCard` wiring from `#218` stays. Main’s `390×844` nav clearance stays. Local format, analyze, and 53 demo tests passed. This slice does not deploy and does not merge. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, and `#218` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Push the rebased `#228` branch and wait for CI -> **2.** Do not merge from this pass -> **3.** Live deploy and visual check stay a later manual step |
+| **Actively Happening Right Now** | Draft PR `#233` (`Part of #173`) stops CodeRabbit Dart style churn and adds stale-async plus Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. Do not request `@coderabbitai review`. Do not merge. Do not deploy. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, and `#228` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Wait for CI on draft PR `#233` -> **2.** Do not merge from this pass -> **3.** Live deploy and visual check stay a later manual step |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---

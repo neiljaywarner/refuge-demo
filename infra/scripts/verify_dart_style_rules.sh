@@ -6,6 +6,7 @@
 #   And the SDK constraint allows Dart 3.10 dot shorthands
 #   When CI formats and analyzes
 #   Then full-tree format and fatal-infos analysis run with no temporary bypass
+#   And CodeRabbit is told not to comment on those deterministic Dart style nits
 
 set -euo pipefail
 
@@ -26,6 +27,9 @@ grep -q '\*\*/\*.dart' .coderabbit.yaml
 grep -q 'expression body' .coderabbit.yaml
 grep -q 'dot shorthand' .coderabbit.yaml
 grep -q '100' .coderabbit.yaml
+grep -q 'Do not comment on Dart 3.10 dot shorthand' .coderabbit.yaml
+grep -q 'dart analyze' .coderabbit.yaml
+grep -q 'dart format' .coderabbit.yaml
 
 grep -q 'expression body' AGENTS.md
 grep -q 'dot shorthand' AGENTS.md
