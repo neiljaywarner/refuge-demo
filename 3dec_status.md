@@ -1,19 +1,19 @@
 # 3 Dec status
 
 ## TLDR
-Safety and K-pop usability polish (`Closes #245`, `Closes #242`) is ready for review. UTC audit stamps, namespaced hide IDs, DM rejection feedback, duplicate-report guard, dismiss sync, and countdown aligned to the loaded gathering. Local format, analyze, and tests passed. This slice does not deploy or re-grade the live host.
+Hide Spoilers author-line leak (`Part of #237`) is fixed on `cursor/hide-spoilers-detail-guard-3e3f`. Post detail keeps the spoiler guard until explicit reveal. Local format, analyze, and tests passed. The branch is pushed. The pull request is not opened yet. This slice does not deploy or re-grade the live host.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T06:47:00-06:00`
-- WIP: `cursor/safety-kpop-polish-bca4` for `#245` and `#242`
-- Waiting on: CI after the ready PR opens
+- Last updated: `2026-12-26T12:50:00-06:00`
+- WIP: `cursor/hide-spoilers-detail-guard-3e3f` for `#237`
+- Waiting on: coordinated pull-request slot
 - ETA:
-- Start: `2026-12-26T06:45:00-06:00`
-- End: `2026-12-26T06:47:00-06:00`
+- Start: `2026-12-26T12:44:00-06:00`
+- End: `2026-12-26T12:50:00-06:00`
 
 ## Next 3 mini-milestones
-1. Open the ready PR for `#245` and `#242`.
+1. Open the `#237` pull request on the coordinated review slot.
 2. Wait for CI. Do not deploy.
 3. Live Maestro against deployed hosts stays a later check.
 
