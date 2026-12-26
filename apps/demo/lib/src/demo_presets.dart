@@ -288,6 +288,15 @@ enum DemoPreset {
     ];
   }
 
+  /// Ordered club spaces for the K-pop tenant preset. Empty for other presets.
+  List<String> get clubSpaces => switch (this) {
+    .kpopClub => const ['Announcements', 'Comeback Lounge', 'Listening Party', 'Fan Art'],
+    _ => const [],
+  };
+
+  /// Whether this preset is a music-club vertical that can host tracklist notes.
+  bool get isMusicClubVertical => this == .kpopClub;
+
   /// Listening Party / Comeback spotlight shown only on `?preset=kpop-club` (`#212`).
   DemoOrganizerSpotlight? get organizerSpotlight => switch (this) {
     .kpopClub => const .new(
@@ -541,6 +550,27 @@ DemoSnapshot _kpopClubSnapshot() => .new(
   ],
   posts: [
     .new(
+      id: 'kp-post-announce',
+      authorId: 'kp-p1',
+      authorName: 'Minji Seo',
+      authorHandle: '@minji_notes',
+      spaceName: 'Announcements',
+      title: 'Friday listening room opens with cameras optional',
+      body: 'Headphones at a comfortable volume. Chat stays calm until the recap wave.',
+      createdAt: .utc(2026, 12, 12, 18),
+    ),
+    .new(
+      id: 'kp-post-spoiler',
+      authorId: 'kp-p3',
+      authorName: 'Eli Cho',
+      authorHandle: '@eli_stems',
+      spaceName: 'Comeback Lounge',
+      title: 'Spoiler: chorus harmony stack after the second verse',
+      body: 'Tagged so late listeners can hide this until they finish the first playthrough.',
+      createdAt: .utc(2026, 12, 13, 11),
+      metadata: PostMetadata(extra: {'kpop_spoiler': true}),
+    ),
+    .new(
       id: 'kp-post-1',
       authorId: 'kp-p1',
       authorName: 'Minji Seo',
@@ -560,7 +590,7 @@ DemoSnapshot _kpopClubSnapshot() => .new(
       authorId: 'kp-p2',
       authorName: 'Hana Park',
       authorHandle: '@hana_playlists',
-      spaceName: 'B-Side Gems',
+      spaceName: 'Fan Art',
       title: 'Favorite late-night acoustic bridges from this season',
       body: 'Drop one mellow B-side track you keep on repeat while studying or commuting.',
       createdAt: .utc(2026, 12, 13, 15),

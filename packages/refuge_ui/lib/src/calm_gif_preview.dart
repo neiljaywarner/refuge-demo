@@ -132,8 +132,8 @@ class _CalmGifPreviewState extends State<CalmGifPreview> with WidgetsBindingObse
                         ),
                       ),
                   Positioned(
-                    right: 10,
-                    bottom: 10,
+                    right: 8,
+                    bottom: 8,
                     child: _CalmGifBadge(reduceMotion: reduceMotion, isPlaying: isPlaying),
                   ),
                 ],

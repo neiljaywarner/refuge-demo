@@ -61,6 +61,7 @@ class OrganizerSpotlightCard extends StatelessWidget {
     this.onEditNote,
     this.moods = const [],
     this.onSelectMood,
+    this.footer,
   });
 
   /// Headline for the spotlight moment (for example `Tonight's Listening Note`).
@@ -86,6 +87,9 @@ class OrganizerSpotlightCard extends StatelessWidget {
 
   /// Optional callback invoked when a viewer taps a mood check-in chip.
   final ValueChanged<SpotlightMoodOption>? onSelectMood;
+
+  /// Optional tenant extra rendered inside the card below the check-in chips.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +189,7 @@ class OrganizerSpotlightCard extends StatelessWidget {
                 ],
               ),
             ],
+            if (footer != null) ...[const SizedBox(height: 10), footer!],
           ],
         ),
       ),

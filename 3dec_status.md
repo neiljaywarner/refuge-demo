@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-Draft PR `#233` (`Part of #173`) stops CodeRabbit Dart style churn and adds stale-async plus Maestro Semantics/pre-push rules. Local format, analyze, verifier, and 53 demo tests passed. This slice does not deploy.
+Landed RedBot polish on PR `#235` (`Part of #212`): Starlight contrast, dynamic role pill, spoiler semantics, and mood toggle-off. Local gates passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T20:26:00-06:00`
-- WIP: Draft PR `#233` (`Part of #173`) on `cursor/coderabbit-workflow-quick-wins-b821`
-- Waiting on: CI on draft PR `#233`. Do not merge from this pass.
+- Last updated: `2026-12-25T21:58:00-06:00`
+- WIP: Waiting on CI for the `#235` polish commit
+- Waiting on: CI on PR `#235`. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-25T20:20:00-06:00`
-- End: `2026-12-25T20:26:00-06:00`
+- Start: `2026-12-25T21:49:00-06:00`
+- End: `2026-12-25T21:58:00-06:00`
 
 ## Next 3 mini-milestones
-1. Wait for CI on draft PR `#233`. Do not request `@coderabbitai review`. Do not merge.
-2. Keep Dart style enforcement on `dart analyze` and `dart format`, not CodeRabbit comments.
+1. Wait for CI on the `#235` polish commit.
+2. Leave the PR unmerged from this pass.
 3. Live deploy and visual check stay a later manual step.
 
 ## Tracks

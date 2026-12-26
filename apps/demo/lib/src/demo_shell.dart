@@ -11,6 +11,9 @@ import 'browser_storage_stub.dart'
 import 'demo_keys.dart';
 import 'demo_moderation_preview.dart';
 import 'demo_presets.dart';
+import 'kpop_club_preset_extras.dart';
+import 'music_club_listening_party.dart';
+import 'refuge_preteen_safety_preview.dart';
 import 'standalone_entry_config.dart';
 
 /// Persistence adapter for visitor-created demo items across browser reloads.
@@ -227,6 +230,10 @@ class _DemoShellState extends State<DemoShell> {
   var _snapshotGeneration = 0;
   _Section _section = .home;
   final _moderation = DemoModerationPreview();
+  final _safety = RefugePreteenSafetyPreview();
+  String? _selectedMoodId;
+  var _hideSpoilers = true;
+  final _revealedSpoilerIds = <String>{};
 
   @override
   void initState() {
@@ -257,6 +264,10 @@ class _DemoShellState extends State<DemoShell> {
     _rsvpConfirmed = false;
     _selectedSlotId = null;
     _moderation.reset();
+    _safety.reset();
+    _selectedMoodId = null;
+    _hideSpoilers = true;
+    _revealedSpoilerIds.clear();
     // Show the fixture space and post first, then replace them if the server
     // returns live rows (for the default maker demo) while keeping visitor posts on top.
     _snapshot = _withVisitorPosts(preset.buildSnapshot());
@@ -403,6 +414,15 @@ class _DemoShellState extends State<DemoShell> {
       snapshot: _visibleSnapshot(data),
       moderation: _moderation,
       onModerationChanged: () => setState(() {}),
+      safety: _safety,
+      selectedMoodId: _selectedMoodId,
+      onSelectMood: (mood) => setState(() {
+        _selectedMoodId = _selectedMoodId == mood.id ? null : mood.id;
+      }),
+      hideSpoilers: _hideSpoilers,
+      onHideSpoilersChanged: (value) => setState(() => _hideSpoilers = value),
+      revealedSpoilerIds: _revealedSpoilerIds,
+      onRevealSpoiler: (id) => setState(() => _revealedSpoilerIds.add(id)),
       rsvpConfirmed: _rsvpConfirmed,
       selectedSlotId: _selectedSlotId,
       onToggleRsvp: () => setState(() => _rsvpConfirmed = !_rsvpConfirmed),
@@ -422,6 +442,10 @@ class _DemoShellState extends State<DemoShell> {
       snapshot: _visibleSnapshot(data),
       moderation: _moderation,
       onModerationChanged: () => setState(() {}),
+      safety: _safety,
+      hideSpoilers: _hideSpoilers,
+      revealedSpoilerIds: _revealedSpoilerIds,
+      onRevealSpoiler: (id) => setState(() => _revealedSpoilerIds.add(id)),
     ),
     .profile => _Profile(snapshot: data),
   };
@@ -435,6 +459,13 @@ class _Home extends StatelessWidget {
     required this.snapshot,
     required this.moderation,
     required this.onModerationChanged,
+    required this.safety,
+    required this.selectedMoodId,
+    required this.onSelectMood,
+    required this.hideSpoilers,
+    required this.onHideSpoilersChanged,
+    required this.revealedSpoilerIds,
+    required this.onRevealSpoiler,
     required this.rsvpConfirmed,
     required this.selectedSlotId,
     required this.onToggleRsvp,
@@ -457,6 +488,13 @@ class _Home extends StatelessWidget {
   final DemoSnapshot snapshot;
   final DemoModerationPreview moderation;
   final VoidCallback onModerationChanged;
+  final RefugePreteenSafetyPreview safety;
+  final String? selectedMoodId;
+  final ValueChanged<SpotlightMoodOption> onSelectMood;
+  final bool hideSpoilers;
+  final ValueChanged<bool> onHideSpoilersChanged;
+  final Set<String> revealedSpoilerIds;
+  final ValueChanged<String> onRevealSpoiler;
   final bool rsvpConfirmed;
   final String? selectedSlotId;
   final VoidCallback onToggleRsvp;
@@ -472,6 +510,80 @@ class _Home extends StatelessWidget {
   final ValueChanged<String> onDmRecipientChanged;
   final VoidCallback onSubmitDirectMessage;
 
+  Widget _headerCard({
+    required ThemeData theme,
+    required DemoSnapshot snapshot,
+    required bool showSampleBanner,
+  }) {
+    Widget bodyFor(ThemeData headerTheme) => Column(
+      crossAxisAlignment: .start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: .center,
+          children: [
+            Text(snapshot.displayName, style: headerTheme.textTheme.titleLarge),
+            if (showSampleBanner)
+              Container(
+                padding: const .symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: headerTheme.colorScheme.surfaceContainerHighest,
+                  borderRadius: .circular(999),
+                ),
+                child: Text(
+                  preset.isPresetPreview ? 'Preset preview' : 'Offline preview',
+                  style: headerTheme.textTheme.labelSmall,
+                ),
+              ),
+          ],
+        ),
+        if (showSampleBanner) ...[
+          const SizedBox(height: 2),
+          Text(
+            'Sample data, saved in this browser only.',
+            key: DemoKeys.sampleDataBanner,
+            style: headerTheme.textTheme.bodySmall,
+          ),
+        ],
+        const SizedBox(height: 4),
+        Text(preset.tagline, style: headerTheme.textTheme.bodyMedium),
+        const SizedBox(height: 6),
+        DemoModerationHeader(preview: moderation, onChanged: onModerationChanged),
+        if (onSelectPreset != null) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final item in DemoPreset.values)
+                ChoiceChip(
+                  key: DemoKeys.presetChip(item.slug),
+                  label: Text(item.shortLabel),
+                  selected: item == preset,
+                  onSelected: (_) => onSelectPreset!(item),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+    if (preset == .kpopClub) {
+      return KpopStarlightBanner(
+        roleLabel: moderation.isOrganizer ? 'Organizer' : 'Member',
+        child: Builder(builder: (context) => bodyFor(Theme.of(context))),
+      );
+    }
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
+      child: Padding(
+        padding: const .symmetric(horizontal: 14, vertical: 10),
+        child: bodyFor(theme),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -482,13 +594,17 @@ class _Home extends StatelessWidget {
     final showSampleBanner =
         !standaloneMode && (preset.isPresetPreview || snapshot.isOfflineFallback);
     final spaceOrder = <String>[];
-    for (final post in snapshot.posts) {
-      if (!spaceOrder.contains(post.spaceName)) {
-        spaceOrder.add(post.spaceName);
+    if (preset.clubSpaces.isNotEmpty) {
+      spaceOrder.addAll(preset.clubSpaces);
+    } else {
+      for (final post in snapshot.posts) {
+        if (!spaceOrder.contains(post.spaceName)) {
+          spaceOrder.add(post.spaceName);
+        }
       }
-    }
-    if (spaceOrder.remove(primarySpace)) {
-      spaceOrder.insert(0, primarySpace);
+      if (spaceOrder.remove(primarySpace)) {
+        spaceOrder.insert(0, primarySpace);
+      }
     }
     final postsBySpace = <String, List<DemoPost>>{};
     for (final post in snapshot.posts) {
@@ -509,66 +625,7 @@ class _Home extends StatelessWidget {
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          Card(
-            elevation: 0,
-            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-            child: Padding(
-              padding: const .symmetric(horizontal: 14, vertical: 10),
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: .center,
-                    children: [
-                      Text(snapshot.displayName, style: theme.textTheme.titleLarge),
-                      if (showSampleBanner)
-                        Container(
-                          padding: const .symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: .circular(999),
-                          ),
-                          child: Text(
-                            preset.isPresetPreview ? 'Preset preview' : 'Offline preview',
-                            style: theme.textTheme.labelSmall,
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (showSampleBanner) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      'Sample data, saved in this browser only.',
-                      key: DemoKeys.sampleDataBanner,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                  const SizedBox(height: 4),
-                  Text(preset.tagline),
-                  const SizedBox(height: 6),
-                  DemoModerationHeader(preview: moderation, onChanged: onModerationChanged),
-                  if (onSelectPreset != null) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final item in DemoPreset.values)
-                          ChoiceChip(
-                            key: DemoKeys.presetChip(item.slug),
-                            label: Text(item.shortLabel),
-                            selected: item == preset,
-                            onSelected: (_) => onSelectPreset!(item),
-                          ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
+          _headerCard(theme: theme, snapshot: snapshot, showSampleBanner: showSampleBanner),
           if (rhythm != null) ...[
             const SizedBox(height: 10),
             RhythmHeroCard(
@@ -588,7 +645,53 @@ class _Home extends StatelessWidget {
               title: spotlight.title,
               hostName: spotlight.hostName,
               hostNote: spotlight.hostNote,
-              moods: spotlight.moods,
+              moods: [
+                for (final mood in spotlight.moods)
+                  .new(
+                    id: mood.id,
+                    label: mood.label,
+                    count: mood.count + (mood.id == selectedMoodId ? 1 : 0),
+                    selected: mood.id == selectedMoodId,
+                  ),
+              ],
+              onSelectMood: onSelectMood,
+              footer: preset == .kpopClub ? const KpopComebackCountdownChip() : null,
+            ),
+          ],
+          if (preset == .kpopClub) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: .centerLeft,
+              child: KpopHideSpoilersToggle(
+                hideSpoilers: hideSpoilers,
+                onChanged: onHideSpoilersChanged,
+              ),
+            ),
+          ],
+          if (preset.isMusicClubVertical) ...[
+            const SizedBox(height: 10),
+            const MusicClubListeningPartyCard(
+              tracks: [
+                .new(title: 'Soft intro pulse', durationLabel: '0:42'),
+                .new(title: 'Harbor lights chorus', durationLabel: '3:18'),
+                .new(title: 'Quiet outro strings', durationLabel: '2:05'),
+              ],
+              initialNotes: [.new(timestampLabel: '0:42', body: 'Keep the intro volume low.')],
+            ),
+          ],
+          if (moderation.isOrganizer) ...[
+            const SizedBox(height: 10),
+            OrganizerReportQueue(
+              preview: safety,
+              onDismiss: (id) {
+                safety.dismiss(id);
+                onModerationChanged();
+              },
+              onHide: (id) {
+                safety.dismiss(id);
+                moderation.hidePost(id);
+                onModerationChanged();
+              },
             ),
           ],
           const SizedBox(height: 10),
@@ -721,6 +824,8 @@ class _Home extends StatelessWidget {
                       children: [
                         Text('Direct Messages', style: theme.textTheme.titleSmall),
                         const SizedBox(height: 6),
+                        const DmGuardrailsBadge(),
+                        const SizedBox(height: 6),
                         Text('Write a direct message', style: theme.textTheme.bodySmall),
                         const SizedBox(height: 8),
                         Wrap(
@@ -780,18 +885,36 @@ class _Home extends StatelessWidget {
           if (snapshot.features.community)
             for (final spaceName in spaceOrder) ...[
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(Icons.forum_outlined, size: 18, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(spaceName, style: theme.textTheme.titleMedium)),
-                  if (spaceName == primarySpace) const InviteOnlyBadge(),
-                ],
-              ),
+              if (preset == .kpopClub)
+                KpopSpaceHeader(
+                  spaceName: spaceName,
+                  trailing: spaceName == primarySpace ? const InviteOnlyBadge() : null,
+                )
+              else
+                Row(
+                  children: [
+                    Icon(Icons.forum_outlined, size: 18, color: theme.colorScheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(spaceName, style: theme.textTheme.titleMedium)),
+                    if (spaceName == primarySpace) const InviteOnlyBadge(),
+                  ],
+                ),
               const SizedBox(height: 6),
               for (final post in postsBySpace[spaceName] ?? const <DemoPost>[])
                 _PostCard(
                   post: post,
+                  hideSpoiler:
+                      preset == .kpopClub &&
+                      hideSpoilers &&
+                      isKpopSpoilerPost(post) &&
+                      !revealedSpoilerIds.contains(post.id),
+                  onRevealSpoiler: () => onRevealSpoiler(post.id),
+                  onReport: moderation.isOrganizer
+                      ? null
+                      : () {
+                          safety.report(post);
+                          onModerationChanged();
+                        },
                   onHide: moderation.isOrganizer
                       ? () {
                           moderation.hidePost(post.id);
@@ -857,11 +980,19 @@ class _Feed extends StatelessWidget {
     required this.snapshot,
     required this.moderation,
     required this.onModerationChanged,
+    required this.safety,
+    required this.hideSpoilers,
+    required this.revealedSpoilerIds,
+    required this.onRevealSpoiler,
   });
 
   final DemoSnapshot snapshot;
   final DemoModerationPreview moderation;
   final VoidCallback onModerationChanged;
+  final RefugePreteenSafetyPreview safety;
+  final bool hideSpoilers;
+  final Set<String> revealedSpoilerIds;
+  final ValueChanged<String> onRevealSpoiler;
 
   @override
   Widget build(BuildContext context) => snapshot.features.community
@@ -872,11 +1003,35 @@ class _Feed extends StatelessWidget {
             if (moderation.isOrganizer) ...[
               OrganizerSpaceControls(preview: moderation, onChanged: onModerationChanged),
               const SizedBox(height: 8),
+              OrganizerReportQueue(
+                preview: safety,
+                onDismiss: (id) {
+                  safety.dismiss(id);
+                  onModerationChanged();
+                },
+                onHide: (id) {
+                  safety.dismiss(id);
+                  moderation.hidePost(id);
+                  onModerationChanged();
+                },
+              ),
+              const SizedBox(height: 8),
             ],
             for (final post in snapshot.posts)
               _PostCard(
                 post: post,
                 showSpaceName: true,
+                hideSpoiler:
+                    hideSpoilers &&
+                    isKpopSpoilerPost(post) &&
+                    !revealedSpoilerIds.contains(post.id),
+                onRevealSpoiler: () => onRevealSpoiler(post.id),
+                onReport: moderation.isOrganizer
+                    ? null
+                    : () {
+                        safety.report(post);
+                        onModerationChanged();
+                      },
                 onHide: moderation.isOrganizer
                     ? () {
                         moderation.hidePost(post.id);
@@ -937,10 +1092,20 @@ class _Profile extends StatelessWidget {
 }
 
 class _PostCard extends StatelessWidget {
-  const _PostCard({required this.post, this.showSpaceName = false, this.onHide});
+  const _PostCard({
+    required this.post,
+    this.showSpaceName = false,
+    this.hideSpoiler = false,
+    this.onRevealSpoiler,
+    this.onReport,
+    this.onHide,
+  });
 
   final DemoPost post;
   final bool showSpaceName;
+  final bool hideSpoiler;
+  final VoidCallback? onRevealSpoiler;
+  final VoidCallback? onReport;
   final VoidCallback? onHide;
 
   @override
@@ -972,9 +1137,19 @@ class _PostCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                   ],
-                  Text(post.title, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(post.body),
+                  KpopSpoilerBody(
+                    postId: post.id,
+                    hidden: hideSpoiler,
+                    onReveal: onRevealSpoiler ?? () {},
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        Text(post.title, style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 4),
+                        Text(post.body),
+                      ],
+                    ),
+                  ),
                   if (media != null) ...[
                     const SizedBox(height: 8),
                     CalmGifPreview(
@@ -996,6 +1171,7 @@ class _PostCard extends StatelessWidget {
               ),
             ),
           ),
+          if (onReport != null) ReportPostButton(postId: post.id, onReport: onReport!),
           if (onHide != null) HidePostButton(postId: post.id, onHide: onHide!),
         ],
       ),
@@ -1173,17 +1349,24 @@ Widget _buildDemoCalmMediaTile(BuildContext context, String url, {required bool 
             : [colors.surfaceContainerHighest, colors.primaryContainer.withValues(alpha: 0.55)],
       ),
     ),
-    child: Center(
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          Icon(icon, size: 32, color: colors.onPrimaryContainer),
-          const SizedBox(height: 6),
-          Text(
-            isPlaying ? 'Playing calm sample loop' : 'Still sample frame',
-            style: theme.textTheme.labelSmall?.copyWith(color: colors.onPrimaryContainer),
-          ),
-        ],
+    child: Align(
+      alignment: .topCenter,
+      child: Padding(
+        padding: const .fromLTRB(8, 8, 8, 0),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Icon(icon, size: 22, color: colors.onPrimaryContainer),
+            const SizedBox(height: 4),
+            Text(
+              isPlaying ? 'Playing calm sample loop' : 'Still sample frame',
+              maxLines: 1,
+              overflow: .ellipsis,
+              textAlign: .center,
+              style: theme.textTheme.labelSmall?.copyWith(color: colors.onPrimaryContainer),
+            ),
+          ],
+        ),
       ),
     ),
   );
