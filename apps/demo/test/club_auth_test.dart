@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,10 @@ import 'package:demo/src/club_auth/club_gate.dart';
 class FakeBackend {
   final List<String> calls = [];
   String state = 'not_member';
+
+  /// When set, the space call reports an expired token and the refresh waits for this.
+  Completer<void>? heldRefresh;
+  bool expired = false;
 
   late final MockClient client = MockClient((request) async {
     calls.add('${request.method} ${request.url.path}');
@@ -31,7 +36,12 @@ class FakeBackend {
       }
     }
 
+    if (expired && path == '/api/v1/club-auth/space') {
+      return http.Response(jsonEncode({'error': 'unauthenticated'}), 401);
+    }
+
     if (host == 'securetoken.googleapis.com') {
+      if (expired) await heldRefresh?.future;
       return http.Response(jsonEncode({'id_token': 'id2', 'refresh_token': 'r2'}), 200);
     }
 
@@ -201,6 +211,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(writes.contains(''), isTrue);
     expect(find.byKey(ClubGateKeys.signIn), findsOneWidget);
+  });
+
+  testWidgets('sign out during a token refresh stays signed out', (tester) async {
+    final b = FakeBackend()..state = 'member';
+    final writes = <String>[];
+    await pumpGate(tester, b, saved: 'r0', writes: writes);
+    b
+      ..expired = true
+      ..heldRefresh = Completer<void>();
+    await tester.tap(find.text('Try Again'));
+    await tester.pump();
+    await tester.tap(find.byKey(ClubGateKeys.signOut));
+    await tester.pump();
+    b.heldRefresh!.complete();
+    await tester.pumpAndSettle();
+    expect(writes.last, isEmpty);
+    expect(find.byKey(ClubGateKeys.signOut), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('6. forgot password', (tester) async {

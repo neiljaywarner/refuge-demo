@@ -179,7 +179,9 @@ extension _Safety on ClubAuthService {
     final json = body.trim().isEmpty ? const <String, Object?>{} : _object(body);
     if (json == null) return .error(400, 'invalid_json');
     final hours = json['hours'];
-    if (hours != null && hours != 1 && hours != 24) return .error(400, 'invalid_duration');
+    if (hours != null && (hours is! int || (hours != 1 && hours != 24))) {
+      return .error(400, 'invalid_duration');
+    }
     final refused = await _muteRefusal(actor, uid);
     if (refused != null) return refused;
     final until = hours is int ? _clock().toUtc().add(Duration(hours: hours)) : null;
@@ -192,7 +194,10 @@ extension _Safety on ClubAuthService {
   }
 
   Future<ClubReply> _unmute(ClubMember actor, String uid) async {
-    final refused = await _muteRefusal(actor, uid);
+    // An organizer may also lift a mute left over from before a promotion.
+    final refused = actor.role == .organizer && await store.member(uid) != null
+        ? null
+        : await _muteRefusal(actor, uid);
     if (refused != null) return refused;
     await safety.unmute(uid, _audit(actor.uid, 'unmute', uid));
     return const ClubReply(200, {'ok': true});

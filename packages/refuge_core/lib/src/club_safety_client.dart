@@ -269,8 +269,11 @@ final class ClubSafetyClient {
     }
 
     try {
-      final streamedResponse = await _client.send(request).timeout(const Duration(seconds: 10));
-      final response = await http.Response.fromStream(streamedResponse);
+      // One deadline for headers and body, so a stalled reply cannot hang the screen.
+      final response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return jsonDecode(response.body) as Map<String, Object?>;

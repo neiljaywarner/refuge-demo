@@ -29,8 +29,8 @@ void main() {
 
   setUp(() {
     now = DateTime.utc(2026, 1, 1);
-    store = InMemoryClubStore();
     safety = InMemorySafetyStore();
+    store = InMemoryClubStore(onAudit: safety.record);
     final users = {
       'org': createUser('org', 'org@example.com'),
       'mod': createUser('mod', 'mod@example.com'),
@@ -259,6 +259,19 @@ void main() {
       for (final m in items(mList)) {
         expect(m.keys.every((k) => ['uid', 'displayName', 'role'].contains(k)), isTrue);
       }
+    });
+
+    test('a fractional mute duration is rejected, not made indefinite', () async {
+      final reply = await call('PUT', 'members/mem/mute', 'org', {'hours': 1.0});
+      expect(reply.status, equals(400));
+      expect(await safety.isMuted('mem', now), isFalse);
+    });
+
+    test('an organizer can lift a mute left over from before a promotion', () async {
+      await call('PUT', 'members/mem/mute', 'org');
+      await call('PUT', 'members/mem/role', 'org', {'role': 'organizer'});
+      expect((await call('DELETE', 'members/mem/mute', 'org')).status, equals(200));
+      expect(await safety.isMuted('mem', now), isFalse);
     });
   });
 }

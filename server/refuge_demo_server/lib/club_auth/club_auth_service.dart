@@ -180,9 +180,9 @@ final class ClubAuthService {
       hashInviteCode(code),
       ClubMember(uid: user.uid, displayName: name, role: .member),
       _clock(),
+      audit: _audit(user.uid, 'join', user.uid),
     );
     if (joined == null) return .error(403, 'invalid_invite');
-    await safety.record(_audit(joined.uid, 'join', joined.uid));
     return ClubReply(200, _memberJson(joined));
   }
 
@@ -223,8 +223,8 @@ final class ClubAuthService {
         usesCount: 0,
         expiresAt: expiresAt,
       ),
+      audit: _audit(createdBy, 'invite_create', id),
     );
-    await safety.record(_audit(createdBy, 'invite_create', id));
     return ClubReply(201, {
       'id': id,
       'code': code,
@@ -234,8 +234,8 @@ final class ClubAuthService {
   }
 
   Future<ClubReply> _revoke(String actor, String id) async {
-    if (!await store.revokeInvite(id, _clock())) return .error(404, 'not_found');
-    await safety.record(_audit(actor, 'invite_revoke', id));
+    final audit = _audit(actor, 'invite_revoke', id);
+    if (!await store.revokeInvite(id, _clock(), audit: audit)) return .error(404, 'not_found');
     return const ClubReply(200, {'ok': true});
   }
 
@@ -244,16 +244,12 @@ final class ClubAuthService {
     if (json == null) return .error(400, 'invalid_json');
     final role = ClubRole.values.where((role) => role.name == json['role']).firstOrNull;
     if (role == null) return .error(400, 'invalid_role');
-    final change = await store.setRole(uid, role);
-    if (change == .ok) await safety.record(_audit(actor, 'role', uid, reason: role.name));
-    return _changed(change);
+    final audit = _audit(actor, 'role', uid, reason: role.name);
+    return _changed(await store.setRole(uid, role, audit: audit));
   }
 
-  Future<ClubReply> _remove(String actor, String uid) async {
-    final change = await store.removeMember(uid);
-    if (change == .ok) await safety.record(_audit(actor, 'remove_member', uid));
-    return _changed(change);
-  }
+  Future<ClubReply> _remove(String actor, String uid) async =>
+      _changed(await store.removeMember(uid, audit: _audit(actor, 'remove_member', uid)));
 
   ClubReply _changed(MemberChange change) => switch (change) {
     .ok => const ClubReply(200, {'ok': true}),

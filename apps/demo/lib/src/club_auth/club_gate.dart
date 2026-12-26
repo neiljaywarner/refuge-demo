@@ -110,6 +110,9 @@ class _ClubGateState extends State<ClubGate> {
   bool _accepted = false;
   bool _busy = false;
 
+  // Bumped on sign-out, so a request still in flight cannot bring the session back.
+  int _signOuts = 0;
+
   @override
   void initState() {
     super.initState();
@@ -143,12 +146,15 @@ class _ClubGateState extends State<ClubGate> {
 
   // ID tokens expire after an hour, so an 'unauthenticated' reply gets one refresh and retry.
   Future<T> _authed<T>(Future<T> Function(String idToken) call) async {
-    final session = _session!;
+    final session = _session;
+    if (session == null) throw const ClubAuthException('unauthenticated');
+    final signOuts = _signOuts;
     try {
       return await call(session.idToken);
     } on ClubAuthException catch (error) {
       if (error.code != 'unauthenticated') rethrow;
       final fresh = await widget.auth.refresh(session);
+      if (!mounted || signOuts != _signOuts) rethrow;
       _keep(fresh);
       return call(fresh.idToken);
     }
@@ -218,6 +224,7 @@ class _ClubGateState extends State<ClubGate> {
   };
 
   void _clear() {
+    _signOuts++;
     _session = null;
     _member = null;
     _members = const [];
@@ -419,10 +426,7 @@ class _ClubGateState extends State<ClubGate> {
         ListTile(
           title: Text(member.displayName),
           subtitle: Text(member.role),
-          trailing:
-              member.uid != me.uid &&
-                  member.role != 'organizer' &&
-                  (organizer || moderator && member.role == 'member')
+          trailing: member.uid != me.uid && (organizer || moderator && member.role == 'member')
               ? _memberMenu(member, organizer: organizer)
               : null,
         ),
@@ -470,9 +474,12 @@ class _ClubGateState extends State<ClubGate> {
       },
     ),
     itemBuilder: (_) => [
-      const PopupMenuItem(value: 'mute1', child: Text('Mute for 1 hour')),
-      const PopupMenuItem(value: 'mute24', child: Text('Mute for 24 hours')),
-      const PopupMenuItem(value: 'mute', child: Text('Mute until lifted')),
+      // Organizers cannot be muted, but one muted before a promotion can still be unmuted.
+      if (member.role != 'organizer') ...const [
+        PopupMenuItem(value: 'mute1', child: Text('Mute for 1 hour')),
+        PopupMenuItem(value: 'mute24', child: Text('Mute for 24 hours')),
+        PopupMenuItem(value: 'mute', child: Text('Mute until lifted')),
+      ],
       const PopupMenuItem(value: 'unmute', child: Text('Unmute')),
       if (organizer) ...const [
         PopupMenuItem(value: 'moderator', child: Text('Make moderator')),

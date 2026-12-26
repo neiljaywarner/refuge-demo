@@ -30,7 +30,8 @@ void main() {
 
   setUp(() {
     now = DateTime.utc(2026, 1, 1);
-    store = InMemoryClubStore();
+    final safety = InMemorySafetyStore();
+    store = InMemoryClubStore(onAudit: safety.record);
     final users = {
       'org': createUser('org', 'org@example.com'),
       'mod': createUser('mod', 'mod@example.com'),
@@ -42,7 +43,7 @@ void main() {
     service = ClubAuthService(
       verifier: verifier,
       store: store,
-      safety: InMemorySafetyStore(),
+      safety: safety,
       bootstrapOrganizerEmail: 'ORG@example.com',
       clock: () => now,
     );

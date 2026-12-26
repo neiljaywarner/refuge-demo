@@ -95,12 +95,17 @@ class _ClubSafetyPanelState extends State<ClubSafetyPanel> {
   }
 
   Future<void> _load() async {
+    // Signing out disposes the panel mid-request, so read the widget once, up front.
+    if (!mounted) return;
     final api = widget.client;
-    final space = await widget.call(api.space);
-    final feed = await widget.call(api.feed);
-    final messages = await widget.call(api.messages);
-    final reports = _moderator ? await widget.call(api.reports) : const <ClubReport>[];
-    final audit = _organizer ? await widget.call(api.audit) : const <ClubAuditLine>[];
+    final call = widget.call;
+    final organizer = _organizer;
+    final moderator = _moderator;
+    final space = await call(api.space);
+    final feed = await call(api.feed);
+    final messages = await call(api.messages);
+    final reports = moderator ? await call(api.reports) : const <ClubReport>[];
+    final audit = organizer ? await call(api.audit) : const <ClubAuditLine>[];
     _space = space;
     _feed = feed;
     _messages = messages;
@@ -117,6 +122,7 @@ class _ClubSafetyPanelState extends State<ClubSafetyPanel> {
     });
     try {
       await action();
+      if (!mounted) return;
       await _load();
     } on ClubAuthException catch (error) {
       _notice = switch (error.code) {
@@ -187,10 +193,14 @@ class _ClubSafetyPanelState extends State<ClubSafetyPanel> {
           key: ClubSafetyKeys.send,
           onPressed: _busy || !canWrite
               ? null
-              : () => _do((t) async {
-                  await api.createPost(t, _post.text);
-                  _post.clear();
-                }),
+              : () {
+                  // Captured now, so a retried request sends exactly what was submitted.
+                  final text = _post.text;
+                  _do((t) async {
+                    await api.createPost(t, text);
+                    if (mounted && _post.text == text) _post.clear();
+                  });
+                },
           child: const Text('Post'),
         ),
         for (final post in _feed) _content(post, moderate: _moderator),
@@ -244,10 +254,15 @@ class _ClubSafetyPanelState extends State<ClubSafetyPanel> {
               key: ClubSafetyKeys.dmSend,
               onPressed: _busy || !canWrite || _recipient == null
                   ? null
-                  : () => _do((t) async {
-                      await api.sendMessage(t, toUid: _recipient!, text: _message.text);
-                      _message.clear();
-                    }),
+                  : () {
+                      // Captured now: a retry must never go to a newly picked recipient.
+                      final toUid = _recipient!;
+                      final text = _message.text;
+                      _do((t) async {
+                        await api.sendMessage(t, toUid: toUid, text: text);
+                        if (mounted && _message.text == text) _message.clear();
+                      });
+                    },
               child: const Text('Send Message'),
             ),
           ],

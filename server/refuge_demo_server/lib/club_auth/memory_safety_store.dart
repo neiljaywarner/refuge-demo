@@ -55,7 +55,8 @@ final class InMemorySafetyStore implements SafetyStore {
   }
 
   @override
-  Future<List<ContentReport>> reports() async => _reports.values.expand((e) => e).toList();
+  Future<List<ContentReport>> reports() async =>
+      _reports.values.expand((e) => e).toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
   @override
   Future<void> hide(String contentId, AuditRecord audit) async {

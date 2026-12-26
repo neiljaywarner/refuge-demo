@@ -1,3 +1,5 @@
+import 'safety_store.dart';
+
 /// Server-side membership roles.
 enum ClubRole {
   /// Runs the club: invites, roles and removals.
@@ -117,29 +119,44 @@ abstract interface class ClubStore {
   Future<ClubMember> addMember(ClubMember member);
 
   /// Creates a new [invite].
-  Future<void> createInvite(ClubInvite invite);
+  Future<void> createInvite(ClubInvite invite, {AuditRecord? audit});
 
   /// Returns a list of all [invites].
   Future<List<ClubInvite>> invites();
 
   /// False when no invite has that id.
-  Future<bool> revokeInvite(String id, DateTime now);
+  Future<bool> revokeInvite(String id, DateTime now, {AuditRecord? audit});
 
   /// Atomically consumes one use of the usable invite with [codeHash] and adds
   /// [member]. Returns null (and changes nothing) when no usable invite matches.
   /// A uid that is already a member gets its stored member back without
   /// consuming a use.
-  Future<ClubMember?> redeemInvite(String codeHash, ClubMember member, DateTime now);
+  Future<ClubMember?> redeemInvite(
+    String codeHash,
+    ClubMember member,
+    DateTime now, {
+    AuditRecord? audit,
+  });
 
   /// Refuses to demote the only organizer.
-  Future<MemberChange> setRole(String uid, ClubRole role);
+  Future<MemberChange> setRole(String uid, ClubRole role, {AuditRecord? audit});
 
   /// Refuses to remove the only organizer.
-  Future<MemberChange> removeMember(String uid);
+  Future<MemberChange> removeMember(String uid, {AuditRecord? audit});
 }
 
 /// An in-memory implementation of [ClubStore].
 final class InMemoryClubStore implements ClubStore {
+  /// Creates the store; [onAudit] receives the record for each applied change.
+  InMemoryClubStore({this.onAudit});
+
+  /// Where audit records go.
+  final Future<void> Function(AuditRecord audit)? onAudit;
+
+  Future<void> _record(AuditRecord? audit) async {
+    if (audit != null) await onAudit?.call(audit);
+  }
+
   final Map<String, ClubMember> _members = {};
   final Map<String, ClubInvite> _invites = {};
 
@@ -154,15 +171,16 @@ final class InMemoryClubStore implements ClubStore {
       _members.putIfAbsent(member.uid, () => member);
 
   @override
-  Future<void> createInvite(ClubInvite invite) async {
+  Future<void> createInvite(ClubInvite invite, {AuditRecord? audit}) async {
     _invites[invite.id] = invite;
+    await _record(audit);
   }
 
   @override
   Future<List<ClubInvite>> invites() async => _invites.values.toList();
 
   @override
-  Future<bool> revokeInvite(String id, DateTime now) async {
+  Future<bool> revokeInvite(String id, DateTime now, {AuditRecord? audit}) async {
     final invite = _invites[id];
     if (invite == null) return false;
     final updated = ClubInvite(
@@ -175,11 +193,17 @@ final class InMemoryClubStore implements ClubStore {
       revokedAt: now,
     );
     _invites[id] = updated;
+    await _record(audit);
     return true;
   }
 
   @override
-  Future<ClubMember?> redeemInvite(String codeHash, ClubMember member, DateTime now) async {
+  Future<ClubMember?> redeemInvite(
+    String codeHash,
+    ClubMember member,
+    DateTime now, {
+    AuditRecord? audit,
+  }) async {
     if (_members.containsKey(member.uid)) return _members[member.uid];
 
     final invite = _invites.values.firstWhere(
@@ -207,11 +231,13 @@ final class InMemoryClubStore implements ClubStore {
     );
 
     _invites[invite.id] = updatedInvite;
-    return addMember(member);
+    final added = await addMember(member);
+    await _record(audit);
+    return added;
   }
 
   @override
-  Future<MemberChange> setRole(String uid, ClubRole role) async {
+  Future<MemberChange> setRole(String uid, ClubRole role, {AuditRecord? audit}) async {
     final current = _members[uid];
     if (current == null) return MemberChange.notFound;
 
@@ -223,11 +249,12 @@ final class InMemoryClubStore implements ClubStore {
     }
 
     _members[uid] = ClubMember(uid: current.uid, displayName: current.displayName, role: role);
+    await _record(audit);
     return MemberChange.ok;
   }
 
   @override
-  Future<MemberChange> removeMember(String uid) async {
+  Future<MemberChange> removeMember(String uid, {AuditRecord? audit}) async {
     final current = _members[uid];
     if (current == null) return MemberChange.notFound;
 
@@ -237,6 +264,7 @@ final class InMemoryClubStore implements ClubStore {
     }
 
     _members.remove(uid);
+    await _record(audit);
     return MemberChange.ok;
   }
 }

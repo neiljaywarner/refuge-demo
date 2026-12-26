@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:postgres/postgres.dart' as pg;
 import 'package:refuge_demo_server/club_auth/memory_safety_store.dart';
+import 'package:refuge_demo_server/club_auth/club_store.dart';
+import 'package:refuge_demo_server/club_auth/postgres_club_store.dart';
 import 'package:refuge_demo_server/club_auth/postgres_safety_store.dart';
 import 'package:refuge_demo_server/club_auth/safety_store.dart';
 import 'package:test/test.dart';
@@ -63,6 +65,7 @@ void _contract(String name, Future<SafetyStore> Function() create) {
       await store.addContent(_content('p1', 'a'));
       await store.addContent(_content('m1', 'a', to: 'b'));
       expect((await store.posts()).map((c) => c.id), ['p1']);
+      expect((await store.messagesFor('a')).map((c) => c.id), ['m1']);
       expect((await store.messagesFor('b')).map((c) => c.id), ['m1']);
       expect(await store.messagesFor('c'), isEmpty);
     });
@@ -114,6 +117,39 @@ void main() {
     }
 
     _contract('store', fresh);
+
+    test('membership changes commit with their audit record', () async {
+      final safety = await fresh();
+      for (final table in const ['club_members', 'club_invites']) {
+        await pool.execute('DROP TABLE IF EXISTS $table');
+      }
+      await ensureClubAuthSchema(pool);
+      final club = PostgresClubStore(pool);
+      final invite = ClubInvite(
+        id: 'i1',
+        codeHash: 'h1',
+        createdBy: 'a',
+        maxUses: 1,
+        usesCount: 0,
+        expiresAt: _now.add(const Duration(days: 1)),
+      );
+      const member = ClubMember(uid: 'b', displayName: 'B', role: .member);
+      await club.createInvite(invite, audit: _audit('invite_create'));
+      await club.redeemInvite('h1', member, _now, audit: _audit('join'));
+      await club.redeemInvite('h1', member, _now, audit: _audit('join'));
+      await club.setRole('b', .moderator, audit: _audit('role'));
+      await club.removeMember('b', audit: _audit('remove_member'));
+      await club.removeMember('b', audit: _audit('remove_member'));
+      await club.revokeInvite('i1', _now, audit: _audit('invite_revoke'));
+      await club.revokeInvite('missing', _now, audit: _audit('invite_revoke'));
+      expect((await safety.auditLog()).map((a) => a.action), [
+        'invite_create',
+        'join',
+        'role',
+        'remove_member',
+        'invite_revoke',
+      ]);
+    });
 
     test('the database refuses to edit or erase the audit log', () async {
       await (await fresh()).record(_audit('join'));

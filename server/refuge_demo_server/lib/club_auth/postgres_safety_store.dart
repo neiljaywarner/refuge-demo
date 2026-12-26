@@ -174,7 +174,8 @@ final class PostgresSafetyStore implements SafetyStore {
     final result = await pool.execute(
       pg.Sql.named(r'''SELECT id, author_uid, body, created_at, to_uid, reply_to,
           blurred, hidden FROM club_content
-          WHERE club_id = @club_id AND (author_uid = @uid OR to_uid = @uid)
+          WHERE club_id = @club_id AND to_uid IS NOT NULL
+            AND (author_uid = @uid OR to_uid = @uid)
           ORDER BY created_at ASC'''),
       parameters: {'club_id': clubId, 'uid': uid},
     );
@@ -212,7 +213,7 @@ final class PostgresSafetyStore implements SafetyStore {
       );
 
       if (result.affectedRows > 0) {
-        await _audit(tx, audit);
+        await insertClubAudit(tx, clubId, audit);
       }
     });
   }
@@ -251,7 +252,7 @@ final class PostgresSafetyStore implements SafetyStore {
             AND content_id = @content_id'''),
         parameters: {'club_id': clubId, 'content_id': contentId},
       );
-      await _audit(tx, audit);
+      await insertClubAudit(tx, clubId, audit);
     });
   }
 
@@ -268,7 +269,7 @@ final class PostgresSafetyStore implements SafetyStore {
             AND content_id = @content_id'''),
         parameters: {'club_id': clubId, 'content_id': contentId},
       );
-      await _audit(tx, audit);
+      await insertClubAudit(tx, clubId, audit);
     });
   }
 
@@ -280,7 +281,7 @@ final class PostgresSafetyStore implements SafetyStore {
             AND content_id = @content_id'''),
         parameters: {'club_id': clubId, 'content_id': contentId},
       );
-      await _audit(tx, audit);
+      await insertClubAudit(tx, clubId, audit);
     });
   }
 
@@ -293,7 +294,7 @@ final class PostgresSafetyStore implements SafetyStore {
             ON CONFLICT (club_id, uid) DO UPDATE SET until_at = @until'''),
         parameters: {'club_id': clubId, 'uid': uid, 'until': until},
       );
-      await _audit(tx, audit);
+      await insertClubAudit(tx, clubId, audit);
     });
   }
 
@@ -304,7 +305,7 @@ final class PostgresSafetyStore implements SafetyStore {
         pg.Sql.named(r'''DELETE FROM club_mutes WHERE club_id = @club_id AND uid = @uid'''),
         parameters: {'club_id': clubId, 'uid': uid},
       );
-      await _audit(tx, audit);
+      await insertClubAudit(tx, clubId, audit);
     });
   }
 
@@ -338,7 +339,7 @@ final class PostgresSafetyStore implements SafetyStore {
             ON CONFLICT (club_id) DO UPDATE SET paused = @paused'''),
         parameters: {'club_id': clubId, 'paused': value},
       );
-      await _audit(tx, audit);
+      await insertClubAudit(tx, clubId, audit);
     });
   }
 
@@ -361,7 +362,7 @@ final class PostgresSafetyStore implements SafetyStore {
             ON CONFLICT (club_id) DO UPDATE SET dm_enabled = @dm_enabled'''),
         parameters: {'club_id': clubId, 'dm_enabled': value},
       );
-      await _audit(tx, audit);
+      await insertClubAudit(tx, clubId, audit);
     });
   }
 
@@ -391,25 +392,12 @@ final class PostgresSafetyStore implements SafetyStore {
           parameters: {'club_id': clubId, 'uid': uid},
         );
       }
-      await _audit(tx, audit);
+      await insertClubAudit(tx, clubId, audit);
     });
   }
 
   @override
-  Future<void> record(AuditRecord audit) async {
-    await pool.execute(
-      pg.Sql.named(r'''INSERT INTO club_audit (club_id, actor_uid, action, target, at, reason)
-        VALUES (@club_id, @actor_uid, @action, @target, @at, @reason)'''),
-      parameters: {
-        'club_id': clubId,
-        'actor_uid': audit.actorUid,
-        'action': audit.action,
-        'target': audit.target,
-        'at': audit.at,
-        'reason': audit.reason,
-      },
-    );
-  }
+  Future<void> record(AuditRecord audit) => insertClubAudit(pool, clubId, audit);
 
   @override
   Future<List<AuditRecord>> auditLog() async {
@@ -432,20 +420,20 @@ final class PostgresSafetyStore implements SafetyStore {
         )
         .toList();
   }
+}
 
-  /// Internal helper to write an audit record to the current session.
-  Future<void> _audit(pg.Session db, AuditRecord a) async {
-    await db.execute(
-      pg.Sql.named(r'''INSERT INTO club_audit (club_id, actor_uid, action, target, at, reason)
-        VALUES (@club_id, @actor_uid, @action, @target, @at, @reason)'''),
-      parameters: {
-        'club_id': clubId,
-        'actor_uid': a.actorUid,
-        'action': a.action,
-        'target': a.target,
-        'at': a.at,
-        'reason': a.reason,
-      },
-    );
-  }
+/// Appends [audit] on [db], so a caller can commit it in the same transaction as the change.
+Future<void> insertClubAudit(pg.Session db, String clubId, AuditRecord audit) async {
+  await db.execute(
+    pg.Sql.named(r'''INSERT INTO club_audit (club_id, actor_uid, action, target, at, reason)
+      VALUES (@club_id, @actor_uid, @action, @target, @at, @reason)'''),
+    parameters: {
+      'club_id': clubId,
+      'actor_uid': audit.actorUid,
+      'action': audit.action,
+      'target': audit.target,
+      'at': audit.at,
+      'reason': audit.reason,
+    },
+  );
 }
