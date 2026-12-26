@@ -6,15 +6,15 @@ Snapshot: **2026-12-25 23:25 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-Rebasing `#234` onto `origin/main` at `4a2bc3b` after `#238`. Keep the five Major course fixes and `#238`'s Starlight role-chip contrast fix. This work does not deploy.
+Rebased `#234` onto `origin/main` at `4a2bc3b` after `#238`. The five Major course fixes stayed. `#238`'s Starlight role-chip contrast stayed. Format, analyze, 20 course tests, and 6 Starlight tests passed. This work does not deploy.
 
 ## WIP
 
-Rebasing `cursor/refuge-courses-mvp-8d9c` onto `origin/main` at `4a2bc3b`. Do not merge. Do not deploy.
+`packages/refuge_courses` on `cursor/refuge-courses-mvp-8d9c`. Do not merge. Do not deploy.
 
 ## Waiting
 
-Finish the rebase, then format, analyze, and `refuge_courses` tests. Do not merge. Do not deploy.
+Force-with-lease push of the rebased `#234` branch. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 23:25 CT** — Rebased `#234` onto `origin/main` at `4a2bc3b` after `#238`. Status-file conflicts only. The five Major course fixes stayed. `#238` Starlight role-chip contrast stayed. — `dart format --output=none --set-exit-if-changed .` formatted 169 files (0 changed); `dart analyze --fatal-infos` printed `No issues found!`; `flutter test packages/refuge_courses/test` printed `All tests passed!` (20); `flutter test apps/demo/test/kpop_starlight_sprint_test.dart` printed `All tests passed!` (6). — Force-with-lease push. Do not merge. Do not deploy.
 - **2026-12-25 23:23 CT** — Started rebase of `#234` onto `origin/main` at `4a2bc3b` after `#238`. Status-file conflicts only. `#238` Starlight role-chip contrast stays. — Conflict markers in `status.md`, `3dec_status.md`, and this handoff. — Finish the rebase, then format, analyze, and tests. Do not merge. Do not deploy.
 - **2026-12-25 23:25 CT** — Rebased coverage PR `#175` onto latest `main` at `4a2bc3b` after `#149` and `#238`. Status-file conflicts only. `#149` shared BDD steps, `#238` role-chip contrast, and coverage Semantics ids stay. — `dart format --output=none --set-exit-if-changed .` 186 files, 0 changed; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` 63; golf 8; run club 7; `refuge_bdd_steps` 12; pending 6 skipped; Maestro parse ok (6). — Push the rebased branch. Do not merge. Do not deploy.
 - **2026-12-25 23:23 CT** — Started rebase of coverage PR `#175` onto latest `main` at `4a2bc3b` after `#149` and `#238`. Status-file conflicts only. `#149` shared BDD steps, `#238` role-chip contrast, and coverage Semantics ids stay. — Conflict markers in `status.md`, `3dec_status.md`, and this handoff. — Finish format, analyze, and tests, then push. Do not merge. Do not deploy.

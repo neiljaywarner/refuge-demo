@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-Rebasing `#234` onto `origin/main` at `4a2bc3b` after `#238`. Keep the five Major course fixes and `#238`'s Starlight role-chip contrast fix. This slice does not deploy.
+Rebased `#234` onto `origin/main` at `4a2bc3b` after `#238`. The five Major course fixes stayed. `#238`'s Starlight role-chip contrast stayed. Format, analyze, 20 course tests, and 6 Starlight tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T23:23:00-06:00`
-- WIP: Rebase `cursor/refuge-courses-mvp-8d9c` onto `origin/main` at `4a2bc3b`
-- Waiting on: rebase, analyze, tests, then force-with-lease push. Do not merge from this pass.
+- Last updated: `2026-12-25T23:25:00-06:00`
+- WIP: Force-with-lease push the rebased `cursor/refuge-courses-mvp-8d9c` branch
+- Waiting on: push, then CI. Do not merge from this pass.
 - ETA:
 - Start: `2026-12-25T23:23:00-06:00`
-- End:
+- End: `2026-12-25T23:25:00-06:00`
 
 ## Next 3 mini-milestones
-1. Finish the rebase and keep `#238` plus the five Major course fixes.
-2. Run format, analyze, and `refuge_courses` tests, then force-with-lease push.
+1. Force-with-lease push the rebased `#234` branch.
+2. Wait for CI on PR `#234`. Do not merge from this pass.
 3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
