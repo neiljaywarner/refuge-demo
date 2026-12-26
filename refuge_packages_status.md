@@ -102,13 +102,20 @@
   2. Enforce `owner/admin/moderator/member` matrix + `user_created_spaces` flag checks inside Serverpod upload endpoints (`#66`).
   3. Support role label aliases (`educator`/`facilitator`/`learner`) in tenant pack config (`#79`) without forking core permissions.
 
-### I. `refuge_courses` (`#76`, `#80`, `#81`), `refuge_mux` (`#80`), & `refuge_stream_call` (`#10`, `#30`, `#70`) — **PENDING (Post-B+ Stretch Gate)**
+### I. `refuge_courses` (`#76`, `#80`, `#81`) — **IMPLEMENTED (`0.1.0` MVP)**
+- **What Works Today:** Tenant-neutral models, `CourseRepository`, in-memory progress and reflections, catalog, outline, and lesson reader. Lesson video reuses `refuge_course_video`.
+- **Next 3 Tasks:**
+  1. Durable storage adapters for progress and reflections.
+  2. `#76` sharing rules for a published catalog.
+  3. Keep the package tenant-neutral in sample data, tests, and docs.
+
+### I2. `refuge_mux` (`#80`) & `refuge_stream_call` (`#10`, `#30`, `#70`) — **PENDING (Post-B+ Stretch Gate)**
 - **Credential Status on VPS (checked safely without printing `.env`):** `DEMO_STREAM_API_KEY` is currently empty and zero `MUX_*` keys are configured (`DO NOT purchase accounts`).
 - **Condition:** Locked until Northstar B+ (`#47`/`#48`) is redeployed and passes live browser verification.
 - **Next 3 Tasks (Per Module):**
-  1. **`refuge_courses`:** `0.1.0` models, `CourseRepository`, catalog/outline/reader, in-memory progress and reflections. Next: durable storage adapters and `#76` sharing rules.
-  2. **`refuge_mux`:** Build `MuxPlaybackConfig` + env adapter checking `MUX_TOKEN_ID` / `playbackId`, interactive captioned player fallback stub when keys are absent, and `infra/scripts/verify_mux_module.sh`.
-  3. **`refuge_stream_call`:** Build `CallStageConfig` + Serverpod token mint hook + env adapter checking `DEMO_STREAM_API_KEY`, interactive huddle room (join/leave, mute toggle, active speaker + watch-together tile) when unkeyed, and `infra/scripts/verify_stream_module.sh`.
+  1. **`refuge_mux`:** Build `MuxPlaybackConfig` + env adapter checking `MUX_TOKEN_ID` / `playbackId`, interactive captioned player fallback stub when keys are absent, and `infra/scripts/verify_mux_module.sh`.
+  2. **`refuge_stream_call`:** Build `CallStageConfig` + Serverpod token mint hook + env adapter checking `DEMO_STREAM_API_KEY`, interactive huddle room (join/leave, mute toggle, active speaker + watch-together tile) when unkeyed, and `infra/scripts/verify_stream_module.sh`.
+  3. Keep both modules unkeyed until the stretch gate opens.
 
 ### J. `refuge_testing` & Release Quality (`tool/`, `.maestro/`, `integration_test/`, `justfile`) — **NEARLY DONE**
 - **What Works Today:**

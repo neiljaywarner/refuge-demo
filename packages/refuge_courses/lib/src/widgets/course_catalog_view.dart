@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Keep the Flutter SDK import for compatibility with older Flutter releases.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -30,10 +32,12 @@ class CourseCatalogView extends StatefulWidget {
 
 class _CourseCatalogViewState extends State<CourseCatalogView> {
   var _reloadGeneration = 0;
+  var _listenGeneration = 0;
   var _loading = true;
   Object? _error;
   List<Course> _courses = const [];
   Map<String, Set<String>> _completed = const {};
+  StreamSubscription<Set<String>>? _progressSub;
 
   @override
   void initState() {
@@ -46,7 +50,6 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
   void didUpdateWidget(CourseCatalogView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.repository != widget.repository) {
-      _unlisten(oldWidget.repository);
       _listen();
       setState(() {
         _loading = true;
@@ -58,22 +61,41 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
 
   @override
   void dispose() {
-    _unlisten(widget.repository);
+    _unlisten();
     super.dispose();
   }
 
   void _listen() {
+    final generation = ++_listenGeneration;
     final repository = widget.repository;
-    if (repository is Listenable) {
-      (repository as Listenable).addListener(_reload);
-    }
+    unawaited(_progressSub?.cancel());
+    _progressSub = repository.watchProgress().listen(
+      (_) {
+        if (!_ownsListen(generation, repository)) {
+          return;
+        }
+        _reload();
+      },
+      onError: (Object error) {
+        if (!_ownsListen(generation, repository)) {
+          return;
+        }
+        setState(() {
+          _loading = false;
+          _error = error;
+        });
+      },
+    );
   }
 
-  void _unlisten(CourseRepository repository) {
-    if (repository is Listenable) {
-      (repository as Listenable).removeListener(_reload);
-    }
+  void _unlisten() {
+    _listenGeneration++;
+    unawaited(_progressSub?.cancel());
+    _progressSub = null;
   }
+
+  bool _ownsListen(int generation, CourseRepository repository) =>
+      mounted && generation == _listenGeneration && identical(repository, widget.repository);
 
   bool _ownsReload(int generation, CourseRepository repository) =>
       mounted && generation == _reloadGeneration && identical(repository, widget.repository);

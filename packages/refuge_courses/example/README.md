@@ -5,9 +5,9 @@ Thin wrapper around `refuge_courses` and `refuge_course_video`.
 ```yaml
 dependencies:
   refuge_courses:
-    path: ../refuge_courses
+    path: ..
   refuge_course_video:
-    path: ../refuge_course_video
+    path: ../../refuge_course_video
 ```
 
 ```dart

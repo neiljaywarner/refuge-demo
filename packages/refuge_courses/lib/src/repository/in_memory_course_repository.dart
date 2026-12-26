@@ -47,9 +47,21 @@ class InMemoryCourseRepository extends ChangeNotifier implements CourseRepositor
   }
 
   @override
-  Stream<Set<String>> watchProgress({String? courseId}) async* {
-    yield _completedIds(courseId: courseId);
-    yield* _changes.stream.map((_) => _completedIds(courseId: courseId));
+  Stream<Set<String>> watchProgress({String? courseId}) {
+    late final StreamController<Set<String>> controller;
+    StreamSubscription<void>? changes;
+    controller = StreamController<Set<String>>(
+      onListen: () {
+        changes = _changes.stream.listen((_) {
+          if (!controller.isClosed) {
+            controller.add(_completedIds(courseId: courseId));
+          }
+        });
+        controller.add(_completedIds(courseId: courseId));
+      },
+      onCancel: () => changes?.cancel(),
+    );
+    return controller.stream;
   }
 
   @override

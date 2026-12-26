@@ -19,7 +19,7 @@ final genericSampleCourses = <Course>[
         title: 'Getting started',
         order: 1,
         lessons: [
-          const CourseLesson(
+          CourseLesson(
             id: 'cb-welcome',
             sectionId: 'cb-start',
             title: 'Welcome',
@@ -62,7 +62,7 @@ final genericSampleCourses = <Course>[
         title: 'Practice',
         order: 2,
         lessons: [
-          const CourseLesson(
+          CourseLesson(
             id: 'cb-gathering',
             sectionId: 'cb-practice',
             title: 'Host a first gathering',
@@ -70,12 +70,12 @@ final genericSampleCourses = <Course>[
             summary: 'Use the checklist and worksheet.',
             markdownContent: 'Walk through the checklist, then save a short reflection.',
             resources: [
-              LessonResource(
+              const LessonResource(
                 title: 'Gathering checklist',
                 url: 'https://example.com/community-building/checklist.pdf',
                 kind: .pdf,
               ),
-              LessonResource(
+              const LessonResource(
                 title: 'Norms worksheet',
                 url: 'https://example.com/community-building/norms',
                 kind: .link,
@@ -97,7 +97,7 @@ final genericSampleCourses = <Course>[
         title: 'Drafting',
         order: 1,
         lessons: [
-          const CourseLesson(
+          CourseLesson(
             id: 'pc-problem',
             sectionId: 'pc-start',
             title: 'Name the problem',
