@@ -1,0 +1,190 @@
+// Keep the Flutter SDK import for compatibility with older Flutter releases.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:refuge_courses/src/models/course.dart';
+import 'package:refuge_courses/src/repository/course_repository.dart';
+
+/// Catalog of courses with progress and a start or continue action.
+class CourseCatalogView extends StatefulWidget {
+  /// Creates a catalog backed by [repository].
+  const CourseCatalogView({required this.repository, required this.onOpenCourse, super.key});
+
+  /// Course and progress source.
+  final CourseRepository repository;
+
+  /// Called when the learner starts or continues a course.
+  final ValueChanged<Course> onOpenCourse;
+
+  /// Semantics prefix for a course card.
+  static String cardSemanticsId(String courseId) => 'course_card_$courseId';
+
+  /// Semantics prefix for a course action.
+  static String actionSemanticsId(String courseId) => 'course_action_$courseId';
+
+  /// Catalog progress bar semantics identifier.
+  static const progressSemanticsId = 'course_catalog_progress';
+
+  @override
+  State<CourseCatalogView> createState() => _CourseCatalogViewState();
+}
+
+class _CourseCatalogViewState extends State<CourseCatalogView> {
+  var _loading = true;
+  Object? _error;
+  List<Course> _courses = const [];
+  Map<String, Set<String>> _completed = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+    _reload();
+  }
+
+  @override
+  void didUpdateWidget(CourseCatalogView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.repository != widget.repository) {
+      _unlisten(oldWidget.repository);
+      _listen();
+      _reload();
+    }
+  }
+
+  @override
+  void dispose() {
+    _unlisten(widget.repository);
+    super.dispose();
+  }
+
+  void _listen() {
+    final repository = widget.repository;
+    if (repository is Listenable) {
+      (repository as Listenable).addListener(_reload);
+    }
+  }
+
+  void _unlisten(CourseRepository repository) {
+    if (repository is Listenable) {
+      (repository as Listenable).removeListener(_reload);
+    }
+  }
+
+  Future<void> _reload() async {
+    try {
+      final courses = await widget.repository.getCourses();
+      final completed = <String, Set<String>>{};
+      for (final course in courses) {
+        completed[course.id] = await widget.repository.getCompletedLessonIds(courseId: course.id);
+      }
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _courses = courses;
+        _completed = completed;
+        _loading = false;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _error = error;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return Center(
+        child: Text('Could not load courses.', style: Theme.of(context).textTheme.bodyLarge),
+      );
+    }
+    if (_courses.isEmpty) {
+      return const Center(child: Text('No courses yet.'));
+    }
+    return ListView.separated(
+      padding: const .all(16),
+      itemCount: _courses.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final course = _courses[index];
+        return _CourseCard(
+          course: course,
+          completedCount: _completed[course.id]?.length ?? 0,
+          onOpen: () => widget.onOpenCourse(course),
+        );
+      },
+    );
+  }
+}
+
+class _CourseCard extends StatelessWidget {
+  const _CourseCard({required this.course, required this.completedCount, required this.onOpen});
+
+  final Course course;
+  final int completedCount;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = course.totalLessons;
+    final progress = total == 0 ? 0.0 : completedCount / total;
+    final action = completedCount == 0
+        ? 'Start'
+        : completedCount >= total
+        ? 'Review'
+        : 'Continue';
+    final theme = Theme.of(context);
+
+    return Semantics(
+      identifier: CourseCatalogView.cardSemanticsId(course.id),
+      container: true,
+      explicitChildNodes: true,
+      label: '${course.title}, $completedCount of $total lessons complete',
+      child: Card(
+        child: Padding(
+          padding: const .all(16),
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(course.title, style: theme.textTheme.titleMedium, softWrap: true),
+              if (course.description.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(course.description, style: theme.textTheme.bodyMedium, softWrap: true),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                '${course.sections.length} sections · $total lessons',
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              Semantics(
+                identifier: CourseCatalogView.progressSemanticsId,
+                label: '$completedCount of $total lessons complete',
+                child: LinearProgressIndicator(value: progress),
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: .centerLeft,
+                child: Semantics(
+                  identifier: CourseCatalogView.actionSemanticsId(course.id),
+                  button: true,
+                  label: '$action ${course.title}',
+                  child: FilledButton(onPressed: onOpen, child: Text(action)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
