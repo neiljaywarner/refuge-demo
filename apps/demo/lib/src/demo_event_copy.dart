@@ -5,6 +5,8 @@
 /// Otherwise returns '(Local)'.
 String shortTimeZoneLabel(String timeZoneName) {
   final trimmed = timeZoneName.trim();
+  // #239: never show UTC jargon to members.
+  if (trimmed == 'UTC' || trimmed == 'Coordinated Universal Time') return '(Local)';
   final upperRegex = RegExp(r'^[A-Z]{2,5}$');
   if (upperRegex.hasMatch(trimmed)) {
     return trimmed;

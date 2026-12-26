@@ -22,6 +22,11 @@ void main() {
     });
   });
 
+  test('UTC viewers see (Local), not UTC jargon', () {
+    expect(demo.shortTimeZoneLabel('UTC'), '(Local)');
+    expect(demo.shortTimeZoneLabel('Coordinated Universal Time'), '(Local)');
+  });
+
   group('demoHeadcount', () {
     test('returns correct value for known slotId when not selected', () {
       expect(demo.demoHeadcount('wave-preshow', selected: false), 142);
