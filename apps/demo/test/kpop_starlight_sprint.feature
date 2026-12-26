@@ -27,6 +27,14 @@ Feature: K-pop Starlight sprint (Part of #212)
     And I see the Comeback Countdown chip inside the organizer spotlight
     And Hide Spoilers blurs a spoiler-tagged post until I tap to reveal
 
+  Scenario: Hide Spoilers author-line tap keeps the spoiler guard (Part of #237)
+    Given the demo URL includes "?preset=kpop-club"
+    And Hide Spoilers is enabled
+    When I tap the author line on a spoiler-tagged post
+    Then the spoiler title and body stay hidden
+    When I tap to reveal the spoiler
+    Then the spoiler title and body become visible
+
   Scenario: Music-club Listening Party card renders a tracklist and accepts a timestamped fan note
     Given the demo URL includes "?preset=kpop-club"
     When I add a timestamped fan note on the Listening Party and Tracklist Notes card

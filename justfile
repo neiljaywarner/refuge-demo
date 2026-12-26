@@ -8,13 +8,13 @@ default:
 # Paths match CI packages-and-ratchet plus the server tree `just check` already formats.
 # Verify formatting. Does not rewrite files.
 format:
-    dart format --output=none --set-exit-if-changed packages/refuge_core packages/refuge_course_video packages/refuge_video_call packages/refuge_ui server/refuge_demo_server tool apps/demo apps/golfclub apps/runclub test
+    dart format --output=none --set-exit-if-changed packages/refuge_core packages/refuge_course_video packages/refuge_courses packages/refuge_video_call packages/refuge_ui server/refuge_demo_server tool apps/demo apps/golfclub apps/runclub test
 
 # Static analysis. Infos fail the command.
 # `apps/demo` stays on the CI job (Flutter 3.47.7). A newer local SDK reports
 # deprecated_member_use infos for package:flutter/material.dart and fails --fatal-infos.
 analyze:
-    dart analyze --fatal-infos packages/refuge_core packages/refuge_course_video packages/refuge_video_call packages/refuge_ui tool test
+    dart analyze --fatal-infos packages/refuge_core packages/refuge_course_video packages/refuge_courses packages/refuge_video_call packages/refuge_ui tool test
     cd server/refuge_demo_server && dart analyze --fatal-infos
 
 # Tests the packages CI job already runs for the workspace and the demo app.
@@ -24,6 +24,7 @@ test:
     dart test test/pending_journeys_test.dart
     flutter test apps/demo/test
     flutter test packages/refuge_course_video/test
+    flutter test packages/refuge_courses/test
     flutter test packages/refuge_video_call/test
     flutter test apps/golfclub/test
     flutter test apps/runclub/test

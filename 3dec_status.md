@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-K-pop UX polish for `#247` and `#248` is on `#250`. `main` at `b8a4d7e` (`#246`) is merged so safety and countdown polish stay. Dedicated `kpop*` hosts open `/` without `?preset=kpop-club`. This slice does not deploy.
+Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. CI on `abea62b` was 6/6 green. Format, analyze, and 33 course tests passed after the rebase. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T11:50:00-06:00`
-- WIP: Waiting on CI for `#250` after merging `origin/main`
-- Waiting on: CI on `#250`
+- Last updated: `2026-12-26T14:54:00-06:00`
+- WIP: Force-with-lease push the rebased `cursor/refuge-courses-mvp-8d9c` branch
+- Waiting on: push, then CI. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-26T11:43:00-06:00`
-- End:
+- Start: `2026-12-26T14:42:00-06:00`
+- End: `2026-12-26T14:54:00-06:00`
 
 ## Next 3 mini-milestones
-1. Wait for CI on `#250`.
-2. After deploy, remove the live Caddy `302` from `/` to `/?preset=kpop-club`.
-3. Confirm a dedicated K-pop host stays on the bare `/` URL.
+1. Force-with-lease push the rebased `#234` branch.
+2. Wait for CI on PR `#234`. Do not merge from this pass.
+3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)

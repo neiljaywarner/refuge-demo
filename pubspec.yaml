@@ -11,6 +11,7 @@ environment:
 workspace:
   - packages/refuge_core
   - packages/refuge_course_video
+  - packages/refuge_courses
   - packages/refuge_video_call
   - packages/refuge_ui
   - packages/refuge_giphy

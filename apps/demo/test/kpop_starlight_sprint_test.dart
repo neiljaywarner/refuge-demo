@@ -12,6 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:refuge_ui/refuge_ui.dart';
 
 const _spoilerTitle = 'Spoiler: chorus harmony stack after the second verse';
+const _spoilerBody =
+    'Tagged so late listeners can hide this until they finish the first playthrough.';
+const _spoilerAuthorLine = 'Eli Cho · @eli_stems';
 const _reportTitle = 'Friday comeback countdown: pick your listening wave above';
 
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -228,6 +231,40 @@ void main() {
 
       expect(find.byKey(KpopClubPresetKeys.spoilerBody('kp-post-spoiler')), findsNothing);
       expect(find.text(_spoilerTitle), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Hide Spoilers author-line tap keeps the spoiler guard until reveal', (
+      tester,
+    ) async {
+      await _pumpKpop(tester);
+
+      final toggle = find.byKey(KpopClubPresetKeys.hideSpoilersToggle);
+      await tester.ensureVisible(toggle);
+      if (find.text('Show spoilers').evaluate().isNotEmpty) {
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Spoilers hidden'), findsOneWidget);
+      expect(find.text('Spoiler hidden · tap to reveal'), findsOneWidget);
+
+      final author = find.text(_spoilerAuthorLine);
+      await tester.ensureVisible(author);
+      await tester.tap(author);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Spoiler hidden · tap to reveal'), findsOneWidget);
+      expect(find.byKey(KpopClubPresetKeys.spoilerBody('kp-post-spoiler')), findsOneWidget);
+
+      final reveal = find.byKey(KpopClubPresetKeys.spoilerBody('kp-post-spoiler'));
+      await tester.ensureVisible(reveal);
+      await tester.tap(reveal);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(KpopClubPresetKeys.spoilerBody('kp-post-spoiler')), findsNothing);
+      expect(find.text('Spoiler hidden · tap to reveal'), findsNothing);
+      expect(find.text(_spoilerTitle), findsOneWidget);
+      expect(find.text(_spoilerBody), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
