@@ -101,6 +101,9 @@ services:
       DEMO_ADMIN_RESET_TOKEN: ${DEMO_ADMIN_RESET_TOKEN:-}
       DEMO_STREAM_API_KEY: ${DEMO_STREAM_API_KEY:-}
       DEMO_STREAM_API_SECRET: ${DEMO_STREAM_API_SECRET:-}
+      # Invite-only club auth. Empty values leave /api/v1/club-auth/** answering 503.
+      FIREBASE_PROJECT_ID: ${REFUGE_DEMO_FIREBASE_PROJECT_ID:-}
+      CLUB_BOOTSTRAP_ORGANIZER_EMAIL: ${REFUGE_DEMO_CLUB_ORGANIZER_EMAIL:-}
     networks:
       - db_net
       - web_net

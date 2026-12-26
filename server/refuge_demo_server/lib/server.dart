@@ -6,6 +6,10 @@ import 'package:postgres/postgres.dart' as pg;
 import 'package:serverpod/protocol.dart' as sp_protocol;
 import 'package:serverpod/serverpod.dart';
 
+import 'club_auth/club_auth_route.dart';
+import 'club_auth/club_auth_service.dart';
+import 'club_auth/firebase_token_verifier.dart';
+import 'club_auth/postgres_club_store.dart';
 import 'club_slots.dart';
 import 'sync_batch.dart';
 
@@ -267,6 +271,25 @@ class SnapshotRoute extends Route {
   }
 }
 
+/// Builds invite-only club auth, or returns null when no Firebase project is configured.
+Future<ClubAuthService?> openClubAuth(pg.Pool<void> pool, Map<String, String> env) async {
+  final projectId = env['FIREBASE_PROJECT_ID']?.trim() ?? '';
+  if (projectId.isEmpty) return null;
+  await ensureClubAuthSchema(pool);
+  return ClubAuthService(
+    verifier: FirebaseTokenVerifier(
+      projectId: projectId,
+      fetchCertificates: fetchGoogleCertificates,
+    ),
+    store: PostgresClubStore(pool),
+    bootstrapOrganizerEmail: env['CLUB_BOOTSTRAP_ORGANIZER_EMAIL'] ?? '',
+  );
+}
+
+/// Serverpod inspects every `Authorization` header before a web route runs and, with no handler,
+/// answers 500. Club routes verify Firebase ID tokens themselves, so no Serverpod identity is made.
+Future<AuthenticationInfo?> ignoreServerpodAuth(Session session, String token) async => null;
+
 /// Starts the Serverpod 4 monolith with isolated DB routes.
 Future<void> run(List<String> args) async {
   final config = AppRuntimeConfig.fromEnv();
@@ -275,7 +298,14 @@ Future<void> run(List<String> args) async {
   await ensureTenantSeed(pool, config.flavor);
   if (config.features.clubs) await ensureClubSchema(pool);
 
-  final pod = Serverpod(args, DemoProtocol(), DemoEndpoints());
+  final clubAuth = await openClubAuth(pool, Platform.environment);
+
+  final pod = Serverpod(
+    args,
+    DemoProtocol(),
+    DemoEndpoints(),
+    authenticationHandler: ignoreServerpodAuth,
+  );
   pod.webServer.addRoute(StatusRoute(config, pool), '/status');
   pod.webServer.addRoute(SnapshotRoute(config, pool), '/api/v1/snapshot');
   pod.webServer.addRoute(SyncBatchRoute(config, pool), '/api/v1/sync/batch');
@@ -283,5 +313,6 @@ Future<void> run(List<String> args) async {
     config.features.clubs ? ClubApiRoute(pool) : FeatureDisabledRoute('clubs'),
     '/api/v1/clubs/**',
   );
+  pod.webServer.addRoute(ClubAuthRoute(clubAuth), '/api/v1/club-auth/**');
   await pod.start();
 }

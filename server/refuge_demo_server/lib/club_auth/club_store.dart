@@ -1,0 +1,239 @@
+/// Server-side membership roles.
+enum ClubRole {
+  /// Runs the club: invites, roles and removals.
+  organizer,
+
+  /// Reviews reports.
+  moderator,
+
+  /// Reads and takes part.
+  member,
+}
+
+/// Things a role may do.
+enum ClubPermission {
+  /// Read the feed, events and member list.
+  viewContent,
+
+  /// Create, list and revoke invites.
+  manageInvites,
+
+  /// Change roles and remove members.
+  manageRoles,
+
+  /// Act on reported content.
+  moderate,
+
+  /// Read the moderation audit log.
+  readAuditLog,
+}
+
+/// Determines if a [role] has the specified [permission].
+bool roleAllows(ClubRole role, ClubPermission permission) => switch (role) {
+  ClubRole.organizer => true,
+  ClubRole.moderator =>
+    permission == ClubPermission.viewContent || permission == ClubPermission.moderate,
+  ClubRole.member => permission == ClubPermission.viewContent,
+};
+
+/// Represents a member of a club.
+final class ClubMember {
+  /// Creates a [ClubMember].
+  const ClubMember({required this.uid, required this.displayName, required this.role});
+
+  /// The unique identifier for the member.
+  final String uid;
+
+  /// The display name of the member.
+  final String displayName;
+
+  /// The role assigned to the member.
+  final ClubRole role;
+}
+
+/// Represents an invitation to join a club.
+final class ClubInvite {
+  /// Creates a [ClubInvite].
+  const ClubInvite({
+    required this.id,
+    required this.codeHash,
+    required this.createdBy,
+    required this.maxUses,
+    required this.usesCount,
+    required this.expiresAt,
+    this.revokedAt,
+  });
+
+  /// The unique identifier for the invite.
+  final String id;
+
+  /// The hashed code required to redeem the invite.
+  final String codeHash;
+
+  /// The UID of the user who created the invite.
+  final String createdBy;
+
+  /// The maximum number of times this invite can be used.
+  final int maxUses;
+
+  /// The number of times this invite has been used.
+  final int usesCount;
+
+  /// The timestamp when the invite expires.
+  final DateTime expiresAt;
+
+  /// The timestamp when the invite was revoked, if any.
+  final DateTime? revokedAt;
+
+  /// Returns true if the invite is still valid for use.
+  bool isUsableAt(DateTime now) =>
+      revokedAt == null && now.isBefore(expiresAt) && usesCount < maxUses;
+}
+
+/// Outcome of a role change or removal.
+enum MemberChange {
+  /// The change was applied.
+  ok,
+
+  /// No member has that id.
+  notFound,
+
+  /// The club would be left without an organizer.
+  lastOrganizer,
+}
+
+/// Interface for managing club membership and invitations.
+abstract interface class ClubStore {
+  /// Retrieves the [member] for the given [uid].
+  Future<ClubMember?> member(String uid);
+
+  /// Returns a list of all [members].
+  Future<List<ClubMember>> members();
+
+  /// Creates the member only if absent; returns the stored member.
+  Future<ClubMember> addMember(ClubMember member);
+
+  /// Creates a new [invite].
+  Future<void> createInvite(ClubInvite invite);
+
+  /// Returns a list of all [invites].
+  Future<List<ClubInvite>> invites();
+
+  /// False when no invite has that id.
+  Future<bool> revokeInvite(String id, DateTime now);
+
+  /// Atomically consumes one use of the usable invite with [codeHash] and adds
+  /// [member]. Returns null (and changes nothing) when no usable invite matches.
+  /// A uid that is already a member gets its stored member back without
+  /// consuming a use.
+  Future<ClubMember?> redeemInvite(String codeHash, ClubMember member, DateTime now);
+
+  /// Refuses to demote the only organizer.
+  Future<MemberChange> setRole(String uid, ClubRole role);
+
+  /// Refuses to remove the only organizer.
+  Future<MemberChange> removeMember(String uid);
+}
+
+/// An in-memory implementation of [ClubStore].
+final class InMemoryClubStore implements ClubStore {
+  final Map<String, ClubMember> _members = {};
+  final Map<String, ClubInvite> _invites = {};
+
+  @override
+  Future<ClubMember?> member(String uid) async => _members[uid];
+
+  @override
+  Future<List<ClubMember>> members() async => _members.values.toList();
+
+  @override
+  Future<ClubMember> addMember(ClubMember member) async =>
+      _members.putIfAbsent(member.uid, () => member);
+
+  @override
+  Future<void> createInvite(ClubInvite invite) async {
+    _invites[invite.id] = invite;
+  }
+
+  @override
+  Future<List<ClubInvite>> invites() async => _invites.values.toList();
+
+  @override
+  Future<bool> revokeInvite(String id, DateTime now) async {
+    final invite = _invites[id];
+    if (invite == null) return false;
+    final updated = ClubInvite(
+      id: invite.id,
+      codeHash: invite.codeHash,
+      createdBy: invite.createdBy,
+      maxUses: invite.maxUses,
+      usesCount: invite.usesCount,
+      expiresAt: invite.expiresAt,
+      revokedAt: now,
+    );
+    _invites[id] = updated;
+    return true;
+  }
+
+  @override
+  Future<ClubMember?> redeemInvite(String codeHash, ClubMember member, DateTime now) async {
+    if (_members.containsKey(member.uid)) return _members[member.uid];
+
+    final invite = _invites.values.firstWhere(
+      (i) => i.codeHash == codeHash && i.isUsableAt(now),
+      orElse: () => ClubInvite(
+        id: '',
+        codeHash: '',
+        createdBy: '',
+        maxUses: 0,
+        usesCount: 0,
+        expiresAt: DateTime(0),
+      ),
+    );
+
+    if (invite.id.isEmpty) return null;
+
+    final updatedInvite = ClubInvite(
+      id: invite.id,
+      codeHash: invite.codeHash,
+      createdBy: invite.createdBy,
+      maxUses: invite.maxUses,
+      usesCount: invite.usesCount + 1,
+      expiresAt: invite.expiresAt,
+      revokedAt: invite.revokedAt,
+    );
+
+    _invites[invite.id] = updatedInvite;
+    return addMember(member);
+  }
+
+  @override
+  Future<MemberChange> setRole(String uid, ClubRole role) async {
+    final current = _members[uid];
+    if (current == null) return MemberChange.notFound;
+
+    final organizers = _members.values.where((m) => m.role == ClubRole.organizer);
+    if (current.role == ClubRole.organizer &&
+        role != ClubRole.organizer &&
+        organizers.length <= 1) {
+      return MemberChange.lastOrganizer;
+    }
+
+    _members[uid] = ClubMember(uid: current.uid, displayName: current.displayName, role: role);
+    return MemberChange.ok;
+  }
+
+  @override
+  Future<MemberChange> removeMember(String uid) async {
+    final current = _members[uid];
+    if (current == null) return MemberChange.notFound;
+
+    if (current.role == ClubRole.organizer) {
+      final organizers = _members.values.where((m) => m.role == ClubRole.organizer);
+      if (organizers.length <= 1) return MemberChange.lastOrganizer;
+    }
+
+    _members.remove(uid);
+    return MemberChange.ok;
+  }
+}
