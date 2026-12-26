@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 
 import 'demo_keys.dart';
+import 'kpop_club_preset_extras.dart';
 
 /// Demo-only Member vs Organizer preview. This is not sign-in or real auth.
 enum DemoPreviewRole {
@@ -121,6 +122,7 @@ class DemoRoleSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final starlight = context.findAncestorWidgetOfExactType<KpopStarlightBanner>() != null;
     return Column(
       key: DemoKeys.roleSwitch,
       crossAxisAlignment: .start,
@@ -138,25 +140,50 @@ class DemoRoleSwitch extends StatelessWidget {
           spacing: 6,
           runSpacing: 4,
           children: [
-            ChoiceChip(
+            _roleChip(
               key: DemoKeys.roleMember,
-              visualDensity: .compact,
-              materialTapTargetSize: .shrinkWrap,
-              label: const Text('Member'),
+              label: 'Member',
               selected: role == .member,
-              onSelected: (_) => onChanged(.member),
+              starlight: starlight,
+              onSelected: () => onChanged(.member),
             ),
-            ChoiceChip(
+            _roleChip(
               key: DemoKeys.roleOrganizer,
-              visualDensity: .compact,
-              materialTapTargetSize: .shrinkWrap,
-              label: const Text('Organizer'),
+              label: 'Organizer',
               selected: role == .organizer,
-              onSelected: (_) => onChanged(.organizer),
+              starlight: starlight,
+              onSelected: () => onChanged(.organizer),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _roleChip({
+    required Key key,
+    required String label,
+    required bool selected,
+    required bool starlight,
+    required VoidCallback onSelected,
+  }) {
+    final ink = selected ? kKpopStarlightChipSelectedInk : kKpopStarlightPearl;
+    return ChoiceChip(
+      key: key,
+      visualDensity: .compact,
+      materialTapTargetSize: .shrinkWrap,
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
+      backgroundColor: starlight ? kKpopStarlightChipIdleFill : null,
+      selectedColor: starlight ? kKpopStarlightChipSelectedFill : null,
+      checkmarkColor: starlight ? kKpopStarlightChipSelectedInk : null,
+      labelStyle: starlight ? TextStyle(color: ink) : null,
+      side: starlight
+          ? BorderSide(
+              color: selected ? kKpopStarlightChipSelectedFill : kKpopStarlightChipIdleBorder,
+            )
+          : null,
     );
   }
 }

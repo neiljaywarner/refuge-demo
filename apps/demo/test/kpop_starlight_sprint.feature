@@ -19,6 +19,7 @@ Feature: K-pop Starlight sprint (Part of #212)
     When the demo shell loads
     Then I see the Starlight twilight banner with Invite-Only and Member pills
     And header text on the dark indigo banner uses light pearl contrast
+    And Member and Organizer role chips keep WCAG AA contrast in both selected states
     When I switch View as to Organizer
     Then the banner role pill reads Organizer
     When I switch View as back to Member

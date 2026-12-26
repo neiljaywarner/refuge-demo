@@ -20,6 +20,18 @@ const kKpopStarlightHeader = Color(0xFF312E81);
 /// Lavender-pearl header text/pill contrast for the K-pop Starlight tenant preset.
 const kKpopStarlightPearl = Color(0xFFF5F3FF);
 
+/// Crisp pearl fill for a selected Starlight role-switch chip.
+const kKpopStarlightChipSelectedFill = Color(0xFFF8F7FF);
+
+/// Deep indigo label and checkmark on a selected Starlight role-switch chip.
+const kKpopStarlightChipSelectedInk = Color(0xFF1B1464);
+
+/// Solid indigo fill for an unselected Starlight role-switch chip.
+const kKpopStarlightChipIdleFill = Color(0xFF28207A);
+
+/// Subtle pearl outline for an unselected Starlight role-switch chip.
+const kKpopStarlightChipIdleBorder = Color(0x66F8F7FF);
+
 /// Formats a calm days/hours/minutes countdown for widget tests and first paint.
 String formatKpopComebackCountdown(DateTime now, DateTime comebackAt) {
   final remaining = comebackAt.difference(now);
@@ -87,6 +99,8 @@ class KpopStarlightBanner extends StatelessWidget {
       onSurfaceVariant: pearl.withValues(alpha: 0.88),
       surface: kKpopStarlightHeader,
       surfaceContainerHighest: pearl.withValues(alpha: 0.16),
+      secondaryContainer: kKpopStarlightChipSelectedFill,
+      onSecondaryContainer: kKpopStarlightChipSelectedInk,
       outline: pearl.withValues(alpha: 0.45),
       outlineVariant: pearl.withValues(alpha: 0.32),
     );
@@ -103,11 +117,14 @@ class KpopStarlightBanner extends StatelessWidget {
           textTheme: textTheme,
           iconTheme: const IconThemeData(color: kKpopStarlightPearl),
           chipTheme: base.chipTheme.copyWith(
-            backgroundColor: pearl.withValues(alpha: 0.12),
-            selectedColor: pearl.withValues(alpha: 0.28),
+            backgroundColor: kKpopStarlightChipIdleFill,
+            selectedColor: kKpopStarlightChipSelectedFill,
+            checkmarkColor: kKpopStarlightChipSelectedInk,
             labelStyle: textTheme.labelLarge?.copyWith(color: pearl),
-            secondaryLabelStyle: textTheme.labelLarge?.copyWith(color: pearl),
-            side: BorderSide(color: pearl.withValues(alpha: 0.45)),
+            secondaryLabelStyle: textTheme.labelLarge?.copyWith(
+              color: kKpopStarlightChipSelectedInk,
+            ),
+            side: const BorderSide(color: kKpopStarlightChipIdleBorder),
           ),
         ),
         child: Padding(
