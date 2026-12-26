@@ -1,5 +1,6 @@
 // Keep the Flutter SDK import for compatibility with older Flutter releases.
 // ignore: deprecated_member_use
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -260,21 +261,58 @@ class _StarlightPill extends StatelessWidget {
 }
 
 /// Live Comeback Countdown chip. K-pop tenant extra, not a shared Refuge timer.
-class KpopComebackCountdownChip extends StatelessWidget {
-  /// Creates a deterministic countdown chip for the sample comeback.
+class KpopComebackCountdownChip extends StatefulWidget {
+  /// Creates a countdown chip for the sample comeback.
   const KpopComebackCountdownChip({super.key, this.now, this.comebackAt});
 
-  /// Optional clock override. Defaults to [DateTime.now] so the live UI ticks.
+  /// Optional clock override. When set, the chip stays frozen for tests.
   final DateTime? now;
 
   /// Optional target override. Defaults to [kpopListeningPartyAt].
   final DateTime? comebackAt;
 
   @override
+  State<KpopComebackCountdownChip> createState() => _KpopComebackCountdownChipState();
+}
+
+class _KpopComebackCountdownChipState extends State<KpopComebackCountdownChip> {
+  Timer? _tick;
+
+  bool get _live => widget.now == null;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTicker();
+  }
+
+  @override
+  void didUpdateWidget(covariant KpopComebackCountdownChip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.now != widget.now) _syncTicker();
+  }
+
+  void _syncTicker() {
+    _tick?.cancel();
+    _tick = null;
+    if (!_live) return;
+    _tick = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final clock = now ?? .now();
-    final label = formatKpopComebackCountdown(clock, comebackAt ?? kpopListeningPartyAt(clock));
+    final clock = widget.now ?? .now();
+    final target = widget.comebackAt ?? kpopListeningPartyAt(clock);
+    final label = formatKpopComebackCountdown(clock, target);
     return Chip(
       key: KpopClubPresetKeys.countdownChip,
       avatar: Icon(Icons.hourglass_bottom_outlined, size: 16, color: theme.colorScheme.primary),

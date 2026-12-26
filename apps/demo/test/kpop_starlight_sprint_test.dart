@@ -397,6 +397,64 @@ void main() {
       );
     });
 
+    testWidgets('countdown chip uses the loaded gathering start instead of rolling on its own', (
+      tester,
+    ) async {
+      final loadedStart = DateTime.utc(2026, 12, 25, 23);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: KpopComebackCountdownChip(
+              now: DateTime.utc(2026, 12, 26, 1),
+              comebackAt: loadedStart,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Starting now'), findsOneWidget);
+      expect(
+        find.text(
+          formatKpopComebackCountdown(DateTime.utc(2026, 12, 26, 1), kpopListeningPartyAt()),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('live countdown text refreshes and a now override stays frozen', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: KpopComebackCountdownChip(
+              comebackAt: DateTime.now().toUtc().add(const Duration(minutes: 45, seconds: 20)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.textContaining('Starts in'), findsOneWidget);
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.byKey(KpopClubPresetKeys.countdownChip), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: KpopComebackCountdownChip(
+              now: kKpopDemoNow,
+              comebackAt: kKpopDemoNow.add(const Duration(minutes: 45)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Starts in 45 minutes'), findsOneWidget);
+      await tester.pump(const Duration(minutes: 1));
+      expect(find.text('Starts in 45 minutes'), findsOneWidget);
+    });
+
     testWidgets('listening party uses local time, spots open, and choice confirmation', (
       tester,
     ) async {
