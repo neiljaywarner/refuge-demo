@@ -1,0 +1,21 @@
+url: https://demo.refugesite.com
+---
+- openLink: https://demo.refugesite.com
+- extendedWaitUntil:
+    visible: ".*Northstar Maker Collective.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "dm_message_input"
+    direction: DOWN
+    timeout: 15000
+- tapOn: ".*To Alex Rivera.*"
+- tapOn:
+    id: "dm_message_input"
+- inputText: "Can I borrow the laser jig on Saturday?"
+- hideKeyboard
+- tapOn:
+    id: "dm_message_button"
+- extendedWaitUntil:
+    visible: ".*Can I borrow the laser jig on Saturday\\?.*"
+    timeout: 10000

@@ -43,6 +43,11 @@ jobs:
       - name: Verify Dart style enforcement wiring
         run: bash infra/scripts/verify_dart_style_rules.sh
 
+      - name: Parse Maestro YAML flows
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml
+          bash infra/scripts/verify_maestro_flows.sh
+
       - name: Validate Caddyfile with Caddy 2
         run: |
           docker run --rm \
@@ -98,6 +103,7 @@ jobs:
           dart test test/firebase_test_lab_support_test.dart
           dart test test/forgejo_pub_cli_test.dart
           dart test test/tenant_template_packs_test.dart
+          dart test test/pending_journeys_test.dart
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
           flutter test packages/refuge_ui/test
           flutter test packages/refuge_course_video/test

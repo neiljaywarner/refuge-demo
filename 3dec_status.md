@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-Starlight Member/Organizer role chips now keep high contrast in both states (`Part of #212`). Selected: indigo ink on pearl. Unselected: pearl on indigo. Local gates passed. This slice does not deploy.
+Rebased coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. Local format, analyze, and tests passed. This slice does not deploy or re-grade the live host.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T23:02:00-06:00`
-- WIP: Starlight role-chip contrast PR (`Part of #212`)
-- Waiting on: CI on the contrast PR. Do not merge. Do not deploy.
+- Last updated: `2026-12-25T23:25:00-06:00`
+- WIP: Rebased `cursor/bdd-maestro-coverage-741c` onto latest `main`
+- Waiting on: CI on the rebased PR
 - ETA:
-- Start: `2026-12-25T22:59:00-06:00`
-- End: `2026-12-25T23:02:00-06:00`
+- Start: `2026-12-25T23:23:00-06:00`
+- End: `2026-12-25T23:25:00-06:00`
 
 ## Next 3 mini-milestones
-1. Open a ready PR and wait for CI.
-2. Leave the PR unmerged from this pass.
-3. Live deploy and visual check stay a later manual step.
+1. Push the rebased `#175` branch and wait for CI.
+2. Keep `#149`, `#238`, and coverage Semantics ids intact.
+3. Live Maestro against deployed hosts stays a later check.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)

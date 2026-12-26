@@ -24,6 +24,7 @@ reviews:
     - "!**/*.config.dart"
     - "!**/*.gen.dart"
     - "!**/generated/**"
+    - "!**/test/features/**_test.dart"
     - "!**/*_client/lib/src/protocol/**"
     - "!**/migrations/**"
     - "!**/.dart_tool/**"

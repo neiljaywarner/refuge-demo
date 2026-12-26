@@ -379,17 +379,32 @@ class _DemoShellState extends State<DemoShell> {
     bottomNavigationBar: NavigationBar(
       selectedIndex: _section.index,
       onDestinationSelected: (index) => setState(() => _section = _Section.values[index]),
-      destinations: const [
+      destinations: [
         NavigationDestination(
-          icon: Icon(Icons.home_outlined, key: DemoKeys.homeTab),
+          icon: Semantics(
+            identifier: DemoKeys.navHomeId,
+            label: 'Home',
+            button: true,
+            child: const Icon(Icons.home_outlined, key: DemoKeys.homeTab),
+          ),
           label: 'Home',
         ),
         NavigationDestination(
-          icon: Icon(Icons.dynamic_feed_outlined, key: DemoKeys.feedTab),
+          icon: Semantics(
+            identifier: DemoKeys.navFeedId,
+            label: 'Feed',
+            button: true,
+            child: const Icon(Icons.dynamic_feed_outlined, key: DemoKeys.feedTab),
+          ),
           label: 'Feed',
         ),
         NavigationDestination(
-          icon: Icon(Icons.person_outline, key: DemoKeys.profileTab),
+          icon: Semantics(
+            identifier: DemoKeys.navProfileId,
+            label: 'Profile',
+            button: true,
+            child: const Icon(Icons.person_outline, key: DemoKeys.profileTab),
+          ),
           label: 'Profile',
         ),
       ],
@@ -713,19 +728,24 @@ class _Home extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: .stretch,
                     children: [
-                      TextField(
-                        key: DemoKeys.postInput,
-                        controller: postController,
-                        enabled: moderation.membersCanPost || moderation.isOrganizer,
-                        minLines: 1,
-                        maxLines: 2,
-                        textInputAction: .send,
-                        onSubmitted: (_) => onSubmitPost(),
-                        decoration: .new(
-                          isDense: true,
-                          labelText: 'Share a note in $primarySpace',
-                          hintText: 'Share a quick update...',
-                          border: const OutlineInputBorder(),
+                      Semantics(
+                        identifier: DemoKeys.composerInputId,
+                        textField: true,
+                        label: 'Share a note in $primarySpace',
+                        child: TextField(
+                          key: DemoKeys.postInput,
+                          controller: postController,
+                          enabled: moderation.membersCanPost || moderation.isOrganizer,
+                          minLines: 1,
+                          maxLines: 2,
+                          textInputAction: .send,
+                          onSubmitted: (_) => onSubmitPost(),
+                          decoration: .new(
+                            isDense: true,
+                            labelText: 'Share a note in $primarySpace',
+                            hintText: 'Share a quick update...',
+                            border: const OutlineInputBorder(),
+                          ),
                         ),
                       ),
                       if (pendingMedia case final media?) ...[
@@ -767,13 +787,18 @@ class _Home extends StatelessWidget {
                             icon: const Icon(Icons.gif_box_outlined),
                             label: const Text('Attach GIF'),
                           ),
-                          FilledButton.icon(
-                            key: DemoKeys.postSubmit,
-                            onPressed: moderation.membersCanPost || moderation.isOrganizer
-                                ? onSubmitPost
-                                : null,
-                            icon: const Icon(Icons.send_outlined),
-                            label: const Text('Post update'),
+                          Semantics(
+                            identifier: DemoKeys.composerSubmitId,
+                            button: true,
+                            label: 'Post update',
+                            child: FilledButton.icon(
+                              key: DemoKeys.postSubmit,
+                              onPressed: moderation.membersCanPost || moderation.isOrganizer
+                                  ? onSubmitPost
+                                  : null,
+                              icon: const Icon(Icons.send_outlined),
+                              label: const Text('Post update'),
+                            ),
                           ),
                         ],
                       ),
@@ -842,28 +867,38 @@ class _Home extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        TextField(
-                          key: DemoKeys.dmInput,
-                          controller: dmController,
-                          minLines: 1,
-                          maxLines: 2,
-                          textInputAction: .send,
-                          onSubmitted: (_) => onSubmitDirectMessage(),
-                          decoration: const .new(
-                            isDense: true,
-                            labelText: 'Message',
-                            hintText: 'Say hello to a fictional member...',
-                            border: OutlineInputBorder(),
+                        Semantics(
+                          identifier: DemoKeys.dmInputId,
+                          textField: true,
+                          label: 'Message',
+                          child: TextField(
+                            key: DemoKeys.dmInput,
+                            controller: dmController,
+                            minLines: 1,
+                            maxLines: 2,
+                            textInputAction: .send,
+                            onSubmitted: (_) => onSubmitDirectMessage(),
+                            decoration: const .new(
+                              isDense: true,
+                              labelText: 'Message',
+                              hintText: 'Say hello to a fictional member...',
+                              border: OutlineInputBorder(),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
                         Align(
                           alignment: .centerRight,
-                          child: FilledButton.icon(
-                            key: DemoKeys.dmSubmit,
-                            onPressed: onSubmitDirectMessage,
-                            icon: const Icon(Icons.mail_outline),
-                            label: const Text('Send message'),
+                          child: Semantics(
+                            identifier: DemoKeys.dmSubmitId,
+                            button: true,
+                            label: 'Send message',
+                            child: FilledButton.icon(
+                              key: DemoKeys.dmSubmit,
+                              onPressed: onSubmitDirectMessage,
+                              icon: const Icon(Icons.mail_outline),
+                              label: const Text('Send message'),
+                            ),
                           ),
                         ),
                         for (final message in directMessages) ...[
@@ -1222,12 +1257,17 @@ class _ProposedOfferCard extends StatelessWidget {
           const SizedBox(height: 6),
           const Text(ProposedOffer.disclaimer),
           const SizedBox(height: 10),
-          FilledButton.tonal(
-            key: DemoKeys.pilotCta,
-            onPressed: () => ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(const SnackBar(content: Text(ProposedOffer.comingSoonSnackbar))),
-            child: const Text(ProposedOffer.pilotCtaLabel),
+          Semantics(
+            identifier: DemoKeys.pilotCtaId,
+            button: true,
+            label: ProposedOffer.pilotCtaLabel,
+            child: FilledButton.tonal(
+              key: DemoKeys.pilotCta,
+              onPressed: () => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(const SnackBar(content: Text(ProposedOffer.comingSoonSnackbar))),
+              child: const Text(ProposedOffer.pilotCtaLabel),
+            ),
           ),
         ],
       ),

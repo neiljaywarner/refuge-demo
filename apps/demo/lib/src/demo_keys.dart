@@ -91,4 +91,29 @@ abstract final class DemoKeys {
 
   /// Organizer-only chip that restores hidden posts (`#212`).
   static const restoreHiddenPosts = ValueKey<String>('demo-restore-hidden-posts');
+
+  /// Semantics ids shared by BDD, Patrol, and Maestro (`#173`, aligned with `#149`).
+  /// Home tab semantics id.
+  static const navHomeId = 'demo_nav_home';
+
+  /// Feed tab semantics id.
+  static const navFeedId = 'demo_nav_feed';
+
+  /// Profile tab semantics id.
+  static const navProfileId = 'demo_nav_profile';
+
+  /// Show & Tell composer field semantics id.
+  static const composerInputId = 'composer_post_input';
+
+  /// Show & Tell submit button semantics id.
+  static const composerSubmitId = 'composer_post_button';
+
+  /// Direct message field semantics id.
+  static const dmInputId = 'dm_message_input';
+
+  /// Direct message send button semantics id.
+  static const dmSubmitId = 'dm_message_button';
+
+  /// Pilot CTA semantics id.
+  static const pilotCtaId = 'marketing_pilot_cta';
 }
