@@ -224,16 +224,15 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
             ],
           ),
           drawer: wide ? null : Drawer(child: SafeArea(child: outline)),
-          body: wide
-              ? Row(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    SizedBox(width: 280, child: outline),
-                    const VerticalDivider(width: 1),
-                    Expanded(child: reader),
-                  ],
-                )
-              : reader,
+          body: Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              if (wide)
+                SizedBox(key: const ValueKey('course_outline_pane'), width: 280, child: outline),
+              if (wide) const VerticalDivider(key: ValueKey('course_outline_divider'), width: 1),
+              Expanded(key: const ValueKey('course_lesson_pane'), child: reader),
+            ],
+          ),
         );
       },
     );

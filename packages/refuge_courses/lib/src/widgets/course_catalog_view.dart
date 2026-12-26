@@ -100,6 +100,15 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
   bool _ownsReload(int generation, CourseRepository repository) =>
       mounted && generation == _reloadGeneration && identical(repository, widget.repository);
 
+  void _retry() {
+    _listen();
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    unawaited(_reload());
+  }
+
   Future<void> _reload() async {
     final generation = ++_reloadGeneration;
     final repository = widget.repository;
@@ -147,7 +156,7 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
           children: [
             Text('Could not load courses.', style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _reload, child: const Text('Retry')),
+            FilledButton(onPressed: _retry, child: const Text('Retry')),
           ],
         ),
       );

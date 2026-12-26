@@ -128,10 +128,33 @@ class _CourseLessonViewState extends State<CourseLessonView> {
       identical(repository, widget.repository) &&
       lessonId == widget.lesson.id;
 
+  bool get _hasUnsavedReflection => _reflectionController.text != _savedReflectionText;
+
+  void _applyLoadedReflection(LessonReflection? reflection) {
+    if (_hasUnsavedReflection) {
+      return;
+    }
+    final incoming = reflection?.text ?? '';
+    if (_reflectionController.text != incoming) {
+      _reflectionController.value = TextEditingValue(
+        text: incoming,
+        selection: TextSelection.collapsed(offset: incoming.length),
+      );
+    }
+    _savedReflectionText = incoming;
+    _reflectionSaved = reflection != null;
+  }
+
   Future<void> _load() async {
     final generation = ++_generation;
     final repository = widget.repository;
     final lessonId = widget.lesson.id;
+    if (!_loading) {
+      setState(() {
+        _loading = true;
+        _loadError = null;
+      });
+    }
     try {
       final completed = await repository.getCompletedLessonIds();
       if (!_owns(generation, repository, lessonId)) {
@@ -143,9 +166,7 @@ class _CourseLessonViewState extends State<CourseLessonView> {
       }
       setState(() {
         _completed = completed.contains(lessonId);
-        _reflectionController.text = reflection?.text ?? '';
-        _savedReflectionText = _reflectionController.text;
-        _reflectionSaved = reflection != null;
+        _applyLoadedReflection(reflection);
         _loading = false;
         _loadError = null;
       });
@@ -161,10 +182,14 @@ class _CourseLessonViewState extends State<CourseLessonView> {
   }
 
   Future<void> _saveReflection() async {
+    if (_savingReflection || _marking) {
+      return;
+    }
     final generation = _generation;
     final repository = widget.repository;
     final lessonId = widget.lesson.id;
-    final text = _reflectionController.text.trim();
+    final submitted = _reflectionController.text;
+    final text = submitted.trim();
     setState(() {
       _savingReflection = true;
       _reflectionSaved = false;
@@ -178,8 +203,8 @@ class _CourseLessonViewState extends State<CourseLessonView> {
         return;
       }
       setState(() {
-        _savedReflectionText = _reflectionController.text;
-        _reflectionSaved = true;
+        _savedReflectionText = submitted;
+        _reflectionSaved = _reflectionController.text == submitted;
       });
     } catch (_) {
       if (!_owns(generation, repository, lessonId)) {
@@ -194,6 +219,9 @@ class _CourseLessonViewState extends State<CourseLessonView> {
   }
 
   Future<void> _markComplete({required bool advance}) async {
+    if (_marking || _savingReflection || _completed) {
+      return;
+    }
     final generation = _generation;
     final repository = widget.repository;
     final lessonId = widget.lesson.id;
@@ -338,7 +366,6 @@ class _CourseLessonViewState extends State<CourseLessonView> {
             label: 'Private lesson notes',
             child: TextField(
               controller: _reflectionController,
-              enabled: !_savingReflection,
               minLines: 3,
               maxLines: 6,
               decoration: const InputDecoration(
@@ -355,7 +382,7 @@ class _CourseLessonViewState extends State<CourseLessonView> {
               button: true,
               label: 'Save reflection',
               child: OutlinedButton(
-                onPressed: _savingReflection ? null : _saveReflection,
+                onPressed: _savingReflection || _marking ? null : _saveReflection,
                 child: Text(_savingReflection ? 'Saving…' : 'Save reflection'),
               ),
             ),
@@ -372,7 +399,7 @@ class _CourseLessonViewState extends State<CourseLessonView> {
           button: true,
           label: widget.hasNextLesson ? 'Mark complete and next lesson' : 'Mark complete',
           child: FilledButton(
-            onPressed: _marking || _completed
+            onPressed: _marking || _completed || _savingReflection
                 ? null
                 : () => _markComplete(advance: widget.hasNextLesson),
             child: Text(

@@ -782,6 +782,184 @@ void main() {
       );
     });
 
+    testWidgets('unsaved reflection survives a completion progress update', (tester) async {
+      await setSurface(tester, const Size(1200, 1600));
+      final repository = repo();
+      addTearDown(repository.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: sampleCourse(),
+            repository: repository,
+            initialLessonId: 'cb-gathering',
+            surfaceBuilder: fakeSurface,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.bySemanticsIdentifier(CourseLessonView.reflectionSemanticsId),
+        'Unsaved gathering note',
+      );
+      await tester.pump();
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.markCompleteSemanticsId));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Unsaved gathering note'), findsOneWidget);
+      expect(find.text('1 of 3 lessons complete'), findsOneWidget);
+      expect(find.text('Completed'), findsOneWidget);
+    });
+
+    testWidgets('pending reflection save keeps the draft and blocks advance', (tester) async {
+      await setSurface(tester, const Size(1200, 1600));
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = ControllableCourseRepository(inner);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: sampleCourse(),
+            repository: repository,
+            initialLessonId: 'cb-norms',
+            surfaceBuilder: fakeSurface,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.bySemanticsIdentifier(CourseLessonView.reflectionSemanticsId),
+        'Draft while saving',
+      );
+      repository.saveGate = Completer<void>();
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.reflectionSaveSemanticsId));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.descendant(
+                of: find.bySemanticsIdentifier(CourseLessonView.markCompleteSemanticsId),
+                matching: find.byType(FilledButton),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.markCompleteSemanticsId));
+      await tester.pump();
+      expect(find.text('Which two norms would you keep for a first gathering?'), findsOneWidget);
+      expect(find.text('What is one thing you will prepare before hosting?'), findsNothing);
+      expect(find.text('Draft while saving'), findsOneWidget);
+
+      repository.saveGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Draft while saving'), findsOneWidget);
+      expect(find.text('Reflection saved.'), findsOneWidget);
+      expect(find.text('Which two norms would you keep for a first gathering?'), findsOneWidget);
+    });
+
+    testWidgets('newer reflection edits survive an in-flight save', (tester) async {
+      await setSurface(tester, const Size(800, 1600));
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = ControllableCourseRepository(inner);
+      final lesson = sampleCourse().orderedLessons[1];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(lesson: lesson, repository: repository),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.bySemanticsIdentifier(CourseLessonView.reflectionSemanticsId),
+        'First draft',
+      );
+      repository.saveGate = Completer<void>();
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.reflectionSaveSemanticsId));
+      await tester.pump();
+
+      await tester.enterText(
+        find.bySemanticsIdentifier(CourseLessonView.reflectionSemanticsId),
+        'Newer unsaved draft',
+      );
+      await tester.pump();
+      repository.saveGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Newer unsaved draft'), findsOneWidget);
+      expect(find.text('First draft'), findsNothing);
+      expect(find.text('Reflection saved.'), findsNothing);
+      expect((await inner.getReflection('cb-norms'))?.text, 'First draft');
+    });
+
+    testWidgets('unsaved reflection survives resizing across 840px', (tester) async {
+      await setSurface(tester, const Size(900, 1600));
+      final repository = repo();
+      addTearDown(repository.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: sampleCourse(),
+            repository: repository,
+            initialLessonId: 'cb-norms',
+            surfaceBuilder: fakeSurface,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('A short agenda and shared norms'));
+      await tester.pump();
+      await tester.enterText(
+        find.bySemanticsIdentifier(CourseLessonView.reflectionSemanticsId),
+        'Keep this draft across resize',
+      );
+      await tester.pump();
+      expect(find.text('Correct.'), findsOneWidget);
+
+      Future<void> resize(Size size) async {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+      }
+
+      await resize(const Size(700, 1600));
+      expect(find.text('Keep this draft across resize'), findsOneWidget);
+      expect(find.text('Correct.'), findsOneWidget);
+
+      await resize(const Size(900, 1600));
+      expect(find.text('Keep this draft across resize'), findsOneWidget);
+      expect(find.text('Correct.'), findsOneWidget);
+      expect(find.text('Course outline'), findsOneWidget);
+    });
+
+    testWidgets('catalog retries a course-load failure', (tester) async {
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = ControllableCourseRepository(inner)..failCourses = StateError('catalog');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseCatalogView(repository: repository, onOpenCourse: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Could not load courses.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+
+      repository.failCourses = null;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.text('Could not load courses.'), findsNothing);
+      expect(find.text('Community Building 101'), findsOneWidget);
+    });
+
     testWidgets('resources render and invoke the opener', (tester) async {
       final repository = repo();
       addTearDown(repository.dispose);
@@ -904,6 +1082,7 @@ class ControllableCourseRepository implements CourseRepository {
   Completer<void>? loadGate;
   Completer<void>? saveGate;
   Completer<void>? completeGate;
+  Object? failCourses;
   Object? failLoad;
   Object? failSave;
   Object? failComplete;
@@ -917,6 +1096,10 @@ class ControllableCourseRepository implements CourseRepository {
   @override
   Future<List<Course>> getCourses() async {
     await _wait(coursesGate);
+    final error = failCourses;
+    if (error != null) {
+      throw error;
+    }
     return inner.getCourses();
   }
 

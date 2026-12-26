@@ -78,3 +78,23 @@ Feature: Tenant-neutral course MVP
     Given lesson A has a saved reflection
     When the reader switches to lesson B before B finishes loading
     Then A's text is gone and save stays disabled until B loads
+
+  Scenario: Unsaved reflection survives a completion progress update
+    Given a lesson with an unsaved private note
+    When I mark the lesson complete and progress reloads
+    Then the unsaved note is still in the reflection field
+
+  Scenario: Pending reflection save blocks lesson advance
+    Given a reflection save is still in flight
+    When I mark the lesson complete
+    Then the reader stays on the same lesson and keeps the draft
+
+  Scenario: Unsaved reflection survives the wide layout breakpoint
+    Given a lesson with an unsaved private note on a wide player
+    When the viewport resizes from 900 to 700 and back to 900
+    Then the unsaved note and quiz answer are still there
+
+  Scenario: Catalog load failure stays retryable
+    Given the catalog cannot load courses
+    When I retry
+    Then the catalog shows the courses
