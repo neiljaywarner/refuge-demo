@@ -28,3 +28,28 @@ Feature: Tenant-neutral course MVP
     Given a lesson that is not complete
     When I mark it complete
     Then the outline progress includes that lesson
+
+  Scenario: Repository failure stays retryable
+    Given a lesson reader whose repository write fails
+    When I save a reflection or mark the lesson complete
+    Then the draft stays, the lesson stays incomplete, and I can retry
+
+  Scenario: Stale lesson results stay on the previous lesson
+    Given lesson A is still loading or saving
+    When the reader switches to lesson B
+    Then B does not show A's reflection, completion, or saved confirmation
+
+  Scenario: Catalog keeps the latest reload
+    Given catalog repository A is still loading
+    When the catalog switches to repository B
+    Then I see B's courses even if A finishes later
+
+  Scenario: Invalid playback ids keep the offline stub
+    Given a lesson with an empty or malformed playback id
+    When the lesson reader loads
+    Then the reader builds and the course video stays on the offline stub
+
+  Scenario: Lesson switch clears previous lesson state
+    Given lesson A has a saved reflection
+    When the reader switches to lesson B before B finishes loading
+    Then A's text is gone and save stays disabled until B loads

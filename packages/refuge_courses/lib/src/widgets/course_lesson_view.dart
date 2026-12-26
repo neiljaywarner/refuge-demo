@@ -69,6 +69,10 @@ class CourseLessonView extends StatefulWidget {
 class _CourseLessonViewState extends State<CourseLessonView> {
   final _reflectionController = TextEditingController();
   final _quizAnswers = <String, int>{};
+  var _generation = 0;
+  var _loading = true;
+  Object? _loadError;
+  String? _actionError;
   var _completed = false;
   var _savingReflection = false;
   var _reflectionSaved = false;
@@ -84,8 +88,7 @@ class _CourseLessonViewState extends State<CourseLessonView> {
   void didUpdateWidget(CourseLessonView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.lesson.id != widget.lesson.id || oldWidget.repository != widget.repository) {
-      _quizAnswers.clear();
-      _reflectionSaved = false;
+      _resetLessonState();
       _load();
     }
   }
@@ -96,50 +99,112 @@ class _CourseLessonViewState extends State<CourseLessonView> {
     super.dispose();
   }
 
+  void _resetLessonState() {
+    _quizAnswers.clear();
+    _reflectionController.clear();
+    _completed = false;
+    _savingReflection = false;
+    _reflectionSaved = false;
+    _marking = false;
+    _loading = true;
+    _loadError = null;
+    _actionError = null;
+  }
+
+  bool _owns(int generation, CourseRepository repository, String lessonId) =>
+      mounted &&
+      generation == _generation &&
+      identical(repository, widget.repository) &&
+      lessonId == widget.lesson.id;
+
   Future<void> _load() async {
-    final completed = await widget.repository.getCompletedLessonIds();
-    final reflection = await widget.repository.getReflection(widget.lesson.id);
-    if (!mounted) {
-      return;
+    final generation = ++_generation;
+    final repository = widget.repository;
+    final lessonId = widget.lesson.id;
+    try {
+      final completed = await repository.getCompletedLessonIds();
+      if (!_owns(generation, repository, lessonId)) {
+        return;
+      }
+      final reflection = await repository.getReflection(lessonId);
+      if (!_owns(generation, repository, lessonId)) {
+        return;
+      }
+      setState(() {
+        _completed = completed.contains(lessonId);
+        _reflectionController.text = reflection?.text ?? '';
+        _loading = false;
+        _loadError = null;
+      });
+    } catch (error) {
+      if (!_owns(generation, repository, lessonId)) {
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
     }
-    setState(() {
-      _completed = completed.contains(widget.lesson.id);
-      _reflectionController.text = reflection?.text ?? '';
-    });
   }
 
   Future<void> _saveReflection() async {
+    final generation = _generation;
+    final repository = widget.repository;
+    final lessonId = widget.lesson.id;
+    final text = _reflectionController.text.trim();
     setState(() {
       _savingReflection = true;
       _reflectionSaved = false;
+      _actionError = null;
     });
-    await widget.repository.saveReflection(
-      LessonReflection(
-        lessonId: widget.lesson.id,
-        text: _reflectionController.text.trim(),
-        updatedAt: DateTime.now().toUtc(),
-      ),
-    );
-    if (!mounted) {
-      return;
+    try {
+      await repository.saveReflection(
+        LessonReflection(lessonId: lessonId, text: text, updatedAt: DateTime.now().toUtc()),
+      );
+      if (!_owns(generation, repository, lessonId)) {
+        return;
+      }
+      setState(() => _reflectionSaved = true);
+    } catch (_) {
+      if (!_owns(generation, repository, lessonId)) {
+        return;
+      }
+      setState(() => _actionError = 'Could not save the reflection. Try again.');
+    } finally {
+      if (_owns(generation, repository, lessonId)) {
+        setState(() => _savingReflection = false);
+      }
     }
-    setState(() {
-      _savingReflection = false;
-      _reflectionSaved = true;
-    });
   }
 
   Future<void> _markComplete({required bool advance}) async {
-    setState(() => _marking = true);
-    await widget.repository.setLessonCompleted(widget.lesson.id, completed: true);
-    if (!mounted) {
-      return;
-    }
+    final generation = _generation;
+    final repository = widget.repository;
+    final lessonId = widget.lesson.id;
+    final onCompleted = widget.onCompleted;
     setState(() {
-      _completed = true;
-      _marking = false;
+      _marking = true;
+      _actionError = null;
     });
-    widget.onCompleted?.call(advance: advance);
+    try {
+      await repository.setLessonCompleted(lessonId, completed: true);
+      if (!_owns(generation, repository, lessonId)) {
+        return;
+      }
+      setState(() {
+        _completed = true;
+        _marking = false;
+      });
+      onCompleted?.call(advance: advance);
+    } catch (_) {
+      if (!_owns(generation, repository, lessonId)) {
+        return;
+      }
+      setState(() {
+        _marking = false;
+        _actionError = 'Could not mark the lesson complete. Try again.';
+      });
+    }
   }
 
   void _openResource(LessonResource resource) {
@@ -156,6 +221,22 @@ class _CourseLessonViewState extends State<CourseLessonView> {
     final lesson = widget.lesson;
     final theme = Theme.of(context);
     final videoId = lesson.videoPlaybackId;
+
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_loadError != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Text('Could not load this lesson.', style: theme.textTheme.bodyLarge),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: _load, child: const Text('Retry')),
+          ],
+        ),
+      );
+    }
 
     return ListView(
       padding: const .all(16),
@@ -241,6 +322,7 @@ class _CourseLessonViewState extends State<CourseLessonView> {
             label: 'Private lesson notes',
             child: TextField(
               controller: _reflectionController,
+              enabled: !_savingReflection,
               minLines: 3,
               maxLines: 6,
               decoration: const InputDecoration(
@@ -263,6 +345,10 @@ class _CourseLessonViewState extends State<CourseLessonView> {
             ),
           ),
           if (_reflectionSaved) Text('Reflection saved.', style: theme.textTheme.bodySmall),
+        ],
+        if (_actionError != null) ...[
+          const SizedBox(height: 12),
+          Text(_actionError!, style: theme.textTheme.bodyMedium, softWrap: true),
         ],
         const SizedBox(height: 24),
         Semantics(
