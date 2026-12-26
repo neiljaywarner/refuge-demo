@@ -36,6 +36,25 @@ Feature: Query-param vertical preset preview (#171, #160)
     And tapping the preview toggles playback unless reduced motion is enabled
     And the attachment metadata is saved in DemoLocalStore
 
+  Scenario: Switching presets while Attach Media is open discards the stale pick
+    Given the demo URL includes "?preset=kpop-club"
+    And the Attach Media sheet is open
+    When the active community preset changes before a pick returns
+    And I pick "Cozy vinyl spin" from the stale sheet
+    Then the composer does not keep that attachment
+    And the pick is not saved under the newly selected preset
+
+  Scenario: K-pop composer Post update stays tappable above the 390x844 bottom nav
+    Given the demo URL includes "?preset=kpop-club" on a 390x844 viewport
+    When the note composer grows to 2 lines
+    Then "Post update" stays clear above the bottom navigation bar
+    And "Post update" is tappable
+
+  Scenario: A newly sent K-pop direct message clears the 390x844 bottom nav
+    Given the demo URL includes "?preset=kpop-club" on a 390x844 viewport
+    When I send a direct message
+    Then the newly sent message stays clear above the bottom navigation bar
+
   Scenario: Visitor writes stay isolated per preset key in DemoLocalStore
     Given a shared DemoLocalStore
     When I post a note under "run-club" and switch to "golf-league"

@@ -2,18 +2,18 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-24 12:48 PT` · **Base checked:** `cc4de43` (`main`, `#176`)
+> **Last Updated:** `2026-12-25 17:32 CT` · **Base checked:** `5be6a33` (`main`, `#217`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-24 12:48 PT` |
+| Field | Live Status at `2026-12-25 17:32 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Merging `feat/63-tenant-template-rhythm` (`#177`, `Closes #63`, `Closes #157`, `Part of #164`): pure-Dart `TenantTemplate`, `Space`, `SpaceCategory`, `SpaceRepository`, neutral `makerTenantTemplate`, and auto-rolling `WeeklyRhythmConfig` (`refuge_core 0.2.0`). `PR #178` (`refuge_giphy 0.1.0`) is open; `#158` (`RhythmHeroCard`) & `#159` (`create_community_pack.dart`) queued next. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), and `#176` (`refuge_course_video`) merged on `main`; PRs `#172`, `#149`, `#175`, `#178` CI green. |
-| **Next Up (Priority Queue)** | **1.** Merge `#177`, `#172`, `#149`, `#178`, `#175` -> **2.** `#158` `RhythmHeroCard` (`refuge_ui 0.2.0`) + `#156`/`#169` (`refuge_giphy` widgets) + `#159` `create_community_pack.dart` -> **3.** Forgejo 6-module publish gate + `refuge-kpop-demo` launch |
+| **Actively Happening Right Now** | K-pop regression-guard PR `#226` (`Part of #216`, `Part of #212`) is open. Attach Media drops a stale pick after a preset switch. `390×844` tests cover a 2-line composer and a newly sent DM. Local format, analyze, and 43 demo tests passed after merging `#217`. This slice does not deploy and does not merge. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, and `#217` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Wait for CI on the K-pop regression-guard PR (`Part of #216`) -> **2.** Leave `#217` and `#218` on their own branches -> **3.** Live deploy and visual check stay a later manual step |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---
