@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-Rebased Organizer/Member moderation preview PR `#228` (`Part of #212`) onto `main` at `16f3926` (`#218`). Role switch, Invite-only badge, pause space, and hide/restore stay. K-pop `OrganizerSpotlightCard` wiring from `#218` stays. Main’s bottom-nav clearance stays. Local format, analyze, and 53 demo tests passed. This slice does not deploy.
+Landed RedBot polish on PR `#235` (`Part of #212`): Starlight contrast, dynamic role pill, spoiler semantics, and mood toggle-off. Local gates passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T18:50:00-06:00`
-- WIP: Rebased Organizer/Member moderation preview PR `#228` (`Part of #212`) onto `#218`
-- Waiting on: CI on the rebased PR. Do not merge from this pass.
+- Last updated: `2026-12-25T21:58:00-06:00`
+- WIP: Waiting on CI for the `#235` polish commit
+- Waiting on: CI on PR `#235`. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-25T18:48:00-06:00`
-- End: `2026-12-25T18:50:00-06:00`
+- Start: `2026-12-25T21:49:00-06:00`
+- End: `2026-12-25T21:58:00-06:00`
 
 ## Next 3 mini-milestones
-1. Push the rebased `#228` branch and wait for CI. Do not merge from this pass.
-2. Keep K-pop spotlight wiring from `#218` intact on `?preset=kpop-club`.
+1. Wait for CI on the `#235` polish commit.
+2. Leave the PR unmerged from this pass.
 3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
