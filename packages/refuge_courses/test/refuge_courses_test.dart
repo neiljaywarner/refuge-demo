@@ -73,7 +73,7 @@ void main() {
           )
           .join(' ')
           .toLowerCase();
-      for (final word in ['belong', 'bema', 'auxano', 'mux']) {
+      for (final word in ['belong', 'bema', 'mux', 'acme']) {
         expect(blob.contains(word), isFalse, reason: word);
       }
     });
