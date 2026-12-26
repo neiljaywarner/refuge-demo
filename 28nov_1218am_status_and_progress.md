@@ -6,11 +6,11 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-Rebased K-pop `OrganizerSpotlightCard` wiring PR `#218` (`Part of #212`) onto `main` at `56e9cfb` (`#226`/`#227`). Spotlight stays on `?preset=kpop-club`. Main’s `390×844` nav clearance and web icons stay. Local format, analyze, and 47 demo tests passed. This work does not deploy.
+Rebased Organizer/Member moderation preview PR `#228` (`Part of #212`) onto `main` at `16f3926` (`#218`). Role switch, Invite-only badge, pause space, and hide/restore stay. K-pop `OrganizerSpotlightCard` wiring from `#218` stays. Main’s `390×844` nav clearance stays. Local format, analyze, and 53 demo tests passed. This work does not deploy.
 
 ## WIP
 
-K-pop spotlight wiring PR `#218` on `cursor/kpop-organizer-spotlight-522d`. Do not merge. Do not deploy.
+Organizer/Member moderation preview PR `#228` on `cursor/organizer-member-moderation-preview-15b9`. Do not merge. Do not deploy.
 
 ## Waiting
 
@@ -33,7 +33,12 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 18:50 CT** — Rebased `#228` onto `main` at `16f3926` after `#218` squash-merged. Status-file conflicts only. Spotlight wiring and moderation preview both stayed in `demo_shell.dart`. Main’s nav clearance stayed. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `flutter analyze apps/demo` and `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (53). — Push the rebased branch. Do not merge. Do not deploy.
+- **2026-12-25 18:48 CT** — Started rebase of `#228` onto `main` at `16f3926` after `#218` squash-merged. Status-file conflicts only. Spotlight wiring and moderation preview both stayed in `demo_shell.dart`. — Conflict markers in `status.md`, `3dec_status.md`, and this handoff. — Finish format, analyze, and tests, then push. Do not merge. Do not deploy.
+- **2026-12-25 18:41 CT** — Rebased `#228` onto `main` at `56e9cfb` after `#226` (`e0e1299`) and `#227` (`56e9cfb`). Composer conflict kept pause/hide behavior and main’s `_RevealBottomOnChange` nav clearance. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (51). — Push the rebased branch. Do not merge. Do not deploy.
 - **2026-12-25 18:40 CT** — Rebased `#218` onto `main` at `56e9cfb` after `#226` (`e0e1299`) and `#227` (`56e9cfb`). Status-file conflicts only. Spotlight wiring stayed on `?preset=kpop-club`. Main’s nav clearance and web icons stayed. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (47). — Push the rebased branch. Do not merge. Do not deploy.
+- **2026-12-25 17:49 CT** — Added Organizer/Member view switch and organizer-only moderation preview (`Part of #212`): Invite-only badge, pause/resume space, hide/restore post. Defaults to Member view. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test` printed `All tests passed!` (46). — Open a ready PR. Do not merge. Do not deploy.
+- **2026-12-25 17:36 CT** — Started Organizer/Member view switch and organizer-only moderation preview (`Part of #212`) from `main` at `5be6a33`. — Branch `cursor/organizer-member-moderation-preview-15b9`. Dedicated `demo_moderation_preview.dart` so `demo_shell.dart` stays a small wiring diff beside open PRs `#218` and `#227`. — Write the feature scenario and widget tests, then the preview widgets. Do not merge. Do not deploy.
 - **2026-12-25 17:32 CT** — Merged `main` at `5be6a33` (`#217`) into the regression-guard branch. Attach Media generation guard stayed intact. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (43). — Push the merge. Do not merge the PR. Do not deploy.
 - **2026-12-25 17:29 CT** — Attach Media now drops a sheet pick when `_snapshotGeneration` or the active preset changed while the sheet was open (`Part of #216`). Added `390×844` K-pop widget tests for a 2-line composer `Post update` tap and a newly sent DM clearing the bottom nav. `main` already cleared that nav, so no layout change. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (33). — Open a ready PR. Do not merge. Do not deploy.
 - **2026-12-25 17:25 CT** — Started K-pop regression guards (`Part of #216`, `Part of #212`) from `main` at `0759734`. — Branch `cursor/kpop-regression-guards-1a86`. Attach Media currently applies a sheet pick after `_openAttachMediaSheet` without checking `_snapshotGeneration`. — Write the failing widget tests, then the minimal generation guard and any `390×844` padding fix. Do not merge. Do not deploy.
@@ -119,6 +124,7 @@ Newest first.
 
 ## WIP
 
+- Organizer/Member moderation preview PR (`Part of #212`) on `cursor/organizer-member-moderation-preview-15b9`. Do not merge. Do not deploy.
 - `packages/refuge_course_video` playback fix on PR `#176` (`Part of #151`). Do not publish to the live Forgejo registry. This pull request does not deploy.
 - Docs hub #96 has the Forgejo, privacy-scan, and pre-build checkout notes on top of `150b86d`. Waiting on CI for this commit. Do not merge it from this pass. This pull request does not deploy.
 - #107 and #108 are on main. The live grade stays B until the demo is redeployed and the B+ check is run.
@@ -127,6 +133,7 @@ Newest first.
 
 ## Waiting
 
+- `#212`: CI on the Organizer/Member moderation preview PR. Do not merge. Do not deploy.
 - `#151`: CI on the updated `refuge_course_video` PR `#176`. Do not merge. Do not publish live.
 - #96: CI on the Forgejo, privacy-scan, and checkout notes. Do not merge from this pass. Live B+ stays open until the demo is redeployed.
 - Test Lab's historical dispatch returned HTTP 403. A new run needs authorized
