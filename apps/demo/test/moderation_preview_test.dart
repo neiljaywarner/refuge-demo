@@ -32,9 +32,10 @@ void main() {
       await _pumpKpop(tester);
 
       expect(find.byKey(DemoKeys.roleSwitch), findsOneWidget);
-      expect(find.text('View as: Member | Organizer · Demo preview'), findsOneWidget);
+      expect(find.text('Demo preview'), findsWidgets);
+      expect(find.textContaining('Preview as: Member'), findsOneWidget);
       expect(find.byKey(DemoKeys.inviteOnlyBadge), findsOneWidget);
-      expect(find.text('Invite-only'), findsWidgets);
+      expect(find.text('Invite-only'), findsOneWidget);
       expect(find.byKey(DemoKeys.pauseSpaceToggle), findsNothing);
       expect(find.text('Pause space'), findsNothing);
       expect(find.byKey(DemoKeys.hidePost('kp-post-1')), findsNothing);

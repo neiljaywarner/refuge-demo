@@ -1,5 +1,6 @@
 import 'package:demo/src/demo_keys.dart';
 import 'package:demo/src/demo_moderation_preview.dart';
+import 'package:demo/src/demo_presets.dart';
 import 'package:demo/src/demo_shell.dart';
 import 'package:demo/src/kpop_club_preset_extras.dart';
 import 'package:demo/src/music_club_listening_party.dart';
@@ -13,6 +14,36 @@ import 'package:refuge_ui/refuge_ui.dart';
 const _kpopUri = 'https://demo.refugesite.com/?preset=kpop-club';
 const _spoilerTitle = 'Spoiler: chorus harmony stack after the second verse';
 const _reportTitle = 'Friday comeback countdown: pick your listening wave above';
+
+const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const _months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+String _localClock(DateTime utc) {
+  final local = utc.toLocal();
+  final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+  final minute = local.minute.toString().padLeft(2, '0');
+  return '$hour12:$minute ${local.hour >= 12 ? 'PM' : 'AM'}';
+}
+
+String _localWeekday(DateTime utc) => _weekdays[utc.toLocal().weekday - 1];
+
+String _gatheringStart(DateTime utc) {
+  final local = utc.toLocal();
+  return '${_localWeekday(utc)}, ${_months[local.month - 1]} ${local.day} at ${_localClock(utc)}';
+}
 
 Future<void> _pumpKpop(WidgetTester tester, {Size size = const Size(390, 844)}) async {
   tester.view.physicalSize = size;
@@ -38,6 +69,13 @@ double _contrastRatio(Color a, Color b) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+void _expectNoKpopTimerJargon() {
+  expect(find.textContaining('UTC'), findsNothing);
+  expect(find.textContaining('2d 4h 30m'), findsNothing);
+  expect(find.textContaining('T23:00:00'), findsNothing);
+  expect(find.textContaining('.000Z'), findsNothing);
+}
+
 void main() {
   group('K-pop Starlight sprint (Part of #212)', () {
     testWidgets('mood chips on OrganizerSpotlightCard update selection cleanly', (tester) async {
@@ -46,19 +84,20 @@ void main() {
       final cozy = find.byKey(OrganizerSpotlightKeys.moodChip('cozy'));
       await tester.ensureVisible(cozy);
       expect(tester.widget<FilterChip>(cozy).selected, isFalse);
-      expect(find.text('Cozy · 6'), findsOneWidget);
+      expect(find.text('How are you feeling about the comeback?'), findsOneWidget);
+      expect(find.text('Cozy · 6 fans'), findsOneWidget);
 
       await tester.tap(cozy);
       await tester.pumpAndSettle();
 
       expect(tester.widget<FilterChip>(cozy).selected, isTrue);
-      expect(find.text('Cozy · 7'), findsOneWidget);
+      expect(find.text('Cozy · 7 fans'), findsOneWidget);
       expect(tester.widget<FilterChip>(cozy).onSelected, isNotNull);
 
       await tester.tap(cozy);
       await tester.pumpAndSettle();
       expect(tester.widget<FilterChip>(cozy).selected, isFalse);
-      expect(find.text('Cozy · 6'), findsOneWidget);
+      expect(find.text('Cozy · 6 fans'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -99,21 +138,29 @@ void main() {
 
       expect(find.byKey(KpopClubPresetKeys.starlightBanner), findsOneWidget);
       expect(find.byKey(KpopClubPresetKeys.inviteOnlyPill), findsOneWidget);
-      expect(find.byKey(KpopClubPresetKeys.rolePill), findsOneWidget);
-      expect(find.text('Invite-Only'), findsWidgets);
+      expect(find.text('Invite-only'), findsOneWidget);
+      expect(find.byKey(KpopClubPresetKeys.rolePill), findsNothing);
       expect(
-        find.descendant(of: find.byKey(KpopClubPresetKeys.rolePill), matching: find.text('Member')),
-        findsOneWidget,
-      );
-
-      final title = tester.widget<Text>(
         find.descendant(
           of: find.byKey(KpopClubPresetKeys.starlightBanner),
           matching: find.text('Starlight Listening Club'),
         ),
+        findsNothing,
       );
+      expect(find.text('Starlight Listening Club'), findsWidgets);
+      expect(
+        find.text('A calm, invite-only space for weekly comeback listening parties.'),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(KpopClubPresetKeys.starlightBanner),
+          matching: find.byKey(DemoKeys.roleSwitch),
+        ),
+        findsNothing,
+      );
+
       final sample = tester.widget<Text>(find.byKey(DemoKeys.sampleDataBanner));
-      expect(title.style?.color, kKpopStarlightPearl);
       expect(sample.style?.color, kKpopStarlightPearl);
       expect(_contrastRatio(kKpopStarlightPearl, kKpopStarlightHeader), greaterThanOrEqualTo(4.5));
 
@@ -126,19 +173,16 @@ void main() {
         expect(_contrastRatio(foreground!, background!), greaterThanOrEqualTo(4.5));
       }
 
+      expect(find.text('Demo preview'), findsWidgets);
+      expect(find.textContaining('Preview as:'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(DemoKeys.roleSwitch));
       expectRoleChipContrast(DemoKeys.roleMember);
       expectRoleChipContrast(DemoKeys.roleOrganizer);
 
       await tester.ensureVisible(find.byKey(DemoKeys.roleOrganizer));
       await tester.tap(find.byKey(DemoKeys.roleOrganizer));
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.byKey(KpopClubPresetKeys.rolePill),
-          matching: find.text('Organizer'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Preview as: Organizer'), findsOneWidget);
       expectRoleChipContrast(DemoKeys.roleMember);
       expectRoleChipContrast(DemoKeys.roleOrganizer);
       await tester.ensureVisible(find.byKey(DemoKeys.roleMember));
@@ -158,9 +202,13 @@ void main() {
         find.descendant(of: find.byKey(OrganizerSpotlightKeys.card), matching: countdown),
         findsOneWidget,
       );
-      expect(find.text('Comeback in 2d 4h 30m'), findsOneWidget);
+      expect(find.textContaining('Starts in'), findsWidgets);
+      expect(find.textContaining('Comeback in'), findsNothing);
+      _expectNoKpopTimerJargon();
 
       expect(find.byKey(KpopClubPresetKeys.hideSpoilersToggle), findsOneWidget);
+      expect(find.text('Spoilers hidden'), findsOneWidget);
+      expect(find.text('Spoiler posts stay blurred until you tap them.'), findsOneWidget);
       expect(find.byKey(KpopClubPresetKeys.spoilerBody('kp-post-spoiler')), findsOneWidget);
       expect(find.text('Spoiler hidden · tap to reveal'), findsOneWidget);
 
@@ -192,6 +240,7 @@ void main() {
       await tester.ensureVisible(card);
       expect(card, findsOneWidget);
       expect(find.text('Listening Party & Tracklist Notes'), findsOneWidget);
+      expect(find.text('Add a note at any moment in a song.'), findsOneWidget);
       expect(find.textContaining('Harbor lights chorus'), findsOneWidget);
 
       final note = find.byKey(MusicClubListeningPartyKeys.noteInput);
@@ -210,7 +259,7 @@ void main() {
       await _pumpKpop(tester);
 
       expect(find.byKey(RefugeSafetyPreviewKeys.dmGuardrails), findsOneWidget);
-      expect(find.text('DM Guardrails: Organizer-Approved Only · Demo preview'), findsOneWidget);
+      expect(find.text('Direct messages are approved by an organizer'), findsOneWidget);
       expect(find.byKey(RefugeSafetyPreviewKeys.organizerQueue), findsNothing);
 
       final report = find.byKey(RefugeSafetyPreviewKeys.reportPost('kp-post-1'));
@@ -226,6 +275,7 @@ void main() {
       final queue = find.byKey(RefugeSafetyPreviewKeys.organizerQueue);
       await tester.ensureVisible(queue);
       expect(queue, findsOneWidget);
+      expect(find.descendant(of: queue, matching: find.text('Reported posts')), findsOneWidget);
       expect(find.descendant(of: queue, matching: find.text(_reportTitle)), findsOneWidget);
 
       final dismiss = find.byKey(RefugeSafetyPreviewKeys.dismissReport('kp-post-1'));
@@ -290,6 +340,163 @@ void main() {
         expectRoleChipContrast(DemoKeys.roleOrganizer);
         expect(tester.takeException(), isNull);
       }
+    });
+  });
+
+  group('K-pop club UX simplification (Closes #239)', () {
+    test('plain-English countdown drops d/h/m shorthand and hides minutes over an hour', () {
+      final party = DateTime.utc(2026, 12, 25, 23);
+      expect(
+        formatKpopComebackCountdown(DateTime.utc(2026, 12, 23, 19), party),
+        'Starts in 2 days, 4 hours',
+      );
+      expect(
+        formatKpopComebackCountdown(DateTime.utc(2026, 12, 25, 22, 15), party),
+        'Starts in 45 minutes',
+      );
+      expect(formatKpopComebackCountdown(party, party), 'Starting now');
+      expect(
+        formatKpopComebackCountdown(DateTime.utc(2026, 12, 23, 19), party),
+        isNot(contains('d ')),
+      );
+    });
+
+    test('countdown and listening party share the next Friday 23:00 UTC event', () {
+      final frozen = DateTime.utc(2026, 12, 24, 18, 30);
+      final party = kpopListeningPartyAt(frozen);
+      expect(party, DateTime.utc(2026, 12, 25, 23));
+      expect(party.weekday, DateTime.friday);
+      expect(DemoPreset.kpopClub.buildSnapshot().calls.single.startsAt, kpopListeningPartyAt());
+    });
+
+    testWidgets('countdown chip defaults to the real clock and honors a test override', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: KpopComebackCountdownChip(now: null))),
+      );
+      await tester.pump();
+      final live = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(KpopClubPresetKeys.countdownChip),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(live.data, formatKpopComebackCountdown(DateTime.now(), kpopListeningPartyAt()));
+      expect(live.data, isNot(contains('2d 4h')));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: KpopComebackCountdownChip(now: kKpopDemoNow)),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.text(formatKpopComebackCountdown(kKpopDemoNow, kpopListeningPartyAt(kKpopDemoNow))),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('listening party uses local time, spots open, and choice confirmation', (
+      tester,
+    ) async {
+      await _pumpKpop(tester);
+      final party = kpopListeningPartyAt();
+      final weekday = _localWeekday(party);
+      final clock = _localClock(party);
+
+      expect(find.text('Listening Party'), findsWidgets);
+      expect(find.text('Watch Party'), findsNothing);
+      expect(find.text('See the listening plan'), findsOneWidget);
+      expect(find.text('Tracklist Notes'), findsNothing);
+      expect(find.text('Which part will you join?'), findsOneWidget);
+      expect(find.text('Pre-show chat · 6 spots open'), findsOneWidget);
+      expect(find.text('Live countdown · 4 spots open'), findsOneWidget);
+      expect(find.text('Spoiler-free recap · 8 spots open'), findsOneWidget);
+      expect(find.text('Count me in'), findsOneWidget);
+      expect(find.textContaining(weekday), findsWidgets);
+      expect(find.textContaining(clock), findsWidgets);
+      _expectNoKpopTimerJargon();
+
+      final slot = find.text('Pre-show chat · 6 spots open');
+      await tester.ensureVisible(slot);
+      await tester.tap(slot);
+      await tester.pumpAndSettle();
+      expect(find.text("You're joining: Pre-show chat"), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Count me in'));
+      await tester.tap(find.text('Count me in'));
+      await tester.pumpAndSettle();
+      expect(find.text("✓ You're going"), findsOneWidget);
+
+      final notes = find.text('See the listening plan');
+      await tester.ensureVisible(notes);
+      await tester.tap(notes);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Pre-show chat (30 minutes before)'), findsOneWidget);
+      expect(find.textContaining('At start time: live countdown'), findsOneWidget);
+      expect(find.textContaining('UTC'), findsNothing);
+    });
+
+    testWidgets('gathering detail, profile, feed copy, and 390x844 layout stay readable', (
+      tester,
+    ) async {
+      await _pumpKpop(tester);
+      expect(find.text('Note from your organizer'), findsOneWidget);
+      expect(
+        find.textContaining('Fictional sample fan club saved locally in this browser.'),
+        findsNothing,
+      );
+      _expectNoKpopTimerJargon();
+      expect(tester.takeException(), isNull);
+
+      final call = find.byKey(DemoKeys.callCard('kp-call-1'));
+      await tester.ensureVisible(call);
+      await tester.tap(call);
+      await tester.pumpAndSettle();
+      final startsAt = DemoPreset.kpopClub.buildSnapshot().calls.single.startsAt;
+      expect(find.text(_gatheringStart(startsAt)), findsOneWidget);
+      expect(find.textContaining('T23:00:00'), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('Members'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('study, run, golf, and maker presets keep UTC labels and left-slot copy', (
+      tester,
+    ) async {
+      Future<void> pumpPreset(String slug) async {
+        await tester.pumpWidget(
+          DemoApp(
+            store: DemoLocalStore.memory(),
+            initialUri: .parse('https://demo.refugesite.com/?preset=$slug'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await pumpPreset('study-group');
+      expect(find.textContaining('UTC'), findsWidgets);
+      expect(find.text('RSVP Going'), findsOneWidget);
+      expect(find.text('Count me in'), findsNothing);
+
+      await pumpPreset('run-club');
+      expect(find.text('8:30 min/mi · 4 left'), findsOneWidget);
+      expect(find.textContaining('spots open'), findsNothing);
+
+      await pumpPreset('golf-league');
+      expect(find.text('08:00 · 2 left'), findsOneWidget);
+      expect(find.textContaining('spots open'), findsNothing);
+
+      await tester.pumpWidget(DemoApp(store: DemoLocalStore.memory()));
+      await tester.pumpAndSettle();
+      expect(find.text('Northstar Maker Collective'), findsWidgets);
+      expect(find.text('Listening Party'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 }

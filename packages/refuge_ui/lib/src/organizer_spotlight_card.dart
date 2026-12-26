@@ -62,6 +62,8 @@ class OrganizerSpotlightCard extends StatelessWidget {
     this.moods = const [],
     this.onSelectMood,
     this.footer,
+    this.checkInHeading = 'Calm check-in',
+    this.moodCountSuffix = '',
   });
 
   /// Headline for the spotlight moment (for example `Tonight's Listening Note`).
@@ -90,6 +92,12 @@ class OrganizerSpotlightCard extends StatelessWidget {
 
   /// Optional tenant extra rendered inside the card below the check-in chips.
   final Widget? footer;
+
+  /// Heading above mood chips. Defaults to `Calm check-in`.
+  final String checkInHeading;
+
+  /// Optional suffix after the mood count, such as ` fans`.
+  final String moodCountSuffix;
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +175,7 @@ class OrganizerSpotlightCard extends StatelessWidget {
             if (moods.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(
-                'Calm check-in',
+                checkInHeading,
                 style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 6),
@@ -181,7 +189,7 @@ class OrganizerSpotlightCard extends StatelessWidget {
                       selected: mood.selected,
                       child: FilterChip(
                         key: OrganizerSpotlightKeys.moodChip(mood.id),
-                        label: Text('${mood.label} · ${mood.count}'),
+                        label: Text('${mood.label} · ${mood.count}$moodCountSuffix'),
                         selected: mood.selected,
                         onSelected: onSelectMood == null ? null : (_) => onSelectMood!(mood),
                       ),
