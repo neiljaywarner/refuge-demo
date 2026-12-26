@@ -181,6 +181,32 @@ void main() {
       expect(find.text('Host a first gathering'), findsWidgets);
     });
 
+    testWidgets('player shell follows progress from a repository that is not Listenable', (
+      tester,
+    ) async {
+      await setSurface(tester, const Size(1200, 900));
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = StreamOnlyCourseRepository(inner);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: sampleCourse(),
+            repository: repository,
+            surfaceBuilder: fakeSurface,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('0 of 3 lessons complete'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsIdentifier(CoursePlayerShell.lessonSemanticsId('cb-norms')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.markCompleteSemanticsId));
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 3 lessons complete'), findsOneWidget);
+    });
+
     testWidgets('narrow shell opens the outline drawer', (tester) async {
       await setSurface(tester, const Size(390, 844));
       final repository = repo();
@@ -603,6 +629,40 @@ void main() {
       expect(opened?.title, 'Gathering checklist');
     });
   });
+}
+
+/// Repository that exposes progress only through [watchProgress].
+class StreamOnlyCourseRepository implements CourseRepository {
+  StreamOnlyCourseRepository(this.inner);
+
+  final InMemoryCourseRepository inner;
+
+  @override
+  Future<List<Course>> getCourses() => inner.getCourses();
+
+  @override
+  Future<Course?> getCourse(String courseId) => inner.getCourse(courseId);
+
+  @override
+  Future<Set<String>> getCompletedLessonIds({String? courseId}) =>
+      inner.getCompletedLessonIds(courseId: courseId);
+
+  @override
+  Future<List<LessonProgress>> getProgress({String? courseId}) =>
+      inner.getProgress(courseId: courseId);
+
+  @override
+  Stream<Set<String>> watchProgress({String? courseId}) => inner.watchProgress(courseId: courseId);
+
+  @override
+  Future<void> setLessonCompleted(String lessonId, {required bool completed}) =>
+      inner.setLessonCompleted(lessonId, completed: completed);
+
+  @override
+  Future<LessonReflection?> getReflection(String lessonId) => inner.getReflection(lessonId);
+
+  @override
+  Future<void> saveReflection(LessonReflection reflection) => inner.saveReflection(reflection);
 }
 
 /// Test double that can delay or fail repository calls.

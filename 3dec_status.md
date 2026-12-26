@@ -1,19 +1,19 @@
 # 3 Dec status
 
 ## TLDR
-Rebased `#234` onto `origin/main` at `4a2bc3b` after `#238`. The five Major course fixes stayed. `#238`'s Starlight role-chip contrast stayed. Format, analyze, 20 course tests, and 6 Starlight tests passed. This slice does not deploy.
+`CoursePlayerShell` now subscribes to `watchProgress`, so a repository that is not `Listenable` still updates outline progress. Format, analyze, and 21 course tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T23:25:00-06:00`
-- WIP: Force-with-lease push the rebased `cursor/refuge-courses-mvp-8d9c` branch
+- Last updated: `2026-12-26T01:59:00-06:00`
+- WIP: Push the progress-stream fix on `cursor/refuge-courses-mvp-8d9c`
 - Waiting on: push, then CI. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-25T23:23:00-06:00`
-- End: `2026-12-25T23:25:00-06:00`
+- Start: `2026-12-26T01:58:00-06:00`
+- End: `2026-12-26T01:59:00-06:00`
 
 ## Next 3 mini-milestones
-1. Force-with-lease push the rebased `#234` branch.
+1. Push the progress-stream fix on `#234`.
 2. Wait for CI on PR `#234`. Do not merge from this pass.
 3. Live deploy and visual check stay a later manual step.
 

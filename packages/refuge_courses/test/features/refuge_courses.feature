@@ -29,6 +29,11 @@ Feature: Tenant-neutral course MVP
     When I mark it complete
     Then the outline progress includes that lesson
 
+  Scenario: Outline follows a repository that is not Listenable
+    Given the player shell uses a CourseRepository that is not Listenable
+    When I mark the current lesson complete
+    Then the outline progress includes that lesson
+
   Scenario: Repository failure stays retryable
     Given a lesson reader whose repository write fails
     When I save a reflection or mark the lesson complete
