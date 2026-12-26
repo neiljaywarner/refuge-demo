@@ -6,15 +6,15 @@ Snapshot: **2026-12-06 22:49 CT**. Update this file in place. Newest log line go
 
 ## TLDR
 
-Merged `origin/main` at `197b570` (`#233`, `#235`) into PR `#149` (`#143` / `#142`). Status-file conflicts kept main’s `#233`/`#235` notes. `packages/refuge_testing` and `packages/refuge_bdd_steps` stayed intact. Format, analyze, `refuge_testing` 3/3, forgejo 8/8, and `refuge_bdd_steps` 12/12 passed. Does not deploy.
+Starlight Member/Organizer role chips now keep high contrast in both states (`Part of #212`). Selected chips use indigo ink on pearl (~14.83:1). Unselected chips use pearl on indigo (~12.13:1). Banner title, tagline, and Invite-Only/role pills stay pearl-on-indigo. Does not deploy.
 
 ## WIP
 
-PR `#149` on `cursor/refuge-bdd-steps-4828` after merging `main` at `197b570`. Do not merge from this pass. Do not deploy.
+Starlight role-chip contrast on `cursor/starlight-role-chip-contrast-4413`. Do not merge. Do not deploy.
 
 ## Waiting
 
-CI on PR `#149` after the `main` merge. Do not merge. Do not deploy.
+CI on the contrast PR. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,8 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-25 23:02 CT** — Starlight Member/Organizer role chips now use explicit selected and unselected colors (`Part of #212`). Selected: `#1B1464` on `#F8F7FF` (~14.83:1). Unselected: `#F5F3FF` on `#28207A` (~12.13:1). Banner title and pills stay pearl-on-indigo. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test/kpop_starlight_sprint_test.dart` printed `All tests passed!` (6); `bash infra/scripts/verify_dart_style_rules.sh` printed `dart style enforcement wiring ok`. — Open a ready PR. Do not merge. Do not deploy.
+- **2026-12-25 22:59 CT** — Started the Starlight Member/Organizer role-chip contrast fix (`Part of #212`) from `main` at `c55283b`. Selected chips inherit pearl labels on a near-white fill. — Branch `cursor/starlight-role-chip-contrast-4413`. Banner title and pills stay pearl-on-indigo. — Write the failing widget test, then explicit chip colors. Do not merge. Do not deploy.
 - **2026-12-25 22:27 CT** — Merged `origin/main` at `197b570` (`#233`, `#235`) into `#149`. Status conflicts kept main’s handoff notes. Workspace packages `refuge_testing` and `refuge_bdd_steps` stayed. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `dart test packages/refuge_testing` 3/3; `dart test test/forgejo_pub_cli_test.dart` 8/8; `flutter test` in `refuge_bdd_steps` 12/12. — Push the merge and wait for CI. Do not merge the PR. Do not deploy.
 - **2026-12-25 21:58 CT** — Landed RedBot polish on PR `#235` (`Part of #212`): `KpopStarlightBanner` now overrides the inherited theme so header text stays pearl on indigo, the role pill follows Member/Organizer, spoiler reveal is a labeled button with a scrim, and tapping the selected mood chip toggles it off. — `dart format --output=none --set-exit-if-changed .` clean; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` printed `All tests passed!` (58). — Push the polish commit and wait for CI. Do not merge. Do not deploy.
 - **2026-12-25 21:49 CT** — Started RedBot polish on PR `#235` (`Part of #212`): dark-on-dark Starlight header contrast, hardcoded Organizer pill, spoiler reveal semantics, and mood chip toggle-off. — PR `#235` CI was green on `0e53525` before this polish. — Apply the four fixes in one commit. Do not merge. Do not deploy.

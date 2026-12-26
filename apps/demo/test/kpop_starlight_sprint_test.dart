@@ -1,4 +1,5 @@
 import 'package:demo/src/demo_keys.dart';
+import 'package:demo/src/demo_moderation_preview.dart';
 import 'package:demo/src/demo_shell.dart';
 import 'package:demo/src/kpop_club_preset_extras.dart';
 import 'package:demo/src/music_club_listening_party.dart';
@@ -116,6 +117,18 @@ void main() {
       expect(sample.style?.color, kKpopStarlightPearl);
       expect(_contrastRatio(kKpopStarlightPearl, kKpopStarlightHeader), greaterThanOrEqualTo(4.5));
 
+      void expectRoleChipContrast(Key key) {
+        final chip = tester.widget<ChoiceChip>(find.byKey(key));
+        final foreground = chip.labelStyle?.color;
+        final background = chip.selected ? chip.selectedColor : chip.backgroundColor;
+        expect(foreground, isNotNull);
+        expect(background, isNotNull);
+        expect(_contrastRatio(foreground!, background!), greaterThanOrEqualTo(4.5));
+      }
+
+      expectRoleChipContrast(DemoKeys.roleMember);
+      expectRoleChipContrast(DemoKeys.roleOrganizer);
+
       await tester.ensureVisible(find.byKey(DemoKeys.roleOrganizer));
       await tester.tap(find.byKey(DemoKeys.roleOrganizer));
       await tester.pumpAndSettle();
@@ -126,6 +139,8 @@ void main() {
         ),
         findsOneWidget,
       );
+      expectRoleChipContrast(DemoKeys.roleMember);
+      expectRoleChipContrast(DemoKeys.roleOrganizer);
       await tester.ensureVisible(find.byKey(DemoKeys.roleMember));
       await tester.tap(find.byKey(DemoKeys.roleMember));
       await tester.pumpAndSettle();
@@ -236,6 +251,45 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(_reportTitle), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Starlight role chips keep WCAG AA contrast in Member and Organizer views', (
+      tester,
+    ) async {
+      Future<void> pumpBanner(DemoPreviewRole role) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: KpopStarlightBanner(
+                roleLabel: role == .organizer ? 'Organizer' : 'Member',
+                child: DemoRoleSwitch(role: role, onChanged: (_) {}),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      void expectRoleChipContrast(Key key) {
+        final chip = tester.widget<ChoiceChip>(find.byKey(key));
+        final foreground = chip.labelStyle?.color;
+        final background = chip.selected ? chip.selectedColor : chip.backgroundColor;
+        expect(foreground, isNotNull);
+        expect(background, isNotNull);
+        expect(_contrastRatio(foreground!, background!), greaterThanOrEqualTo(4.5));
+        final label = find.descendant(of: find.byKey(key), matching: find.byType(Text));
+        final rendered = DefaultTextStyle.of(tester.element(label)).style.color;
+        expect(rendered, isNotNull);
+        expect(_contrastRatio(rendered!, background), greaterThanOrEqualTo(4.5));
+      }
+
+      for (final role in DemoPreviewRole.values) {
+        await pumpBanner(role);
+        expect(find.byType(KpopStarlightBanner), findsOneWidget);
+        expectRoleChipContrast(DemoKeys.roleMember);
+        expectRoleChipContrast(DemoKeys.roleOrganizer);
+        expect(tester.takeException(), isNull);
+      }
     });
   });
 }

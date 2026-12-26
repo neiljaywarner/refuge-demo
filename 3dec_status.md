@@ -1,19 +1,19 @@
 # 3 Dec status
 
 ## TLDR
-Landed RedBot polish on PR `#235` (`Part of #212`): Starlight contrast, dynamic role pill, spoiler semantics, and mood toggle-off. Local gates passed. This slice does not deploy.
+Starlight Member/Organizer role chips now keep high contrast in both states (`Part of #212`). Selected: indigo ink on pearl. Unselected: pearl on indigo. Local gates passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T21:58:00-06:00`
-- WIP: Waiting on CI for the `#235` polish commit
-- Waiting on: CI on PR `#235`. Do not merge from this pass.
+- Last updated: `2026-12-25T23:02:00-06:00`
+- WIP: Starlight role-chip contrast PR (`Part of #212`)
+- Waiting on: CI on the contrast PR. Do not merge. Do not deploy.
 - ETA:
-- Start: `2026-12-25T21:49:00-06:00`
-- End: `2026-12-25T21:58:00-06:00`
+- Start: `2026-12-25T22:59:00-06:00`
+- End: `2026-12-25T23:02:00-06:00`
 
 ## Next 3 mini-milestones
-1. Wait for CI on the `#235` polish commit.
+1. Open a ready PR and wait for CI.
 2. Leave the PR unmerged from this pass.
 3. Live deploy and visual check stay a later manual step.
 
