@@ -2,19 +2,19 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-26 12:50 CT` · **Base checked:** `b8a4d7e` (`main`, `#246`)
+> **Last Updated:** `2026-12-26 14:54 CT` · **Base checked:** `4ed49e9` (`main`, `#253`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-26 12:50 CT` |
+| Field | Live Status at `2026-12-26 14:54 CT` |
 | :--- | :--- |
-| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This spoiler-guard slice does not deploy. |
-| **Actively Happening Right Now** | Hide Spoilers author-line leak (`Part of #237`) is fixed on `cursor/hide-spoilers-detail-guard-3e3f`. Post detail keeps the spoiler guard until explicit reveal. Local format, analyze, and tests passed. Branch is pushed. Pull request is not opened yet. This slice does not deploy. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#244` (`Closes #243`), and `#246` (`Closes #245`, `Closes #242`) merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Open the `#237` pull request on the coordinated review slot -> **2.** Keep the remaining `#237` style items out of this slice -> **3.** Live Maestro against deployed hosts stays a later check |
-| **Recent Cross-Repo Actions** | `#246` safety and K-pop countdown polish is on `main`. Auth and roles stay out of this slice. |
+| **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
+| **Actively Happening Right Now** | Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. CI on `abea62b` was 6/6 green. Format, analyze, and 33 course tests passed after the rebase. This slice does not deploy and does not merge. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#175`, `#236`, `#241`, `#244`, `#246`, and `#253` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Force-with-lease push the rebased `#234` branch -> **2.** Wait for CI -> **3.** Do not merge from this pass |
+| **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---
 

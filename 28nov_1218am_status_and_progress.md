@@ -2,19 +2,19 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-26 12:50 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-26 14:54 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-Hide Spoilers author-line leak (`Part of #237`) is fixed on `cursor/hide-spoilers-detail-guard-3e3f`. Post detail keeps the spoiler guard until explicit reveal. Local format, analyze, and tests passed. The branch is pushed. The pull request is not opened yet. This work does not deploy.
+Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. CI on `abea62b` was 6/6 green. Format, analyze, and 33 course tests passed after the rebase. This work does not deploy and does not merge.
 
 ## WIP
 
-`cursor/hide-spoilers-detail-guard-3e3f` for `#237`. Branch pushed. Waiting on the coordinated pull-request slot. Do not deploy.
+`packages/refuge_courses` on `cursor/refuge-courses-mvp-8d9c`. Do not merge. Do not deploy.
 
 ## Waiting
 
-The coordinated pull-request slot for `#237`. Live Maestro against deployed hosts is a later check.
+Force-with-lease push, then CI on `#234`. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,10 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-26 14:54 CT** — Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. Status-file conflicts only. The Pass 3 draft-loss fixes stayed. `#253` spoiler-guard detail stayed. CI on previous head `abea62b` was 6/6 green. — `dart format -l 100 --output=none --set-exit-if-changed .` formatted 206 files (0 changed); `flutter analyze packages/refuge_courses` printed `No issues found!`; `dart analyze --fatal-infos` printed `No issues found!`; `flutter test packages/refuge_courses/test` printed `All tests passed!` (33). — Force-with-lease push. Do not merge. Do not deploy.
+- **2026-12-26 14:48 CT** — Rebased `#234` onto `origin/main` at `b8a4d7e` after `#246`. Status-file conflicts only. The Pass 3 draft-loss fixes stayed. `#246` safety and K-pop polish stayed. — `dart format -l 100 --output=none --set-exit-if-changed .` formatted 206 files (0 changed); `flutter analyze packages/refuge_courses` printed `No issues found!`; `dart analyze --fatal-infos` printed `No issues found!`; `flutter test packages/refuge_courses/test` printed `All tests passed!` (33). — Force-with-lease push. Do not merge. Do not deploy.
+- **2026-12-26 14:47 CT** — Finished the `#234` Pass 3 Major draft-loss fixes: lesson loads keep unsaved reflection drafts, save and mark-complete stay mutually exclusive, newer edits survive an in-flight save, the player keeps lesson state across the 840px breakpoint, and catalog Retry re-listens then reloads. — `dart format -l 100 --output=none --set-exit-if-changed .` formatted 203 files (0 changed); `flutter analyze packages/refuge_courses` printed `No issues found!`; `dart analyze --fatal-infos` printed `No issues found!`; `flutter test packages/refuge_courses/test` printed `All tests passed!` (33). — Rebase onto `origin/main` for mergeability, then push. Do not merge. Do not deploy.
+- **2026-12-26 14:42 CT** — Started the final `#234` fix pass for Pass 3 Major findings: unsaved reflection draft loss during save/mark races, 840px resize remounts, and error Retry. — Head `728b6d1`; PR mergeable state `dirty` from status-file conflicts with `origin/main` at `b8a4d7e`. — Write the failing widget tests, then the widget fixes. Do not merge. Do not deploy.
 - **2026-12-26 12:50 CT** — Hide Spoilers author-line leak (`Part of #237`): post detail now keeps the spoiler guard until explicit reveal, and a widget test covers the author-line tap. — `dart format -l 100 --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test/kpop_starlight_sprint_test.dart` printed `All tests passed!` (15); `flutter test apps/demo/test` printed `All tests passed!` (79). — Push the branch. Do not open a pull request yet. Do not merge. Do not deploy.
 - **2026-12-26 12:44 CT** — Started Hide Spoilers author-line leak (`Part of #237`) from `main` at `b8a4d7e`. Tapping the author line on a hidden spoiler post opens `_PostDetail` with the title and body unguarded. — Issue `#237` and `apps/demo/lib/src/demo_shell.dart` `_PostCard` / `_PostDetail`. — Write the failing widget test, then keep the spoiler guard on detail until explicit reveal. Do not merge. Do not deploy.
 - **2026-12-26 06:47 CT** — Safety and K-pop usability polish (`Closes #245`, `Closes #242`): UTC audit stamps, namespaced post/message IDs, mutual-opt-in DM feedback, duplicate Report Post guard, dismiss sync, and countdown aligned to the loaded gathering with a one-minute live tick. — `dart format --line-length 100` clean; `dart analyze --fatal-infos packages/refuge_core` and `apps/demo` clean; `flutter analyze apps/demo` clean; `dart test packages/refuge_core` 50; `dart test packages/refuge_core/test/safety_moderation_test.dart` 12; `flutter test apps/demo/test` 78. — Open a ready PR. Do not merge. Do not deploy.
