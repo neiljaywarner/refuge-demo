@@ -480,7 +480,7 @@ class _Home extends StatelessWidget {
     ];
 
     return SingleChildScrollView(
-      padding: const .fromLTRB(16, 10, 16, 16),
+      padding: .fromLTRB(16, 10, 16, 24 + MediaQuery.viewPaddingOf(context).bottom),
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
@@ -556,77 +556,80 @@ class _Home extends StatelessWidget {
           ],
           const SizedBox(height: 10),
           if (snapshot.features.community) ...[
-            Card(
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: .circular(12),
-                side: BorderSide(color: theme.colorScheme.outlineVariant),
-              ),
-              child: Padding(
-                padding: const .all(12),
-                child: Column(
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    TextField(
-                      key: DemoKeys.postInput,
-                      controller: postController,
-                      minLines: 1,
-                      maxLines: 2,
-                      textInputAction: .send,
-                      onSubmitted: (_) => onSubmitPost(),
-                      decoration: .new(
-                        isDense: true,
-                        labelText: 'Share a note in $primarySpace',
-                        hintText: 'Share a quick update...',
-                        border: const OutlineInputBorder(),
+            _RevealBottomOnChange(
+              token: pendingMedia,
+              child: Card(
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: .circular(12),
+                  side: BorderSide(color: theme.colorScheme.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const .all(12),
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      TextField(
+                        key: DemoKeys.postInput,
+                        controller: postController,
+                        minLines: 1,
+                        maxLines: 2,
+                        textInputAction: .send,
+                        onSubmitted: (_) => onSubmitPost(),
+                        decoration: .new(
+                          isDense: true,
+                          labelText: 'Share a note in $primarySpace',
+                          hintText: 'Share a quick update...',
+                          border: const OutlineInputBorder(),
+                        ),
                       ),
-                    ),
-                    if (pendingMedia case final media?) ...[
-                      const SizedBox(height: 8),
-                      Stack(
-                        children: [
-                          CalmGifPreview(
-                            key: DemoKeys.postAttachedPreview,
-                            stillUrl: media.stillUrl,
-                            animatedUrl: media.animatedUrl,
-                            title: media.title,
-                            imageBuilder: _buildDemoCalmMediaTile,
-                          ),
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: IconButton.filledTonal(
-                              key: DemoKeys.postAttachmentClear,
-                              tooltip: 'Remove attached GIF',
-                              onPressed: onClearMedia,
-                              icon: const Icon(Icons.close, size: 18),
+                      if (pendingMedia case final media?) ...[
+                        const SizedBox(height: 8),
+                        Stack(
+                          children: [
+                            CalmGifPreview(
+                              key: DemoKeys.postAttachedPreview,
+                              stillUrl: media.stillUrl,
+                              animatedUrl: media.animatedUrl,
+                              title: media.title,
+                              imageBuilder: _buildDemoCalmMediaTile,
                             ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: IconButton.filledTonal(
+                                key: DemoKeys.postAttachmentClear,
+                                tooltip: 'Remove attached GIF',
+                                onPressed: onClearMedia,
+                                icon: const Icon(Icons.close, size: 18),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      Wrap(
+                        alignment: .spaceBetween,
+                        crossAxisAlignment: .center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          TextButton.icon(
+                            key: DemoKeys.postAttachMedia,
+                            onPressed: onAttachMedia,
+                            icon: const Icon(Icons.gif_box_outlined),
+                            label: const Text('Attach GIF'),
+                          ),
+                          FilledButton.icon(
+                            key: DemoKeys.postSubmit,
+                            onPressed: onSubmitPost,
+                            icon: const Icon(Icons.send_outlined),
+                            label: const Text('Post update'),
                           ),
                         ],
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    Wrap(
-                      alignment: .spaceBetween,
-                      crossAxisAlignment: .center,
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        TextButton.icon(
-                          key: DemoKeys.postAttachMedia,
-                          onPressed: onAttachMedia,
-                          icon: const Icon(Icons.gif_box_outlined),
-                          label: const Text('Attach GIF'),
-                        ),
-                        FilledButton.icon(
-                          key: DemoKeys.postSubmit,
-                          onPressed: onSubmitPost,
-                          icon: const Icon(Icons.send_outlined),
-                          label: const Text('Post update'),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -657,69 +660,72 @@ class _Home extends StatelessWidget {
             ),
             if (snapshot.features.directMessagesEnabled) ...[
               const SizedBox(height: 10),
-              Card(
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: .circular(12),
-                  side: BorderSide(color: theme.colorScheme.outlineVariant),
-                ),
-                child: Padding(
-                  padding: const .all(12),
-                  child: Column(
-                    crossAxisAlignment: .stretch,
-                    children: [
-                      Text('Direct Messages', style: theme.textTheme.titleSmall),
-                      const SizedBox(height: 6),
-                      Text('Write a direct message', style: theme.textTheme.bodySmall),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final persona in snapshot.personas)
-                            ChoiceChip(
-                              key: DemoKeys.dmRecipient(persona.id),
-                              label: Text('To ${persona.displayName}'),
-                              selected: dmRecipientId == persona.id,
-                              onSelected: (_) => onDmRecipientChanged(persona.id),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        key: DemoKeys.dmInput,
-                        controller: dmController,
-                        minLines: 1,
-                        maxLines: 2,
-                        textInputAction: .send,
-                        onSubmitted: (_) => onSubmitDirectMessage(),
-                        decoration: const .new(
-                          isDense: true,
-                          labelText: 'Message',
-                          hintText: 'Say hello to a fictional member...',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: .centerRight,
-                        child: FilledButton.icon(
-                          key: DemoKeys.dmSubmit,
-                          onPressed: onSubmitDirectMessage,
-                          icon: const Icon(Icons.mail_outline),
-                          label: const Text('Send message'),
-                        ),
-                      ),
-                      for (final message in directMessages) ...[
+              _RevealBottomOnChange(
+                token: directMessages.isEmpty ? 0 : directMessages.first.id,
+                child: Card(
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: .circular(12),
+                    side: BorderSide(color: theme.colorScheme.outlineVariant),
+                  ),
+                  child: Padding(
+                    padding: const .all(12),
+                    child: Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        Text('Direct Messages', style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 6),
+                        Text('Write a direct message', style: theme.textTheme.bodySmall),
                         const SizedBox(height: 8),
-                        ListTile(
-                          contentPadding: .zero,
-                          dense: true,
-                          title: Text(message.body),
-                          subtitle: Text('To ${message.recipientName}'),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final persona in snapshot.personas)
+                              ChoiceChip(
+                                key: DemoKeys.dmRecipient(persona.id),
+                                label: Text('To ${persona.displayName}'),
+                                selected: dmRecipientId == persona.id,
+                                onSelected: (_) => onDmRecipientChanged(persona.id),
+                              ),
+                          ],
                         ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          key: DemoKeys.dmInput,
+                          controller: dmController,
+                          minLines: 1,
+                          maxLines: 2,
+                          textInputAction: .send,
+                          onSubmitted: (_) => onSubmitDirectMessage(),
+                          decoration: const .new(
+                            isDense: true,
+                            labelText: 'Message',
+                            hintText: 'Say hello to a fictional member...',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: .centerRight,
+                          child: FilledButton.icon(
+                            key: DemoKeys.dmSubmit,
+                            onPressed: onSubmitDirectMessage,
+                            icon: const Icon(Icons.mail_outline),
+                            label: const Text('Send message'),
+                          ),
+                        ),
+                        for (final message in directMessages) ...[
+                          const SizedBox(height: 8),
+                          ListTile(
+                            contentPadding: .zero,
+                            dense: true,
+                            title: Text(message.body),
+                            subtitle: Text('To ${message.recipientName}'),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -748,6 +754,47 @@ class _Home extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Scrolls [child] so its bottom edge stays above the home scroll viewport.
+class _RevealBottomOnChange extends StatefulWidget {
+  const _RevealBottomOnChange({this.token, required this.child});
+
+  final Object? token;
+  final Widget child;
+
+  @override
+  State<_RevealBottomOnChange> createState() => _RevealBottomOnChangeState();
+}
+
+class _RevealBottomOnChangeState extends State<_RevealBottomOnChange> {
+  @override
+  void didUpdateWidget(covariant _RevealBottomOnChange oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.token != widget.token) _revealBottom();
+  }
+
+  void _revealBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 1,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        alignmentPolicy: .keepVisibleAtEnd,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => NotificationListener<SizeChangedLayoutNotification>(
+    onNotification: (_) {
+      _revealBottom();
+      return false;
+    },
+    child: SizeChangedLayoutNotifier(child: widget.child),
+  );
 }
 
 class _Feed extends StatelessWidget {
