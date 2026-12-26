@@ -5,6 +5,9 @@ import 'package:crypto/crypto.dart';
 
 import 'club_store.dart';
 import 'firebase_token_verifier.dart';
+import 'safety_store.dart';
+
+part 'club_safety_handlers.dart';
 
 /// A JSON reply from [ClubAuthService].
 final class ClubReply {
@@ -33,6 +36,7 @@ final class ClubAuthService {
   ClubAuthService({
     required this.verifier,
     required this.store,
+    required this.safety,
     this.bootstrapOrganizerEmail = '',
     DateTime Function()? clock,
     Random? random,
@@ -44,6 +48,9 @@ final class ClubAuthService {
 
   /// Members and invites.
   final ClubStore store;
+
+  /// Posts, reports, mutes, pause, direct message settings and the audit log.
+  final SafetyStore safety;
 
   /// Verified email allowed to become the first organizer of an empty club.
   final String bootstrapOrganizerEmail;
@@ -74,17 +81,72 @@ final class ClubAuthService {
     // Every route names its permission next to its handler, so no action can run unguarded.
     final Map<String, (ClubPermission, _Action)>? actions = switch (parts) {
       ['me'] => {'GET': (.viewContent, () async => ClubReply(200, _memberJson(member)))},
-      ['feed'] || ['events'] => {
+      ['events'] => {
         'GET': (.viewContent, () async => const ClubReply(200, {'items': <Object?>[]})),
       },
+      ['feed'] => {'GET': (.viewContent, () async => _contentList(await safety.posts()))},
+      ['posts'] => {'POST': (.viewContent, () => _createPost(member, body))},
+      ['messages'] => {
+        'GET': (.viewContent, () async => _contentList(await safety.messagesFor(member.uid))),
+        'POST': (.viewContent, () => _sendMessage(member, body)),
+      },
+      ['content', final id, 'report'] => {'POST': (.viewContent, () => _report(member, id, body))},
+      ['content', final id, final action && ('hide' || 'remove' || 'blur' || 'dismiss')] => {
+        'POST': (.moderate, () => _moderate(member, id, action)),
+      },
+      ['reports'] => {'GET': (.moderate, _reportQueue)},
+      ['members', final uid, 'mute'] => {
+        'PUT': (.moderate, () => _mute(member, uid, body)),
+        'DELETE': (.moderate, () => _unmute(member, uid)),
+      },
+      ['space'] => {
+        'GET': (.viewContent, () => _space(member)),
+        'PUT': (
+          .moderate,
+          () => _flag(
+            body,
+            'paused',
+            (value) =>
+                safety.setPaused(value, _audit(member.uid, value ? 'pause' : 'resume', 'space')),
+          ),
+        ),
+      },
+      ['settings'] => {
+        'PUT': (
+          .manageSettings,
+          () => _flag(
+            body,
+            'dmEnabled',
+            (value) =>
+                safety.setDmEnabled(value, _audit(member.uid, value ? 'dm_on' : 'dm_off', 'space')),
+          ),
+        ),
+      },
+      ['me', 'dm'] => {
+        'PUT': (
+          .viewContent,
+          () => _flag(
+            body,
+            'allow',
+            (value) => safety.setDmOptIn(
+              member.uid,
+              value,
+              _audit(member.uid, value ? 'dm_allow' : 'dm_refuse', member.uid),
+            ),
+          ),
+        ),
+      },
+      ['audit'] => {'GET': (.readAuditLog, _auditTrail)},
       ['members'] => {'GET': (.viewContent, _members)},
-      ['members', final uid] => {'DELETE': (.manageRoles, () => _remove(uid))},
-      ['members', final uid, 'role'] => {'PUT': (.manageRoles, () => _setRole(uid, body))},
+      ['members', final uid] => {'DELETE': (.manageRoles, () => _remove(member.uid, uid))},
+      ['members', final uid, 'role'] => {
+        'PUT': (.manageRoles, () => _setRole(member.uid, uid, body)),
+      },
       ['invites'] => {
         'GET': (.manageInvites, _invites),
         'POST': (.manageInvites, () => _createInvite(member.uid, body)),
       },
-      ['invites', final id, 'revoke'] => {'POST': (.manageInvites, () => _revoke(id))},
+      ['invites', final id, 'revoke'] => {'POST': (.manageInvites, () => _revoke(member.uid, id))},
       _ => null,
     };
     if (actions == null) return .error(404, 'not_found');
@@ -118,8 +180,10 @@ final class ClubAuthService {
       hashInviteCode(code),
       ClubMember(uid: user.uid, displayName: name, role: .member),
       _clock(),
+      audit: _audit(user.uid, 'join', user.uid),
     );
-    return joined == null ? .error(403, 'invalid_invite') : ClubReply(200, _memberJson(joined));
+    if (joined == null) return .error(403, 'invalid_invite');
+    return ClubReply(200, _memberJson(joined));
   }
 
   Future<ClubReply> _members() async => ClubReply(200, {
@@ -159,6 +223,7 @@ final class ClubAuthService {
         usesCount: 0,
         expiresAt: expiresAt,
       ),
+      audit: _audit(createdBy, 'invite_create', id),
     );
     return ClubReply(201, {
       'id': id,
@@ -168,19 +233,23 @@ final class ClubAuthService {
     });
   }
 
-  Future<ClubReply> _revoke(String id) async => await store.revokeInvite(id, _clock())
-      ? const ClubReply(200, {'ok': true})
-      : .error(404, 'not_found');
+  Future<ClubReply> _revoke(String actor, String id) async {
+    final audit = _audit(actor, 'invite_revoke', id);
+    if (!await store.revokeInvite(id, _clock(), audit: audit)) return .error(404, 'not_found');
+    return const ClubReply(200, {'ok': true});
+  }
 
-  Future<ClubReply> _setRole(String uid, String body) async {
+  Future<ClubReply> _setRole(String actor, String uid, String body) async {
     final json = _object(body);
     if (json == null) return .error(400, 'invalid_json');
     final role = ClubRole.values.where((role) => role.name == json['role']).firstOrNull;
     if (role == null) return .error(400, 'invalid_role');
-    return _changed(await store.setRole(uid, role));
+    final audit = _audit(actor, 'role', uid, reason: role.name);
+    return _changed(await store.setRole(uid, role, audit: audit));
   }
 
-  Future<ClubReply> _remove(String uid) async => _changed(await store.removeMember(uid));
+  Future<ClubReply> _remove(String actor, String uid) async =>
+      _changed(await store.removeMember(uid, audit: _audit(actor, 'remove_member', uid)));
 
   ClubReply _changed(MemberChange change) => switch (change) {
     .ok => const ClubReply(200, {'ok': true}),
