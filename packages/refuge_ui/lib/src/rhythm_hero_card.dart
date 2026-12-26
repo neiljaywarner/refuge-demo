@@ -56,10 +56,13 @@ final class RhythmSlotOption {
   bool get isFull => spotsRemaining != null && spotsRemaining! <= 0;
 
   /// Human-readable chip label including capacity when capped.
-  String get chipLabel => switch (spotsRemaining) {
+  String get chipLabel => chipLabelWith();
+
+  /// Chip label using [spotsSuffix] for remaining capacity (`left` by default).
+  String chipLabelWith([String spotsSuffix = 'left']) => switch (spotsRemaining) {
     null => label,
     <= 0 => '$label · Full',
-    final count => '$label · $count left',
+    final count => '$label · $count $spotsSuffix',
   };
 }
 
@@ -76,6 +79,13 @@ class RhythmHeroCard extends StatelessWidget {
     this.slotOptions = const [],
     this.onSelectSlot,
     this.rsvpConfirmed = false,
+    this.scheduleLabel,
+    this.slotHeading,
+    this.slotSpotsSuffix = 'left',
+    this.selectedSlotConfirmationPrefix,
+    this.rsvpConfirmedLabel = 'Going',
+    this.kindBadgeLabel,
+    this.linkIcon = Icons.open_in_new_rounded,
   });
 
   /// Declarative weekly rhythm configuration from `refuge_core`.
@@ -102,16 +112,42 @@ class RhythmHeroCard extends StatelessWidget {
   /// Whether the primary RSVP action is already confirmed.
   final bool rsvpConfirmed;
 
+  /// Optional schedule pill override. Defaults to `Next: Thu · 19:00 UTC`.
+  final String? scheduleLabel;
+
+  /// Optional heading above selectable slots.
+  final String? slotHeading;
+
+  /// Capacity suffix for capped slots. Defaults to `left`.
+  final String slotSpotsSuffix;
+
+  /// When set, shows `$prefix: <slot label>` after a slot is selected.
+  final String? selectedSlotConfirmationPrefix;
+
+  /// Label for the primary action after RSVP. Defaults to `Going`.
+  final String rsvpConfirmedLabel;
+
+  /// Optional kind-badge override. Defaults to the shared kind label.
+  final String? kindBadgeLabel;
+
+  /// Icon for resource link chips. Defaults to open-in-new.
+  final IconData linkIcon;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final nextSession = config.nextSessionUtc(now ?? .now().toUtc());
-    final scheduleLabel = _formatSessionUtc(nextSession);
+    final resolvedSchedule = scheduleLabel ?? _formatSessionUtc(nextSession);
+    final badgeLabel = kindBadgeLabel ?? _kindLabel(config.kind);
+    RhythmSlotOption? selectedSlot;
+    for (final slot in slotOptions) {
+      if (slot.selected) selectedSlot = slot;
+    }
 
     return Semantics(
       container: true,
-      label: '${_kindLabel(config.kind)}: ${config.title}. $scheduleLabel.',
+      label: '$badgeLabel: ${config.title}. $resolvedSchedule.',
       child: Card(
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -130,8 +166,8 @@ class RhythmHeroCard extends StatelessWidget {
                 alignment: .spaceBetween,
                 crossAxisAlignment: .center,
                 children: [
-                  _KindBadge(kind: config.kind),
-                  _SchedulePill(label: scheduleLabel),
+                  _KindBadge(kind: config.kind, label: badgeLabel),
+                  _SchedulePill(label: resolvedSchedule),
                 ],
               ),
               const SizedBox(height: 12),
@@ -152,7 +188,7 @@ class RhythmHeroCard extends StatelessWidget {
                         identifier: RhythmHeroCardKeys.linkChipId(i, config.links[i].label),
                         child: ActionChip(
                           key: RhythmHeroCardKeys.linkChip(i, config.links[i].label),
-                          avatar: const Icon(Icons.open_in_new_rounded, size: 16),
+                          avatar: Icon(linkIcon, size: 16),
                           label: Text(config.links[i].label),
                           onPressed: onOpenLink == null ? null : () => onOpenLink!(config.links[i]),
                         ),
@@ -162,6 +198,10 @@ class RhythmHeroCard extends StatelessWidget {
               ],
               if (slotOptions.isNotEmpty) ...[
                 const SizedBox(height: 12),
+                if (slotHeading != null) ...[
+                  Text(slotHeading!, style: theme.textTheme.labelLarge),
+                  const SizedBox(height: 8),
+                ],
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -171,7 +211,7 @@ class RhythmHeroCard extends StatelessWidget {
                         identifier: RhythmHeroCardKeys.slotChipId(slot.id),
                         child: ChoiceChip(
                           key: RhythmHeroCardKeys.slotChip(slot.id),
-                          label: Text(slot.chipLabel),
+                          label: Text(slot.chipLabelWith(slotSpotsSuffix)),
                           selected: slot.selected,
                           onSelected: slot.isFull || onSelectSlot == null
                               ? null
@@ -180,6 +220,13 @@ class RhythmHeroCard extends StatelessWidget {
                       ),
                   ],
                 ),
+                if (selectedSlot != null && selectedSlotConfirmationPrefix != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '$selectedSlotConfirmationPrefix: ${selectedSlot.label}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
               ],
               if (onPrimaryAction != null || (config.callRoomId != null && onJoinCall != null)) ...[
                 const SizedBox(height: 14),
@@ -196,7 +243,7 @@ class RhythmHeroCard extends StatelessWidget {
                           icon: Icon(
                             rsvpConfirmed ? Icons.check_circle_outline : Icons.event_available,
                           ),
-                          label: Text(rsvpConfirmed ? 'Going' : config.ctaLabel),
+                          label: Text(rsvpConfirmed ? rsvpConfirmedLabel : config.ctaLabel),
                         ),
                       ),
                     if (config.callRoomId != null && onJoinCall != null)
@@ -221,9 +268,10 @@ class RhythmHeroCard extends StatelessWidget {
 }
 
 class _KindBadge extends StatelessWidget {
-  const _KindBadge({required this.kind});
+  const _KindBadge({required this.kind, required this.label});
 
   final WeeklyRhythmKind kind;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +286,7 @@ class _KindBadge extends StatelessWidget {
           Icon(_kindIcon(kind), size: 16, color: colors.onPrimaryContainer),
           const SizedBox(width: 6),
           Text(
-            _kindLabel(kind),
+            label,
             style: theme.textTheme.labelMedium?.copyWith(color: colors.onPrimaryContainer),
           ),
         ],

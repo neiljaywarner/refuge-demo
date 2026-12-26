@@ -472,6 +472,7 @@ class _DemoShellState extends State<DemoShell> {
     ),
     .feed => _Feed(
       snapshot: _visibleSnapshot(data),
+      preset: widget.preset,
       moderation: _moderation,
       onModerationChanged: _onModerationChanged,
       safety: _safety,
@@ -557,26 +558,39 @@ class _Home extends StatelessWidget {
     Widget bodyFor(ThemeData headerTheme) => Column(
       crossAxisAlignment: .start,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: .center,
-          children: [
-            Text(snapshot.displayName, style: headerTheme.textTheme.titleLarge),
-            if (showSampleBanner)
-              Container(
-                padding: const .symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: headerTheme.colorScheme.surfaceContainerHighest,
-                  borderRadius: .circular(999),
+        if (preset != .kpopClub)
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: .center,
+            children: [
+              Text(snapshot.displayName, style: headerTheme.textTheme.titleLarge),
+              if (showSampleBanner)
+                Container(
+                  padding: const .symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: headerTheme.colorScheme.surfaceContainerHighest,
+                    borderRadius: .circular(999),
+                  ),
+                  child: Text(
+                    preset.isPresetPreview ? 'Preset preview' : 'Offline preview',
+                    style: headerTheme.textTheme.labelSmall,
+                  ),
                 ),
-                child: Text(
-                  preset.isPresetPreview ? 'Preset preview' : 'Offline preview',
-                  style: headerTheme.textTheme.labelSmall,
-                ),
-              ),
-          ],
-        ),
+            ],
+          )
+        else if (showSampleBanner)
+          Container(
+            padding: const .symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: headerTheme.colorScheme.surfaceContainerHighest,
+              borderRadius: .circular(999),
+            ),
+            child: Text(
+              preset.isPresetPreview ? 'Preset preview' : 'Offline preview',
+              style: headerTheme.textTheme.labelSmall,
+            ),
+          ),
         if (showSampleBanner) ...[
           const SizedBox(height: 2),
           Text(
@@ -588,7 +602,12 @@ class _Home extends StatelessWidget {
         const SizedBox(height: 4),
         Text(preset.tagline, style: headerTheme.textTheme.bodyMedium),
         const SizedBox(height: 6),
-        DemoModerationHeader(preview: moderation, onChanged: onModerationChanged),
+        if (preset == .kpopClub) ...[
+          if (moderation.spacePaused) const PausedSpaceBanner(),
+          if (moderation.isOrganizer)
+            OrganizerSpaceControls(preview: moderation, onChanged: onModerationChanged),
+        ] else
+          DemoModerationHeader(preview: moderation, onChanged: onModerationChanged),
         if (onSelectPreset != null) ...[
           const SizedBox(height: 8),
           Wrap(
@@ -675,6 +694,15 @@ class _Home extends StatelessWidget {
               onOpenLink: (link) => unawaited(_showRhythmNotesSheet(context, preset, link)),
               slotOptions: slotOptions,
               onSelectSlot: slotOptions.isEmpty ? null : onSelectSlot,
+              scheduleLabel: preset == .kpopClub
+                  ? formatKpopSchedulePill(rhythm.nextSessionUtc(.now().toUtc()), .now())
+                  : null,
+              slotHeading: preset == .kpopClub ? 'Which part will you join?' : null,
+              slotSpotsSuffix: preset == .kpopClub ? 'spots open' : 'left',
+              selectedSlotConfirmationPrefix: preset == .kpopClub ? "You're joining" : null,
+              rsvpConfirmedLabel: preset == .kpopClub ? "✓ You're going" : 'Going',
+              kindBadgeLabel: preset == .kpopClub ? 'Listening Party' : null,
+              linkIcon: preset == .kpopClub ? Icons.notes_outlined : Icons.open_in_new_rounded,
             ),
           ],
           if (spotlight != null) ...[
@@ -694,6 +722,10 @@ class _Home extends StatelessWidget {
                   ),
               ],
               onSelectMood: onSelectMood,
+              checkInHeading: preset == .kpopClub
+                  ? 'How are you feeling about the comeback?'
+                  : 'Calm check-in',
+              moodCountSuffix: preset == .kpopClub ? ' fans' : '',
               footer: preset == .kpopClub ? const KpopComebackCountdownChip() : null,
             ),
           ],
@@ -720,19 +752,34 @@ class _Home extends StatelessWidget {
           ],
           if (moderation.isOrganizer) ...[
             const SizedBox(height: 10),
-            OrganizerReportQueue(
-              preview: safety,
-              onDismiss: (id) {
-                safety.dismiss(id);
-                onModerationChanged();
-              },
-              onHide: (id) {
-                safety.dismiss(id);
-                moderation.hidePost(id);
-                safetyTools.hide(targetId: id, actorId: 'organizer');
-                onModerationChanged();
-              },
-            ),
+            if (preset == .kpopClub)
+              KpopReportedPosts(
+                preview: safety,
+                onDismiss: (id) {
+                  safety.dismiss(id);
+                  onModerationChanged();
+                },
+                onHide: (id) {
+                  safety.dismiss(id);
+                  moderation.hidePost(id);
+                  safetyTools.hide(targetId: id, actorId: 'organizer');
+                  onModerationChanged();
+                },
+              )
+            else
+              OrganizerReportQueue(
+                preview: safety,
+                onDismiss: (id) {
+                  safety.dismiss(id);
+                  onModerationChanged();
+                },
+                onHide: (id) {
+                  safety.dismiss(id);
+                  moderation.hidePost(id);
+                  safetyTools.hide(targetId: id, actorId: 'organizer');
+                  onModerationChanged();
+                },
+              ),
             const SizedBox(height: 8),
             OrganizerSafetyTools(
               safety: safetyTools,
@@ -883,7 +930,10 @@ class _Home extends StatelessWidget {
                       children: [
                         Text('Direct Messages', style: theme.textTheme.titleSmall),
                         const SizedBox(height: 6),
-                        const DmGuardrailsBadge(),
+                        if (preset == .kpopClub)
+                          const KpopDmApprovalBadge()
+                        else
+                          const DmGuardrailsBadge(),
                         if (safetyTools.policy.requireMutualDmOptIn) ...[
                           const SizedBox(height: 6),
                           MutualDmOptInControls(
@@ -986,10 +1036,7 @@ class _Home extends StatelessWidget {
             for (final spaceName in spaceOrder) ...[
               const SizedBox(height: 12),
               if (preset == .kpopClub)
-                KpopSpaceHeader(
-                  spaceName: spaceName,
-                  trailing: spaceName == primarySpace ? const InviteOnlyBadge() : null,
-                )
+                KpopSpaceHeader(spaceName: spaceName)
               else
                 Row(
                   children: [
@@ -1030,6 +1077,16 @@ class _Home extends StatelessWidget {
             _CallCard(call: call),
           ],
           if (!standaloneMode) ...[const SizedBox(height: 10), const _ProposedOfferCard()],
+          if (preset == .kpopClub) ...[
+            const SizedBox(height: 12),
+            KpopDemoPreviewSwitch(
+              isOrganizer: moderation.isOrganizer,
+              onChanged: (organizer) {
+                moderation.setRole(organizer ? .organizer : .member);
+                onModerationChanged();
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -1080,6 +1137,7 @@ class _RevealBottomOnChangeState extends State<_RevealBottomOnChange> {
 class _Feed extends StatelessWidget {
   const _Feed({
     required this.snapshot,
+    required this.preset,
     required this.moderation,
     required this.onModerationChanged,
     required this.safety,
@@ -1090,6 +1148,7 @@ class _Feed extends StatelessWidget {
   });
 
   final DemoSnapshot snapshot;
+  final DemoPreset preset;
   final DemoModerationPreview moderation;
   final VoidCallback onModerationChanged;
   final RefugePreteenSafetyPreview safety;
@@ -1107,19 +1166,34 @@ class _Feed extends StatelessWidget {
             if (moderation.isOrganizer) ...[
               OrganizerSpaceControls(preview: moderation, onChanged: onModerationChanged),
               const SizedBox(height: 8),
-              OrganizerReportQueue(
-                preview: safety,
-                onDismiss: (id) {
-                  safety.dismiss(id);
-                  onModerationChanged();
-                },
-                onHide: (id) {
-                  safety.dismiss(id);
-                  moderation.hidePost(id);
-                  safetyTools.hide(targetId: id, actorId: 'organizer');
-                  onModerationChanged();
-                },
-              ),
+              if (preset == .kpopClub)
+                KpopReportedPosts(
+                  preview: safety,
+                  onDismiss: (id) {
+                    safety.dismiss(id);
+                    onModerationChanged();
+                  },
+                  onHide: (id) {
+                    safety.dismiss(id);
+                    moderation.hidePost(id);
+                    safetyTools.hide(targetId: id, actorId: 'organizer');
+                    onModerationChanged();
+                  },
+                )
+              else
+                OrganizerReportQueue(
+                  preview: safety,
+                  onDismiss: (id) {
+                    safety.dismiss(id);
+                    onModerationChanged();
+                  },
+                  onHide: (id) {
+                    safety.dismiss(id);
+                    moderation.hidePost(id);
+                    safetyTools.hide(targetId: id, actorId: 'organizer');
+                    onModerationChanged();
+                  },
+                ),
               const SizedBox(height: 8),
               OrganizerSafetyTools(
                 safety: safetyTools,
@@ -1171,6 +1245,8 @@ class _Profile extends StatelessWidget {
     return ListView(
       padding: const .all(16),
       children: [
+        Text('Members', style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
         for (final persona in snapshot.personas)
           Card(
             margin: const .only(bottom: 12),
@@ -1404,7 +1480,11 @@ class _CallDetail extends StatelessWidget {
         Text(call.title, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         Text(call.hostName),
-        Text('Starts ${call.startsAt.toUtc().toIso8601String()}'),
+        Text(
+          call.id.startsWith('kp-')
+              ? formatKpopGatheringStart(call.startsAt)
+              : 'Starts ${call.startsAt.toUtc().toIso8601String()}',
+        ),
         const SizedBox(height: 16),
         const Text('This is a sample upcoming gathering. Video calls are not in this demo yet.'),
       ],
