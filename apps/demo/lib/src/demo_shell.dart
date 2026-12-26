@@ -351,11 +351,22 @@ class _DemoShellState extends State<DemoShell> {
     });
   }
 
+  static const _mutualDmBlocked = 'Direct messages stay off until both members allow them.';
+
+  bool get _dmSendBlocked {
+    final recipientId = _dmRecipientId;
+    if (recipientId == null) return true;
+    return !_safetyTools.canSendDirectMessage(fromId: _visitorId, toId: recipientId);
+  }
+
   void _submitDirectMessage() {
     final body = _dmController.text.trim();
     final recipientId = _dmRecipientId;
     if (body.isEmpty || recipientId == null) return;
-    if (!_safetyTools.canSendDirectMessage(fromId: _visitorId, toId: recipientId)) return;
+    if (!_safetyTools.canSendDirectMessage(fromId: _visitorId, toId: recipientId)) {
+      setState(() {});
+      return;
+    }
     final recipient = _snapshot.personas.firstWhere((persona) => persona.id == recipientId);
     final message = DemoDirectMessage(
       id: 'dm-${DateTime.now().microsecondsSinceEpoch}',
@@ -471,6 +482,10 @@ class _DemoShellState extends State<DemoShell> {
       dmRecipientId: _dmRecipientId,
       onDmRecipientChanged: (id) => setState(() => _dmRecipientId = id),
       onSubmitDirectMessage: _submitDirectMessage,
+      dmSendBlocked: _dmSendBlocked,
+      dmBlockedReason: widget.preset.safetyPolicy.requireMutualDmOptIn && _dmSendBlocked
+          ? _mutualDmBlocked
+          : null,
       onSafetyChanged: () => setState(() {}),
     ),
     .feed => _Feed(
@@ -520,6 +535,8 @@ class _Home extends StatelessWidget {
     required this.dmRecipientId,
     required this.onDmRecipientChanged,
     required this.onSubmitDirectMessage,
+    required this.dmSendBlocked,
+    required this.dmBlockedReason,
   });
 
   final DemoPreset preset;
@@ -552,6 +569,8 @@ class _Home extends StatelessWidget {
   final String? dmRecipientId;
   final ValueChanged<String> onDmRecipientChanged;
   final VoidCallback onSubmitDirectMessage;
+  final bool dmSendBlocked;
+  final String? dmBlockedReason;
 
   Widget _headerCard({
     required ThemeData theme,
@@ -747,7 +766,9 @@ class _Home extends StatelessWidget {
                   ? 'How are you feeling about the comeback?'
                   : 'Calm check-in',
               moodCountSuffix: preset == .kpopClub ? ' fans' : '',
-              footer: preset == .kpopClub ? const KpopComebackCountdownChip() : null,
+              footer: preset == .kpopClub
+                  ? KpopComebackCountdownChip(comebackAt: call?.startsAt)
+                  : null,
             ),
           ],
           if (preset == .kpopClub) ...[
@@ -778,12 +799,13 @@ class _Home extends StatelessWidget {
                 preview: safety,
                 onDismiss: (id) {
                   safety.dismiss(id);
+                  safetyTools.dismiss(kind: .post, targetId: id);
                   onModerationChanged();
                 },
                 onHide: (id) {
                   safety.dismiss(id);
                   moderation.hidePost(id);
-                  safetyTools.hide(targetId: id, actorId: 'organizer');
+                  safetyTools.hide(kind: .post, targetId: id, actorId: 'organizer');
                   onModerationChanged();
                 },
               )
@@ -792,12 +814,13 @@ class _Home extends StatelessWidget {
                 preview: safety,
                 onDismiss: (id) {
                   safety.dismiss(id);
+                  safetyTools.dismiss(kind: .post, targetId: id);
                   onModerationChanged();
                 },
                 onHide: (id) {
                   safety.dismiss(id);
                   moderation.hidePost(id);
-                  safetyTools.hide(targetId: id, actorId: 'organizer');
+                  safetyTools.hide(kind: .post, targetId: id, actorId: 'organizer');
                   onModerationChanged();
                 },
               ),
@@ -1022,6 +1045,10 @@ class _Home extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (dmBlockedReason != null) ...[
+                          const SizedBox(height: 8),
+                          Text(dmBlockedReason!, style: theme.textTheme.bodySmall),
+                        ],
                         const SizedBox(height: 8),
                         Align(
                           alignment: .centerRight,
@@ -1031,7 +1058,7 @@ class _Home extends StatelessWidget {
                             label: 'Send message',
                             child: FilledButton.icon(
                               key: DemoKeys.dmSubmit,
-                              onPressed: onSubmitDirectMessage,
+                              onPressed: dmSendBlocked ? null : onSubmitDirectMessage,
                               icon: const Icon(Icons.mail_outline),
                               label: const Text('Send message'),
                             ),
@@ -1080,6 +1107,11 @@ class _Home extends StatelessWidget {
                   onReport: moderation.isOrganizer
                       ? null
                       : () {
+                          if (safetyTools.moderatorQueue.any(
+                            (report) => report.kind == .post && report.targetId == post.id,
+                          )) {
+                            return;
+                          }
                           safety.report(post);
                           safetyTools.report(kind: .post, targetId: post.id, reporterId: visitorId);
                           onModerationChanged();
@@ -1087,7 +1119,7 @@ class _Home extends StatelessWidget {
                   onHide: moderation.isOrganizer
                       ? () {
                           moderation.hidePost(post.id);
-                          safetyTools.hide(targetId: post.id, actorId: 'organizer');
+                          safetyTools.hide(kind: .post, targetId: post.id, actorId: 'organizer');
                           onModerationChanged();
                         }
                       : null,
@@ -1232,12 +1264,13 @@ class _Feed extends StatelessWidget {
                   preview: safety,
                   onDismiss: (id) {
                     safety.dismiss(id);
+                    safetyTools.dismiss(kind: .post, targetId: id);
                     onModerationChanged();
                   },
                   onHide: (id) {
                     safety.dismiss(id);
                     moderation.hidePost(id);
-                    safetyTools.hide(targetId: id, actorId: 'organizer');
+                    safetyTools.hide(kind: .post, targetId: id, actorId: 'organizer');
                     onModerationChanged();
                   },
                 )
@@ -1246,12 +1279,13 @@ class _Feed extends StatelessWidget {
                   preview: safety,
                   onDismiss: (id) {
                     safety.dismiss(id);
+                    safetyTools.dismiss(kind: .post, targetId: id);
                     onModerationChanged();
                   },
                   onHide: (id) {
                     safety.dismiss(id);
                     moderation.hidePost(id);
-                    safetyTools.hide(targetId: id, actorId: 'organizer');
+                    safetyTools.hide(kind: .post, targetId: id, actorId: 'organizer');
                     onModerationChanged();
                   },
                 ),
@@ -1278,6 +1312,11 @@ class _Feed extends StatelessWidget {
                 onReport: moderation.isOrganizer
                     ? null
                     : () {
+                        if (safetyTools.moderatorQueue.any(
+                          (report) => report.kind == .post && report.targetId == post.id,
+                        )) {
+                          return;
+                        }
                         safety.report(post);
                         safetyTools.report(kind: .post, targetId: post.id, reporterId: 'visitor');
                         onModerationChanged();
@@ -1285,7 +1324,7 @@ class _Feed extends StatelessWidget {
                 onHide: moderation.isOrganizer
                     ? () {
                         moderation.hidePost(post.id);
-                        safetyTools.hide(targetId: post.id, actorId: 'organizer');
+                        safetyTools.hide(kind: .post, targetId: post.id, actorId: 'organizer');
                         onModerationChanged();
                       }
                     : null,

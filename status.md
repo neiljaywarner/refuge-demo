@@ -2,18 +2,18 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-26 11:48 CT` · **Base checked:** `1ba1dab` (`main`, `#244`)
+> **Last Updated:** `2026-12-26 11:50 CT` · **Base checked:** `b8a4d7e` (`main`, `#246`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-25 23:25 CT` |
+| Field | Live Status at `2026-12-26 11:50 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This K-pop UX slice does not deploy. |
-| **Actively Happening Right Now** | K-pop UX polish for `#247` and `#248` is implemented on `cursor/kpop-ux-preset-polish-8b44`. Dedicated `kpop*` hosts open `/` without a preset query. Local format, analyze, and `flutter test apps/demo/test` passed (84). This slice does not deploy. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, and `#244` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Open the `#247`/`#248` PR and wait for CI -> **2.** After deploy, remove the live Caddy `302` from `/` to `/?preset=kpop-club` -> **3.** Live check that `/` stays on the bare K-pop URL |
+| **Actively Happening Right Now** | `#250` (`Closes #247`, `#248`) now includes `main` at `b8a4d7e` (`#246`). Dedicated `kpop*` hosts open `/` without a preset query. `#246` safety and countdown polish stay. This slice does not deploy. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#244`, and `#246` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Wait for CI on `#250` -> **2.** After deploy, remove the live Caddy `302` from `/` to `/?preset=kpop-club` -> **3.** Live check that `/` stays on the bare K-pop URL |
 | **Recent Cross-Repo Actions** | Live dedicated K-pop host currently `302`s `/` to `/?preset=kpop-club`. That redirect is not in `infra/Caddyfile`. |
 
 ---

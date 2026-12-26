@@ -1,19 +1,19 @@
 # 3 Dec status
 
 ## TLDR
-K-pop UX polish for `#247` and `#248` is ready: dedicated `kpop*` hosts open `/` without `?preset=kpop-club`, desktop content is capped, event times say `local time`, Organizer preview is explicit, and the sample GIF copy is finished. This slice does not deploy.
+K-pop UX polish for `#247` and `#248` is on `#250`. `main` at `b8a4d7e` (`#246`) is merged so safety and countdown polish stay. Dedicated `kpop*` hosts open `/` without `?preset=kpop-club`. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T11:48:00-06:00`
-- WIP: `cursor/kpop-ux-preset-polish-8b44` ready for PR
-- Waiting on: CI after the PR opens
+- Last updated: `2026-12-26T11:50:00-06:00`
+- WIP: Waiting on CI for `#250` after merging `origin/main`
+- Waiting on: CI on `#250`
 - ETA:
 - Start: `2026-12-26T11:43:00-06:00`
-- End: `2026-12-26T11:48:00-06:00`
+- End:
 
 ## Next 3 mini-milestones
-1. Open the `#247`/`#248` PR and wait for CI.
+1. Wait for CI on `#250`.
 2. After deploy, remove the live Caddy `302` from `/` to `/?preset=kpop-club`.
 3. Confirm a dedicated K-pop host stays on the bare `/` URL.
 

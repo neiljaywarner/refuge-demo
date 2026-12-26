@@ -36,3 +36,20 @@ Feature: Shared preteen safety and moderation toolkit
     Given a club space with open defaults
     When two members have not opted in
     Then a direct message between them is allowed
+
+  Scenario: Audit timestamps stay in UTC
+    Given a club space with preteen-safe defaults
+    When a member reports a post with a local timestamp
+    Then the report and audit log store that instant in UTC
+
+  Scenario: Post and message IDs stay separate
+    Given a post and a message that share the same identifier
+    When a moderator hides the post
+    Then the message stays visible
+    And the message report stays in the moderator queue
+
+  Scenario: A second report of the same target is ignored
+    Given a reported post in the moderator queue
+    When a member reports that same post again
+    Then the moderator queue still has one report
+    And the audit log still has one report entry

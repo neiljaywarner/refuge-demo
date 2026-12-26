@@ -22,18 +22,18 @@ void main() {
 
     test('moderator hide removes the report and hides the content', () {
       safety.report(kind: .post, targetId: 'post-1', reporterId: 'member-a');
-      safety.hide(targetId: 'post-1', actorId: 'moderator-1');
+      safety.hide(kind: .post, targetId: 'post-1', actorId: 'moderator-1');
 
-      expect(safety.isHidden('post-1'), isTrue);
+      expect(safety.isHidden('post-1', kind: .post), isTrue);
       expect(safety.moderatorQueue, isEmpty);
       expect(safety.auditLog.last.action, SafetyAuditAction.hide);
     });
 
     test('moderator remove hides content and records the action', () {
       safety.report(kind: .message, targetId: 'dm-1', reporterId: 'member-a');
-      safety.remove(targetId: 'dm-1', actorId: 'moderator-1');
+      safety.remove(kind: .message, targetId: 'dm-1', actorId: 'moderator-1');
 
-      expect(safety.isHidden('dm-1'), isTrue);
+      expect(safety.isHidden('dm-1', kind: .message), isTrue);
       expect(safety.moderatorQueue, isEmpty);
       expect(safety.auditLog.last.action, SafetyAuditAction.remove);
     });
@@ -83,6 +83,58 @@ void main() {
         ..mute(memberId: 'member-a', actorId: 'moderator-1');
 
       expect(safety.canSendDirectMessage(fromId: 'member-a', toId: 'member-b'), isFalse);
+    });
+
+    test('supplied timestamps are stored in UTC across moderation actions', () {
+      final local = DateTime(2026, 12, 26, 6, 15);
+      expect(local.isUtc, isFalse);
+
+      final report = safety.report(
+        kind: .post,
+        targetId: 'post-1',
+        reporterId: 'member-a',
+        at: local,
+      );
+      safety.hide(kind: .post, targetId: 'post-1', actorId: 'moderator-1', at: local);
+      safety.remove(kind: .message, targetId: 'dm-1', actorId: 'moderator-1', at: local);
+      safety.mute(memberId: 'member-a', actorId: 'moderator-1', at: local);
+      safety.unmute(memberId: 'member-a', actorId: 'moderator-1', at: local);
+      safety.pauseSpace(actorId: 'organizer-1', at: local);
+      safety.resumeSpace(actorId: 'organizer-1', at: local);
+
+      expect(report.createdAt.isUtc, isTrue);
+      expect(report.createdAt, local.toUtc());
+      expect(safety.auditLog.every((entry) => entry.at.isUtc), isTrue);
+      expect(safety.auditLog.map((entry) => entry.at), everyElement(local.toUtc()));
+    });
+
+    test('post and message IDs do not collide when hiding or reporting', () {
+      safety
+        ..report(kind: .post, targetId: 'shared-1', reporterId: 'member-a')
+        ..report(kind: .message, targetId: 'shared-1', reporterId: 'member-b')
+        ..hide(kind: .post, targetId: 'shared-1', actorId: 'moderator-1');
+
+      expect(safety.isHidden('shared-1', kind: .post), isTrue);
+      expect(safety.isHidden('shared-1', kind: .message), isFalse);
+      expect(safety.moderatorQueue, hasLength(1));
+      expect(safety.moderatorQueue.single.kind, SafetyTargetKind.message);
+    });
+
+    test('a second report of the same kind and ID does not add another audit row', () {
+      final first = safety.report(kind: .post, targetId: 'post-1', reporterId: 'member-a');
+      final second = safety.report(kind: .post, targetId: 'post-1', reporterId: 'member-b');
+
+      expect(second.id, first.id);
+      expect(safety.moderatorQueue, hasLength(1));
+      expect(safety.auditLog.where((entry) => entry.action == .report), hasLength(1));
+    });
+
+    test('dismiss clears the matching queue report without hiding the target', () {
+      safety.report(kind: .post, targetId: 'post-1', reporterId: 'member-a');
+      safety.dismiss(kind: .post, targetId: 'post-1');
+
+      expect(safety.moderatorQueue, isEmpty);
+      expect(safety.isHidden('post-1', kind: .post), isFalse);
     });
   });
 }
