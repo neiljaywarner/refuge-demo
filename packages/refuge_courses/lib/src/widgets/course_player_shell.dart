@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Keep the Flutter SDK import for compatibility with older Flutter releases.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -57,6 +59,8 @@ class CoursePlayerShell extends StatefulWidget {
 class _CoursePlayerShellState extends State<CoursePlayerShell> {
   late String _lessonId;
   Set<String> _completed = {};
+  StreamSubscription<Set<String>>? _progressSub;
+  var _progressGeneration = 0;
 
   List<CourseLesson> get _lessons => widget.course.orderedLessons;
 
@@ -67,26 +71,26 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
   void initState() {
     super.initState();
     _lessonId = _initialLessonId();
-    _listen();
-    _reloadProgress();
+    _subscribeProgress();
   }
 
   @override
   void didUpdateWidget(CoursePlayerShell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.repository != widget.repository) {
-      _unlisten(oldWidget.repository);
-      _listen();
-    }
-    if (oldWidget.course.id != widget.course.id) {
+    final repositoryChanged = oldWidget.repository != widget.repository;
+    final courseChanged = oldWidget.course.id != widget.course.id;
+    if (courseChanged) {
       _lessonId = _initialLessonId();
     }
-    _reloadProgress();
+    if (repositoryChanged || courseChanged) {
+      _subscribeProgress();
+    }
   }
 
   @override
   void dispose() {
-    _unlisten(widget.repository);
+    _progressGeneration++;
+    unawaited(_progressSub?.cancel());
     super.dispose();
   }
 
@@ -98,26 +102,24 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
     return _lessons.isEmpty ? '' : _lessons.first.id;
   }
 
-  void _listen() {
+  void _subscribeProgress() {
+    final generation = ++_progressGeneration;
     final repository = widget.repository;
-    if (repository is Listenable) {
-      (repository as Listenable).addListener(_reloadProgress);
-    }
+    final courseId = widget.course.id;
+    unawaited(_progressSub?.cancel());
+    _progressSub = repository.watchProgress(courseId: courseId).listen((completed) {
+      if (!_ownsProgress(generation, repository, courseId)) {
+        return;
+      }
+      setState(() => _completed = completed);
+    });
   }
 
-  void _unlisten(CourseRepository repository) {
-    if (repository is Listenable) {
-      (repository as Listenable).removeListener(_reloadProgress);
-    }
-  }
-
-  Future<void> _reloadProgress() async {
-    final completed = await widget.repository.getCompletedLessonIds(courseId: widget.course.id);
-    if (!mounted) {
-      return;
-    }
-    setState(() => _completed = completed);
-  }
+  bool _ownsProgress(int generation, CourseRepository repository, String courseId) =>
+      mounted &&
+      generation == _progressGeneration &&
+      identical(repository, widget.repository) &&
+      courseId == widget.course.id;
 
   void _selectLesson(String lessonId) {
     setState(() => _lessonId = lessonId);
