@@ -2,19 +2,19 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-25 23:25 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-26 06:47 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-Rebased coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. Local format, analyze, and tests passed. This work does not deploy.
+Safety and K-pop usability polish (`Closes #245`, `Closes #242`) is ready for review. UTC audit stamps, namespaced hide IDs, DM rejection feedback, duplicate-report guard, dismiss sync, and countdown aligned to the loaded gathering. Local format, analyze, and tests passed. This work does not deploy.
 
 ## WIP
 
-Rebased coverage PR `#175` on `cursor/bdd-maestro-coverage-741c`. Waiting on CI. Do not deploy. Do not merge.
+`cursor/safety-kpop-polish-bca4` for `#245` and `#242`. Waiting on CI. Do not deploy.
 
 ## Waiting
 
-CI on the rebased PR `#175`. Live Maestro against deployed hosts is a later check.
+CI on the `#245`/`#242` pull request. Live Maestro against deployed hosts is a later check.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,8 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-26 06:47 CT** — Safety and K-pop usability polish (`Closes #245`, `Closes #242`): UTC audit stamps, namespaced post/message IDs, mutual-opt-in DM feedback, duplicate Report Post guard, dismiss sync, and countdown aligned to the loaded gathering with a one-minute live tick. — `dart format --line-length 100` clean; `dart analyze --fatal-infos packages/refuge_core` and `apps/demo` clean; `flutter analyze apps/demo` clean; `dart test packages/refuge_core` 50; `dart test packages/refuge_core/test/safety_moderation_test.dart` 12; `flutter test apps/demo/test` 78. — Open a ready PR. Do not merge. Do not deploy.
+- **2026-12-26 06:45 CT** — Started safety and K-pop usability polish (`Closes #245`, `Closes #242`) from `main` at `1ba1dab`. Mutual-opt-in DM send currently returns with no explanation. Report Post can add a second shared audit row. Countdown recomputes Friday 23:00 UTC instead of the loaded gathering `startsAt`. — Branch `cursor/safety-kpop-polish-bca4`. — Write the failing tests, then the toolkit and demo polish. Do not merge. Do not deploy.
 - **2026-12-25 23:25 CT** — Rebased coverage PR `#175` onto latest `main` at `4a2bc3b` after `#149` and `#238`. Status-file conflicts only. `#149` shared BDD steps, `#238` role-chip contrast, and coverage Semantics ids stay. — `dart format --output=none --set-exit-if-changed .` 186 files, 0 changed; `dart analyze --fatal-infos` clean; `flutter test apps/demo/test` 63; golf 8; run club 7; `refuge_bdd_steps` 12; pending 6 skipped; Maestro parse ok (6). — Push the rebased branch. Do not merge. Do not deploy.
 - **2026-12-25 23:23 CT** — Started rebase of coverage PR `#175` onto latest `main` at `4a2bc3b` after `#149` and `#238`. Status-file conflicts only. `#149` shared BDD steps, `#238` role-chip contrast, and coverage Semantics ids stay. — Conflict markers in `status.md`, `3dec_status.md`, and this handoff. — Finish format, analyze, and tests, then push. Do not merge. Do not deploy.
 - **2026-12-25 23:02 CT** — Starlight Member/Organizer role chips now use explicit selected and unselected colors (`Part of #212`). Selected: `#1B1464` on `#F8F7FF` (~14.83:1). Unselected: `#F5F3FF` on `#28207A` (~12.13:1). Banner title and pills stay pearl-on-indigo. — `dart format --output=none --set-exit-if-changed apps/demo` clean; `dart analyze --fatal-infos apps/demo` clean; `flutter test apps/demo/test/kpop_starlight_sprint_test.dart` printed `All tests passed!` (6); `bash infra/scripts/verify_dart_style_rules.sh` printed `dart style enforcement wiring ok`. — Open a ready PR. Do not merge. Do not deploy.

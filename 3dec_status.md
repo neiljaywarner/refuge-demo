@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-Rebased coverage PR `#175` (`Part of #148`, `#173`, `#26`) onto latest `main` at `4a2bc3b`. `#149` shared BDD steps and `#238` Starlight role-chip contrast stay. BDD, Patrol, and Maestro coverage stay. Local format, analyze, and tests passed. This slice does not deploy or re-grade the live host.
+Safety and K-pop usability polish (`Closes #245`, `Closes #242`) is ready for review. UTC audit stamps, namespaced hide IDs, DM rejection feedback, duplicate-report guard, dismiss sync, and countdown aligned to the loaded gathering. Local format, analyze, and tests passed. This slice does not deploy or re-grade the live host.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-25T23:25:00-06:00`
-- WIP: Rebased `cursor/bdd-maestro-coverage-741c` onto latest `main`
-- Waiting on: CI on the rebased PR
+- Last updated: `2026-12-26T06:47:00-06:00`
+- WIP: `cursor/safety-kpop-polish-bca4` for `#245` and `#242`
+- Waiting on: CI after the ready PR opens
 - ETA:
-- Start: `2026-12-25T23:23:00-06:00`
-- End: `2026-12-25T23:25:00-06:00`
+- Start: `2026-12-26T06:45:00-06:00`
+- End: `2026-12-26T06:47:00-06:00`
 
 ## Next 3 mini-milestones
-1. Push the rebased `#175` branch and wait for CI.
-2. Keep `#149`, `#238`, and coverage Semantics ids intact.
+1. Open the ready PR for `#245` and `#242`.
+2. Wait for CI. Do not deploy.
 3. Live Maestro against deployed hosts stays a later check.
 
 ## Tracks
