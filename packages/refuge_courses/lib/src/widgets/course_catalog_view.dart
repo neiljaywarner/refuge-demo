@@ -9,11 +9,7 @@ import 'package:refuge_courses/src/repository/course_repository.dart';
 /// Catalog of courses with progress and a start or continue action.
 class CourseCatalogView extends StatefulWidget {
   /// Creates a catalog backed by [repository].
-  const CourseCatalogView({
-    required this.repository,
-    required this.onOpenCourse,
-    super.key,
-  });
+  const CourseCatalogView({required this.repository, required this.onOpenCourse, super.key});
 
   /// Course and progress source.
   final CourseRepository repository;
@@ -99,14 +95,10 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
   }
 
   bool _ownsListen(int generation, CourseRepository repository) =>
-      mounted &&
-      generation == _listenGeneration &&
-      identical(repository, widget.repository);
+      mounted && generation == _listenGeneration && identical(repository, widget.repository);
 
   bool _ownsReload(int generation, CourseRepository repository) =>
-      mounted &&
-      generation == _reloadGeneration &&
-      identical(repository, widget.repository);
+      mounted && generation == _reloadGeneration && identical(repository, widget.repository);
 
   Future<void> _reload() async {
     final generation = ++_reloadGeneration;
@@ -118,9 +110,7 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
       }
       final completed = <String, Set<String>>{};
       for (final course in courses) {
-        completed[course.id] = await repository.getCompletedLessonIds(
-          courseId: course.id,
-        );
+        completed[course.id] = await repository.getCompletedLessonIds(courseId: course.id);
         if (!_ownsReload(generation, repository)) {
           return;
         }
@@ -155,10 +145,7 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'Could not load courses.',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+            Text('Could not load courses.', style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 16),
             FilledButton(onPressed: _reload, child: const Text('Retry')),
           ],
@@ -185,11 +172,7 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
 }
 
 class _CourseCard extends StatelessWidget {
-  const _CourseCard({
-    required this.course,
-    required this.completedCount,
-    required this.onOpen,
-  });
+  const _CourseCard({required this.course, required this.completedCount, required this.onOpen});
 
   final Course course;
   final int completedCount;
@@ -217,18 +200,10 @@ class _CourseCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: .stretch,
             children: [
-              Text(
-                course.title,
-                style: theme.textTheme.titleMedium,
-                softWrap: true,
-              ),
+              Text(course.title, style: theme.textTheme.titleMedium, softWrap: true),
               if (course.description.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(
-                  course.description,
-                  style: theme.textTheme.bodyMedium,
-                  softWrap: true,
-                ),
+                Text(course.description, style: theme.textTheme.bodyMedium, softWrap: true),
               ],
               const SizedBox(height: 8),
               Text(
