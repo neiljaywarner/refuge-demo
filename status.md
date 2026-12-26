@@ -8,6 +8,8 @@
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
+**2026-12-26 K-pop Demo Mode routing (`#251`, replaces `#250`):** `/demo/kpop-club` is the zero-login demo and `/` on `kpop*` hosts is the invite-only entry.
+
 | Field | Live Status at `2026-12-26 14:54 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |

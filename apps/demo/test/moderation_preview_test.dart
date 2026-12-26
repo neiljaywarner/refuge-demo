@@ -3,7 +3,6 @@ import 'package:demo/src/demo_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _kpopUri = 'https://demo.refugesite.com/?preset=kpop-club';
 const _kpopPostTitle = 'Friday comeback countdown: pick your listening wave above';
 const _makerPostTitle = 'Quiet workspace setup for weekend electronics projects';
 
@@ -12,7 +11,11 @@ Future<void> _pumpKpop(WidgetTester tester, {DemoLocalStore? store, Uri? uri}) a
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    DemoApp(store: store ?? DemoLocalStore.memory(), initialUri: uri ?? .parse(_kpopUri)),
+    DemoApp(
+      store: store ?? DemoLocalStore.memory(),
+      initialUri: uri,
+      initialPreset: uri == null ? .kpopClub : null,
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -150,11 +153,11 @@ void main() {
     testWidgets('standalone K-pop host keeps the Member default and Invite-only badge', (
       tester,
     ) async {
-      await _pumpKpop(tester, uri: .parse('https://kpopdemo.example.com/'));
+      await _pumpKpop(tester, uri: .parse('https://kpopdemo.example.com/demo/kpop-club'));
 
       expect(find.text('Starlight Listening Club'), findsWidgets);
       expect(find.byKey(DemoKeys.roleSwitch), findsOneWidget);
-      expect(find.byKey(DemoKeys.inviteOnlyBadge), findsOneWidget);
+      expect(find.byKey(DemoKeys.inviteOnlyBadge), findsNothing);
       expect(find.byKey(DemoKeys.pauseSpaceToggle), findsNothing);
       expect(find.text('Hide post'), findsNothing);
       expect(find.byKey(DemoKeys.presetChip('kpop-club')), findsNothing);

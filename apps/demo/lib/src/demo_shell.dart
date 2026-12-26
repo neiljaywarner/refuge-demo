@@ -9,7 +9,14 @@ import 'browser_storage_stub.dart'
     if (dart.library.js_interop) 'browser_storage_web.dart'
     as browser_storage;
 import 'demo_keys.dart';
+import 'browser_path_stub.dart'
+    if (dart.library.js_interop) 'browser_path_web.dart'
+    as browser_path;
+import 'demo_entry_widgets.dart';
+import 'demo_event_copy.dart';
 import 'demo_moderation_preview.dart';
+import 'demo_preview_seed.dart';
+import 'demo_route.dart';
 import 'demo_presets.dart';
 import 'kpop_club_preset_extras.dart';
 import 'music_club_listening_party.dart';
@@ -133,21 +140,45 @@ class DemoApp extends StatefulWidget {
 class _DemoAppState extends State<DemoApp> {
   late DemoPreset _preset;
   late StandaloneEntryConfig _standalone;
+  late DemoRoute _route;
+
+  DemoRoute _resolveRoute() {
+    // A pinned preset (tests and embedders) bypasses path routing.
+    if (widget.initialPreset != null) return const DemoRoute(.passthrough);
+    return resolveDemoRoute(
+      widget.initialUri ?? .base,
+      dedicatedHost: _standalone.standaloneMode && _standalone.preset == .kpopClub,
+    );
+  }
+
+  void _go(DemoRouteKind kind, String path) {
+    browser_path.replaceBrowserPath(path);
+    setState(() {
+      _route = DemoRoute(kind);
+      if (kind == .demoMode) _preset = .kpopClub;
+    });
+  }
 
   StandaloneEntryConfig _resolveStandalone() =>
       widget.standaloneConfig ?? .resolve(uri: widget.initialUri ?? .base);
 
   DemoPreset _resolvePreset() {
     if (widget.initialPreset != null) return widget.initialPreset!;
+    if (_route.kind == .demoMode) return .kpopClub;
+    final uri = widget.initialUri ?? .base;
+    final query = uri.queryParameters['preset']?.trim();
+    if (query != null && query.isNotEmpty) return .fromSlug(query);
     if (_standalone.standaloneMode) return _standalone.preset ?? .kpopClub;
-    return .fromUri(widget.initialUri ?? .base);
+    return .fromUri(uri);
   }
 
   @override
   void initState() {
     super.initState();
     _standalone = _resolveStandalone();
+    _route = _resolveRoute();
     _preset = _resolvePreset();
+    if (_route.canonicalPath case final path?) browser_path.replaceBrowserPath(path);
   }
 
   @override
@@ -157,8 +188,26 @@ class _DemoAppState extends State<DemoApp> {
         oldWidget.initialUri != widget.initialUri ||
         oldWidget.standaloneConfig != widget.standaloneConfig) {
       _standalone = _resolveStandalone();
+      _route = _resolveRoute();
       _preset = _resolvePreset();
     }
+  }
+
+  Widget _shell() {
+    final demoMode = _route.kind == .demoMode;
+    return DemoShell(
+      client: widget.client,
+      store: widget.store,
+      preset: _preset,
+      demoMode: demoMode,
+      standaloneMode: demoMode || _standalone.standaloneMode,
+      onSelectPreset: demoMode || _standalone.standaloneMode
+          ? null
+          : (next) {
+              if (next == _preset) return;
+              setState(() => _preset = next);
+            },
+    );
   }
 
   @override
@@ -166,18 +215,34 @@ class _DemoAppState extends State<DemoApp> {
     title: _preset.communityName,
     debugShowCheckedModeBanner: false,
     theme: ThemeData(colorScheme: .fromSeed(seedColor: _preset.seedColor), useMaterial3: true),
-    home: DemoShell(
-      client: widget.client,
-      store: widget.store,
-      preset: _preset,
-      standaloneMode: _standalone.standaloneMode,
-      onSelectPreset: _standalone.standaloneMode
-          ? null
-          : (next) {
-              if (next == _preset) return;
-              setState(() => _preset = next);
-            },
-    ),
+    home: switch (_route.kind) {
+      .inviteGate => InviteOnlyEntry(onTryDemo: () => _go(.demoMode, demoModePath)),
+      .demoMode => DemoModeScope(
+        child: Column(
+          children: [
+            // Large text on short screens scrolls the banner instead of overflowing.
+            Flexible(
+              flex: 0,
+              child: Builder(
+                builder: (context) => ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.3),
+                  child: SingleChildScrollView(
+                    child: DemoModeBanner(onRealSignIn: () => _go(.inviteGate, '/')),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Builder(
+                builder: (context) =>
+                    MediaQuery.removePadding(context: context, removeTop: true, child: _shell()),
+              ),
+            ),
+          ],
+        ),
+      ),
+      .passthrough => _shell(),
+    },
   );
 }
 
@@ -191,6 +256,7 @@ class DemoShell extends StatefulWidget {
     this.preset = .maker,
     this.onSelectPreset,
     this.standaloneMode = false,
+    this.demoMode = false,
   });
 
   /// Optional injected API client.
@@ -207,6 +273,9 @@ class DemoShell extends StatefulWidget {
 
   /// Hides developer chrome when the dedicated standalone host is active.
   final bool standaloneMode;
+
+  /// Seeds sample moderation activity for the zero-login Demo Mode.
+  final bool demoMode;
 
   @override
   State<DemoShell> createState() => _DemoShellState();
@@ -275,10 +344,41 @@ class _DemoShellState extends State<DemoShell> {
     // returns live rows (for the default maker demo) while keeping visitor posts on top.
     _snapshot = _withVisitorPosts(preset.buildSnapshot());
     _dmRecipientId = _snapshot.personas.isNotEmpty ? _snapshot.personas.first.id : null;
+    _safety.onBlur = null;
+    if (widget.demoMode && preset == .kpopClub) _seedDemoPreview();
     if (!preset.isPresetPreview) {
       unawaited(_loadSnapshot(generation));
     }
   }
+
+  void _seedDemoPreview() {
+    final now = DateTime.now().toUtc();
+    final teaser = demoTeaserPost(spaceName: _snapshot.posts.first.spaceName, now: now);
+    _snapshot = _withPosts(_snapshot, [..._snapshot.posts, teaser]);
+    seedDemoModeration(queue: _safety, tools: _safetyTools, teaser: teaser, now: now);
+    _safety.onBlur = _blurSpoiler;
+  }
+
+  void _blurSpoiler(String id) {
+    _safety.dismiss(id);
+    _safetyTools.dismiss(kind: .post, targetId: id);
+    _revealedSpoilerIds.remove(id);
+    _hideSpoilers = true;
+    _snapshot = _withPosts(_snapshot, [
+      for (final post in _snapshot.posts) post.id == id ? blurredSpoilerCopy(post) : post,
+    ]);
+    _onModerationChanged();
+  }
+
+  DemoSnapshot _withPosts(DemoSnapshot base, List<DemoPost> posts) => DemoSnapshot(
+    flavor: base.flavor,
+    displayName: base.displayName,
+    personas: base.personas,
+    posts: posts,
+    calls: base.calls,
+    isOfflineFallback: base.isOfflineFallback,
+    features: base.features,
+  );
 
   DemoSnapshot _withVisitorPosts(DemoSnapshot base) {
     final existingIds = {for (final post in _visitorPosts) post.id};
@@ -287,15 +387,7 @@ class _DemoShellState extends State<DemoShell> {
       for (final post in base.posts)
         if (!existingIds.contains(post.id)) post,
     ];
-    return DemoSnapshot(
-      flavor: base.flavor,
-      displayName: base.displayName,
-      personas: base.personas,
-      posts: mergedPosts,
-      calls: base.calls,
-      isOfflineFallback: base.isOfflineFallback,
-      features: base.features,
-    );
+    return _withPosts(base, mergedPosts);
   }
 
   Future<void> _loadSnapshot(int generation) async {
@@ -692,17 +784,37 @@ class _Home extends StatelessWidget {
         .new(
           id: slot.id,
           label: slot.label,
-          spotsRemaining: slot.spotsRemaining,
+          spotsRemaining: preset == .kpopClub
+              ? demoHeadcount(slot.id, selected: slot.id == selectedSlotId)
+              : slot.spotsRemaining,
           selected: slot.id == selectedSlotId,
         ),
     ];
 
-    return SingleChildScrollView(
-      padding: .fromLTRB(16, 10, 16, 24 + MediaQuery.viewPaddingOf(context).bottom),
+    return _DemoSectionFrame(
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
+          if (preset == .kpopClub && moderation.isOrganizer) ...[
+            KpopOrganizerPreviewBanner(
+              onBackToMember: () {
+                moderation.setRole(.member);
+                onModerationChanged();
+              },
+            ),
+            const SizedBox(height: 10),
+          ],
           _headerCard(theme: theme, snapshot: snapshot, showSampleBanner: showSampleBanner),
+          if (preset == .kpopClub) ...[
+            const SizedBox(height: 10),
+            KpopDemoPreviewSwitch(
+              isOrganizer: moderation.isOrganizer,
+              onChanged: (organizer) {
+                moderation.setRole(organizer ? .organizer : .member);
+                onModerationChanged();
+              },
+            ),
+          ],
           if (rhythm != null) ...[
             const SizedBox(height: 10),
             RhythmHeroCard(
@@ -717,7 +829,7 @@ class _Home extends StatelessWidget {
                   ? formatKpopSchedulePill(rhythm.nextSessionUtc(.now().toUtc()), .now())
                   : null,
               slotHeading: preset == .kpopClub ? 'Which part will you join?' : null,
-              slotSpotsSuffix: preset == .kpopClub ? 'spots open' : 'left',
+              slotSpotsSuffix: preset == .kpopClub ? 'going' : 'left',
               selectedSlotConfirmationPrefix: preset == .kpopClub ? "You're joining" : null,
               rsvpConfirmedLabel: preset == .kpopClub ? "✓ You're going" : 'Going',
               kindBadgeLabel: preset == .kpopClub ? 'Listening Party' : null,
@@ -1109,18 +1221,49 @@ class _Home extends StatelessWidget {
             _CallCard(call: call),
           ],
           if (!standaloneMode) ...[const SizedBox(height: 10), const _ProposedOfferCard()],
-          if (preset == .kpopClub) ...[
-            const SizedBox(height: 12),
-            KpopDemoPreviewSwitch(
-              isOrganizer: moderation.isOrganizer,
-              onChanged: (organizer) {
-                moderation.setRole(organizer ? .organizer : .member);
-                onModerationChanged();
-              },
-            ),
-          ],
         ],
       ),
+    );
+  }
+}
+
+/// Centered max-width column with calm scroll padding for Home, Feed, and Profile.
+class _DemoSectionFrame extends StatelessWidget {
+  const _DemoSectionFrame({this.child, this.children, this.list = false});
+
+  static const maxWidth = 700.0;
+  static const desktopBreakpoint = 960.0;
+
+  final Widget? child;
+  final List<Widget>? children;
+  final bool list;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = EdgeInsets.fromLTRB(16, 20, 16, 40 + MediaQuery.viewPaddingOf(context).bottom);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth <= desktopBreakpoint ? constraints.maxWidth : maxWidth;
+        return Align(
+          alignment: .topCenter,
+          child: SizedBox(
+            key: DemoKeys.contentColumn,
+            width: width,
+            height: constraints.maxHeight,
+            child: list
+                ? ListView(
+                    key: DemoKeys.sectionScroll,
+                    padding: padding,
+                    children: children ?? const <Widget>[],
+                  )
+                : SingleChildScrollView(
+                    key: DemoKeys.sectionScroll,
+                    padding: padding,
+                    child: child,
+                  ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1191,9 +1334,18 @@ class _Feed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => snapshot.features.community
-      ? ListView(
-          padding: const .all(16),
+      ? _DemoSectionFrame(
+          list: true,
           children: [
+            if (preset == .kpopClub && moderation.isOrganizer) ...[
+              KpopOrganizerPreviewBanner(
+                onBackToMember: () {
+                  moderation.setRole(.member);
+                  onModerationChanged();
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
             if (moderation.spacePaused) const PausedSpaceBanner(),
             if (moderation.isOrganizer) ...[
               OrganizerSpaceControls(preview: moderation, onChanged: onModerationChanged),
@@ -1281,8 +1433,8 @@ class _Profile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListView(
-      padding: const .all(16),
+    return _DemoSectionFrame(
+      list: true,
       children: [
         Text('Members', style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
@@ -1631,7 +1783,7 @@ Widget _buildDemoCalmMediaTile(BuildContext context, String url, {required bool 
             Icon(icon, size: 22, color: colors.onPrimaryContainer),
             const SizedBox(height: 4),
             Text(
-              isPlaying ? 'Playing calm sample loop' : 'Still sample frame',
+              isPlaying ? 'Playing calm sample loop' : 'Calm still preview',
               maxLines: 1,
               overflow: .ellipsis,
               textAlign: .center,

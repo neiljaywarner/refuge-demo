@@ -10,14 +10,12 @@ void main() {
     testWidgets('seeded listening party post renders static-first CalmGifPreview and toggles', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(const DemoApp(initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final preview = find.byKey(DemoKeys.postCardMedia('kp-post-1'));
       expect(preview, findsOneWidget);
-      expect(find.text('Still sample frame'), findsOneWidget);
+      expect(find.text('Calm still preview'), findsOneWidget);
       expect(find.text('Playing calm sample loop'), findsNothing);
 
       await tester.ensureVisible(preview);
@@ -32,9 +30,7 @@ void main() {
       tester,
     ) async {
       final store = DemoLocalStore.memory();
-      await tester.pumpWidget(
-        DemoApp(store: store, initialUri: .parse('https://demo.refugesite.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(DemoApp(store: store, initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final attachButton = find.byKey(DemoKeys.postAttachMedia);
@@ -102,9 +98,7 @@ void main() {
       );
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
-      await tester.pumpWidget(
-        DemoApp(initialUri: .parse('https://demo.refugesite.com/?preset=kpop-club')),
-      );
+      await tester.pumpWidget(const DemoApp(initialPreset: .kpopClub));
       await tester.pumpAndSettle();
 
       final preview = find.byKey(DemoKeys.postCardMedia('kp-post-1'));
@@ -112,7 +106,7 @@ void main() {
       await tester.tap(preview);
       await tester.pumpAndSettle();
 
-      expect(find.text('Still sample frame'), findsOneWidget);
+      expect(find.text('Calm still preview'), findsOneWidget);
       expect(find.text('Playing calm sample loop'), findsNothing);
       expect(find.text('GIF · Still'), findsOneWidget);
       expect(tester.takeException(), isNull);

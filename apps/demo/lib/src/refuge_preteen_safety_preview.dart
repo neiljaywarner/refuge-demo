@@ -9,6 +9,9 @@ import 'package:refuge_core/refuge_core.dart';
 class RefugePreteenSafetyPreview {
   final List<DemoPost> _reported = <DemoPost>[];
 
+  /// Demo Mode handler that blurs a reported post as a spoiler; null hides the action.
+  ValueChanged<String>? onBlur;
+
   /// Reported posts waiting in the demo Organizer Queue.
   List<DemoPost> get reportedPosts => .unmodifiable(_reported);
 
@@ -145,6 +148,12 @@ class OrganizerReportQueue extends StatelessWidget {
                 Wrap(
                   spacing: 8,
                   children: [
+                    if (preview.onBlur case final blur?)
+                      TextButton(
+                        key: ValueKey<String>('refuge-blur-reported-${post.id}'),
+                        onPressed: () => blur(post.id),
+                        child: const Text('Blur Spoiler'),
+                      ),
                     TextButton(
                       key: RefugeSafetyPreviewKeys.dismissReport(post.id),
                       onPressed: () => onDismiss(post.id),

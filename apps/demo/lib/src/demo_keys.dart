@@ -11,6 +11,20 @@ abstract final class DemoKeys {
   /// Weekly rhythm hero card rendered for vertical presets (`#171`).
   static const rhythmCard = ValueKey<String>('demo-rhythm-card');
 
+  /// Centered primary column shared by Home, Feed, and Profile (`#247`).
+  static const contentColumn = ValueKey<String>('demo-content-column');
+
+  /// Scroll view inside [contentColumn] (`#248`).
+  static const sectionScroll = ValueKey<String>('demo-section-scroll');
+
+  /// Organizer-preview banner on Home and Feed (`#248`).
+  static const organizerPreviewBanner = ValueKey<String>('demo-organizer-preview-banner');
+
+  /// Returns the visitor from Organizer preview to Member view (`#248`).
+  static const organizerPreviewBackToMember = ValueKey<String>(
+    'demo-organizer-preview-back-to-member',
+  );
+
   /// K-pop Listening Party / Comeback spotlight wrapper (`#212`).
   static const kpopSpotlight = ValueKey<String>('demo-kpop-spotlight');
 

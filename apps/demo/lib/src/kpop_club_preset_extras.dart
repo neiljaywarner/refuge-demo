@@ -6,6 +6,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 
+import 'demo_entry_widgets.dart';
+import 'demo_event_copy.dart';
 import 'demo_keys.dart';
 import 'refuge_preteen_safety_preview.dart';
 
@@ -85,6 +87,9 @@ String formatKpopComebackCountdown(DateTime now, DateTime comebackAt) {
   return 'Starts in ${_plural(days, 'day', 'days')}, ${_plural(hours, 'hour', 'hours')}';
 }
 
+/// Viewer's time zone label, such as `CST`, or `(Local)` when it has no short form.
+String formatKpopLocalTimeZone(DateTime utc) => shortTimeZoneLabel(utc.toLocal().timeZoneName);
+
 /// Viewer's local 12-hour clock, such as `5:00 PM`.
 String formatKpopLocalClock(DateTime utc) {
   final local = utc.toLocal();
@@ -98,18 +103,19 @@ String formatKpopSchedulePill(DateTime sessionUtc, DateTime now) {
   final local = sessionUtc.toLocal();
   final weekday = _kpopWeekdays[local.weekday - 1];
   final clock = formatKpopLocalClock(sessionUtc);
+  final zone = formatKpopLocalTimeZone(sessionUtc);
   final remaining = sessionUtc.difference(now);
   if (remaining.inDays >= 1) {
-    return 'Starts in ${_plural(remaining.inDays, 'day', 'days')} · $weekday $clock';
+    return 'Starts in ${_plural(remaining.inDays, 'day', 'days')} · $weekday $clock $zone';
   }
-  return '$weekday at $clock';
+  return '$weekday at $clock $zone';
 }
 
 /// Gathering detail start time, such as `Friday, December 18 at 5:00 PM`.
 String formatKpopGatheringStart(DateTime utc) {
   final local = utc.toLocal();
   return '${_kpopWeekdays[local.weekday - 1]}, ${_kpopMonths[local.month - 1]} ${local.day} '
-      'at ${formatKpopLocalClock(utc)}';
+      'at ${formatKpopLocalClock(utc)} ${formatKpopLocalTimeZone(utc)}';
 }
 
 /// Whether [post] is tagged as a K-pop tenant spoiler sample.
@@ -210,20 +216,22 @@ class KpopStarlightBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: .start,
                   children: [
-                    const Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        KeyedSubtree(
-                          key: DemoKeys.inviteOnlyBadge,
-                          child: _StarlightPill(
-                            key: KpopClubPresetKeys.inviteOnlyPill,
-                            label: 'Invite-only',
+                    if (!DemoModeScope.of(context)) ...[
+                      const Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          KeyedSubtree(
+                            key: DemoKeys.inviteOnlyBadge,
+                            child: _StarlightPill(
+                              key: KpopClubPresetKeys.inviteOnlyPill,
+                              label: 'Invite-only',
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     child,
                   ],
                 ),
@@ -352,6 +360,52 @@ class KpopHideSpoilersToggle extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
+    );
+  }
+}
+
+/// Calm Organizer-preview banner with a one-tap return to Member view.
+class KpopOrganizerPreviewBanner extends StatelessWidget {
+  /// Creates the Organizer preview banner.
+  const KpopOrganizerPreviewBanner({super.key, required this.onBackToMember});
+
+  /// Switches the demo preview back to Member view.
+  final VoidCallback onBackToMember;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      identifier: 'kpop_organizer_preview',
+      container: true,
+      label: 'Organizer preview',
+      child: Card(
+        key: DemoKeys.organizerPreviewBanner,
+        elevation: 0,
+        color: theme.colorScheme.secondaryContainer,
+        child: Padding(
+          padding: const .fromLTRB(12, 10, 12, 8),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text('Organizer preview', style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                'You are viewing organizer tools. Switch back to Member when you are done.',
+                style: theme.textTheme.bodySmall,
+              ),
+              Align(
+                alignment: .centerLeft,
+                child: TextButton(
+                  key: DemoKeys.organizerPreviewBackToMember,
+                  onPressed: onBackToMember,
+                  child: const Text('Back to Member'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -490,6 +544,12 @@ class KpopReportedPosts extends StatelessWidget {
                 Wrap(
                   spacing: 8,
                   children: [
+                    if (preview.onBlur case final blur?)
+                      TextButton(
+                        key: ValueKey<String>('refuge-blur-reported-${post.id}'),
+                        onPressed: () => blur(post.id),
+                        child: const Text('Blur Spoiler'),
+                      ),
                     TextButton(
                       key: RefugeSafetyPreviewKeys.dismissReport(post.id),
                       onPressed: () => onDismiss(post.id),
