@@ -2,18 +2,18 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-26 01:59 CT` · **Base checked:** `4a2bc3b` (`main`, `#238`)
+> **Last Updated:** `2026-12-26 02:01 CT` · **Base checked:** `5865410` (`main`, `#175`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-| Field | Live Status at `2026-12-26 01:59 CT` |
+| Field | Live Status at `2026-12-26 02:01 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | `CoursePlayerShell` on `#234` now subscribes to `watchProgress`, so a repository that is not `Listenable` still updates outline progress. Format, analyze, and 21 course tests passed. This slice does not deploy and does not merge. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, and `#238` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Push the progress-stream fix -> **2.** Wait for CI on `#234` -> **3.** Do not merge from this pass |
+| **Actively Happening Right Now** | Rebased `#234` onto `origin/main` at `5865410` after `#175` and finished the pass-2 review fixes. Format, analyze, and 28 course tests passed. This slice does not deploy and does not merge. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, and `#175` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Force-with-lease push the rebased `#234` branch -> **2.** Wait for CI -> **3.** Do not merge from this pass |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---

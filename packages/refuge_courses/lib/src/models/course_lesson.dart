@@ -6,19 +6,45 @@ import 'package:refuge_courses/src/models/lesson_resource.dart';
 /// One lesson inside a [CourseSection].
 @immutable
 class CourseLesson {
-  /// Creates a lesson.
-  const CourseLesson({
+  /// Creates a lesson. [resources] and [quiz] are stored as unmodifiable copies.
+  factory CourseLesson({
+    required String id,
+    required String sectionId,
+    required String title,
+    required int order,
+    String summary = '',
+    String markdownContent = '',
+    String? videoPlaybackId,
+    int? videoDuration,
+    List<LessonResource> resources = const [],
+    String? reflectionPrompt,
+    List<LessonQuizQuestion> quiz = const [],
+  }) => CourseLesson._(
+    id: id,
+    sectionId: sectionId,
+    title: title,
+    order: order,
+    summary: summary,
+    markdownContent: markdownContent,
+    videoPlaybackId: videoPlaybackId,
+    videoDuration: videoDuration,
+    resources: List.unmodifiable(resources),
+    reflectionPrompt: reflectionPrompt,
+    quiz: List.unmodifiable(quiz),
+  );
+
+  const CourseLesson._({
     required this.id,
     required this.sectionId,
     required this.title,
     required this.order,
-    this.summary = '',
-    this.markdownContent = '',
-    this.videoPlaybackId,
-    this.videoDuration,
-    this.resources = const [],
-    this.reflectionPrompt,
-    this.quiz = const [],
+    required this.summary,
+    required this.markdownContent,
+    required this.videoPlaybackId,
+    required this.videoDuration,
+    required this.resources,
+    required this.reflectionPrompt,
+    required this.quiz,
   });
 
   /// Parses a lesson from JSON.

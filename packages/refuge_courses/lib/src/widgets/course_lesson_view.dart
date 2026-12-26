@@ -76,11 +76,13 @@ class _CourseLessonViewState extends State<CourseLessonView> {
   var _completed = false;
   var _savingReflection = false;
   var _reflectionSaved = false;
+  var _savedReflectionText = '';
   var _marking = false;
 
   @override
   void initState() {
     super.initState();
+    _reflectionController.addListener(_onReflectionChanged);
     _load();
   }
 
@@ -95,8 +97,16 @@ class _CourseLessonViewState extends State<CourseLessonView> {
 
   @override
   void dispose() {
-    _reflectionController.dispose();
+    _reflectionController
+      ..removeListener(_onReflectionChanged)
+      ..dispose();
     super.dispose();
+  }
+
+  void _onReflectionChanged() {
+    if (_reflectionSaved && _reflectionController.text != _savedReflectionText) {
+      setState(() => _reflectionSaved = false);
+    }
   }
 
   void _resetLessonState() {
@@ -105,6 +115,7 @@ class _CourseLessonViewState extends State<CourseLessonView> {
     _completed = false;
     _savingReflection = false;
     _reflectionSaved = false;
+    _savedReflectionText = '';
     _marking = false;
     _loading = true;
     _loadError = null;
@@ -133,6 +144,8 @@ class _CourseLessonViewState extends State<CourseLessonView> {
       setState(() {
         _completed = completed.contains(lessonId);
         _reflectionController.text = reflection?.text ?? '';
+        _savedReflectionText = _reflectionController.text;
+        _reflectionSaved = reflection != null;
         _loading = false;
         _loadError = null;
       });
@@ -164,7 +177,10 @@ class _CourseLessonViewState extends State<CourseLessonView> {
       if (!_owns(generation, repository, lessonId)) {
         return;
       }
-      setState(() => _reflectionSaved = true);
+      setState(() {
+        _savedReflectionText = _reflectionController.text;
+        _reflectionSaved = true;
+      });
     } catch (_) {
       if (!_owns(generation, repository, lessonId)) {
         return;

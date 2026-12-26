@@ -1,19 +1,19 @@
 # 3 Dec status
 
 ## TLDR
-`CoursePlayerShell` now subscribes to `watchProgress`, so a repository that is not `Listenable` still updates outline progress. Format, analyze, and 21 course tests passed. This slice does not deploy.
+Rebased `#234` onto `origin/main` at `5865410` after `#175` and finished the pass-2 review fixes. Format, analyze, and 28 course tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T01:59:00-06:00`
-- WIP: Push the progress-stream fix on `cursor/refuge-courses-mvp-8d9c`
+- Last updated: `2026-12-26T02:01:00-06:00`
+- WIP: Force-with-lease push the rebased `cursor/refuge-courses-mvp-8d9c` branch
 - Waiting on: push, then CI. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-26T01:58:00-06:00`
-- End: `2026-12-26T01:59:00-06:00`
+- Start: `2026-12-26T02:01:00-06:00`
+- End: `2026-12-26T02:01:00-06:00`
 
 ## Next 3 mini-milestones
-1. Push the progress-stream fix on `#234`.
+1. Force-with-lease push the rebased `#234` branch.
 2. Wait for CI on PR `#234`. Do not merge from this pass.
 3. Live deploy and visual check stay a later manual step.
 

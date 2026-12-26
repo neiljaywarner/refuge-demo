@@ -49,6 +49,35 @@ void main() {
       expect(lesson.markdownContent, 'Imported body');
     });
 
+    test('lesson stores unmodifiable copies of resources and quiz', () {
+      final resources = <LessonResource>[
+        const LessonResource(title: 'Checklist', url: 'https://example.com/checklist', kind: .pdf),
+      ];
+      final quiz = <LessonQuizQuestion>[
+        LessonQuizQuestion(id: 'q1', prompt: 'Ready?', options: ['No', 'Yes'], correctIndex: 1),
+      ];
+      final lesson = CourseLesson(
+        id: 'l1',
+        sectionId: 's1',
+        title: 'Copy',
+        order: 1,
+        resources: resources,
+        quiz: quiz,
+      );
+      resources.add(
+        const LessonResource(title: 'Later', url: 'https://example.com/later', kind: .link),
+      );
+      quiz.clear();
+      expect(lesson.resources, hasLength(1));
+      expect(lesson.quiz, hasLength(1));
+      expect(
+        () => lesson.resources.add(
+          const LessonResource(title: 'Nope', url: 'https://example.com/nope', kind: .link),
+        ),
+        throwsUnsupportedError,
+      );
+    });
+
     test('progress and reflection JSON round-trip', () {
       final progress = LessonProgress(
         lessonId: 'cb-welcome',
@@ -114,6 +143,17 @@ void main() {
       final sub = repository.watchProgress(courseId: 'community-building-101').listen(events.add);
       addTearDown(sub.cancel);
       await Future<void>.delayed(Duration.zero);
+      await repository.setLessonCompleted('cb-welcome', completed: true);
+      await Future<void>.delayed(Duration.zero);
+      expect(events.last, {'cb-welcome'});
+    });
+
+    test('watchProgress hears a change made immediately after listen', () async {
+      final repository = repo();
+      addTearDown(repository.dispose);
+      final events = <Set<String>>[];
+      final sub = repository.watchProgress(courseId: 'community-building-101').listen(events.add);
+      addTearDown(sub.cancel);
       await repository.setLessonCompleted('cb-welcome', completed: true);
       await Future<void>.delayed(Duration.zero);
       expect(events.last, {'cb-welcome'});
@@ -205,6 +245,136 @@ void main() {
       await tester.tap(find.bySemanticsIdentifier(CourseLessonView.markCompleteSemanticsId));
       await tester.pumpAndSettle();
       expect(find.text('1 of 3 lessons complete'), findsOneWidget);
+    });
+
+    testWidgets('catalog follows progress from a repository that is not Listenable', (
+      tester,
+    ) async {
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = StreamOnlyCourseRepository(inner);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseCatalogView(repository: repository, onOpenCourse: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Start'), findsWidgets);
+
+      await inner.setLessonCompleted('cb-welcome', completed: true);
+      await tester.pumpAndSettle();
+      expect(find.text('Continue'), findsOneWidget);
+    });
+
+    testWidgets('player shell retries a progress-read failure', (tester) async {
+      await setSurface(tester, const Size(1200, 900));
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = StreamOnlyCourseRepository(inner)..failProgress = StateError('progress');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: sampleCourse(),
+            repository: repository,
+            surfaceBuilder: fakeSurface,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Could not load progress.'), findsOneWidget);
+
+      repository.failProgress = null;
+      await tester.tap(find.bySemanticsIdentifier(CoursePlayerShell.progressRetrySemanticsId));
+      await tester.pumpAndSettle();
+      expect(find.text('Could not load progress.'), findsNothing);
+      expect(find.text('0 of 3 lessons complete'), findsOneWidget);
+    });
+
+    testWidgets('player shell ignores progress from a previous course', (tester) async {
+      await setSurface(tester, const Size(1200, 900));
+      final inner = InMemoryCourseRepository(courses: genericSampleCourses);
+      addTearDown(inner.dispose);
+      final repository = ScriptedProgressRepository(inner);
+      addTearDown(repository.close);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: genericSampleCourses.first,
+            repository: repository,
+            surfaceBuilder: fakeSurface,
+          ),
+        ),
+      );
+      await tester.pump();
+      repository.emit('community-building-101', {'cb-welcome'});
+      await tester.pump();
+      expect(find.text('1 of 3 lessons complete'), findsOneWidget);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: genericSampleCourses.last,
+            repository: repository,
+            surfaceBuilder: fakeSurface,
+          ),
+        ),
+      );
+      await tester.pump();
+      repository.emit('product-craft-basics', {});
+      await tester.pump();
+      expect(find.text('0 of 1 lessons complete'), findsOneWidget);
+
+      repository.emit('community-building-101', {'cb-welcome', 'cb-norms'});
+      await tester.pump();
+      expect(find.text('0 of 1 lessons complete'), findsOneWidget);
+      expect(find.text('2 of 3 lessons complete'), findsNothing);
+    });
+
+    testWidgets('empty course keeps the catalog action', (tester) async {
+      final repository = repo();
+      addTearDown(repository.dispose);
+      var closed = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: Course(id: 'empty-course', title: 'Empty course'),
+            repository: repository,
+            onClose: () => closed = true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('This course has no lessons yet.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back to catalog'));
+      expect(closed, isTrue);
+    });
+
+    testWidgets('narrow shell closes its own drawer after a lesson tap', (tester) async {
+      await setSurface(tester, const Size(390, 844));
+      final repository = repo();
+      addTearDown(repository.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CoursePlayerShell(
+            course: sampleCourse(),
+            repository: repository,
+            surfaceBuilder: fakeSurface,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsIdentifier(CoursePlayerShell.outlineButtonSemanticsId));
+      await tester.pumpAndSettle();
+      expect(find.text('Course outline'), findsOneWidget);
+      await tester.tap(
+        find.bySemanticsIdentifier(CoursePlayerShell.lessonSemanticsId('cb-gathering')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Course outline'), findsNothing);
+      expect(find.text('Host a first gathering'), findsWidgets);
     });
 
     testWidgets('narrow shell opens the outline drawer', (tester) async {
@@ -300,6 +470,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Reflection saved.'), findsOneWidget);
       expect((await repository.getReflection('cb-norms'))?.text, 'Keep two norms.');
+
+      await tester.enterText(
+        find.bySemanticsIdentifier(CourseLessonView.reflectionSemanticsId),
+        'Keep two norms and start on time.',
+      );
+      await tester.pump();
+      expect(find.text('Reflection saved.'), findsNothing);
     });
 
     testWidgets('repository failures stay retryable and keep the draft', (tester) async {
@@ -636,6 +813,7 @@ class StreamOnlyCourseRepository implements CourseRepository {
   StreamOnlyCourseRepository(this.inner);
 
   final InMemoryCourseRepository inner;
+  Object? failProgress;
 
   @override
   Future<List<Course>> getCourses() => inner.getCourses();
@@ -652,7 +830,59 @@ class StreamOnlyCourseRepository implements CourseRepository {
       inner.getProgress(courseId: courseId);
 
   @override
-  Stream<Set<String>> watchProgress({String? courseId}) => inner.watchProgress(courseId: courseId);
+  Stream<Set<String>> watchProgress({String? courseId}) {
+    final error = failProgress;
+    if (error != null) {
+      return Stream<Set<String>>.error(error);
+    }
+    return inner.watchProgress(courseId: courseId);
+  }
+
+  @override
+  Future<void> setLessonCompleted(String lessonId, {required bool completed}) =>
+      inner.setLessonCompleted(lessonId, completed: completed);
+
+  @override
+  Future<LessonReflection?> getReflection(String lessonId) => inner.getReflection(lessonId);
+
+  @override
+  Future<void> saveReflection(LessonReflection reflection) => inner.saveReflection(reflection);
+}
+
+/// Repository whose progress streams are driven by the test.
+class ScriptedProgressRepository implements CourseRepository {
+  ScriptedProgressRepository(this.inner);
+
+  final InMemoryCourseRepository inner;
+  final _controllers = <String, StreamController<Set<String>>>{};
+
+  StreamController<Set<String>> _controller(String courseId) =>
+      _controllers.putIfAbsent(courseId, StreamController.broadcast);
+
+  void emit(String courseId, Set<String> completed) => _controller(courseId).add(completed);
+
+  Future<void> close() async {
+    for (final controller in _controllers.values) {
+      await controller.close();
+    }
+  }
+
+  @override
+  Future<List<Course>> getCourses() => inner.getCourses();
+
+  @override
+  Future<Course?> getCourse(String courseId) => inner.getCourse(courseId);
+
+  @override
+  Future<Set<String>> getCompletedLessonIds({String? courseId}) =>
+      inner.getCompletedLessonIds(courseId: courseId);
+
+  @override
+  Future<List<LessonProgress>> getProgress({String? courseId}) =>
+      inner.getProgress(courseId: courseId);
+
+  @override
+  Stream<Set<String>> watchProgress({String? courseId}) => _controller(courseId ?? '').stream;
 
   @override
   Future<void> setLessonCompleted(String lessonId, {required bool completed}) =>

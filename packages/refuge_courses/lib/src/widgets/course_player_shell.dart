@@ -49,6 +49,9 @@ class CoursePlayerShell extends StatefulWidget {
   /// Outline drawer button semantics identifier.
   static const outlineButtonSemanticsId = 'course_outline_button';
 
+  /// Progress retry button semantics identifier.
+  static const progressRetrySemanticsId = 'course_outline_progress_retry';
+
   /// Lesson row semantics identifier.
   static String lessonSemanticsId(String lessonId) => 'lesson_row_$lessonId';
 
@@ -57,8 +60,10 @@ class CoursePlayerShell extends StatefulWidget {
 }
 
 class _CoursePlayerShellState extends State<CoursePlayerShell> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   late String _lessonId;
   Set<String> _completed = {};
+  Object? _progressError;
   StreamSubscription<Set<String>>? _progressSub;
   var _progressGeneration = 0;
 
@@ -81,6 +86,8 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
     final courseChanged = oldWidget.course.id != widget.course.id;
     if (courseChanged) {
       _lessonId = _initialLessonId();
+      _completed = {};
+      _progressError = null;
     }
     if (repositoryChanged || courseChanged) {
       _subscribeProgress();
@@ -107,12 +114,25 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
     final repository = widget.repository;
     final courseId = widget.course.id;
     unawaited(_progressSub?.cancel());
-    _progressSub = repository.watchProgress(courseId: courseId).listen((completed) {
-      if (!_ownsProgress(generation, repository, courseId)) {
-        return;
-      }
-      setState(() => _completed = completed);
-    });
+    _progressSub = repository
+        .watchProgress(courseId: courseId)
+        .listen(
+          (completed) {
+            if (!_ownsProgress(generation, repository, courseId)) {
+              return;
+            }
+            setState(() {
+              _completed = completed;
+              _progressError = null;
+            });
+          },
+          onError: (Object error) {
+            if (!_ownsProgress(generation, repository, courseId)) {
+              return;
+            }
+            setState(() => _progressError = error);
+          },
+        );
   }
 
   bool _ownsProgress(int generation, CourseRepository repository, String courseId) =>
@@ -123,10 +143,7 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
 
   void _selectLesson(String lessonId) {
     setState(() => _lessonId = lessonId);
-    final scaffold = Scaffold.maybeOf(context);
-    if (scaffold?.isDrawerOpen ?? false) {
-      Navigator.of(context).maybePop();
-    }
+    _scaffoldKey.currentState?.closeDrawer();
   }
 
   void _onCompleted({required bool advance}) {
@@ -143,7 +160,17 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
   Widget build(BuildContext context) {
     if (_lessons.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.course.title)),
+        key: _scaffoldKey,
+        appBar: AppBar(
+          title: Text(widget.course.title),
+          leading: widget.onClose == null
+              ? null
+              : IconButton(
+                  tooltip: 'Back to catalog',
+                  onPressed: widget.onClose,
+                  icon: const Icon(Icons.arrow_back),
+                ),
+        ),
         body: const Center(child: Text('This course has no lessons yet.')),
       );
     }
@@ -155,6 +182,8 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
           course: widget.course,
           selectedLessonId: _lessonId,
           completed: _completed,
+          progressError: _progressError,
+          onRetryProgress: _subscribeProgress,
           onSelect: _selectLesson,
         );
         final reader = CourseLessonView(
@@ -168,6 +197,7 @@ class _CoursePlayerShellState extends State<CoursePlayerShell> {
         );
 
         return Scaffold(
+          key: _scaffoldKey,
           appBar: AppBar(
             title: Text(widget.course.title),
             leading: widget.onClose == null
@@ -215,12 +245,16 @@ class _CourseOutline extends StatelessWidget {
     required this.course,
     required this.selectedLessonId,
     required this.completed,
+    required this.progressError,
+    required this.onRetryProgress,
     required this.onSelect,
   });
 
   final Course course;
   final String selectedLessonId;
   final Set<String> completed;
+  final Object? progressError;
+  final VoidCallback onRetryProgress;
   final ValueChanged<String> onSelect;
 
   @override
@@ -242,6 +276,19 @@ class _CourseOutline extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text('$done of $total lessons complete', style: theme.textTheme.bodySmall),
+        if (progressError != null) ...[
+          const SizedBox(height: 8),
+          Text('Could not load progress.', style: theme.textTheme.bodyMedium),
+          Align(
+            alignment: .centerLeft,
+            child: Semantics(
+              identifier: CoursePlayerShell.progressRetrySemanticsId,
+              button: true,
+              label: 'Retry progress',
+              child: TextButton(onPressed: onRetryProgress, child: const Text('Retry')),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         for (final section in course.sections) ...[
           Padding(

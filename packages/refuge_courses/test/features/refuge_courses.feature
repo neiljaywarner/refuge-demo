@@ -34,6 +34,26 @@ Feature: Tenant-neutral course MVP
     When I mark the current lesson complete
     Then the outline progress includes that lesson
 
+  Scenario: Catalog follows a repository that is not Listenable
+    Given the catalog uses a CourseRepository that is not Listenable
+    When a lesson is marked complete
+    Then the catalog progress includes that lesson
+
+  Scenario: Progress failure stays retryable
+    Given the player shell cannot read progress
+    When I retry
+    Then the outline shows the current completion count
+
+  Scenario: Empty course keeps the catalog action
+    Given a course with no lessons
+    When the player shell loads
+    Then I can go back to the catalog
+
+  Scenario: Edited reflection clears the saved confirmation
+    Given a saved reflection
+    When I change the note
+    Then the saved confirmation is gone
+
   Scenario: Repository failure stays retryable
     Given a lesson reader whose repository write fails
     When I save a reflection or mark the lesson complete
