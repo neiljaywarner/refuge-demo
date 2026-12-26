@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:refuge_core/refuge_core.dart';
 import 'package:refuge_ui/refuge_ui.dart';
 
+import 'club_auth/club_gate.dart';
 import 'browser_storage_stub.dart'
     if (dart.library.js_interop) 'browser_storage_web.dart'
     as browser_storage;
@@ -110,6 +111,8 @@ class DemoApp extends StatefulWidget {
     super.key,
     this.client,
     this.store,
+    this.clubAuth,
+    this.clubMembership,
     this.initialUri,
     this.initialPreset,
     this.standaloneConfig,
@@ -120,6 +123,13 @@ class DemoApp extends StatefulWidget {
 
   /// Persistence adapter for visitor-authored posts. Null uses browser storage.
   final DemoLocalStore? store;
+
+  /// Real sign-in client. Null uses the build's `FIREBASE_WEB_API_KEY`; with neither, the invite
+  /// gate says member sign-in is not open yet.
+  final FirebaseAuthRestClient? clubAuth;
+
+  /// Club server client. Null calls the same origin.
+  final ClubMembershipClient? clubMembership;
 
   /// Optional URI override for `?preset=` resolution in tests. Defaults to [Uri.base].
   final Uri? initialUri;
@@ -141,6 +151,26 @@ class _DemoAppState extends State<DemoApp> {
   late DemoPreset _preset;
   late StandaloneEntryConfig _standalone;
   late DemoRoute _route;
+
+  static const _apiKey = String.fromEnvironment('FIREBASE_WEB_API_KEY');
+  static const _refreshTokenKey = 'refuge_club_refresh_v1';
+
+  late final FirebaseAuthRestClient? _clubAuth =
+      widget.clubAuth ?? (_apiKey.isEmpty ? null : FirebaseAuthRestClient(apiKey: _apiKey));
+  late final ClubMembershipClient _clubMembership = widget.clubMembership ?? ClubMembershipClient();
+
+  Widget _inviteGate() {
+    void tryDemo() => _go(.demoMode, demoModePath);
+    final auth = _clubAuth;
+    if (auth == null) return InviteOnlyEntry(onTryDemo: tryDemo);
+    return ClubGate(
+      auth: auth,
+      membership: _clubMembership,
+      onTryDemo: tryDemo,
+      readRefreshToken: () => browser_storage.readStorageValue(_refreshTokenKey),
+      writeRefreshToken: (token) => browser_storage.writeStorageValue(_refreshTokenKey, token),
+    );
+  }
 
   DemoRoute _resolveRoute() {
     // A pinned preset (tests and embedders) bypasses path routing.
@@ -216,7 +246,7 @@ class _DemoAppState extends State<DemoApp> {
     debugShowCheckedModeBanner: false,
     theme: ThemeData(colorScheme: .fromSeed(seedColor: _preset.seedColor), useMaterial3: true),
     home: switch (_route.kind) {
-      .inviteGate => InviteOnlyEntry(onTryDemo: () => _go(.demoMode, demoModePath)),
+      .inviteGate => _inviteGate(),
       .demoMode => DemoModeScope(
         child: Column(
           children: [
