@@ -29,6 +29,7 @@ class CourseCatalogView extends StatefulWidget {
 }
 
 class _CourseCatalogViewState extends State<CourseCatalogView> {
+  var _reloadGeneration = 0;
   var _loading = true;
   Object? _error;
   List<Course> _courses = const [];
@@ -47,6 +48,10 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
     if (oldWidget.repository != widget.repository) {
       _unlisten(oldWidget.repository);
       _listen();
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
       _reload();
     }
   }
@@ -70,14 +75,25 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
     }
   }
 
+  bool _ownsReload(int generation, CourseRepository repository) =>
+      mounted && generation == _reloadGeneration && identical(repository, widget.repository);
+
   Future<void> _reload() async {
+    final generation = ++_reloadGeneration;
+    final repository = widget.repository;
     try {
-      final courses = await widget.repository.getCourses();
+      final courses = await repository.getCourses();
+      if (!_ownsReload(generation, repository)) {
+        return;
+      }
       final completed = <String, Set<String>>{};
       for (final course in courses) {
-        completed[course.id] = await widget.repository.getCompletedLessonIds(courseId: course.id);
+        completed[course.id] = await repository.getCompletedLessonIds(courseId: course.id);
+        if (!_ownsReload(generation, repository)) {
+          return;
+        }
       }
-      if (!mounted) {
+      if (!_ownsReload(generation, repository)) {
         return;
       }
       setState(() {
@@ -87,7 +103,7 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
         _error = null;
       });
     } catch (error) {
-      if (!mounted) {
+      if (!_ownsReload(generation, repository)) {
         return;
       }
       setState(() {

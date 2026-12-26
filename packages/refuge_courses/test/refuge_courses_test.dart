@@ -1,5 +1,7 @@
 // Keep the Flutter SDK import for compatibility with older Flutter releases.
 // ignore: deprecated_member_use
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:refuge_course_video/refuge_course_video.dart';
@@ -274,6 +276,309 @@ void main() {
       expect((await repository.getReflection('cb-norms'))?.text, 'Keep two norms.');
     });
 
+    testWidgets('repository failures stay retryable and keep the draft', (tester) async {
+      await setSurface(tester, const Size(800, 1600));
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = ControllableCourseRepository(inner)
+        ..failSave = StateError('save failed')
+        ..failComplete = StateError('complete failed');
+      final lesson = sampleCourse().orderedLessons[1];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(lesson: lesson, repository: repository),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.bySemanticsIdentifier(CourseLessonView.reflectionSemanticsId),
+        'Keep two norms.',
+      );
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.reflectionSaveSemanticsId));
+      await tester.pumpAndSettle();
+      expect(find.text('Keep two norms.'), findsOneWidget);
+      expect(find.text('Reflection saved.'), findsNothing);
+      expect(find.text('Could not save the reflection. Try again.'), findsOneWidget);
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.descendant(
+                of: find.bySemanticsIdentifier(CourseLessonView.reflectionSaveSemanticsId),
+                matching: find.byType(OutlinedButton),
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.markCompleteSemanticsId));
+      await tester.pumpAndSettle();
+      expect(find.text('Completed'), findsNothing);
+      expect(find.text('Could not mark the lesson complete. Try again.'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.descendant(
+                of: find.bySemanticsIdentifier(CourseLessonView.markCompleteSemanticsId),
+                matching: find.byType(FilledButton),
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    });
+
+    testWidgets('load failure shows a retryable error', (tester) async {
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = ControllableCourseRepository(inner)..failLoad = StateError('load failed');
+      final lesson = sampleCourse().orderedLessons[1];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(lesson: lesson, repository: repository),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Could not load this lesson.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+
+      repository.failLoad = null;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.text('Shared norms'), findsWidgets);
+      expect(find.text('Could not load this lesson.'), findsNothing);
+    });
+
+    testWidgets('stale lesson operations do not update the next lesson', (tester) async {
+      await setSurface(tester, const Size(800, 1600));
+      final inner = repo();
+      addTearDown(inner.dispose);
+      await inner.saveReflection(
+        LessonReflection(
+          lessonId: 'cb-norms',
+          text: 'Lesson A note',
+          updatedAt: DateTime.utc(2026, 12, 25, 15),
+        ),
+      );
+      final repository = ControllableCourseRepository(inner);
+      final lessonA = sampleCourse().orderedLessons[1];
+      final lessonB = sampleCourse().orderedLessons.last;
+      var completedAdvance = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(
+              lesson: lessonA,
+              repository: repository,
+              hasNextLesson: true,
+              onCompleted: ({required advance}) => completedAdvance = advance,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Lesson A note'), findsOneWidget);
+
+      repository.completeGate = Completer<void>();
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.markCompleteSemanticsId));
+      await tester.pump();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(
+              lesson: lessonB,
+              repository: repository,
+              onCompleted: ({required advance}) => completedAdvance = advance,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      repository.completeGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Host a first gathering'), findsWidgets);
+      expect(find.text('Completed'), findsNothing);
+      expect(completedAdvance, isFalse);
+      expect(await inner.getCompletedLessonIds(), {'cb-norms'});
+    });
+
+    testWidgets('stale reflection save does not confirm on the next lesson', (tester) async {
+      await setSurface(tester, const Size(800, 1600));
+      final inner = repo();
+      addTearDown(inner.dispose);
+      final repository = ControllableCourseRepository(inner);
+      final lessonA = sampleCourse().orderedLessons[1];
+      final lessonB = sampleCourse().orderedLessons.last;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(lesson: lessonA, repository: repository),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.bySemanticsIdentifier(CourseLessonView.reflectionSemanticsId),
+        'Lesson A draft',
+      );
+
+      repository.saveGate = Completer<void>();
+      await tester.tap(find.bySemanticsIdentifier(CourseLessonView.reflectionSaveSemanticsId));
+      await tester.pump();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(lesson: lessonB, repository: repository),
+          ),
+        ),
+      );
+      await tester.pump();
+      repository.saveGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Host a first gathering'), findsWidgets);
+      expect(find.text('Lesson A draft'), findsNothing);
+      expect(find.text('Reflection saved.'), findsNothing);
+    });
+
+    testWidgets('catalog ignores a superseded repository reload', (tester) async {
+      final innerA = InMemoryCourseRepository(courses: [genericSampleCourses.first]);
+      final innerB = InMemoryCourseRepository(courses: [genericSampleCourses.last]);
+      addTearDown(innerA.dispose);
+      addTearDown(innerB.dispose);
+      final repositoryA = ControllableCourseRepository(innerA)..coursesGate = Completer<void>();
+      final repositoryB = ControllableCourseRepository(innerB);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseCatalogView(repository: repositoryA, onOpenCourse: (_) {}),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseCatalogView(repository: repositoryB, onOpenCourse: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Product Craft Basics'), findsOneWidget);
+      expect(find.text('Community Building 101'), findsNothing);
+
+      repositoryA.coursesGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Product Craft Basics'), findsOneWidget);
+      expect(find.text('Community Building 101'), findsNothing);
+    });
+
+    testWidgets('empty and malformed playback ids keep the offline stub', (tester) async {
+      final repository = repo();
+      addTearDown(repository.dispose);
+      const fallback = 'Video is unavailable until a playback source is configured.';
+
+      Future<void> pumpLesson(String playbackId) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: CourseLessonView(
+                lesson: CourseLesson(
+                  id: 'video-check',
+                  sectionId: 's1',
+                  title: 'Video check',
+                  order: 1,
+                  videoPlaybackId: playbackId,
+                ),
+                repository: repository,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await pumpLesson('');
+      expect(find.byType(CourseVideoPlayer), findsOneWidget);
+      expect(find.bySemanticsIdentifier(CourseVideoPlayer.fallbackSemanticsId), findsOneWidget);
+      expect(find.text(fallback), findsOneWidget);
+      expect(find.text('Play'), findsNothing);
+
+      await pumpLesson('../secret');
+      expect(find.byType(CourseVideoPlayer), findsOneWidget);
+      expect(find.bySemanticsIdentifier(CourseVideoPlayer.fallbackSemanticsId), findsOneWidget);
+      expect(find.text(fallback), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('lesson switch clears state and gates save until load', (tester) async {
+      await setSurface(tester, const Size(800, 1600));
+      final inner = repo();
+      addTearDown(inner.dispose);
+      await inner.saveReflection(
+        LessonReflection(
+          lessonId: 'cb-norms',
+          text: 'Lesson A note',
+          updatedAt: DateTime.utc(2026, 12, 25, 16),
+        ),
+      );
+      final repository = ControllableCourseRepository(inner);
+      final lessonA = sampleCourse().orderedLessons[1];
+      final lessonB = sampleCourse().orderedLessons.last;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(lesson: lessonA, repository: repository),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Lesson A note'), findsOneWidget);
+
+      repository.loadGate = Completer<void>();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseLessonView(lesson: lessonB, repository: repository),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Lesson A note'), findsNothing);
+      expect(find.text('Completed'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.bySemanticsIdentifier(CourseLessonView.reflectionSaveSemanticsId), findsNothing);
+
+      repository.loadGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Host a first gathering'), findsWidgets);
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.descendant(
+                of: find.bySemanticsIdentifier(CourseLessonView.reflectionSaveSemanticsId),
+                matching: find.byType(OutlinedButton),
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    });
+
     testWidgets('resources render and invoke the opener', (tester) async {
       final repository = repo();
       addTearDown(repository.dispose);
@@ -298,4 +603,80 @@ void main() {
       expect(opened?.title, 'Gathering checklist');
     });
   });
+}
+
+/// Test double that can delay or fail repository calls.
+class ControllableCourseRepository implements CourseRepository {
+  ControllableCourseRepository(this.inner);
+
+  final InMemoryCourseRepository inner;
+  Completer<void>? coursesGate;
+  Completer<void>? loadGate;
+  Completer<void>? saveGate;
+  Completer<void>? completeGate;
+  Object? failLoad;
+  Object? failSave;
+  Object? failComplete;
+
+  Future<void> _wait(Completer<void>? gate) async {
+    if (gate != null) {
+      await gate.future;
+    }
+  }
+
+  @override
+  Future<List<Course>> getCourses() async {
+    await _wait(coursesGate);
+    return inner.getCourses();
+  }
+
+  @override
+  Future<Course?> getCourse(String courseId) => inner.getCourse(courseId);
+
+  @override
+  Future<Set<String>> getCompletedLessonIds({String? courseId}) async {
+    await _wait(loadGate);
+    final error = failLoad;
+    if (error != null) {
+      throw error;
+    }
+    return inner.getCompletedLessonIds(courseId: courseId);
+  }
+
+  @override
+  Future<List<LessonProgress>> getProgress({String? courseId}) =>
+      inner.getProgress(courseId: courseId);
+
+  @override
+  Stream<Set<String>> watchProgress({String? courseId}) => inner.watchProgress(courseId: courseId);
+
+  @override
+  Future<void> setLessonCompleted(String lessonId, {required bool completed}) async {
+    await _wait(completeGate);
+    final error = failComplete;
+    if (error != null) {
+      throw error;
+    }
+    await inner.setLessonCompleted(lessonId, completed: completed);
+  }
+
+  @override
+  Future<LessonReflection?> getReflection(String lessonId) async {
+    await _wait(loadGate);
+    final error = failLoad;
+    if (error != null) {
+      throw error;
+    }
+    return inner.getReflection(lessonId);
+  }
+
+  @override
+  Future<void> saveReflection(LessonReflection reflection) async {
+    await _wait(saveGate);
+    final error = failSave;
+    if (error != null) {
+      throw error;
+    }
+    await inner.saveReflection(reflection);
+  }
 }
