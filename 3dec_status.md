@@ -5,8 +5,8 @@ Wiki pages now describe Music Clubs, the sales demo, and the K-pop Listening Clu
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T19:46:00-06:00`
-- WIP: Merge `main` into the Music Clubs wiki branch after `#257`
+- Last updated: `2026-12-26T19:55:00-06:00`
+- WIP: Address wiki honesty notes on `#259`
 - Waiting on: review of the wiki pull request. Do not merge from this pass.
 - ETA:
 - Start: `2026-12-26T18:20:00-06:00`

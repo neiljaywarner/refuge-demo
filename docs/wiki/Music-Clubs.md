@@ -11,7 +11,7 @@ These pieces are in the core app:
 - Listening-party cards with a tracklist and timestamped fan notes
 - Spaces for announcements, a comeback lounge, listening parties, and fan art
 - Spoiler-tagged notes that stay covered until a member taps to reveal them
-- Invite-only entry with a verified account and an organizer-issued invite code that expires and has limited uses
+- Invite-only entry with a verified account and an organizer-issued invite code that expires and has limited uses. This is merged on `main` in `#252` and is not deployed yet.
 - Join-time nickname plus agreement to the club rules
 - One-tap reporting, a **Reported posts** organizer queue, and one-click hide actions that update member feeds
 - Direct messages off until an organizer enables them and both members opt in
@@ -26,4 +26,4 @@ Real sign-in also stays closed until the live identity project is configured. De
 
 ## Sales demo
 
-The public sales site at `https://salesdemo.refugesite.com/use-cases/#music` describes music clubs and the K-pop Listening Club safety features, and it labels the public clickable K-pop demo as not live yet.
+The sales-site source on `refuge-salesdemo` `main` describes music clubs and the K-pop Listening Club safety features at `/use-cases/#music`, and it labels the public clickable K-pop demo as not live yet. The public sales website has not been redeployed, so that Music Club section is **not on the live sales site yet**.

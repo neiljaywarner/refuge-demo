@@ -2,7 +2,7 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-26 19:46 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-26 19:55 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
@@ -33,6 +33,7 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-26 19:55 CT** — Tightened Music Clubs wiki honesty: invite-only auth is merged in `#252` and not deployed; the live sales site does not yet show `/use-cases/#music`; the safety promise now distinguishes demo sites from sales-site role addresses. Status hubs record this docs slice. Live `demo.refugesite.com` and `salesdemo.refugesite.com` were rechecked. — Wiki and status hubs. — Push and wait for CI. Do not merge. Do not deploy.
 - **2026-12-26 19:46 CT** — Merged `main` at `98d853d` (`#257`) into the Music Clubs wiki branch. Kept the K-pop Listening Club page and added Music Clubs plus sales-demo notes. Live `demo.refugesite.com/demo/kpop-club` still serves Northstar Maker Collective. — Wiki Home, Music Clubs, Technical Architecture, and status hubs. — Push the merge and wait for CI. Do not merge. Do not deploy.
 - **2026-12-26 18:30 CT** — Updated `docs/wiki/` for Music Clubs, the K-pop Listening Club, preteen safety, and the sales demo. Live `demo.refugesite.com` still serves Northstar Maker Collective, so the public K-pop demo stays marked not live yet. — Wiki Home, Non-Technical Overview, and Music Clubs pages. — Open the wiki pull request. Do not merge. Do not deploy.
 - **2026-12-26 18:29 CT** — `#257` `infra-validate` failed the privacy grep because the 18:27 CT log line named a forbidden home-directory prefix. Rewrote that line and left the wiki page unchanged. — Job log: `28nov_1218am_status_and_progress.md:37` matched the origin-IP / PII scan. — Push the wording fix and wait for CI. Do not deploy.

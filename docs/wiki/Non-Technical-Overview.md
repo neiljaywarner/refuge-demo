@@ -15,7 +15,7 @@ We are launching public interactive demo websites from one open-source codebase,
 
 The K-pop Listening Club, shown as the fictional **Starlight Listening Club**, is built in this codebase. As of 26 December 2026, `demo.refugesite.com` still serves the Northstar Maker Collective demo, so the public K-pop clickable demo is **not live yet**.
 
-> **Safety Promise:** These sites contain no real person, email address, password, or production record. They run on fictional sample data that resets cleanly every night.
+> **Safety Promise:** The interactive demo sites contain no real person, personal email address, password, or production record. They run on fictional sample data that resets cleanly every night. The sales site shows only the public role addresses `sales@` and `support@` at `refugesite.com`.
 
 ---
 
