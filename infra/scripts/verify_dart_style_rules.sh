@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Feature: Dart style enforcement (full tree)
-# Scenario: CI checks style across the entire Dart and Flutter codebase
+# Scenario: Mechanical Dart style stays on local format, analyze, and pre-push
 #   Given the formatter page width is 100
 #   And expression bodies are enabled
 #   And the SDK constraint allows Dart 3.10 dot shorthands
 #   When CI formats and analyzes
 #   Then full-tree format and fatal-infos analysis run with no temporary bypass
-#   And CodeRabbit is told not to comment on those deterministic Dart style nits
+#   And CodeRabbit is not asked to comment on those deterministic Dart style nits
+#   And .githooks/pre-push runs dart format and dart analyze before push
 
 set -euo pipefail
 
@@ -23,13 +24,21 @@ for spec in pubspec.yaml packages/refuge_core/pubspec.yaml packages/refuge_cours
   fi
 done
 
-grep -q '\*\*/\*.dart' .coderabbit.yaml
-grep -q 'expression body' .coderabbit.yaml
-grep -q 'dot shorthand' .coderabbit.yaml
-grep -q '100' .coderabbit.yaml
-grep -q 'Do not comment on Dart 3.10 dot shorthand' .coderabbit.yaml
-grep -q 'dart analyze' .coderabbit.yaml
-grep -q 'dart format' .coderabbit.yaml
+if grep -Eq 'expression body|dot shorthand|line length over 100|Do not comment on Dart 3.10' .coderabbit.yaml; then
+  echo "CodeRabbit still has mechanical Dart style instructions" >&2
+  exit 1
+fi
+
+grep -q 'substantive bugs' .coderabbit.yaml
+grep -q 'path_filters:' .coderabbit.yaml
+
+if [[ ! -x .githooks/pre-push ]]; then
+  echo ".githooks/pre-push is missing or not executable" >&2
+  exit 1
+fi
+
+grep -q 'dart format --output=none --set-exit-if-changed' .githooks/pre-push
+grep -q 'dart analyze' .githooks/pre-push
 
 grep -q 'expression body' AGENTS.md
 grep -q 'dot shorthand' AGENTS.md

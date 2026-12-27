@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-PR `#258` review fixes (`Part of #212`) are in: scoped reset discovery, required database name, sandbox timeout covering the body read, and exact `true` self-serve. Local tests passed. This slice does not deploy.
+Mechanical Dart style checks now live in local format, analyze, and `.githooks/pre-push` (`Part of #111`). CodeRabbit keeps generated-file filters and substantive Dart review. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T18:43:00-06:00`
-- WIP: Push the `#258` review-fix commit
+- Last updated: `2026-12-27T15:27:00-06:00`
+- WIP: Open the CodeRabbit local-lint hygiene PR (`Part of #111`)
 - Waiting on: CI. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-26T18:35:00-06:00`
-- End: `2026-12-26T18:43:00-06:00`
+- Start: `2026-12-27T15:24:00-06:00`
+- End: `2026-12-27T15:27:00-06:00`
 
 ## Next 3 mini-milestones
-1. Push the review-fix commit.
-2. Wait for CI. Do not merge.
-3. Live deploy stays a later manual step.
+1. Open the PR and wait for CI.
+2. Enable hooks locally with `git config core.hooksPath .githooks`.
+3. Do not merge. Do not deploy.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)

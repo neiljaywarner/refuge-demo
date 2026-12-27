@@ -2,11 +2,13 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-26 18:43 CT` · **Base checked:** `73b4dde` (`main`, `#254`)
+> **Last Updated:** `2026-12-27 15:27 CT` · **Base checked:** `39dd0b1` (`main`, `#263`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
+
+**2026-12-27 CodeRabbit local lint hygiene (`Part of #111`, not deployed):** mechanical Dart style instructions are out of `.coderabbit.yaml`. Local `dart format`, `dart analyze`, and `.githooks/pre-push` now catch those checks. This slice does not deploy and does not merge.
 
 **2026-12-26 K-pop self-serve demo sandbox (`Part of #212`, not deployed):** opt-in first-verified-email organizer bootstrap, public sandbox notice, and a guarded daily club reset script. Review fixes on `#258` scope container discovery to one Compose project, require an explicit database name, cover the sandbox body read with the 10-second timeout, and enable self-serve only for exact `true`. This slice does not deploy and does not merge.
 
@@ -18,12 +20,12 @@
 
 **2026-12-26 K-pop Demo Mode routing (`#251`, replaces `#250`):** `/demo/kpop-club` is the zero-login demo and `/` on `kpop*` hosts is the invite-only entry.
 
-| Field | Live Status at `2026-12-26 18:43 CT` |
+| Field | Live Status at `2026-12-27 15:27 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Pushing the `#258` review-fix commit (`Part of #212`). Local format, analyze, and tests passed. This slice does not deploy and does not merge. |
+| **Actively Happening Right Now** | Opening the CodeRabbit local-lint hygiene PR (`Part of #111`). Format, analyze, and the style verifier passed. This slice does not deploy and does not merge. |
 | **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#175`, `#236`, `#241`, `#244`, `#246`, `#253`, `#234`, `#251`, `#252`, and `#254` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Wait for CI on `#258` -> **2.** Do not merge from this pass -> **3.** Do not deploy |
+| **Next Up (Priority Queue)** | **1.** Open the CodeRabbit local-lint PR (`Part of #111`) -> **2.** Wait for CI -> **3.** Do not merge. Do not deploy |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---

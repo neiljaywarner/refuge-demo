@@ -11,8 +11,7 @@ reviews:
   path_instructions:
     - path: "**/*.dart"
       instructions: |
-        Do not comment on Dart 3.10 dot shorthand usage, single-expression function bodies (`=>` / expression body), or line length over 100 characters. `dart analyze` and `dart format` already enforce those deterministically.
-        Keep reviewing substantive bugs, lifecycle issues (including stale async completions after `await`), architecture, and test quality.
+        Keep reviewing substantive bugs, lifecycle issues (including stale async completions after `await`), architecture, security, and test quality.
   path_filters:
     - "!**/*.g.dart"
     - "!**/*.freezed.dart"
