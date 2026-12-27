@@ -2,19 +2,19 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-26 18:25 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-26 18:29 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-Opened `#257` with `docs/wiki/K-pop-Listening-Club.md` linked from `docs/wiki/Home.md` (`Part of #212`). README and Technical Architecture now point at the new page. No `_Sidebar.md` exists. This docs slice does not deploy.
+`#257` CI failed `infra-validate` because a status log line named a forbidden home-directory prefix. That wording is being removed. The wiki page itself is unchanged. This docs slice does not deploy.
 
 ## WIP
 
-`#257` on `cursor/kpop-listening-club-wiki-b901`. Do not deploy.
+Fixing the `#257` privacy-scan failure on `cursor/kpop-listening-club-wiki-b901`. Do not deploy.
 
 ## Waiting
 
-CI on `#257`. Do not deploy.
+A clean CI rerun on `#257`. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,8 +33,9 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-26 18:29 CT** — `#257` `infra-validate` failed the privacy grep because the 18:27 CT log line named a forbidden home-directory prefix. Rewrote that line and left the wiki page unchanged. — Job log: `28nov_1218am_status_and_progress.md:37` matched the origin-IP / PII scan. — Push the wording fix and wait for CI. Do not deploy.
 - **2026-12-26 18:28 CT** — Opened `#257` for the K-pop Listening Club wiki page (`Part of #212`). — https://github.com/neiljaywarner/refuge-demo/pull/257 — Wait for CI. Do not deploy.
-- **2026-12-26 18:27 CT** — Added the K-pop Listening Club wiki page and Home link (`Part of #212`). Clarified that `/` is invite-only on the dedicated club host. README and Technical Architecture now list the page. Privacy scan found no personal emails, `/Users/` paths, Drive links, or raw origin IPs. — `docs/wiki/K-pop-Listening-Club.md`, `docs/wiki/Home.md`. No markdown lint is configured. — Open the docs PR and wait for CI. Do not deploy.
+- **2026-12-26 18:27 CT** — Added the K-pop Listening Club wiki page and Home link (`Part of #212`). Clarified that `/` is invite-only on the dedicated club host. README and Technical Architecture now list the page. Privacy scan found no personal emails, home-directory paths, Drive links, or raw origin IPs. — `docs/wiki/K-pop-Listening-Club.md`, `docs/wiki/Home.md`. No markdown lint is configured. — Open the docs PR and wait for CI. Do not deploy.
 - **2026-12-26 18:25 CT** — Started the K-pop Listening Club wiki page (`Part of #212`) from `main` at `73b4dde`. `docs/wiki/` has no `_Sidebar.md`. Home on `main` still matches the draft base. — Read `docs/wiki/Home.md`, the attached drafts, and `#251`/`#252`/`#254` on `main`. — Add the page, Home link, and index links. Do not deploy.
 - **2026-12-26 14:54 CT** — Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. Status-file conflicts only. The Pass 3 draft-loss fixes stayed. `#253` spoiler-guard detail stayed. CI on previous head `abea62b` was 6/6 green. — `dart format -l 100 --output=none --set-exit-if-changed .` formatted 206 files (0 changed); `flutter analyze packages/refuge_courses` printed `No issues found!`; `dart analyze --fatal-infos` printed `No issues found!`; `flutter test packages/refuge_courses/test` printed `All tests passed!` (33). — Force-with-lease push. Do not merge. Do not deploy.
 - **2026-12-26 14:48 CT** — Rebased `#234` onto `origin/main` at `b8a4d7e` after `#246`. Status-file conflicts only. The Pass 3 draft-loss fixes stayed. `#246` safety and K-pop polish stayed. — `dart format -l 100 --output=none --set-exit-if-changed .` formatted 206 files (0 changed); `flutter analyze packages/refuge_courses` printed `No issues found!`; `dart analyze --fatal-infos` printed `No issues found!`; `flutter test packages/refuge_courses/test` printed `All tests passed!` (33). — Force-with-lease push. Do not merge. Do not deploy.
@@ -255,7 +256,7 @@ backticks for the names of untracked notes.
 
 **`git pull` says already up to date but the plan file is missing.** Pull `main`. The plan landed in #20 (`f6d5c08`).
 
-**CI fails the secret / origin-IP grep.** Remove the VPS address, email addresses, and home-directory paths from the diff. Issue text on GitHub can mention the public IP; this repo's files cannot.
+**CI fails the secret / origin-IP grep.** Remove the VPS address, email addresses, and home-directory paths from the diff. Even a status note that names the forbidden home-directory prefix will fail the scan. Issue text on GitHub can mention the public IP; this repo's files cannot.
 
 **`docker compose up` exits on a missing variable.** `/opt/refuge-demo/.env` is missing or a required key is empty. Create it on the VPS from `infra/.env.example` with generated values. Do not print the file. Do not commit it.
 
