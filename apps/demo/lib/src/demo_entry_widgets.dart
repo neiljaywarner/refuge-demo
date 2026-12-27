@@ -92,25 +92,28 @@ class DemoModeBanner extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return SafeArea(
       bottom: false,
-      child: Container(
+      child: Material(
         key: DemoEntryKeys.demoBanner,
         color: colorScheme.secondaryContainer,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 16,
-          children: [
-            Text(
-              'Demo Mode | Previewing Organizer & Member Views',
-              style: TextStyle(color: colorScheme.onSecondaryContainer),
-            ),
-            TextButton(
-              key: DemoEntryKeys.realSignInButton,
-              onPressed: onRealSignIn,
-              child: const Text('Switch to Real Sign-In'),
-            ),
-          ],
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 16,
+            children: [
+              Text(
+                'Demo Mode | Previewing Organizer & Member Views',
+                style: TextStyle(color: colorScheme.onSecondaryContainer),
+              ),
+              TextButton(
+                key: DemoEntryKeys.realSignInButton,
+                onPressed: onRealSignIn,
+                child: const Text('Switch to Real Sign-In'),
+              ),
+            ],
+          ),
         ),
       ),
     );
