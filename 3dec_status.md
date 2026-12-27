@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-PR `#258` review fixes (`Part of #212`) are in: scoped reset discovery, required database name, sandbox timeout covering the body read, and exact `true` self-serve. Local tests passed. This slice does not deploy.
+Wiki pages now describe Music Clubs, the sales demo, and the K-pop Listening Club page from `#257`, including the self-serve notes that landed with `#258` and `#262`. The live host still serves Northstar Maker Collective. This docs slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T18:43:00-06:00`
-- WIP: Push the `#258` review-fix commit
-- Waiting on: CI. Do not merge from this pass.
+- Last updated: `2026-12-27T00:45:00-06:00`
+- WIP: Merge `main` into `#259` and keep wiki honesty notes current
+- Waiting on: review of the wiki pull request. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-26T18:35:00-06:00`
-- End: `2026-12-26T18:43:00-06:00`
+- Start: `2026-12-26T18:20:00-06:00`
+- End:
 
 ## Next 3 mini-milestones
-1. Push the review-fix commit.
-2. Wait for CI. Do not merge.
-3. Live deploy stays a later manual step.
+1. Land the wiki refresh for Music Clubs and the sales demo.
+2. Keep the sales demo honest: no public K-pop demo link until the live host is updated.
+3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)

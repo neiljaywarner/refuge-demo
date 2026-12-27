@@ -10,7 +10,7 @@
 
 ## 1. TL;DR
 
-- **Current docs slice (`Part of #212`, `#257`):** K-pop Listening Club wiki page is up; fixing a privacy-scan wording miss in the status log. This docs change does not deploy.
+- **Current docs slice (`#259`):** Music Clubs wiki notes sit beside the K-pop Listening Club page from `#257`, merged with `main` at `39dd0b1`. The live host still serves Northstar Maker Collective. The live sales website still shows the previous use-cases page. This docs change does not deploy.
 - **Current Marketing Grade:** **B** (`#46` squash-merged on `main` as `67ce03a` via PR `#84` and live on `https://demo.refugesite.com`). Visitors can write a post in `Show & Tell`, tap any post or gathering for details, and reload the browser without losing their post.
 - **Immediate Next Goal (Grade B+):**
   1. **Merged in git:** `#47` is on `main` as `#107` (Workshop Notes and three seeded members). `#48` is on `main` as `#108` (a direct message that survives reload).

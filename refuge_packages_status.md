@@ -2,7 +2,7 @@
 
 > **Cross-Linked Hub:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Sprint Tracker (`status.md`)](./status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-06 22:36 CT` (`America/Chicago`) · **Registry ADR:** `ADR-010` (`#15` Forgejo 15 LTS `pub.refugesite.com`)
+> **Last Updated:** `2026-12-27 00:45 CT` (`America/Chicago`) · **Registry ADR:** `ADR-010` (`#15` Forgejo 15 LTS `pub.refugesite.com`) · Music Clubs wiki notes are on `#259`, merged with `main` at `39dd0b1`. This docs slice does not change package versions.
 
 ---
 

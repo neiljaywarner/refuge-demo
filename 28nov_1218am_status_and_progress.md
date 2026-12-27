@@ -2,19 +2,19 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-26 18:43 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-27 00:45 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-PR `#258` review fixes (`Part of #212`) are ready to push: reset discovery is scoped to one Compose project, the database name must be explicit, the sandbox timeout covers the response body, and self-serve enables only for exact `true`. This work does not deploy and does not merge.
+Wiki pages now describe Music Clubs, the sales demo, and the K-pop Listening Club page from `#257`. `#259` is being merged with `main` at `39dd0b1`. The live host still serves Northstar Maker Collective. This work does not deploy and does not merge.
 
 ## WIP
 
-`cursor/club-demo-self-serve-sandbox-34bf`. Do not merge. Do not deploy.
+Wiki refresh on `cursor/wiki-music-clubs-973e`. Do not merge. Do not deploy.
 
 ## Waiting
 
-CI on `#258`. Do not merge. Do not deploy.
+Review of the wiki pull request. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,8 +33,12 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-27 00:45 CT** — Merged `main` at `39dd0b1` into `#259` after `#258`, `#261`, `#262`, and `#263`. Kept the Music Clubs page and the updated K-pop Listening Club notes. Live `demo.refugesite.com/demo/kpop-club` still serves Northstar Maker Collective. Live `salesdemo.refugesite.com/use-cases/` still shows the previous study, running, and golf sections. — Wiki Home, Music Clubs, and status hubs. — Push the merge and wait for CI. Do not merge. Do not deploy.
+- **2026-12-26 19:55 CT** — Tightened Music Clubs wiki honesty: invite-only auth is merged in `#252` and not deployed; the live sales site does not yet show `/use-cases/#music`; the safety promise now distinguishes demo sites from sales-site role addresses. Status hubs record this docs slice. Live `demo.refugesite.com` and `salesdemo.refugesite.com` were rechecked. — Wiki and status hubs. — Push and wait for CI. Do not merge. Do not deploy.
+- **2026-12-26 19:46 CT** — Merged `main` at `98d853d` (`#257`) into the Music Clubs wiki branch. Kept the K-pop Listening Club page and added Music Clubs plus sales-demo notes. Live `demo.refugesite.com/demo/kpop-club` still serves Northstar Maker Collective. — Wiki Home, Music Clubs, Technical Architecture, and status hubs. — Push the merge and wait for CI. Do not merge. Do not deploy.
 - **2026-12-26 18:43 CT** — Fixed the four `#258` review findings (`Part of #212`): Compose-project container lookup refuses 0 or many matches, reset requires `CLUB_DEMO_RESET_DB` or `PGDATABASE`, sandbox timeout covers the body read, and padded `' true '` stays disabled. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos` clean; `dart test packages/refuge_core` 73; server tests 71; `flutter test apps/demo/test` 130; `verify_club_demo_reset.sh` ok. — Push the fix commit. Do not merge. Do not deploy.
 - **2026-12-26 18:35 CT** — Started the four `#258` review fixes (`Part of #212`): reset container discovery was unscoped, the database name defaulted, sandbox timeout skipped the body read, and `' true '` enabled self-serve. — PR `#258` head `897492c`. — Tighten the script, client, flag check, and tests, then re-run the suite. Do not merge. Do not deploy.
+- **2026-12-26 18:30 CT** — Updated `docs/wiki/` for Music Clubs, the K-pop Listening Club, preteen safety, and the sales demo. Live `demo.refugesite.com` still serves Northstar Maker Collective, so the public K-pop demo stays marked not live yet. — Wiki Home, Non-Technical Overview, and Music Clubs pages. — Open the wiki pull request. Do not merge. Do not deploy.
 - **2026-12-26 18:29 CT** — `#257` `infra-validate` failed the privacy grep because the 18:27 CT log line named a forbidden home-directory prefix. Rewrote that line and left the wiki page unchanged. — Job log: `28nov_1218am_status_and_progress.md:37` matched the origin-IP / PII scan. — Push the wording fix and wait for CI. Do not deploy.
 - **2026-12-26 18:28 CT** — Opened `#257` for the K-pop Listening Club wiki page (`Part of #212`). — https://github.com/neiljaywarner/refuge-demo/pull/257 — Wait for CI. Do not deploy.
 - **2026-12-26 18:27 CT** — Added the K-pop Listening Club wiki page and Home link (`Part of #212`). Clarified that `/` is invite-only on the dedicated club host. README and Technical Architecture now list the page. Privacy scan found no personal emails, home-directory paths, Drive links, or raw origin IPs. — `docs/wiki/K-pop-Listening-Club.md`, `docs/wiki/Home.md`. No markdown lint is configured. — Open the docs PR and wait for CI. Do not deploy.
