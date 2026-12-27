@@ -183,7 +183,7 @@ void main() {
       expect(clubDemoSelfServeEnabled('TRUE'), isFalse);
       expect(clubDemoSelfServeEnabled('1'), isFalse);
       expect(clubDemoSelfServeEnabled('true'), isTrue);
-      expect(clubDemoSelfServeEnabled(' true '), isTrue);
+      expect(clubDemoSelfServeEnabled(' true '), isFalse);
     });
 
     test('organizer cannot demote or delete self if last', () async {

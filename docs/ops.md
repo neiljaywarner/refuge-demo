@@ -65,10 +65,12 @@ To let visitors try the Organizer flow with their own verified email on a public
 
 The server enables self-serve bootstrap only when `CLUB_DEMO_SELF_SERVE_BOOTSTRAP` is exactly `true`. The sign-in screen then shows a sandbox notice. After the club has one member, later visitors still need an invite.
 
-Reset club tables daily (refuses to run without the confirmation value):
+Reset club tables daily. The script refuses to run unless `CLUB_DEMO_RESET_CONFIRM=reset-club-demo` and `CLUB_DEMO_RESET_DB` (or `PGDATABASE`) are set. It looks up the `postgres` service in this Compose project only, and it refuses to run unless that lookup finds exactly one container. Set `PG_CONTAINER` when the lookup is empty or ambiguous.
 
 ```bash
-CLUB_DEMO_RESET_CONFIRM=reset-club-demo bash /opt/refuge-demo/infra/scripts/reset_club_demo.sh
+CLUB_DEMO_RESET_CONFIRM=reset-club-demo \
+CLUB_DEMO_RESET_DB=refuge_demo \
+bash /opt/refuge-demo/infra/scripts/reset_club_demo.sh
 ```
 
 The reset runs in one Postgres transaction, disables the append-only `club_audit_no_change` trigger, truncates club tables, and re-enables the trigger before commit.

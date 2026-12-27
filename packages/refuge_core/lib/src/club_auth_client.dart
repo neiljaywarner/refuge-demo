@@ -210,8 +210,10 @@ final class ClubMembershipClient {
   Future<ClubSandboxNotice> sandbox() async {
     try {
       final request = http.Request('GET', Uri.parse('$baseUrl/api/v1/club-auth/sandbox'));
-      final response = await _client.send(request).timeout(const Duration(seconds: 10));
-      final responseBody = await http.Response.fromStream(response);
+      final responseBody = await () async {
+        final response = await _client.send(request);
+        return http.Response.fromStream(response);
+      }().timeout(const Duration(seconds: 10));
       if (responseBody.statusCode < 200 || responseBody.statusCode >= 300) {
         return const ClubSandboxNotice(selfServeBootstrap: false, resetNotice: '');
       }

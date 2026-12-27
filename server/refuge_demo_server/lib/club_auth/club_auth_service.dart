@@ -30,10 +30,11 @@ String hashInviteCode(String code) =>
 
 typedef _Action = Future<ClubReply> Function();
 
-/// True only when [value] is exactly `true` after trimming.
+/// True only when [value] is exactly `true`.
 ///
-/// Any other value, including `TRUE`, `1`, and empty, keeps production bootstrap.
-bool clubDemoSelfServeEnabled(String? value) => value?.trim() == 'true';
+/// Any other value, including `TRUE`, `1`, padded ` true `, and empty, keeps
+/// production bootstrap.
+bool clubDemoSelfServeEnabled(String? value) => value == 'true';
 
 /// Server-side authentication and role checks for every club route.
 final class ClubAuthService {

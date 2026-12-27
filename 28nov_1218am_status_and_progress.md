@@ -2,19 +2,19 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-26 18:28 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-26 18:43 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-Self-serve club sandbox (`Part of #212`) is ready for review: visitors can use their own verified email as the first Organizer only when the opt-in flag is `"true"`, the sign-in screen can show a sandbox notice, and a guarded script resets club tables. Default behavior stays the configured bootstrap email. This work does not deploy and does not merge.
+PR `#258` review fixes (`Part of #212`) are ready to push: reset discovery is scoped to one Compose project, the database name must be explicit, the sandbox timeout covers the response body, and self-serve enables only for exact `true`. This work does not deploy and does not merge.
 
 ## WIP
 
-`cursor/club-demo-self-serve-sandbox-34bf` from `main` at `73b4dde`. Do not merge. Do not deploy.
+`cursor/club-demo-self-serve-sandbox-34bf`. Do not merge. Do not deploy.
 
 ## Waiting
 
-CI on the ready PR. Do not merge. Do not deploy.
+CI on `#258`. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,8 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-26 18:43 CT** — Fixed the four `#258` review findings (`Part of #212`): Compose-project container lookup refuses 0 or many matches, reset requires `CLUB_DEMO_RESET_DB` or `PGDATABASE`, sandbox timeout covers the body read, and padded `' true '` stays disabled. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos` clean; `dart test packages/refuge_core` 73; server tests 71; `flutter test apps/demo/test` 130; `verify_club_demo_reset.sh` ok. — Push the fix commit. Do not merge. Do not deploy.
+- **2026-12-26 18:35 CT** — Started the four `#258` review fixes (`Part of #212`): reset container discovery was unscoped, the database name defaulted, sandbox timeout skipped the body read, and `' true '` enabled self-serve. — PR `#258` head `897492c`. — Tighten the script, client, flag check, and tests, then re-run the suite. Do not merge. Do not deploy.
 - **2026-12-26 18:28 CT** — Implemented opt-in self-serve club sandbox (`Part of #212`): exact `"true"` flag, atomic first-organizer claim, public `/api/v1/club-auth/sandbox` notice, and `infra/scripts/reset_club_demo.sh` guarded by `CLUB_DEMO_RESET_CONFIRM=reset-club-demo`. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos` clean; `dart test packages/refuge_core` 73; club server tests 41; Postgres store tests 21; `flutter test apps/demo/test` 130; reset emptied club tables and left `club_audit` append-only. — Open a ready PR. Do not merge. Do not deploy.
 - **2026-12-26 18:18 CT** — Started opt-in self-serve club sandbox (`Part of #212`) from `main` at `73b4dde`. Empty-club bootstrap currently promotes only the configured organizer email. — Branch `cursor/club-demo-self-serve-sandbox-34bf`. — Write failing tests, then the flag, atomic claim, sandbox notice, and guarded reset script. Do not merge. Do not deploy.
 - **2026-12-26 14:54 CT** — Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. Status-file conflicts only. The Pass 3 draft-loss fixes stayed. `#253` spoiler-guard detail stayed. CI on previous head `abea62b` was 6/6 green. — `dart format -l 100 --output=none --set-exit-if-changed .` formatted 206 files (0 changed); `flutter analyze packages/refuge_courses` printed `No issues found!`; `dart analyze --fatal-infos` printed `No issues found!`; `flutter test packages/refuge_courses/test` printed `All tests passed!` (33). — Force-with-lease push. Do not merge. Do not deploy.

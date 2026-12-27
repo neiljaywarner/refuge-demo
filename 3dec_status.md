@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-Opt-in self-serve club sandbox (`Part of #212`): first verified sign-in can become Organizer only when `CLUB_DEMO_SELF_SERVE_BOOTSTRAP=true`, plus a guarded daily reset script. Default bootstrap stays the configured email. Local tests passed. This slice does not deploy.
+PR `#258` review fixes (`Part of #212`) are in: scoped reset discovery, required database name, sandbox timeout covering the body read, and exact `true` self-serve. Local tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T18:28:00-06:00`
-- WIP: Open a ready PR for the self-serve demo sandbox (`Part of #212`)
+- Last updated: `2026-12-26T18:43:00-06:00`
+- WIP: Push the `#258` review-fix commit
 - Waiting on: CI. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-26T18:18:00-06:00`
-- End: `2026-12-26T18:28:00-06:00`
+- Start: `2026-12-26T18:35:00-06:00`
+- End: `2026-12-26T18:43:00-06:00`
 
 ## Next 3 mini-milestones
-1. Open a ready PR for the sandbox slice.
-2. Wait for CI. Do not merge from this pass.
-3. Live deploy and enabling the opt-in flag stay a later manual step.
+1. Push the review-fix commit.
+2. Wait for CI. Do not merge.
+3. Live deploy stays a later manual step.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)
