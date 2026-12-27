@@ -59,6 +59,7 @@ You should see **Northstar Maker Collective**, a placeholder feed, and a placeho
 ```text
 .
 ├── .coderabbit.yaml         # CodeRabbit config (excludes generated files)
+├── .githooks/pre-push       # Local dart format + dart analyze before push
 ├── .github/workflows/ci.yml # Automated secret checks, Caddy validation, Docker isolation & tests
 ├── docs/                    # Ops runbooks & full Wiki (ADRs, Glossary, Caddy comparison)
 ├── infra/                   # Caddyfile, compose.yaml, .env.example (names only), PG init, scripts, backup timer (see infra/README.md)
@@ -66,6 +67,8 @@ You should see **Northstar Maker Collective**, a placeholder feed, and a placeho
 ├── apps/                    # demo & bemademo Flutter Web clients
 └── server/                  # Self-hosted Serverpod 4 backend
 ```
+
+Enable the local pre-push hook once per clone with `git config core.hooksPath .githooks`. It runs `dart format --output=none --set-exit-if-changed` and `dart analyze` on Dart packages touched by the push.
 
 ---
 

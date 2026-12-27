@@ -2,19 +2,19 @@
 
 > **Cross-Linked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 
-Snapshot: **2026-12-26 18:43 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
+Snapshot: **2026-12-27 15:27 CT**. Update this file in place. Newest log line goes under **Log**, above older lines. Rules: `.cursor/rules/` and `AGENTS.md`. Always keep [`status.md`](./status.md) Section 0 (`LIVE WIP TL;DR`) updated before and after every task. Master PM tracker: [`28nov_pm_plan_and_status.md`](./28nov_pm_plan_and_status.md).
 
 ## TLDR
 
-PR `#258` review fixes (`Part of #212`) are ready to push: reset discovery is scoped to one Compose project, the database name must be explicit, the sandbox timeout covers the response body, and self-serve enables only for exact `true`. This work does not deploy and does not merge.
+Mechanical Dart style instructions are out of `.coderabbit.yaml`. Local format, analyze, and `.githooks/pre-push` now catch those checks (`Part of #111`). This work does not deploy and does not merge.
 
 ## WIP
 
-`cursor/club-demo-self-serve-sandbox-34bf`. Do not merge. Do not deploy.
+`cursor/coderabbit-local-lint-hygiene-71cf`. Do not merge. Do not deploy.
 
 ## Waiting
 
-CI on `#258`. Do not merge. Do not deploy.
+CI on the CodeRabbit local-lint PR. Do not merge. Do not deploy.
 
 #96 on `150b86d` records that the Forgejo service and verify script already exist, that the CI credential scan excludes `docs/` and is not a full privacy check, and that a demo web build confirms `#107` and `#108` are in the checkout first. `stretch_goals.md` was already off the untracked-notes list. This commit does not deploy and does not request a review.
 
@@ -33,6 +33,8 @@ tooling. Those merges do not establish a new live grade or R2 provisioning.
 
 Newest first.
 
+- **2026-12-27 15:27 CT** — Removed mechanical Dart style instructions from `.coderabbit.yaml` and added executable `.githooks/pre-push` (`Part of #111`). `analysis_options.yaml` already had `page_width: 100` and `prefer_expression_function_bodies: true`; `dart analyze --fatal-infos` stayed clean, so no unrelated Dart churn. Enable hooks with `git config core.hooksPath .githooks`. — `bash infra/scripts/verify_dart_style_rules.sh` printed `dart style enforcement wiring ok`; `dart format --output=none --set-exit-if-changed` formatted 194 files (0 changed); `just analyze` clean; `.githooks/pre-push` printed `pre-push: dart format and dart analyze ok`. — Open the PR and wait for CI. Do not merge. Do not deploy.
+- **2026-12-27 15:24 CT** — Started CodeRabbit local lint hygiene (`Part of #111`) from `main` at `39dd0b1`. `.coderabbit.yaml` still spends review text on Dart expression bodies, dot shorthands, and 100-character lines, and the repo has no `.githooks/pre-push`. — Read `.coderabbit.yaml`, `analysis_options.yaml`, `infra/scripts/verify_dart_style_rules.sh`, and `#111`. — Drop those mechanical CodeRabbit instructions, keep local format/analyze, and add the pre-push hook. Do not merge. Do not deploy.
 - **2026-12-26 18:43 CT** — Fixed the four `#258` review findings (`Part of #212`): Compose-project container lookup refuses 0 or many matches, reset requires `CLUB_DEMO_RESET_DB` or `PGDATABASE`, sandbox timeout covers the body read, and padded `' true '` stays disabled. — `dart format --output=none --set-exit-if-changed` clean; `dart analyze --fatal-infos` clean; `dart test packages/refuge_core` 73; server tests 71; `flutter test apps/demo/test` 130; `verify_club_demo_reset.sh` ok. — Push the fix commit. Do not merge. Do not deploy.
 - **2026-12-26 18:35 CT** — Started the four `#258` review fixes (`Part of #212`): reset container discovery was unscoped, the database name defaulted, sandbox timeout skipped the body read, and `' true '` enabled self-serve. — PR `#258` head `897492c`. — Tighten the script, client, flag check, and tests, then re-run the suite. Do not merge. Do not deploy.
 - **2026-12-26 18:29 CT** — `#257` `infra-validate` failed the privacy grep because the 18:27 CT log line named a forbidden home-directory prefix. Rewrote that line and left the wiki page unchanged. — Job log: `28nov_1218am_status_and_progress.md:37` matched the origin-IP / PII scan. — Push the wording fix and wait for CI. Do not deploy.

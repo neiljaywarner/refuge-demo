@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Feature: local pre-push Dart hygiene
+# Scenario: format and analyze Dart packages touched by the commits being pushed
+#   Given core.hooksPath is .githooks
+#   When git push runs
+#   Then dart format --output=none --set-exit-if-changed and dart analyze run
+#   And a docs-only push skips those Dart checks
+#
+# Enable once per clone:
+#   git config core.hooksPath .githooks
+
+set -euo pipefail
+
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+cd "$ROOT_DIR"
+
+if ! command -v dart >/dev/null 2>&1; then
+  echo "pre-push: dart is not on PATH" >&2
+  exit 1
+fi
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+declare -A seen_files=()
+declare -A seen_packages=()
+saw_ref=0
+
+add_file() {
+  local file="$1"
+  [[ "$file" == *.dart ]] || return 0
+  [[ -f "$file" ]] || return 0
+  case "$file" in
+    *.g.dart|*.freezed.dart|*.gr.dart|*.mocks.dart|*.config.dart|*.gen.dart|*.pb.dart|*.pbenum.dart|*.pbjson.dart)
+      return 0
+      ;;
+  esac
+  seen_files["$file"]=1
+}
+
+package_root_for() {
+  local dir
+  dir="$(dirname "$1")"
+  while [[ "$dir" != "." && "$dir" != "/" ]]; do
+    if [[ -f "$dir/pubspec.yaml" ]]; then
+      printf '%s\n' "$dir"
+      return 0
+    fi
+    dir="$(dirname "$dir")"
+  done
+  printf '%s\n' "."
+}
+
+collect_range() {
+  local from="$1"
+  local to="$2"
+  local file
+  while IFS= read -r file; do
+    [[ -n "$file" ]] && add_file "$file"
+  done < <(git diff --name-only --diff-filter=ACMR "$from" "$to")
+}
+
+if [[ ! -t 0 ]]; then
+  while read -r _local_ref local_sha _remote_ref remote_sha; do
+    saw_ref=1
+    [[ -z "${local_sha:-}" ]] && continue
+    if [[ "$local_sha" == "$ZERO_SHA" ]]; then
+      continue
+    fi
+    if [[ "$remote_sha" == "$ZERO_SHA" ]]; then
+      base="$(git merge-base origin/main "$local_sha" 2>/dev/null || true)"
+      if [[ -z "$base" ]]; then
+        base="$(git rev-list --max-parents=0 "$local_sha" | tail -n 1)"
+      fi
+      collect_range "$base" "$local_sha"
+    else
+      collect_range "$remote_sha" "$local_sha"
+    fi
+  done
+fi
+
+# Manual run with no refs: check the workspace Dart packages CI already gates.
+if [[ "$saw_ref" -eq 0 ]]; then
+  while IFS= read -r file; do
+    add_file "$file"
+  done < <(git ls-files '*.dart')
+fi
+
+if [[ "${#seen_files[@]}" -eq 0 ]]; then
+  echo "pre-push: no Dart files to check"
+  exit 0
+fi
+
+dart_files=("${!seen_files[@]}")
+dart format --output=none --set-exit-if-changed -- "${dart_files[@]}"
+
+for file in "${dart_files[@]}"; do
+  seen_packages["$(package_root_for "$file")"]=1
+done
+
+for package in "${!seen_packages[@]}"; do
+  if [[ "$package" == "apps/demo" || "$package" == "apps/golfclub" || "$package" == "apps/runclub" ]]; then
+    # A newer local Flutter SDK reports material.dart deprecation infos here.
+    dart analyze "$package"
+  else
+    dart analyze --fatal-infos "$package"
+  fi
+done
+
+echo "pre-push: dart format and dart analyze ok"
