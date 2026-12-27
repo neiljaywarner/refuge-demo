@@ -55,7 +55,7 @@ abstract final class ClubGateKeys {
   /// Link into Demo Mode.
   static const ValueKey<String> tryDemo = ValueKey('clubTryDemo');
 
-  /// Sandbox notice shown only when self-serve demo mode is enabled.
+  /// Try-it-out info card shown only when self-serve demo mode is enabled.
   static const ValueKey<String> sandboxNotice = ValueKey('clubSandboxNotice');
 }
 
@@ -347,21 +347,52 @@ class _ClubGateState extends State<ClubGate> {
   );
 
   Widget _sandboxBanner() {
-    final reset = _sandbox.resetNotice.trim();
-    final text = reset.isEmpty
-        ? 'This is a live sandbox. Sign in with your own verified email. '
-              'If the club is empty, the first verified sign-in becomes Organizer. '
-              'Later visitors still need an invite. Demo data resets daily.'
-        : 'This is a live sandbox. Sign in with your own verified email. '
-              'If the club is empty, the first verified sign-in becomes Organizer. '
-              'Later visitors still need an invite. $reset';
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium;
     return Semantics(
       identifier: 'club_sandbox_notice',
-      child: Text(
-        text,
+      container: true,
+      child: Card(
         key: ClubGateKeys.sandboxNotice,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodySmall,
+        margin: EdgeInsets.zero,
+        color: theme.colorScheme.secondaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: DefaultTextStyle.merge(
+            style: body?.copyWith(color: theme.colorScheme.onSecondaryContainer),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Text(
+                  'Welcome to the try-it-out club',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
+                ),
+                const Text(
+                  'This is a safe practice space. Some people call a practice space like this a '
+                  '"sandbox." You can sign in and click around freely, and you cannot break '
+                  'anything real. It is not a permanent club yet.',
+                ),
+                const Text(
+                  'If the club is empty, the first person who signs in with a verified email '
+                  'becomes the Organizer. After that, later visitors need an invite code from '
+                  'the Organizer to join as a Member.',
+                ),
+                const Text(
+                  'Just want to look around? Tap "Try Interactive Demo (No Login Needed)" below. '
+                  'It needs no account.',
+                ),
+                const Text(
+                  'Every night at 3:00 AM Central, this practice club is cleared back to empty. '
+                  'Test posts, invite codes, and sample members are removed, so the next visitor '
+                  'can try setting up a club from scratch. Nothing typed here is permanent.',
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
