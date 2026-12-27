@@ -10,7 +10,7 @@ Whether you are a non-technical stakeholder checking how the demo stays safe, or
 
 ### For Non-Technical Readers & Partners
 - **[Plain-English Overview (Non-Technical Guide)](./Non-Technical-Overview.md)** — How the demo websites work, why they never touch real member data, and friendly analogies for every moving part.
-- **[Music Clubs and the K-pop Listening Club](./Music-Clubs.md)** — Invite-only listening clubs, preteen safety, Demo Mode, and what is built versus still waiting on a live deploy.
+- **[Music Clubs and the K-pop Listening Club](./Music-Clubs.md)** — How music clubs fit Refuge, plus the sales-demo honesty notes for the featured listening club.
 - **[Proposed Offer & JSON Exporter (Business, Product, Design & Technical)](./Proposed-Offer-and-JSON-Exporter.md)** — How one `$49/mo (proposed)` & `Coming soon` source of truth powers both Flutter demos and static HTML pages without copy drift.
 - **[Theme Tokens (`refuge-powersync-demo`)](https://github.com/neiljaywarner/refuge-powersync-demo/blob/main/docs/wiki/Theme-Tokens.md)** — Art, sensory accessibility (`sage` vs `contrast`), white-label business value, and Flutter `ThemeExtension` design.
 - **[Glossary of Terms](./Glossary.md)** — Clear, jargon-free explanations (with official links) for *Caddy*, *Reverse Proxy*, *VPS*, *Let's Encrypt*, *Serverpod*, *pg_dump*, *WASM*, *BDD*, and *Coverage Ratchet*.
@@ -19,6 +19,10 @@ Whether you are a non-technical stakeholder checking how the demo stays safe, or
 - **[Technical Architecture](./Technical-Architecture.md)** — End-to-end request flow diagrams, Docker network segmentation (`web_net` vs. internal `db_net`), monorepo package layout, and CI/CD pipeline.
 - **[Caddy vs. Nginx vs. Cloudflare Deep Dive](./Caddy-vs-Nginx-vs-Cloudflare.md)** — Never heard of Caddy? Compare how Caddy, Nginx + Certbot, and Cloudflare Proxy / Tunnel work, why Caddy was picked for this VPS, and when Cloudflare Tunnel shines later.
 - **[Architecture Decision Records (ADR-001 to ADR-009)](./ADRs.md)** — Every major trade-off documented with context, rejected alternatives, consequences, and citations.
+
+### Club Demos
+- **[Music Clubs](./Music-Clubs.md)** — How music clubs fit Refuge, plus sales-demo honesty notes for the featured listening club.
+- **[K-pop Listening Club](./K-pop-Listening-Club.md)** — Invite-only Starlight Listening Club sign-in at `/` on the dedicated club host, no-login Demo Mode at `/demo/kpop-club`, and preteen safety with persisted moderation and an append-only audit log (merged in `#251`, `#252`, `#254`).
 
 ### Operations & Live Project Status
 - **[Live Sprint Status (`status.md`)](../../status.md)** & **[27 Nov Spike Plan](../../27novminirefugedemospike.md)**

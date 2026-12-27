@@ -47,7 +47,7 @@ Per [Issue #2](https://github.com/neiljaywarner/refuge-demo/issues/2) and [ADR-0
 ├── .github/workflows/ci.yml        # Secret scan, Caddy validate, Docker PG isolation, Flutter BDD + ratchet
 ├── docs/
 │   ├── ops.md                      # VPS bootstrap, deploy, SSH hardening, logs
-│   └── wiki/                       # Home, Non-Technical, Music Clubs, Technical, Caddy vs Nginx vs CF, ADRs, Glossary
+│   └── wiki/                       # Home, Non-Technical, Music Clubs, K-pop Listening Club, Technical, Caddy vs Nginx vs CF, ADRs, Glossary, Backups
 ├── infra/
 │   ├── .env.example                # Env variable names ONLY (never secrets)
 │   ├── Caddyfile                   # Reusable (spa_site) vhosts + WASM-safe routing

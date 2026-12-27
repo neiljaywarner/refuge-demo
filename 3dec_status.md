@@ -1,19 +1,19 @@
 # 3 Dec status
 
 ## TLDR
-Wiki pages now describe Music Clubs, the K-pop Listening Club, and the sales demo. The live host still serves Northstar Maker Collective. This docs slice does not deploy.
+Wiki pages now describe Music Clubs, the sales demo, and the K-pop Listening Club page from `#257`. The live host still serves Northstar Maker Collective. This docs slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T18:30:00-06:00`
-- WIP: Wiki refresh for Music Clubs and K-pop safety
+- Last updated: `2026-12-26T19:46:00-06:00`
+- WIP: Merge `main` into the Music Clubs wiki branch after `#257`
 - Waiting on: review of the wiki pull request. Do not merge from this pass.
 - ETA:
 - Start: `2026-12-26T18:20:00-06:00`
 - End:
 
 ## Next 3 mini-milestones
-1. Land the wiki refresh for Music Clubs and the K-pop Listening Club.
+1. Land the wiki refresh for Music Clubs and the sales demo.
 2. Keep the sales demo honest: no public K-pop demo link until the live host is updated.
 3. Live deploy and visual check stay a later manual step.
 

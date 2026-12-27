@@ -2,7 +2,7 @@
 
 Refuge can host music clubs as calm, invite-only communities. Fans, youth groups, and families can share comeback listening parties, track discussions, and album notes without ads, stranger messages, or an endless recommendation feed.
 
-The featured sample is the fictional **Starlight Listening Club**. Public pages should keep real artist, label, and fan-platform trademarks off the demo.
+The featured sample is the fictional **Starlight Listening Club**. Public pages should keep real artist, label, and fan-platform trademarks off the demo. The detailed club walkthrough lives on [K-pop Listening Club](./K-pop-Listening-Club.md).
 
 ## What is built
 

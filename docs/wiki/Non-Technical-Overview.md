@@ -10,7 +10,7 @@ We are launching public interactive demo websites from one open-source codebase,
 
 1. **`demo.refugesite.com` (Neutral Demo)** — A clean, calm community demo (*"Northstar Maker Collective"*) with fictional members, sample posts, and an upcoming virtual meetup card. No church, religion, or Belong branding.
 2. **`bemademo.refugesite.com` (BEMA Palette Preview)** — The exact same platform wearing the dark-and-red visual palette of [BEMA Discipleship](https://www.bemadiscipleship.com/), clearly labeled as an **unofficial fan/demo theme** (and using **zero official logos or cover artwork** until permission is granted).
-3. **`salesdemo.refugesite.com` (Sales Demo)** — The proposed-offer marketing site, including study, running, golf, and music-club use cases. See [Music Clubs and the K-pop Listening Club](./Music-Clubs.md).
+3. **`salesdemo.refugesite.com` (Sales Demo)** — The proposed-offer marketing site, including study, running, golf, and music-club use cases. See [Music Clubs](./Music-Clubs.md) and [K-pop Listening Club](./K-pop-Listening-Club.md).
 4. **Running and golf club demos** — Separate clickable schedule demos linked from the sales site, using fictional clubs and made-up guest names.
 
 The K-pop Listening Club, shown as the fictional **Starlight Listening Club**, is built in this codebase. As of 26 December 2026, `demo.refugesite.com` still serves the Northstar Maker Collective demo, so the public K-pop clickable demo is **not live yet**.

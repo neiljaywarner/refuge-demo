@@ -2,15 +2,17 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-26 18:30 CT` · **Base checked:** `origin/main`
+> **Last Updated:** `2026-12-26 19:46 CT` · **Base checked:** `98d853d` (`main`, `#257`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-**2026-12-26 wiki refresh for Music Clubs:** `docs/wiki/` now covers the K-pop Listening Club, preteen safety, and the sales demo. The live host at `demo.refugesite.com` still serves Northstar Maker Collective, so the public K-pop demo is not live yet. This docs slice does not deploy.
+**2026-12-26 wiki refresh for Music Clubs:** `docs/wiki/` now covers Music Clubs, the sales demo, and the existing K-pop Listening Club page from `#257`. The live host at `demo.refugesite.com` still serves Northstar Maker Collective, so the public K-pop demo is not live yet. This docs slice does not deploy.
 
-**2026-12-26 K-pop preteen safety and moderation (merged on `main`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server. Not exercised with live sign-in.
+**2026-12-26 K-pop Listening Club wiki (`Part of #212`, `#257`):** `docs/wiki/K-pop-Listening-Club.md` is on `main`. This docs slice does not deploy.
+
+**2026-12-26 K-pop preteen safety and moderation (`#254` on `main`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server.
 
 **2026-12-26 K-pop invite-only auth and server roles (draft PR stacked on `#251`, not deployed):** adds `/api/v1/club-auth/**` (Firebase ID token checks, hashed revocable invites, organizer/moderator/member enforced on the server) and the sign-in flow. Stays off until a Firebase project ID and web API key are configured. No live sign-in has been run yet.
 
@@ -19,9 +21,9 @@
 | Field | Live Status at `2026-12-26 14:54 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. CI on `abea62b` was 6/6 green. Format, analyze, and 33 course tests passed after the rebase. This slice does not deploy and does not merge. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#175`, `#236`, `#241`, `#244`, `#246`, and `#253` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Force-with-lease push the rebased `#234` branch -> **2.** Wait for CI -> **3.** Do not merge from this pass |
+| **Actively Happening Right Now** | Music Clubs wiki refresh on `#259`, merged with `#257`. This slice does not deploy. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#175`, `#236`, `#241`, `#244`, `#246`, `#253`, `#234`, `#251`, `#252`, and `#254` merged on `main`. |
+| **Next Up (Priority Queue)** | **1.** Push the `#257` privacy-scan wording fix -> **2.** Wait for CI -> **3.** Do not deploy |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---
