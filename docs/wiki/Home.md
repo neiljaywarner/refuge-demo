@@ -1,6 +1,6 @@
 # Refuge Demo Platform Wiki
 
-Welcome to the documentation hub for **`neiljaywarner/refuge-demo`** — an open-source, zero-secret walking skeleton demonstrating two independently hosted community portals (**`demo.refugesite.com`** and **`bemademo.refugesite.com`**) powered by **Flutter Web**, **Serverpod 4**, **PostgreSQL 16**, and **Caddy 2**.
+Welcome to the documentation hub for **`neiljaywarner/refuge-demo`** — an open-source, zero-secret walking skeleton demonstrating independently hosted community portals (**`demo.refugesite.com`** and **`bemademo.refugesite.com`**) powered by **Flutter Web**, **Serverpod 4**, **PostgreSQL 16**, and **Caddy 2**. The sales demo at **`salesdemo.refugesite.com`** lives in [`refuge-salesdemo`](https://github.com/neiljaywarner/refuge-salesdemo).
 
 Whether you are a non-technical stakeholder checking how the demo stays safe, or an engineer digging into TLS routing, database role isolation, and CI coverage ratchets, start with the guide tailored to you:
 
@@ -9,7 +9,8 @@ Whether you are a non-technical stakeholder checking how the demo stays safe, or
 ## Start Here
 
 ### For Non-Technical Readers & Partners
-- **[Plain-English Overview (Non-Technical Guide)](./Non-Technical-Overview.md)** — How both demo websites work, why they never touch real member data, and friendly analogies for every moving part.
+- **[Plain-English Overview (Non-Technical Guide)](./Non-Technical-Overview.md)** — How the demo websites work, why they never touch real member data, and friendly analogies for every moving part.
+- **[Music Clubs and the K-pop Listening Club](./Music-Clubs.md)** — Invite-only listening clubs, preteen safety, Demo Mode, and what is built versus still waiting on a live deploy.
 - **[Proposed Offer & JSON Exporter (Business, Product, Design & Technical)](./Proposed-Offer-and-JSON-Exporter.md)** — How one `$49/mo (proposed)` & `Coming soon` source of truth powers both Flutter demos and static HTML pages without copy drift.
 - **[Theme Tokens (`refuge-powersync-demo`)](https://github.com/neiljaywarner/refuge-powersync-demo/blob/main/docs/wiki/Theme-Tokens.md)** — Art, sensory accessibility (`sage` vs `contrast`), white-label business value, and Flutter `ThemeExtension` design.
 - **[Glossary of Terms](./Glossary.md)** — Clear, jargon-free explanations (with official links) for *Caddy*, *Reverse Proxy*, *VPS*, *Let's Encrypt*, *Serverpod*, *pg_dump*, *WASM*, *BDD*, and *Coverage Ratchet*.

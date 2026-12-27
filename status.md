@@ -2,13 +2,15 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-26 14:54 CT` · **Base checked:** `4ed49e9` (`main`, `#253`)
+> **Last Updated:** `2026-12-26 18:30 CT` · **Base checked:** `origin/main`
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-**2026-12-26 K-pop preteen safety and moderation (draft PR stacked on `#252`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server. Not exercised with live sign-in.
+**2026-12-26 wiki refresh for Music Clubs:** `docs/wiki/` now covers the K-pop Listening Club, preteen safety, and the sales demo. The live host at `demo.refugesite.com` still serves Northstar Maker Collective, so the public K-pop demo is not live yet. This docs slice does not deploy.
+
+**2026-12-26 K-pop preteen safety and moderation (merged on `main`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server. Not exercised with live sign-in.
 
 **2026-12-26 K-pop invite-only auth and server roles (draft PR stacked on `#251`, not deployed):** adds `/api/v1/club-auth/**` (Firebase ID token checks, hashed revocable invites, organizer/moderator/member enforced on the server) and the sign-in flow. Stays off until a Firebase project ID and web API key are configured. No live sign-in has been run yet.
 

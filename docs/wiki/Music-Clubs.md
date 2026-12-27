@@ -1,0 +1,29 @@
+# Music Clubs and the K-pop Listening Club
+
+Refuge can host music clubs as calm, invite-only communities. Fans, youth groups, and families can share comeback listening parties, track discussions, and album notes without ads, stranger messages, or an endless recommendation feed.
+
+The featured sample is the fictional **Starlight Listening Club**. Public pages should keep real artist, label, and fan-platform trademarks off the demo.
+
+## What is built
+
+These pieces are in the core app:
+
+- Listening-party cards with a tracklist and timestamped fan notes
+- Spaces for announcements, a comeback lounge, listening parties, and fan art
+- Spoiler-tagged notes that stay covered until a member taps to reveal them
+- Invite-only entry with a verified account and an organizer-issued invite code that expires and has limited uses
+- Join-time nickname plus agreement to the club rules
+- One-tap reporting, a **Reported posts** organizer queue, and one-click hide actions that update member feeds
+- Direct messages off until an organizer enables them and both members opt in
+- An append-only audit log for moderation, invite, join, and role actions
+- **Demo Mode**, so organizers and parents can preview Organizer and Member views with sample data and no real accounts
+
+## What is not live yet
+
+`https://demo.refugesite.com` still shows the fictional Northstar Maker Collective. The K-pop Listening Club Demo Mode path is built in this repository, but it is **not on the live host yet**. Do not send visitors to that path until the live host is updated.
+
+Real sign-in also stays closed until the live identity project is configured. Demo Mode needs no login.
+
+## Sales demo
+
+The public sales site at `https://salesdemo.refugesite.com/use-cases/#music` describes music clubs and the K-pop Listening Club safety features, and it labels the public clickable K-pop demo as not live yet.
