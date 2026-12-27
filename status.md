@@ -2,13 +2,13 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-26 18:27 CT` · **Base checked:** `73b4dde` (`main`, `#254`)
+> **Last Updated:** `2026-12-26 18:28 CT` · **Base checked:** `73b4dde` (`main`, `#254`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
 
-**2026-12-26 K-pop Listening Club wiki (`Part of #212`):** added `docs/wiki/K-pop-Listening-Club.md` and linked it from `docs/wiki/Home.md`. This docs slice does not deploy.
+**2026-12-26 K-pop Listening Club wiki (`Part of #212`, `#257`):** added `docs/wiki/K-pop-Listening-Club.md` and linked it from `docs/wiki/Home.md`. This docs slice does not deploy.
 
 **2026-12-26 K-pop preteen safety and moderation (`#254` on `main`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server.
 
@@ -19,9 +19,9 @@
 | Field | Live Status at `2026-12-26 14:54 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Opening the K-pop Listening Club wiki PR (`Part of #212`). This slice does not deploy. |
+| **Actively Happening Right Now** | `#257` adds the K-pop Listening Club wiki page (`Part of #212`). This slice does not deploy. |
 | **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#175`, `#236`, `#241`, `#244`, `#246`, `#253`, `#234`, `#251`, `#252`, and `#254` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Open the K-pop wiki docs PR -> **2.** Wait for CI -> **3.** Do not deploy |
+| **Next Up (Priority Queue)** | **1.** Wait for CI on `#257` -> **2.** Address review findings -> **3.** Do not deploy |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---

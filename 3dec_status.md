@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-Added the K-pop Listening Club wiki page and linked it from `docs/wiki/Home.md` (`Part of #212`). This slice does not deploy.
+Opened `#257` with the K-pop Listening Club wiki page linked from `docs/wiki/Home.md` (`Part of #212`). This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T18:27:00-06:00`
-- WIP: Opening the K-pop wiki docs PR from `cursor/kpop-listening-club-wiki-b901`
-- Waiting on: CI on the docs PR
+- Last updated: `2026-12-26T18:28:00-06:00`
+- WIP: `#257` on `cursor/kpop-listening-club-wiki-b901`
+- Waiting on: CI on `#257`
 - ETA:
 - Start: `2026-12-26T18:25:00-06:00`
 - End:
 
 ## Next 3 mini-milestones
-1. Open the docs PR for the K-pop wiki page.
-2. Wait for CI on that PR.
+1. Wait for CI on `#257`.
+2. Address any review findings on `#257`.
 3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
