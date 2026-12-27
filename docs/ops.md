@@ -51,6 +51,28 @@ docker compose -f /opt/refuge-demo/infra/compose.yaml --env-file /opt/refuge-dem
 docker compose -f /opt/refuge-demo/infra/compose.yaml --env-file /opt/refuge-demo/.env restart bema-demo-server
 ```
 
+## Invite-only club sandbox (opt-in)
+
+Production stays strict by default. Only the configured bootstrap organizer email can claim the first organizer seat of an empty club.
+
+To let visitors try the Organizer flow with their own verified email on a public demo host:
+
+```bash
+# In the on-box env file (chmod 600). Never commit populated values.
+# REFUGE_DEMO_CLUB_SELF_SERVE_BOOTSTRAP=true
+# REFUGE_DEMO_CLUB_RESET_NOTICE=Demo data resets daily at 03:15 UTC.
+```
+
+The server enables self-serve bootstrap only when `CLUB_DEMO_SELF_SERVE_BOOTSTRAP` is exactly `true`. The sign-in screen then shows a sandbox notice. After the club has one member, later visitors still need an invite.
+
+Reset club tables daily (refuses to run without the confirmation value):
+
+```bash
+CLUB_DEMO_RESET_CONFIRM=reset-club-demo bash /opt/refuge-demo/infra/scripts/reset_club_demo.sh
+```
+
+The reset runs in one Postgres transaction, disables the append-only `club_audit_no_change` trigger, truncates club tables, and re-enables the trigger before commit.
+
 ## Per-App Container & Database Isolation
 
 - `refuge-demo-server` runs cleanly as an independent container bound solely to database `refuge_demo` using non-superuser, `NOBYPASSRLS` role `refuge_demo_user`.

@@ -54,6 +54,9 @@ abstract final class ClubGateKeys {
 
   /// Link into Demo Mode.
   static const ValueKey<String> tryDemo = ValueKey('clubTryDemo');
+
+  /// Sandbox notice shown only when self-serve demo mode is enabled.
+  static const ValueKey<String> sandboxNotice = ValueKey('clubSandboxNotice');
 }
 
 enum _Stage { restoring, signedOut, needsVerification, needsInvite, home }
@@ -109,6 +112,7 @@ class _ClubGateState extends State<ClubGate> {
   String? _notice;
   bool _accepted = false;
   bool _busy = false;
+  ClubSandboxNotice _sandbox = const ClubSandboxNotice(selfServeBootstrap: false, resetNotice: '');
 
   // Bumped on sign-out, so a request still in flight cannot bring the session back.
   int _signOuts = 0;
@@ -116,7 +120,14 @@ class _ClubGateState extends State<ClubGate> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadSandbox());
     unawaited(_restore());
+  }
+
+  Future<void> _loadSandbox() async {
+    final notice = await widget.membership.sandbox();
+    if (!mounted) return;
+    setState(() => _sandbox = notice);
   }
 
   @override
@@ -311,6 +322,7 @@ class _ClubGateState extends State<ClubGate> {
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
+                      if (_sandbox.selfServeBootstrap) _sandboxBanner(),
                       if (_notice case final notice?)
                         Text(notice, key: ClubGateKeys.notice, textAlign: TextAlign.center),
                       ...switch (_stage) {
@@ -333,6 +345,26 @@ class _ClubGateState extends State<ClubGate> {
       ),
     ),
   );
+
+  Widget _sandboxBanner() {
+    final reset = _sandbox.resetNotice.trim();
+    final text = reset.isEmpty
+        ? 'This is a live sandbox. Sign in with your own verified email. '
+              'If the club is empty, the first verified sign-in becomes Organizer. '
+              'Later visitors still need an invite. Demo data resets daily.'
+        : 'This is a live sandbox. Sign in with your own verified email. '
+              'If the club is empty, the first verified sign-in becomes Organizer. '
+              'Later visitors still need an invite. $reset';
+    return Semantics(
+      identifier: 'club_sandbox_notice',
+      child: Text(
+        text,
+        key: ClubGateKeys.sandboxNotice,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
 
   List<Widget> _signedOut() => [
     const Text('This is an invite-only club.', textAlign: TextAlign.center),

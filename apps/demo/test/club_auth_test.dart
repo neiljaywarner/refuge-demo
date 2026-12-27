@@ -13,6 +13,8 @@ import 'package:demo/src/club_auth/club_gate.dart';
 class FakeBackend {
   final List<String> calls = [];
   String state = 'not_member';
+  bool selfServe = false;
+  String resetNotice = '';
 
   /// When set, the space call reports an expired token and the refresh waits for this.
   Completer<void>? heldRefresh;
@@ -46,6 +48,12 @@ class FakeBackend {
     }
 
     if (path.startsWith('/api/v1/club-auth/')) {
+      if (path == '/api/v1/club-auth/sandbox') {
+        return http.Response(
+          jsonEncode({'selfServeBootstrap': selfServe, 'resetNotice': resetNotice}),
+          200,
+        );
+      }
       if (path == '/api/v1/club-auth/me') {
         if (state == 'unverified') {
           return http.Response(jsonEncode({'error': 'email_not_verified'}), 403);
@@ -130,7 +138,27 @@ void main() {
     final b = FakeBackend();
     await pumpGate(tester, b);
     expect(find.text('This is an invite-only club.'), findsOneWidget);
-    expect(b.calls, isEmpty);
+    expect(find.byKey(ClubGateKeys.sandboxNotice), findsNothing);
+    expect(b.calls, ['GET /api/v1/club-auth/sandbox']);
+  });
+
+  testWidgets('sandbox notice stays hidden when self-serve mode is off', (tester) async {
+    final b = FakeBackend()
+      ..selfServe = false
+      ..resetNotice = 'Demo data resets daily at 03:15 UTC.';
+    await pumpGate(tester, b);
+    expect(find.byKey(ClubGateKeys.sandboxNotice), findsNothing);
+    expect(find.textContaining('live sandbox'), findsNothing);
+  });
+
+  testWidgets('sandbox notice is shown when self-serve mode is on', (tester) async {
+    final b = FakeBackend()
+      ..selfServe = true
+      ..resetNotice = 'Demo data resets daily at 03:15 UTC.';
+    await pumpGate(tester, b);
+    expect(find.byKey(ClubGateKeys.sandboxNotice), findsOneWidget);
+    expect(find.textContaining('first verified sign-in becomes Organizer'), findsOneWidget);
+    expect(find.textContaining('Demo data resets daily at 03:15 UTC.'), findsOneWidget);
   });
 
   testWidgets('2. sign in flow and join', (tester) async {
@@ -257,6 +285,6 @@ void main() {
 
     expect(find.byKey(DemoEntryKeys.demoBanner), findsOneWidget);
     expect(find.byType(ClubGate), findsNothing);
-    expect(b.calls, isEmpty);
+    expect(b.calls.where((call) => call != 'GET /api/v1/club-auth/sandbox'), isEmpty);
   });
 }

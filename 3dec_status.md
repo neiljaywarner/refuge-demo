@@ -1,21 +1,21 @@
 # 3 Dec status
 
 ## TLDR
-Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. CI on `abea62b` was 6/6 green. Format, analyze, and 33 course tests passed after the rebase. This slice does not deploy.
+Opt-in self-serve club sandbox (`Part of #212`): first verified sign-in can become Organizer only when `CLUB_DEMO_SELF_SERVE_BOOTSTRAP=true`, plus a guarded daily reset script. Default bootstrap stays the configured email. Local tests passed. This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T14:54:00-06:00`
-- WIP: Force-with-lease push the rebased `cursor/refuge-courses-mvp-8d9c` branch
-- Waiting on: push, then CI. Do not merge from this pass.
+- Last updated: `2026-12-26T18:28:00-06:00`
+- WIP: Open a ready PR for the self-serve demo sandbox (`Part of #212`)
+- Waiting on: CI. Do not merge from this pass.
 - ETA:
-- Start: `2026-12-26T14:42:00-06:00`
-- End: `2026-12-26T14:54:00-06:00`
+- Start: `2026-12-26T18:18:00-06:00`
+- End: `2026-12-26T18:28:00-06:00`
 
 ## Next 3 mini-milestones
-1. Force-with-lease push the rebased `#234` branch.
-2. Wait for CI on PR `#234`. Do not merge from this pass.
-3. Live deploy and visual check stay a later manual step.
+1. Open a ready PR for the sandbox slice.
+2. Wait for CI. Do not merge from this pass.
+3. Live deploy and enabling the opt-in flag stay a later manual step.
 
 ## Tracks
 ### M0b / #96 (`#106`, `#40`, `#114` Merged)

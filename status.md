@@ -2,11 +2,13 @@
 
 > **Cross-Linked Tracked Docs:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [All Demo Grades (`demo_readiness_all_demo_grades.md`)](./demo_readiness_all_demo_grades.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [Workspace Rules (`AGENTS.md`)](./AGENTS.md) · [README](./README.md) · [Spike Plan (`27novminirefugedemospike.md`)](./27novminirefugedemospike.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md) · [Private Pub Guide](./docs/private_pub_registry.md)
 >
-> **Last Updated:** `2026-12-26 14:54 CT` · **Base checked:** `4ed49e9` (`main`, `#253`)
+> **Last Updated:** `2026-12-26 18:28 CT` · **Base checked:** `73b4dde` (`main`, `#254`)
 
 ---
 
 ## 0. LIVE WIP TL;DR (Current In-Flight Tasks — Never Wonder)
+
+**2026-12-26 K-pop self-serve demo sandbox (`Part of #212`, not deployed):** opt-in first-verified-email organizer bootstrap, public sandbox notice, and a guarded daily club reset script. Default stays invite-only and tied to the configured bootstrap email. Local format, analyze, and tests passed. This slice does not deploy and does not merge.
 
 **2026-12-26 K-pop preteen safety and moderation (draft PR stacked on `#252`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server. Not exercised with live sign-in.
 
@@ -14,12 +16,12 @@
 
 **2026-12-26 K-pop Demo Mode routing (`#251`, replaces `#250`):** `/demo/kpop-club` is the zero-login demo and `/` on `kpop*` hosts is the invite-only entry.
 
-| Field | Live Status at `2026-12-26 14:54 CT` |
+| Field | Live Status at `2026-12-26 18:28 CT` |
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
-| **Actively Happening Right Now** | Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. CI on `abea62b` was 6/6 green. Format, analyze, and 33 course tests passed after the rebase. This slice does not deploy and does not merge. |
+| **Actively Happening Right Now** | Opening a ready PR for opt-in self-serve club sandbox bootstrap and a guarded daily reset (`Part of #212`) on `cursor/club-demo-self-serve-sandbox-34bf`. This slice does not deploy and does not merge. |
 | **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#175`, `#236`, `#241`, `#244`, `#246`, and `#253` merged on `main`. |
-| **Next Up (Priority Queue)** | **1.** Force-with-lease push the rebased `#234` branch -> **2.** Wait for CI -> **3.** Do not merge from this pass |
+| **Next Up (Priority Queue)** | **1.** Push the sandbox branch and open a ready PR -> **2.** Wait for CI -> **3.** Do not merge from this pass |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 
 ---

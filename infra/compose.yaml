@@ -104,6 +104,10 @@ services:
       # Invite-only club auth. Empty values leave /api/v1/club-auth/** answering 503.
       FIREBASE_PROJECT_ID: ${REFUGE_DEMO_FIREBASE_PROJECT_ID:-}
       CLUB_BOOTSTRAP_ORGANIZER_EMAIL: ${REFUGE_DEMO_CLUB_ORGANIZER_EMAIL:-}
+      # Opt-in public sandbox. Only the exact value true lets any verified email
+      # claim the first organizer seat of an empty club.
+      CLUB_DEMO_SELF_SERVE_BOOTSTRAP: ${REFUGE_DEMO_CLUB_SELF_SERVE_BOOTSTRAP:-}
+      CLUB_DEMO_RESET_NOTICE: ${REFUGE_DEMO_CLUB_RESET_NOTICE:-}
     networks:
       - db_net
       - web_net
