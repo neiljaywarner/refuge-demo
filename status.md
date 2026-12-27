@@ -10,7 +10,9 @@
 
 **2026-12-26 K-pop self-serve demo sandbox (`Part of #212`, not deployed):** opt-in first-verified-email organizer bootstrap, public sandbox notice, and a guarded daily club reset script. Review fixes on `#258` scope container discovery to one Compose project, require an explicit database name, cover the sandbox body read with the 10-second timeout, and enable self-serve only for exact `true`. This slice does not deploy and does not merge.
 
-**2026-12-26 K-pop preteen safety and moderation (draft PR stacked on `#252`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server. Not exercised with live sign-in.
+**2026-12-26 K-pop Listening Club wiki (`Part of #212`, `#257`):** wiki page is up; CI failed because a status log named a forbidden home-directory prefix. Fixing that wording. This docs slice does not deploy.
+
+**2026-12-26 K-pop preteen safety and moderation (`#254` on `main`, not deployed):** posts, reports, hide/remove/blur, timed mutes, space pause, opt-in direct messages and an append-only audit log, all enforced by the server.
 
 **2026-12-26 K-pop invite-only auth and server roles (draft PR stacked on `#251`, not deployed):** adds `/api/v1/club-auth/**` (Firebase ID token checks, hashed revocable invites, organizer/moderator/member enforced on the server) and the sign-in flow. Stays off until a Firebase project ID and web API key are configured. No live sign-in has been run yet.
 
@@ -20,7 +22,7 @@
 | :--- | :--- |
 | **Live Demo Grade** | **`B`** in `main` docs on [`https://demo.refugesite.com`](https://demo.refugesite.com) (`PR #84` / `67ce03a` live; `#107`/`#108` on `main` awaiting redeploy + live B+ check). This PR does not deploy. |
 | **Actively Happening Right Now** | Pushing the `#258` review-fix commit (`Part of #212`). Local format, analyze, and tests passed. This slice does not deploy and does not merge. |
-| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#175`, `#236`, `#241`, `#244`, `#246`, and `#253` merged on `main`. |
+| **Completed Since Dec 7** | `#118`/`#119` (`Closes #114`), `#120`/`#121` (`Part of #112`), `#123`/`#124` (`Part of #60`), `#125`–`#130` (`#82`/`#83`/`#87` Golf & Run Clubs), `#131` (`Closes #81`), `#176` (`refuge_course_video`), `#211`, `#214`, `#213`, `#217`, `#226`, `#227`, `#218`, `#228`, `#233`, `#235`, `#149`, `#238`, `#175`, `#236`, `#241`, `#244`, `#246`, `#253`, `#234`, `#251`, `#252`, and `#254` merged on `main`. |
 | **Next Up (Priority Queue)** | **1.** Wait for CI on `#258` -> **2.** Do not merge from this pass -> **3.** Do not deploy |
 | **Recent Cross-Repo Actions** | `neiljaywarner/refuge-powersync-demo` at `026053a` (`#198` merged; `#199` + `#200` CI green in stack; `#205` fixing `#202`; `#197` queued for `refuge_course_video`). |
 

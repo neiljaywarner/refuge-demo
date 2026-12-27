@@ -18,9 +18,10 @@ Open-source walking skeleton of the [Refuge](https://github.com/neiljaywarner/re
 | **[`28nov_1218am_status_and_progress.md`](./28nov_1218am_status_and_progress.md)** | Chronological takeover handoff log |
 | **[`AGENTS.md`](./AGENTS.md)** | Repo engineering guidelines, MCP-first GitHub/Maestro/Marionette/Patrol/Dart workflows & ticket-driven BDD rules |
 | **[`27novminirefugedemospike.md`](./27novminirefugedemospike.md)** | Master spike execution plan, architecture snapshot, FAQ, and troubleshooting guide |
-| **[`docs/wiki/Home.md`](./docs/wiki/Home.md)** | Full documentation hub (Non-Technical Tour, Technical Architecture, **Caddy vs. Nginx vs. Cloudflare**, **10 ADRs**, Backups, and **Glossary**) |
+| **[`docs/wiki/Home.md`](./docs/wiki/Home.md)** | Full documentation hub (Non-Technical Tour, Technical Architecture, **Caddy vs. Nginx vs. Cloudflare**, **10 ADRs**, Backups, K-pop Listening Club, and **Glossary**) |
 | **[`docs/ops.md`](./docs/ops.md)** | VPS bootstrap, deploy, SSH hardening, and operational commands |
 | **[`docs/wiki/Backups.md`](./docs/wiki/Backups.md)** | Nightly off-box Postgres backups to Cloudflare R2: scope, cost, RPO/RTO, setup, and tested restore |
+| **[`docs/wiki/K-pop-Listening-Club.md`](./docs/wiki/K-pop-Listening-Club.md)** | Invite-only Starlight Listening Club, Demo Mode, and preteen safety with persisted moderation |
 | **[`docs/private_pub_registry.md`](./docs/private_pub_registry.md)** | Self-hosted Forgejo 15 private Pub registry (`pub.refugesite.com`), token scoping, and publishing CLI guide |
 
 ---
