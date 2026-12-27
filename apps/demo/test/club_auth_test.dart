@@ -309,4 +309,26 @@ void main() {
     expect(find.byType(ClubGate), findsNothing);
     expect(b.calls.where((call) => call != 'GET /api/v1/club-auth/sandbox'), isEmpty);
   });
+
+  testWidgets('verify email screen starts at the top with padding on a phone', (tester) async {
+    final b = FakeBackend()..selfServe = true;
+    await pumpGate(tester, b);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(ClubGateKeys.email), 'v@t.com');
+    await tester.enterText(find.byKey(ClubGateKeys.password), 'secret1');
+    // On a phone the tall info card pushes Create Account below the fold, so reaching it scrolls.
+    await tester.ensureVisible(find.byKey(ClubGateKeys.createAccount));
+    await tester.pumpAndSettle();
+    b.state = 'unverified';
+    await tester.tap(find.byKey(ClubGateKeys.createAccount));
+    await tester.pumpAndSettle();
+
+    expect(find.text('I Verified My Email'), findsOneWidget);
+    expect(find.byType(SafeArea), findsWidgets);
+    final titleTop = tester.getTopLeft(find.text('Starlight Listening Club')).dy;
+    expect(titleTop, greaterThanOrEqualTo(32));
+    expect(tester.getTopLeft(find.byKey(ClubGateKeys.sandboxNotice)).dy, greaterThan(titleTop));
+  });
 }
