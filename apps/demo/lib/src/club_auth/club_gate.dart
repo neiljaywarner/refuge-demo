@@ -54,6 +54,9 @@ abstract final class ClubGateKeys {
 
   /// Link into Demo Mode.
   static const ValueKey<String> tryDemo = ValueKey('clubTryDemo');
+
+  /// Try-it-out info card shown only when self-serve demo mode is enabled.
+  static const ValueKey<String> sandboxNotice = ValueKey('clubSandboxNotice');
 }
 
 enum _Stage { restoring, signedOut, needsVerification, needsInvite, home }
@@ -109,6 +112,7 @@ class _ClubGateState extends State<ClubGate> {
   String? _notice;
   bool _accepted = false;
   bool _busy = false;
+  ClubSandboxNotice _sandbox = const ClubSandboxNotice(selfServeBootstrap: false, resetNotice: '');
 
   // Bumped on sign-out, so a request still in flight cannot bring the session back.
   int _signOuts = 0;
@@ -116,7 +120,14 @@ class _ClubGateState extends State<ClubGate> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadSandbox());
     unawaited(_restore());
+  }
+
+  Future<void> _loadSandbox() async {
+    final notice = await widget.membership.sandbox();
+    if (!mounted) return;
+    setState(() => _sandbox = notice);
   }
 
   @override
@@ -297,7 +308,11 @@ class _ClubGateState extends State<ClubGate> {
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          // Each stage starts at the top. Without this, the scroll position left over from
+          // reaching a lower button (such as Create Account) carries into the next stage and
+          // pushes its heading off the top edge.
+          key: ValueKey(_stage),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: _stage == .restoring
@@ -311,6 +326,7 @@ class _ClubGateState extends State<ClubGate> {
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
+                      if (_sandbox.selfServeBootstrap) _sandboxBanner(),
                       if (_notice case final notice?)
                         Text(notice, key: ClubGateKeys.notice, textAlign: TextAlign.center),
                       ...switch (_stage) {
@@ -333,6 +349,57 @@ class _ClubGateState extends State<ClubGate> {
       ),
     ),
   );
+
+  Widget _sandboxBanner() {
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium;
+    return Semantics(
+      identifier: 'club_sandbox_notice',
+      container: true,
+      child: Card(
+        key: ClubGateKeys.sandboxNotice,
+        margin: EdgeInsets.zero,
+        color: theme.colorScheme.secondaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: DefaultTextStyle.merge(
+            style: body?.copyWith(color: theme.colorScheme.onSecondaryContainer),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Text(
+                  'Welcome to the try-it-out club',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
+                ),
+                const Text(
+                  'This is a safe practice space. Some people call a practice space like this a '
+                  '"sandbox." You can sign in and click around freely, and you cannot break '
+                  'anything real. It is not a permanent club yet.',
+                ),
+                const Text(
+                  'If the club is empty, the first person who signs in with a verified email '
+                  'becomes the Organizer. After that, later visitors need an invite code from '
+                  'the Organizer to join as a Member.',
+                ),
+                const Text(
+                  'Just want to look around? Tap "Try Interactive Demo (No Login Needed)" below. '
+                  'It needs no account.',
+                ),
+                const Text(
+                  'Every night at 3:00 AM Central, this practice club is cleared back to empty. '
+                  'Test posts, invite codes, and sample members are removed, so the next visitor '
+                  'can try setting up a club from scratch. Nothing typed here is permanent.',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   List<Widget> _signedOut() => [
     const Text('This is an invite-only club.', textAlign: TextAlign.center),

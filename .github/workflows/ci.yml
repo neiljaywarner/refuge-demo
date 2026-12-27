@@ -43,6 +43,9 @@ jobs:
       - name: Verify Dart style enforcement wiring
         run: bash infra/scripts/verify_dart_style_rules.sh
 
+      - name: Verify the club demo reset confirmation guard
+        run: bash infra/scripts/verify_club_demo_reset.sh
+
       - name: Parse Maestro YAML flows
         run: |
           python3 -c "import yaml" 2>/dev/null || pip install --quiet pyyaml

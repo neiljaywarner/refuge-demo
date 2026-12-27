@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'safety_store.dart';
 
 /// Server-side membership roles.
@@ -118,6 +120,13 @@ abstract interface class ClubStore {
   /// Creates the member only if absent; returns the stored member.
   Future<ClubMember> addMember(ClubMember member);
 
+  /// Claims the first organizer seat only when the club has no members.
+  ///
+  /// Returns the stored member when [member.uid] is already present. Returns
+  /// null when the club already has at least one other member. Concurrent
+  /// callers cannot both become organizer.
+  Future<ClubMember?> claimFirstOrganizer(ClubMember member);
+
   /// Creates a new [invite].
   Future<void> createInvite(ClubInvite invite, {AuditRecord? audit});
 
@@ -159,6 +168,14 @@ final class InMemoryClubStore implements ClubStore {
 
   final Map<String, ClubMember> _members = {};
   final Map<String, ClubInvite> _invites = {};
+  Future<void> _claimLock = Future<void>.value();
+
+  Future<T> _serializedClaim<T>(Future<T> Function() action) {
+    final previous = _claimLock;
+    final gate = Completer<void>();
+    _claimLock = gate.future;
+    return previous.then((_) => action()).whenComplete(gate.complete);
+  }
 
   @override
   Future<ClubMember?> member(String uid) async => _members[uid];
@@ -169,6 +186,15 @@ final class InMemoryClubStore implements ClubStore {
   @override
   Future<ClubMember> addMember(ClubMember member) async =>
       _members.putIfAbsent(member.uid, () => member);
+
+  @override
+  Future<ClubMember?> claimFirstOrganizer(ClubMember member) => _serializedClaim(() async {
+    final existing = _members[member.uid];
+    if (existing != null) return existing;
+    if (_members.isNotEmpty) return null;
+    _members[member.uid] = member;
+    return member;
+  });
 
   @override
   Future<void> createInvite(ClubInvite invite, {AuditRecord? audit}) async {

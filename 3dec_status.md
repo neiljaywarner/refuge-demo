@@ -1,12 +1,12 @@
 # 3 Dec status
 
 ## TLDR
-Wiki pages now describe Music Clubs, the sales demo, and the K-pop Listening Club page from `#257`. The live host still serves Northstar Maker Collective. This docs slice does not deploy.
+Wiki pages now describe Music Clubs, the sales demo, and the K-pop Listening Club page from `#257`, including the self-serve notes that landed with `#258` and `#262`. The live host still serves Northstar Maker Collective. This docs slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T19:55:00-06:00`
-- WIP: Address wiki honesty notes on `#259`
+- Last updated: `2026-12-27T00:45:00-06:00`
+- WIP: Merge `main` into `#259` and keep wiki honesty notes current
 - Waiting on: review of the wiki pull request. Do not merge from this pass.
 - ETA:
 - Start: `2026-12-26T18:20:00-06:00`

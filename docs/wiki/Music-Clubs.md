@@ -17,6 +17,7 @@ These pieces are in the core app:
 - Direct messages off until an organizer enables them and both members opt in
 - An append-only audit log for moderation, invite, join, and role actions
 - **Demo Mode**, so organizers and parents can preview Organizer and Member views with sample data and no real accounts
+- Opt-in self-serve practice club (`#258`): when that mode is on, the first verified sign-in on an empty club becomes Organizer, and the club clears itself every night. This is merged on `main` and is not deployed yet.
 
 ## What is not live yet
 
@@ -26,4 +27,4 @@ Real sign-in also stays closed until the live identity project is configured. De
 
 ## Sales demo
 
-The sales-site source on `refuge-salesdemo` `main` describes music clubs and the K-pop Listening Club safety features at `/use-cases/#music`, and it labels the public clickable K-pop demo as not live yet. The public sales website has not been redeployed, so that Music Club section is **not on the live sales site yet**.
+The sales-site source on `refuge-salesdemo` `main` describes music clubs and the K-pop Listening Club safety features at `/use-cases/#music`, including the follow-up copy from `#55`. It labels the public clickable K-pop demo as not live yet. The public sales website has not been redeployed, so that Music Club section is **not on the live sales site yet**.

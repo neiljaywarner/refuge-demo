@@ -182,6 +182,18 @@ final class ClubInviteView {
   final bool revoked;
 }
 
+/// Public sandbox metadata for the invite-only club demo.
+final class ClubSandboxNotice {
+  /// Creates a [ClubSandboxNotice].
+  const ClubSandboxNotice({required this.selfServeBootstrap, required this.resetNotice});
+
+  /// Whether the first verified sign-in of an empty club becomes Organizer.
+  final bool selfServeBootstrap;
+
+  /// Optional human-readable reset schedule. Empty when sandbox mode is off.
+  final String resetNotice;
+}
+
 /// Client for managing club memberships and invitations.
 final class ClubMembershipClient {
   /// Creates a [ClubMembershipClient] with the given [baseUrl].
@@ -193,6 +205,29 @@ final class ClubMembershipClient {
 
   /// The HTTP client used for requests.
   final http.Client _client;
+
+  /// Reads public sandbox flags. This call does not send a sign-in token.
+  Future<ClubSandboxNotice> sandbox() async {
+    try {
+      final request = http.Request('GET', Uri.parse('$baseUrl/api/v1/club-auth/sandbox'));
+      final responseBody = await () async {
+        final response = await _client.send(request);
+        return http.Response.fromStream(response);
+      }().timeout(const Duration(seconds: 10));
+      if (responseBody.statusCode < 200 || responseBody.statusCode >= 300) {
+        return const ClubSandboxNotice(selfServeBootstrap: false, resetNotice: '');
+      }
+      final json = jsonDecode(responseBody.body) as Map<String, dynamic>;
+      final enabled = json['selfServeBootstrap'] == true;
+      final notice = json['resetNotice'];
+      return ClubSandboxNotice(
+        selfServeBootstrap: enabled,
+        resetNotice: enabled && notice is String ? notice : '',
+      );
+    } catch (_) {
+      return const ClubSandboxNotice(selfServeBootstrap: false, resetNotice: '');
+    }
+  }
 
   /// Returns the current user's membership information.
   Future<ClubMemberView> me(String idToken) async {

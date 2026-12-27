@@ -2,7 +2,7 @@
 
 > **Cross-Linked Hub:** [3 Dec Status (`3dec_status.md`)](./3dec_status.md) · [Saturday PM Plan & Status (`28nov_pm_plan_and_status.md`)](./28nov_pm_plan_and_status.md) · [Packages & Modules Status (`refuge_packages_status.md`)](./refuge_packages_status.md) · [Sprint Tracker (`status.md`)](./status.md) · [Live Handoff (`28nov_1218am_status_and_progress.md`)](./28nov_1218am_status_and_progress.md) · [README](./README.md) · [Wiki Home](./docs/wiki/Home.md) · [Ops Runbook](./docs/ops.md)
 >
-> **Last Updated:** `2026-12-26 19:55 CT` (`America/Chicago`) · **Scope:** Public-safe readiness scorecard across all active Refuge demos & partner tracks (`#114` merged `3233ea8b`; `#112a` CI cross-tenant isolation via `POST /api/v1/sync/batch` + `powersync_storage`/`powersync_role` checks). Music Clubs wiki notes are on `#259`. The live sales site and `demo.refugesite.com` have not been redeployed.
+> **Last Updated:** `2026-12-27 00:45 CT` (`America/Chicago`) · **Scope:** Public-safe readiness scorecard across all active Refuge demos & partner tracks (`#114` merged `3233ea8b`; `#112a` CI cross-tenant isolation via `POST /api/v1/sync/batch` + `powersync_storage`/`powersync_role` checks). Music Clubs wiki notes are on `#259`, merged with `main` at `39dd0b1`. The live sales site and `demo.refugesite.com` have not been redeployed.
 
 ---
 

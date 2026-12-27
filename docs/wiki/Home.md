@@ -22,7 +22,7 @@ Whether you are a non-technical stakeholder checking how the demo stays safe, or
 
 ### Club Demos
 - **[Music Clubs](./Music-Clubs.md)** — How music clubs fit Refuge, plus sales-demo honesty notes for the featured listening club.
-- **[K-pop Listening Club](./K-pop-Listening-Club.md)** — Invite-only Starlight Listening Club sign-in at `/` on the dedicated club host, no-login Demo Mode at `/demo/kpop-club`, and preteen safety with persisted moderation and an append-only audit log (merged in `#251`, `#252`, `#254`).
+- **[K-pop Listening Club](./K-pop-Listening-Club.md)** — Invite-only Starlight Listening Club sign-in at `/` on the dedicated club host, no-login Demo Mode at `/demo/kpop-club`, and preteen safety with persisted moderation and an append-only audit log (merged in `#251`, `#252`, `#254`). With the opt-in self-serve demo (`#258`), the first visitor who signs in with a verified email on an empty club becomes Organizer, a plain-English welcome card explains the practice space, and the club clears itself every night at 3:00 AM CT.
 
 ### Operations & Live Project Status
 - **[Live Sprint Status (`status.md`)](../../status.md)** & **[27 Nov Spike Plan](../../27novminirefugedemospike.md)**

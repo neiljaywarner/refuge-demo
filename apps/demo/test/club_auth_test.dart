@@ -13,6 +13,8 @@ import 'package:demo/src/club_auth/club_gate.dart';
 class FakeBackend {
   final List<String> calls = [];
   String state = 'not_member';
+  bool selfServe = false;
+  String resetNotice = '';
 
   /// When set, the space call reports an expired token and the refresh waits for this.
   Completer<void>? heldRefresh;
@@ -46,6 +48,12 @@ class FakeBackend {
     }
 
     if (path.startsWith('/api/v1/club-auth/')) {
+      if (path == '/api/v1/club-auth/sandbox') {
+        return http.Response(
+          jsonEncode({'selfServeBootstrap': selfServe, 'resetNotice': resetNotice}),
+          200,
+        );
+      }
       if (path == '/api/v1/club-auth/me') {
         if (state == 'unverified') {
           return http.Response(jsonEncode({'error': 'email_not_verified'}), 403);
@@ -130,7 +138,49 @@ void main() {
     final b = FakeBackend();
     await pumpGate(tester, b);
     expect(find.text('This is an invite-only club.'), findsOneWidget);
-    expect(b.calls, isEmpty);
+    expect(find.byKey(ClubGateKeys.sandboxNotice), findsNothing);
+    expect(b.calls, ['GET /api/v1/club-auth/sandbox']);
+  });
+
+  testWidgets('sandbox notice stays hidden when self-serve mode is off', (tester) async {
+    final b = FakeBackend()
+      ..selfServe = false
+      ..resetNotice = 'Demo resets daily at 3:00 AM CT';
+    await pumpGate(tester, b);
+    expect(find.byKey(ClubGateKeys.sandboxNotice), findsNothing);
+    expect(find.text('Welcome to the try-it-out club'), findsNothing);
+    expect(find.textContaining('practice space'), findsNothing);
+    expect(find.textContaining('Every night at 3:00 AM Central'), findsNothing);
+  });
+
+  testWidgets('sandbox notice is shown when self-serve mode is on', (tester) async {
+    final b = FakeBackend()
+      ..selfServe = true
+      ..resetNotice = 'Demo resets daily at 3:00 AM CT';
+    await pumpGate(tester, b);
+    expect(find.byKey(ClubGateKeys.sandboxNotice), findsOneWidget);
+    expect(
+      tester.widget(find.byKey(ClubGateKeys.sandboxNotice)),
+      isA<Card>(),
+      reason: 'The notice is an info card, not a single line of text.',
+    );
+    expect(find.text('Welcome to the try-it-out club'), findsOneWidget);
+    // Plain-English explanation of what a "sandbox" is.
+    expect(find.textContaining('safe practice space'), findsOneWidget);
+    expect(find.textContaining('Some people call a practice space like this'), findsOneWidget);
+    expect(find.textContaining('not a permanent club yet'), findsOneWidget);
+    // Who becomes Organizer, invite codes, and the no-login option.
+    expect(
+      find.textContaining('first person who signs in with a verified email becomes the Organizer'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('later visitors need an invite code'), findsOneWidget);
+    expect(find.text('Try Interactive Demo (No Login Needed)'), findsOneWidget);
+    // Plain-English explanation of the daily reset.
+    expect(find.textContaining('Every night at 3:00 AM Central'), findsOneWidget);
+    expect(find.textContaining('cleared back to empty'), findsOneWidget);
+    expect(find.textContaining('Nothing typed here is permanent'), findsOneWidget);
+    expect(find.textContaining('live sandbox'), findsNothing);
   });
 
   testWidgets('2. sign in flow and join', (tester) async {
@@ -257,6 +307,28 @@ void main() {
 
     expect(find.byKey(DemoEntryKeys.demoBanner), findsOneWidget);
     expect(find.byType(ClubGate), findsNothing);
-    expect(b.calls, isEmpty);
+    expect(b.calls.where((call) => call != 'GET /api/v1/club-auth/sandbox'), isEmpty);
+  });
+
+  testWidgets('verify email screen starts at the top with padding on a phone', (tester) async {
+    final b = FakeBackend()..selfServe = true;
+    await pumpGate(tester, b);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(ClubGateKeys.email), 'v@t.com');
+    await tester.enterText(find.byKey(ClubGateKeys.password), 'secret1');
+    // On a phone the tall info card pushes Create Account below the fold, so reaching it scrolls.
+    await tester.ensureVisible(find.byKey(ClubGateKeys.createAccount));
+    await tester.pumpAndSettle();
+    b.state = 'unverified';
+    await tester.tap(find.byKey(ClubGateKeys.createAccount));
+    await tester.pumpAndSettle();
+
+    expect(find.text('I Verified My Email'), findsOneWidget);
+    expect(find.byType(SafeArea), findsWidgets);
+    final titleTop = tester.getTopLeft(find.text('Starlight Listening Club')).dy;
+    expect(titleTop, greaterThanOrEqualTo(32));
+    expect(tester.getTopLeft(find.byKey(ClubGateKeys.sandboxNotice)).dy, greaterThan(titleTop));
   });
 }

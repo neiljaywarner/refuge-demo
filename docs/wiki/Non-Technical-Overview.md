@@ -13,7 +13,7 @@ We are launching public interactive demo websites from one open-source codebase,
 3. **`salesdemo.refugesite.com` (Sales Demo)** — The proposed-offer marketing site, including study, running, golf, and music-club use cases. See [Music Clubs](./Music-Clubs.md) and [K-pop Listening Club](./K-pop-Listening-Club.md).
 4. **Running and golf club demos** — Separate clickable schedule demos linked from the sales site, using fictional clubs and made-up guest names.
 
-The K-pop Listening Club, shown as the fictional **Starlight Listening Club**, is built in this codebase. As of 26 December 2026, `demo.refugesite.com` still serves the Northstar Maker Collective demo, so the public K-pop clickable demo is **not live yet**.
+The K-pop Listening Club, shown as the fictional **Starlight Listening Club**, is built in this codebase. As of 27 December 2026, `demo.refugesite.com` still serves the Northstar Maker Collective demo, so the public K-pop clickable demo is **not live yet**. The sales-site source includes a Music Club section, and the live sales website has not been redeployed yet.
 
 > **Safety Promise:** The interactive demo sites contain no real person, personal email address, password, or production record. They run on fictional sample data that resets cleanly every night. The sales site shows only the public role addresses `sales@` and `support@` at `refugesite.com`.
 

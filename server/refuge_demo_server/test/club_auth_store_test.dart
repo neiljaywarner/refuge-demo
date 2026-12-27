@@ -141,6 +141,29 @@ void storeContract(String name, Future<ClubStore> Function() create) {
       },
     );
 
+    test('claimFirstOrganizer seats only the first caller', () async {
+      const first = ClubMember(uid: 'a', displayName: 'Organizer', role: ClubRole.organizer);
+      const second = ClubMember(uid: 'b', displayName: 'Organizer', role: ClubRole.organizer);
+      expect((await store.claimFirstOrganizer(first))?.uid, 'a');
+      expect(await store.claimFirstOrganizer(second), isNull);
+      expect((await store.claimFirstOrganizer(first))?.uid, 'a');
+      expect(await store.members(), hasLength(1));
+    });
+
+    test('concurrent claimFirstOrganizer promotes exactly one organizer', () async {
+      final results = await Future.wait([
+        store.claimFirstOrganizer(
+          const ClubMember(uid: 'a', displayName: 'Organizer', role: ClubRole.organizer),
+        ),
+        store.claimFirstOrganizer(
+          const ClubMember(uid: 'b', displayName: 'Organizer', role: ClubRole.organizer),
+        ),
+      ]);
+      expect(results.whereType<ClubMember>(), hasLength(1));
+      expect(await store.members(), hasLength(1));
+      expect((await store.members()).single.role, ClubRole.organizer);
+    });
+
     test('with two organizers one can be demoted', () async {
       await store.addMember(
         const ClubMember(uid: 'o1', displayName: 'O1', role: ClubRole.organizer),

@@ -19,4 +19,7 @@ Feature: Invite-only club sign-in
 
   Scenario: Demo Mode needs no login
     When a visitor taps Try Interactive Demo
-    Then the demo opens without any club server call
+    Then the demo opens without signing in
+
+  # The self-serve try-it-out notice scenarios moved to
+  # test/features/club_demo_sandbox.feature, which bdd_widget_test runs in CI.
