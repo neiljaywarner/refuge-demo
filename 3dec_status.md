@@ -1,20 +1,20 @@
 # 3 Dec status
 
 ## TLDR
-Rebased `#234` onto `origin/main` at `4ed49e9` after `#253`. CI on `abea62b` was 6/6 green. Format, analyze, and 33 course tests passed after the rebase. This slice does not deploy.
+Added the K-pop Listening Club wiki page and linked it from `docs/wiki/Home.md` (`Part of #212`). This slice does not deploy.
 
 ## Now
 - Grade: unchanged (`B` in docs; no deploy)
-- Last updated: `2026-12-26T14:54:00-06:00`
-- WIP: Force-with-lease push the rebased `cursor/refuge-courses-mvp-8d9c` branch
-- Waiting on: push, then CI. Do not merge from this pass.
+- Last updated: `2026-12-26T18:27:00-06:00`
+- WIP: Opening the K-pop wiki docs PR from `cursor/kpop-listening-club-wiki-b901`
+- Waiting on: CI on the docs PR
 - ETA:
-- Start: `2026-12-26T14:42:00-06:00`
-- End: `2026-12-26T14:54:00-06:00`
+- Start: `2026-12-26T18:25:00-06:00`
+- End:
 
 ## Next 3 mini-milestones
-1. Force-with-lease push the rebased `#234` branch.
-2. Wait for CI on PR `#234`. Do not merge from this pass.
+1. Open the docs PR for the K-pop wiki page.
+2. Wait for CI on that PR.
 3. Live deploy and visual check stay a later manual step.
 
 ## Tracks
