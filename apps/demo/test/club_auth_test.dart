@@ -145,20 +145,42 @@ void main() {
   testWidgets('sandbox notice stays hidden when self-serve mode is off', (tester) async {
     final b = FakeBackend()
       ..selfServe = false
-      ..resetNotice = 'Demo data resets daily at 03:15 UTC.';
+      ..resetNotice = 'Demo resets daily at 3:00 AM CT';
     await pumpGate(tester, b);
     expect(find.byKey(ClubGateKeys.sandboxNotice), findsNothing);
-    expect(find.textContaining('live sandbox'), findsNothing);
+    expect(find.text('Welcome to the try-it-out club'), findsNothing);
+    expect(find.textContaining('practice space'), findsNothing);
+    expect(find.textContaining('Every night at 3:00 AM Central'), findsNothing);
   });
 
   testWidgets('sandbox notice is shown when self-serve mode is on', (tester) async {
     final b = FakeBackend()
       ..selfServe = true
-      ..resetNotice = 'Demo data resets daily at 03:15 UTC.';
+      ..resetNotice = 'Demo resets daily at 3:00 AM CT';
     await pumpGate(tester, b);
     expect(find.byKey(ClubGateKeys.sandboxNotice), findsOneWidget);
-    expect(find.textContaining('first verified sign-in becomes Organizer'), findsOneWidget);
-    expect(find.textContaining('Demo data resets daily at 03:15 UTC.'), findsOneWidget);
+    expect(
+      tester.widget(find.byKey(ClubGateKeys.sandboxNotice)),
+      isA<Card>(),
+      reason: 'The notice is an info card, not a single line of text.',
+    );
+    expect(find.text('Welcome to the try-it-out club'), findsOneWidget);
+    // Plain-English explanation of what a "sandbox" is.
+    expect(find.textContaining('safe practice space'), findsOneWidget);
+    expect(find.textContaining('Some people call a practice space like this'), findsOneWidget);
+    expect(find.textContaining('not a permanent club yet'), findsOneWidget);
+    // Who becomes Organizer, invite codes, and the no-login option.
+    expect(
+      find.textContaining('first person who signs in with a verified email becomes the Organizer'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('later visitors need an invite code'), findsOneWidget);
+    expect(find.text('Try Interactive Demo (No Login Needed)'), findsOneWidget);
+    // Plain-English explanation of the daily reset.
+    expect(find.textContaining('Every night at 3:00 AM Central'), findsOneWidget);
+    expect(find.textContaining('cleared back to empty'), findsOneWidget);
+    expect(find.textContaining('Nothing typed here is permanent'), findsOneWidget);
+    expect(find.textContaining('live sandbox'), findsNothing);
   });
 
   testWidgets('2. sign in flow and join', (tester) async {
