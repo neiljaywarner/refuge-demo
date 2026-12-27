@@ -93,6 +93,24 @@ final class PostgresClubStore implements ClubStore {
   @override
   Future<ClubMember> addMember(ClubMember member) => _insert(pool, member);
 
+  @override
+  Future<ClubMember?> claimFirstOrganizer(ClubMember member) async => await pool.runTx((tx) async {
+    await tx.execute(
+      pg.Sql.named('SELECT pg_advisory_xact_lock(hashtext(@club))'),
+      parameters: {'club': clubId},
+    );
+
+    final existing = await _find(tx, member.uid);
+    if (existing != null) return existing;
+
+    final count = await tx.execute(
+      pg.Sql.named('SELECT COUNT(*) FROM club_members WHERE club_id = @club_id'),
+      parameters: {'club_id': clubId},
+    );
+    if ((count.first[0] as int) > 0) return null;
+    return _insert(tx, member);
+  });
+
   Future<ClubMember> _insert(pg.Session db, ClubMember member) async {
     await db.execute(
       pg.Sql.named('''

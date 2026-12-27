@@ -149,6 +149,42 @@ void main() {
       expect(view.uid, '1');
     });
 
+    test('sandbox success does not send a token', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.toString(), '$baseUrl/api/v1/club-auth/sandbox');
+        expect(request.headers['Authorization'], isNull);
+        return http.Response(
+          jsonEncode({
+            'selfServeBootstrap': true,
+            'resetNotice': 'Demo data resets daily at 03:15 UTC.',
+          }),
+          200,
+        );
+      });
+      final club = ClubMembershipClient(baseUrl: baseUrl, httpClient: client);
+      final notice = await club.sandbox();
+      expect(notice.selfServeBootstrap, isTrue);
+      expect(notice.resetNotice, 'Demo data resets daily at 03:15 UTC.');
+    });
+
+    test('sandbox hides the notice when the flag is off or the call fails', () async {
+      final off = MockClient(
+        (request) async => http.Response(
+          jsonEncode({'selfServeBootstrap': false, 'resetNotice': 'should stay hidden'}),
+          200,
+        ),
+      );
+      final hidden = await ClubMembershipClient(baseUrl: baseUrl, httpClient: off).sandbox();
+      expect(hidden.selfServeBootstrap, isFalse);
+      expect(hidden.resetNotice, isEmpty);
+
+      final failing = MockClient((request) async => http.Response('nope', 503));
+      final failed = await ClubMembershipClient(baseUrl: baseUrl, httpClient: failing).sandbox();
+      expect(failed.selfServeBootstrap, isFalse);
+      expect(failed.resetNotice, isEmpty);
+    });
+
     test('members success', () async {
       final client = MockClient((request) async {
         expect(request.method, 'GET');

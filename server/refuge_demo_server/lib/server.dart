@@ -286,6 +286,8 @@ Future<ClubAuthService?> openClubAuth(pg.Pool<void> pool, Map<String, String> en
     store: PostgresClubStore(pool),
     safety: PostgresSafetyStore(pool),
     bootstrapOrganizerEmail: env['CLUB_BOOTSTRAP_ORGANIZER_EMAIL'] ?? '',
+    demoSelfServeBootstrap: clubDemoSelfServeEnabled(env['CLUB_DEMO_SELF_SERVE_BOOTSTRAP']),
+    demoResetNotice: env['CLUB_DEMO_RESET_NOTICE'] ?? '',
   );
 }
 

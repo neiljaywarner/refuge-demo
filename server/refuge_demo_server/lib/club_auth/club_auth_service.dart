@@ -30,6 +30,12 @@ String hashInviteCode(String code) =>
 
 typedef _Action = Future<ClubReply> Function();
 
+/// True only when [value] is exactly `true`.
+///
+/// Any other value, including `TRUE`, `1`, padded ` true `, and empty, keeps
+/// production bootstrap.
+bool clubDemoSelfServeEnabled(String? value) => value == 'true';
+
 /// Server-side authentication and role checks for every club route.
 final class ClubAuthService {
   /// Creates a service; [bootstrapOrganizerEmail] may claim the first organizer seat.
@@ -38,6 +44,8 @@ final class ClubAuthService {
     required this.store,
     required this.safety,
     this.bootstrapOrganizerEmail = '',
+    this.demoSelfServeBootstrap = false,
+    this.demoResetNotice = '',
     DateTime Function()? clock,
     Random? random,
   }) : _clock = clock ?? DateTime.now,
@@ -55,6 +63,12 @@ final class ClubAuthService {
   /// Verified email allowed to become the first organizer of an empty club.
   final String bootstrapOrganizerEmail;
 
+  /// When true, any verified user may claim the first organizer seat of an empty club.
+  final bool demoSelfServeBootstrap;
+
+  /// Optional public reset-schedule text shown only while self-serve sandbox mode is on.
+  final String demoResetNotice;
+
   final DateTime Function() _clock;
   final Random _random;
 
@@ -65,6 +79,14 @@ final class ClubAuthService {
     String? authorization,
     String body = '',
   }) async {
+    if (path == 'sandbox') {
+      if (method != 'GET') return .error(405, 'method_not_allowed');
+      return ClubReply(200, {
+        'selfServeBootstrap': demoSelfServeBootstrap,
+        'resetNotice': demoSelfServeBootstrap ? demoResetNotice.trim() : '',
+      });
+    }
+
     final header = authorization ?? '';
     final user = header.startsWith('Bearer ') ? await verifier.verify(header.substring(7)) : null;
     if (user == null) return .error(401, 'unauthenticated');
@@ -158,10 +180,13 @@ final class ClubAuthService {
   }
 
   Future<ClubMember?> _bootstrap(VerifiedUser user) async {
-    final allowed = bootstrapOrganizerEmail.trim().toLowerCase();
-    if (allowed.isEmpty || allowed != user.email.toLowerCase()) return null;
-    if ((await store.members()).isNotEmpty) return null;
-    return store.addMember(ClubMember(uid: user.uid, displayName: 'Organizer', role: .organizer));
+    if (!demoSelfServeBootstrap) {
+      final allowed = bootstrapOrganizerEmail.trim().toLowerCase();
+      if (allowed.isEmpty || allowed != user.email.toLowerCase()) return null;
+    }
+    return store.claimFirstOrganizer(
+      ClubMember(uid: user.uid, displayName: 'Organizer', role: .organizer),
+    );
   }
 
   Future<ClubReply> _join(VerifiedUser user, ClubMember? existing, String body) async {

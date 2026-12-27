@@ -167,6 +167,25 @@ void main() {
       expect(await store.members(), isEmpty);
     });
 
+    test('sandbox metadata stays hidden unless self-serve is enabled', () async {
+      final hidden = await service.handle(method: 'GET', path: 'sandbox');
+      expect(hidden.status, 200);
+      expect(hidden.body['selfServeBootstrap'], isFalse);
+      expect(hidden.body['resetNotice'], isEmpty);
+
+      final method = await service.handle(method: 'POST', path: 'sandbox');
+      expect(method.status, 405);
+    });
+
+    test('self-serve flag is off unless the env value is exactly true', () {
+      expect(clubDemoSelfServeEnabled(null), isFalse);
+      expect(clubDemoSelfServeEnabled(''), isFalse);
+      expect(clubDemoSelfServeEnabled('TRUE'), isFalse);
+      expect(clubDemoSelfServeEnabled('1'), isFalse);
+      expect(clubDemoSelfServeEnabled('true'), isTrue);
+      expect(clubDemoSelfServeEnabled(' true '), isFalse);
+    });
+
     test('organizer cannot demote or delete self if last', () async {
       await call('GET', 'feed', 'org');
 
@@ -226,6 +245,75 @@ void main() {
       });
       expect(r2.status, equals(400));
       expect(r2.body['error'], equals('invalid_name'));
+    });
+
+    test(
+      'self-serve first verified email becomes organizer; the next user needs an invite',
+      () async {
+        final safety = InMemorySafetyStore();
+        final sandboxStore = InMemoryClubStore(onAudit: safety.record);
+        final sandbox = ClubAuthService(
+          verifier: verifier,
+          store: sandboxStore,
+          safety: safety,
+          demoSelfServeBootstrap: true,
+          demoResetNotice: 'Demo data resets daily at 03:15 UTC.',
+          clock: () => now,
+        );
+
+        Future<ClubReply> sandboxCall(String method, String path, String? user) async {
+          final auth = user != null ? 'Bearer $user' : null;
+          return sandbox.handle(method: method, path: path, authorization: auth, body: '{}');
+        }
+
+        final meta = await sandboxCall('GET', 'sandbox', null);
+        expect(meta.status, 200);
+        expect(meta.body['selfServeBootstrap'], isTrue);
+        expect(meta.body['resetNotice'], 'Demo data resets daily at 03:15 UTC.');
+
+        final first = await sandboxCall('GET', 'me', 'mem');
+        expect(first.status, 200);
+        expect(first.body['role'], 'organizer');
+        expect((await sandboxStore.member('mem'))?.role, ClubRole.organizer);
+
+        final second = await sandboxCall('GET', 'me', 'mem2');
+        expect(second.status, 403);
+        expect(second.body['error'], 'not_member');
+        expect(await sandboxStore.member('mem2'), isNull);
+
+        final join = await sandbox.handle(
+          method: 'POST',
+          path: 'join',
+          authorization: 'Bearer mem2',
+          body: jsonEncode({'code': 'NOPE', 'displayName': 'mem2', 'acceptedRules': true}),
+        );
+        expect(join.status, 403);
+        expect(join.body['error'], 'invalid_invite');
+      },
+    );
+
+    test('self-serve concurrent first sign-ins promote only one organizer', () async {
+      final safety = InMemorySafetyStore();
+      final sandboxStore = InMemoryClubStore(onAudit: safety.record);
+      final sandbox = ClubAuthService(
+        verifier: verifier,
+        store: sandboxStore,
+        safety: safety,
+        demoSelfServeBootstrap: true,
+        clock: () => now,
+      );
+
+      final replies = await Future.wait([
+        sandbox.handle(method: 'GET', path: 'me', authorization: 'Bearer mem'),
+        sandbox.handle(method: 'GET', path: 'me', authorization: 'Bearer mem2'),
+      ]);
+      final organizers = replies.where((reply) => reply.status == 200).toList();
+      final blocked = replies.where((reply) => reply.status == 403).toList();
+      expect(organizers, hasLength(1));
+      expect(organizers.single.body['role'], 'organizer');
+      expect(blocked, hasLength(1));
+      expect(blocked.single.body['error'], 'not_member');
+      expect(await sandboxStore.members(), hasLength(1));
     });
 
     test('routing errors', () async {

@@ -19,4 +19,14 @@ Feature: Invite-only club sign-in
 
   Scenario: Demo Mode needs no login
     When a visitor taps Try Interactive Demo
-    Then the demo opens without any club server call
+    Then the demo opens without signing in
+
+  Scenario: Sandbox notice stays hidden unless self-serve mode is on
+    Given the invite-only sign-in screen
+    When the server reports self-serve sandbox mode is off
+    Then the sandbox notice is hidden
+
+  Scenario: Sandbox notice explains first Organizer bootstrap
+    Given the invite-only sign-in screen
+    When the server reports self-serve sandbox mode is on
+    Then I see that the first verified sign-in becomes Organizer
