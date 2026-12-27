@@ -19,6 +19,9 @@ Whether you are a non-technical stakeholder checking how the demo stays safe, or
 - **[Caddy vs. Nginx vs. Cloudflare Deep Dive](./Caddy-vs-Nginx-vs-Cloudflare.md)** — Never heard of Caddy? Compare how Caddy, Nginx + Certbot, and Cloudflare Proxy / Tunnel work, why Caddy was picked for this VPS, and when Cloudflare Tunnel shines later.
 - **[Architecture Decision Records (ADR-001 to ADR-009)](./ADRs.md)** — Every major trade-off documented with context, rejected alternatives, consequences, and citations.
 
+### Club Demos
+- **[K-pop Listening Club](./K-pop-Listening-Club.md)** — Invite-only Starlight Listening Club sign-in at `/` on the dedicated club host, no-login Demo Mode at `/demo/kpop-club`, and preteen safety with persisted moderation and an append-only audit log (merged in `#251`, `#252`, `#254`).
+
 ### Operations & Live Project Status
 - **[Live Sprint Status (`status.md`)](../../status.md)** & **[27 Nov Spike Plan](../../27novminirefugedemospike.md)**
 - **[VPS Operations Runbook (`docs/ops.md`)](../ops.md)**
