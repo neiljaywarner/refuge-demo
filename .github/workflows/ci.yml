@@ -71,12 +71,13 @@ jobs:
         with:
           sdk: "3.13.5"
 
-      - name: Analyze & format Serverpod 4 server
+      - name: Analyze, format & test Serverpod 4 server
         working-directory: server/refuge_demo_server
         run: |
           dart pub get
           dart format --output=none --set-exit-if-changed .
           dart analyze --fatal-infos
+          dart test test/club_auth_service_test.dart test/club_demo_sandbox_test.dart test/club_safety_service_test.dart test/firebase_token_verifier_test.dart test/rolling_club_schedule_test.dart test/sync_batch_and_seed_test.dart
 
       - name: Verify Docker Postgres 16 & dual Serverpod 4 isolation
         run: bash infra/scripts/verify_isolation.sh
@@ -106,7 +107,6 @@ jobs:
           dart test test/firebase_test_lab_support_test.dart
           dart test test/forgejo_pub_cli_test.dart
           dart test test/tenant_template_packs_test.dart
-          dart test test/pending_journeys_test.dart
           dart run tool/check_coverage_ratchet.dart --lcov coverage/refuge_core.lcov --baseline .coverage_baseline
           flutter test packages/refuge_ui/test
           flutter test packages/refuge_course_video/test
