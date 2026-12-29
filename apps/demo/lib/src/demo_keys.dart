@@ -106,6 +106,33 @@ abstract final class DemoKeys {
   /// Organizer-only chip that restores hidden posts (`#212`).
   static const restoreHiddenPosts = ValueKey<String>('demo-restore-hidden-posts');
 
+  /// Collapsed trigger chip that expands the 3-step guided demo tour (`#264`).
+  static const tourTrigger = ValueKey<String>('demo-tour-trigger');
+
+  /// Expanded 3-step guided demo tour card (`#264`).
+  static const tourCard = ValueKey<String>('demo-tour-card');
+
+  /// Advances the guided demo tour to the next step (`#264`).
+  static const tourNext = ValueKey<String>('demo-tour-next');
+
+  /// Returns the guided demo tour to the previous step (`#264`).
+  static const tourBack = ValueKey<String>('demo-tour-back');
+
+  /// Completes and dismisses the guided demo tour (`#264`).
+  static const tourDone = ValueKey<String>('demo-tour-done');
+
+  /// One-tap dismiss button on the guided demo tour (`#264`).
+  static const tourDismiss = ValueKey<String>('demo-tour-dismiss');
+
+  /// Member role preview chip inside the guided demo tour (`#264`).
+  static const tourRoleMember = ValueKey<String>('demo-tour-role-member');
+
+  /// Organizer role preview chip inside the guided demo tour (`#264`).
+  static const tourRoleOrganizer = ValueKey<String>('demo-tour-role-organizer');
+
+  /// Parent / Safety role preview chip inside the guided demo tour (`#264`).
+  static const tourRoleParentSafety = ValueKey<String>('demo-tour-role-parent-safety');
+
   /// Semantics ids shared by BDD, Patrol, and Maestro (`#173`, aligned with `#149`).
   /// Home tab semantics id.
   static const navHomeId = 'demo_nav_home';

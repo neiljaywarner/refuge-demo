@@ -19,6 +19,7 @@ import 'demo_moderation_preview.dart';
 import 'demo_preview_seed.dart';
 import 'demo_route.dart';
 import 'demo_presets.dart';
+import 'guided_demo_tour_card.dart';
 import 'kpop_club_preset_extras.dart';
 import 'music_club_listening_party.dart';
 import 'refuge_preteen_safety_preview.dart';
@@ -1061,6 +1062,16 @@ class _Home extends StatelessWidget {
             ),
           ],
           if (snapshot.personas.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            GuidedDemoTourCard(
+              key: const ValueKey<String>('guided-demo-tour'),
+              isOrganizer: moderation.isOrganizer,
+              onSetOrganizer: (organizer) {
+                moderation.setRole(organizer ? .organizer : .member);
+                onModerationChanged();
+              },
+              onSelectParentSafety: () => onHideSpoilersChanged(true),
+            ),
             const SizedBox(height: 12),
             Text('Members', style: theme.textTheme.titleSmall),
             const SizedBox(height: 6),
