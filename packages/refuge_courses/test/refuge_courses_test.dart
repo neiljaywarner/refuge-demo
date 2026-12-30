@@ -222,6 +222,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('No courses yet.'), findsOneWidget);
       expect(find.byType(Card), findsOneWidget);
+
+      await setSurface(tester, const Size(320, 120));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('player shell navigates lessons and updates the progress bar', (tester) async {

@@ -163,7 +163,7 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
     }
     if (_courses.isEmpty) {
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const .all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
