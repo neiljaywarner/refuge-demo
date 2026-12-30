@@ -561,7 +561,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('study, run, golf, and maker presets keep UTC labels and left-slot copy', (
+    testWidgets('study, run, golf, and maker presets show local times and keep left-slot copy', (
       tester,
     ) async {
       Future<void> pumpPreset(String slug) async {
@@ -575,7 +575,8 @@ void main() {
       }
 
       await pumpPreset('study-group');
-      expect(find.textContaining('UTC'), findsWidgets);
+      expect(find.textContaining('UTC'), findsNothing);
+      expect(find.textContaining(RegExp(r'Next: \w{3} · \d{1,2}:\d{2} (AM|PM)')), findsOneWidget);
       expect(find.text('RSVP Going'), findsOneWidget);
       expect(find.text('Count me in'), findsNothing);
 

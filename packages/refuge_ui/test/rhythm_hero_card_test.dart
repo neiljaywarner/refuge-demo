@@ -367,4 +367,56 @@ void main() {
       matchesGoldenFile('goldens/rhythm_hero_card_desktop_dark.png'),
     );
   });
+
+  test('formatSessionLocal renders 12-hour AM/PM times, tz suffix, and day rollover', () {
+    expect(
+      RhythmHeroCard.formatSessionLocal(
+        DateTime.utc(2026, 12, 24, 6),
+        utcOffset: const Duration(hours: -6),
+        timeZoneLabel: 'CT',
+      ),
+      'Next: Thu · 12:00 AM CT',
+    );
+    expect(
+      RhythmHeroCard.formatSessionLocal(
+        DateTime.utc(2026, 12, 24, 18),
+        utcOffset: const Duration(hours: -6),
+        timeZoneLabel: 'CT',
+      ),
+      'Next: Thu · 12:00 PM CT',
+    );
+    expect(
+      RhythmHeroCard.formatSessionLocal(
+        DateTime.utc(2026, 12, 24, 19, 30),
+        utcOffset: const Duration(hours: -6),
+        timeZoneLabel: 'CT',
+      ),
+      'Next: Thu · 1:30 PM CT',
+    );
+    expect(
+      RhythmHeroCard.formatSessionLocal(
+        DateTime.utc(2026, 12, 25, 2),
+        utcOffset: const Duration(hours: -6),
+      ),
+      'Next: Thu · 8:00 PM',
+    );
+  });
+
+  testWidgets('useLocalTime displays 12-hour AM/PM schedule without raw UTC', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SensoryThemeData.getTheme(.sage),
+        home: Scaffold(
+          body: RhythmHeroCard(
+            config: studyConfig,
+            now: .utc(2026, 12, 22, 12),
+            useLocalTime: true,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('UTC'), findsNothing);
+    expect(find.textContaining(RegExp(r'Next: \w{3} · \d{1,2}:\d{2} (AM|PM)')), findsOneWidget);
+  });
 }
