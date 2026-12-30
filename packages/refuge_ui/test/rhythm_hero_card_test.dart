@@ -255,59 +255,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('full slot exposes disabled semantics and tooltip, RSVP exposes selected state and 40dp height', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    try {
+  testWidgets(
+    'full slot exposes disabled semantics and tooltip, RSVP exposes selected state and 40dp height',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        const teeConfig = WeeklyRhythmConfig(
+          provenanceId: 'system:tee-a11y',
+          kind: .teeSheet,
+          title: 'Saturday Morning Tee Sheet',
+          summary: 'Pick an open foursome slot below.',
+          weekday: DateTime.saturday,
+          hourUtc: 14,
+          minuteUtc: 30,
+          ctaLabel: 'Confirm Tee Time',
+        );
 
-    const teeConfig = WeeklyRhythmConfig(
-      provenanceId: 'system:tee-a11y',
-      kind: .teeSheet,
-      title: 'Saturday Morning Tee Sheet',
-      summary: 'Pick an open foursome slot below.',
-      weekday: DateTime.saturday,
-      hourUtc: 14,
-      minuteUtc: 30,
-      ctaLabel: 'Confirm Tee Time',
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: SensoryThemeData.getTheme(.clean),
-        home: Scaffold(
-          body: RhythmHeroCard(
-            config: teeConfig,
-            now: .utc(2026, 12, 24, 12),
-            rsvpConfirmed: true,
-            slotOptions: const [
-              .new(id: 'open', label: '08:30', spotsRemaining: 2),
-              .new(id: 'full', label: '09:00', spotsRemaining: 0),
-            ],
-            onSelectSlot: (_) {},
-            onPrimaryAction: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: SensoryThemeData.getTheme(.clean),
+            home: Scaffold(
+              body: RhythmHeroCard(
+                config: teeConfig,
+                now: .utc(2026, 12, 24, 12),
+                rsvpConfirmed: true,
+                slotOptions: const [
+                  .new(id: 'open', label: '08:30', spotsRemaining: 2),
+                  .new(id: 'full', label: '09:00', spotsRemaining: 0),
+                ],
+                onSelectSlot: (_) {},
+                onPrimaryAction: () {},
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
-    expect(find.byTooltip('Slot is full'), findsOneWidget);
-    final fullSemantics = tester.getSemantics(
-      find.bySemanticsIdentifier(RhythmHeroCardKeys.slotChipId('full')),
-    );
-    expect(fullSemantics.flagsCollection.isEnabled, Tristate.isFalse);
+        expect(find.byTooltip('Slot is full'), findsOneWidget);
+        final fullSemantics = tester.getSemantics(
+          find.bySemanticsIdentifier(RhythmHeroCardKeys.slotChipId('full')),
+        );
+        expect(fullSemantics.flagsCollection.isEnabled, Tristate.isFalse);
 
-    final rsvpFinder = find.byKey(RhythmHeroCardKeys.primaryAction);
-    expect(tester.getSize(rsvpFinder).height, greaterThanOrEqualTo(40));
-    final rsvpSemantics = tester.getSemantics(
-      find.bySemanticsIdentifier(RhythmHeroCardKeys.primaryActionId),
-    );
-    expect(rsvpSemantics.flagsCollection.isButton, isTrue);
-    expect(rsvpSemantics.flagsCollection.isSelected, Tristate.isTrue);
-    } finally {
-      semantics.dispose();
-    }
-  });
+        final rsvpFinder = find.byKey(RhythmHeroCardKeys.primaryAction);
+        expect(tester.getSize(rsvpFinder).height, greaterThanOrEqualTo(40));
+        final rsvpSemantics = tester.getSemantics(
+          find.bySemanticsIdentifier(RhythmHeroCardKeys.primaryActionId),
+        );
+        expect(rsvpSemantics.flagsCollection.isButton, isTrue);
+        expect(rsvpSemantics.flagsCollection.isSelected, Tristate.isTrue);
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
 
   testWidgets('matches mobile sage and desktop dark goldens', (tester) async {
     tester.view

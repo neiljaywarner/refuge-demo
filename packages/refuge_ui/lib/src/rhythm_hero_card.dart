@@ -206,24 +206,26 @@ class RhythmHeroCard extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                  for (final slot in slotOptions)
-                    Semantics(
-                      identifier: RhythmHeroCardKeys.slotChipId(slot.id),
-                      button: true,
-                      selected: slot.selected,
-                      enabled: !slot.isFull && onSelectSlot != null,
-                      child: Tooltip(
-                        message: slot.isFull ? 'Slot is full' : slot.chipLabelWith(slotSpotsSuffix),
-                        child: ChoiceChip(
-                          key: RhythmHeroCardKeys.slotChip(slot.id),
-                          label: Text(slot.chipLabelWith(slotSpotsSuffix)),
-                          selected: slot.selected,
-                          onSelected: slot.isFull || onSelectSlot == null
-                              ? null
-                              : (_) => onSelectSlot!(slot),
+                    for (final slot in slotOptions)
+                      Semantics(
+                        identifier: RhythmHeroCardKeys.slotChipId(slot.id),
+                        button: true,
+                        selected: slot.selected,
+                        enabled: !slot.isFull && onSelectSlot != null,
+                        child: Tooltip(
+                          message: slot.isFull
+                              ? 'Slot is full'
+                              : slot.chipLabelWith(slotSpotsSuffix),
+                          child: ChoiceChip(
+                            key: RhythmHeroCardKeys.slotChip(slot.id),
+                            label: Text(slot.chipLabelWith(slotSpotsSuffix)),
+                            selected: slot.selected,
+                            onSelected: slot.isFull || onSelectSlot == null
+                                ? null
+                                : (_) => onSelectSlot!(slot),
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
                 if (selectedSlot != null && selectedSlotConfirmationPrefix != null) ...[
