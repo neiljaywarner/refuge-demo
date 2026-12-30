@@ -86,7 +86,32 @@ class RhythmHeroCard extends StatelessWidget {
     this.rsvpConfirmedLabel = 'Going',
     this.kindBadgeLabel,
     this.linkIcon = Icons.open_in_new_rounded,
+    this.useLocalTime = false,
   });
+
+  /// Formats [utcSession] as a friendly 12-hour day/time string.
+  ///
+  /// When [utcOffset] is provided, shifts from UTC using that fixed offset for
+  /// deterministic tests; otherwise converts to the device's local timezone.
+  static String formatSessionLocal(
+    DateTime utcSession, {
+    Duration? utcOffset,
+    String? timeZoneLabel,
+  }) {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final dt = utcOffset == null ? utcSession.toLocal() : utcSession.toUtc().add(utcOffset);
+    final day = days[dt.weekday - 1];
+    final period = dt.hour >= 12 ? 'PM' : 'AM';
+    final hour12 = switch (dt.hour % 12) {
+      0 => 12,
+      final h => h,
+    };
+    final minute = dt.minute.toString().padLeft(2, '0');
+    final suffix = timeZoneLabel == null || timeZoneLabel.trim().isEmpty
+        ? ''
+        : ' ${timeZoneLabel.trim()}';
+    return 'Next: $day · $hour12:$minute $period$suffix';
+  }
 
   /// Declarative weekly rhythm configuration from `refuge_core`.
   final WeeklyRhythmConfig config;
@@ -133,12 +158,18 @@ class RhythmHeroCard extends StatelessWidget {
   /// Icon for resource link chips. Defaults to open-in-new.
   final IconData linkIcon;
 
+  /// When `true` and [scheduleLabel] is omitted, formats the next session in
+  /// the visitor's local 12-hour clock instead of raw `UTC`.
+  final bool useLocalTime;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final nextSession = config.nextSessionUtc(now ?? .now().toUtc());
-    final resolvedSchedule = scheduleLabel ?? _formatSessionUtc(nextSession);
+    final resolvedSchedule =
+        scheduleLabel ??
+        (useLocalTime ? formatSessionLocal(nextSession) : _formatSessionUtc(nextSession));
     final badgeLabel = kindBadgeLabel ?? _kindLabel(config.kind);
     RhythmSlotOption? selectedSlot;
     for (final slot in slotOptions) {

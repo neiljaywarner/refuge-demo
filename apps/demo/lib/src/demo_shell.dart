@@ -856,6 +856,7 @@ class _Home extends StatelessWidget {
             RhythmHeroCard(
               key: DemoKeys.rhythmCard,
               config: rhythm,
+              useLocalTime: true,
               rsvpConfirmed: rsvpConfirmed,
               onPrimaryAction: onToggleRsvp,
               onOpenLink: (link) => unawaited(_showRhythmNotesSheet(context, preset, link)),
