@@ -209,13 +209,21 @@ class RhythmHeroCard extends StatelessWidget {
                     for (final slot in slotOptions)
                       Semantics(
                         identifier: RhythmHeroCardKeys.slotChipId(slot.id),
-                        child: ChoiceChip(
-                          key: RhythmHeroCardKeys.slotChip(slot.id),
-                          label: Text(slot.chipLabelWith(slotSpotsSuffix)),
-                          selected: slot.selected,
-                          onSelected: slot.isFull || onSelectSlot == null
-                              ? null
-                              : (_) => onSelectSlot!(slot),
+                        button: true,
+                        selected: slot.selected,
+                        enabled: !slot.isFull && onSelectSlot != null,
+                        child: Tooltip(
+                          message: slot.isFull
+                              ? 'Slot is full'
+                              : slot.chipLabelWith(slotSpotsSuffix),
+                          child: ChoiceChip(
+                            key: RhythmHeroCardKeys.slotChip(slot.id),
+                            label: Text(slot.chipLabelWith(slotSpotsSuffix)),
+                            selected: slot.selected,
+                            onSelected: slot.isFull || onSelectSlot == null
+                                ? null
+                                : (_) => onSelectSlot!(slot),
+                          ),
                         ),
                       ),
                   ],
@@ -237,6 +245,8 @@ class RhythmHeroCard extends StatelessWidget {
                     if (onPrimaryAction != null)
                       Semantics(
                         identifier: RhythmHeroCardKeys.primaryActionId,
+                        button: true,
+                        selected: rsvpConfirmed,
                         child: FilledButton.icon(
                           key: RhythmHeroCardKeys.primaryAction,
                           onPressed: onPrimaryAction,

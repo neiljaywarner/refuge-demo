@@ -162,20 +162,51 @@ class _CourseCatalogViewState extends State<CourseCatalogView> {
       );
     }
     if (_courses.isEmpty) {
-      return const Center(child: Text('No courses yet.'));
+      return Center(
+        child: SingleChildScrollView(
+          padding: const .all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: .circular(16),
+                side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+              ),
+              child: const Padding(
+                padding: .all(24),
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    Icon(Icons.menu_book_outlined, size: 32),
+                    SizedBox(height: 12),
+                    Text('No courses yet.'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
     }
-    return ListView.separated(
-      padding: const .all(16),
-      itemCount: _courses.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final course = _courses[index];
-        return _CourseCard(
-          course: course,
-          completedCount: _completed[course.id]?.length ?? 0,
-          onOpen: () => widget.onOpenCourse(course),
-        );
-      },
+    return Align(
+      alignment: .topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView.separated(
+          padding: const .all(16),
+          itemCount: _courses.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final course = _courses[index];
+            return _CourseCard(
+              course: course,
+              completedCount: _completed[course.id]?.length ?? 0,
+              onOpen: () => widget.onOpenCourse(course),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -215,15 +246,31 @@ class _CourseCard extends StatelessWidget {
                 Text(course.description, style: theme.textTheme.bodyMedium, softWrap: true),
               ],
               const SizedBox(height: 8),
-              Text(
-                '${course.sections.length} sections · $total lessons',
-                style: theme.textTheme.bodySmall,
+              Wrap(
+                alignment: .spaceBetween,
+                crossAxisAlignment: .center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    '${course.sections.length} sections · $total lessons',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  Text(
+                    '$completedCount of $total lessons complete',
+                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               Semantics(
                 identifier: CourseCatalogView.progressSemanticsId,
                 label: '$completedCount of $total lessons complete',
-                child: LinearProgressIndicator(value: progress),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 8,
+                  borderRadius: .circular(6),
+                ),
               ),
               const SizedBox(height: 12),
               Align(

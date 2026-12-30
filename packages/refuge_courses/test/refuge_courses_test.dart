@@ -180,6 +180,7 @@ void main() {
       expect(find.text('Community Building 101'), findsOneWidget);
       expect(find.text('Product Craft Basics'), findsOneWidget);
       expect(find.text('2 sections · 3 lessons'), findsOneWidget);
+      expect(find.text('0 of 3 lessons complete'), findsOneWidget);
       expect(find.text('Start'), findsWidgets);
       expect(
         find.bySemanticsIdentifier(CourseCatalogView.cardSemanticsId('community-building-101')),
@@ -189,6 +190,42 @@ void main() {
       await tester.tap(find.text('Start').first);
       await tester.pump();
       expect(opened?.id, 'community-building-101');
+    });
+
+    testWidgets('catalog centers cards at maxWidth 720 and wraps empty state in a Card', (
+      tester,
+    ) async {
+      await setSurface(tester, const Size(1280, 900));
+      final repository = repo();
+      addTearDown(repository.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseCatalogView(repository: repository, onOpenCourse: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final listWidth = tester.getSize(find.byType(ListView)).width;
+      expect(listWidth, lessThanOrEqualTo(720));
+
+      final emptyRepo = InMemoryCourseRepository(courses: const []);
+      addTearDown(emptyRepo.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CourseCatalogView(repository: emptyRepo, onOpenCourse: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No courses yet.'), findsOneWidget);
+      expect(find.byType(Card), findsOneWidget);
+
+      await setSurface(tester, const Size(320, 120));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('player shell navigates lessons and updates the progress bar', (tester) async {
