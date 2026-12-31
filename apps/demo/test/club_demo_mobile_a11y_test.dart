@@ -8,10 +8,7 @@ import 'package:demo/src/refuge_preteen_safety_preview.dart';
 
 Widget _mobileScaledApp(Widget child) => MaterialApp(
   home: MediaQuery(
-    data: const MediaQueryData(
-      size: Size(375, 812),
-      textScaler: TextScaler.linear(2.0),
-    ),
+    data: const MediaQueryData(size: Size(375, 812), textScaler: TextScaler.linear(2.0)),
     child: child,
   ),
 );
@@ -80,11 +77,7 @@ void main() {
                 const SizedBox(height: 8),
                 ReportPostButton(postId: 'post-1', onReport: () {}),
                 const SizedBox(height: 8),
-                OrganizerReportQueue(
-                  preview: safetyPreview,
-                  onDismiss: (_) {},
-                  onHide: (_) {},
-                ),
+                OrganizerReportQueue(preview: safetyPreview, onDismiss: (_) {}, onHide: (_) {}),
                 const SizedBox(height: 8),
                 const PausedComposerNotice(),
                 const SizedBox(height: 8),
