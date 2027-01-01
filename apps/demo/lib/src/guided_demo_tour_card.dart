@@ -21,6 +21,7 @@ class GuidedDemoTourCard extends StatefulWidget {
     super.key,
     required this.isOrganizer,
     required this.onSetOrganizer,
+    this.requiresMutualDmOptIn = false,
     this.onSelectParentSafety,
     this.initiallyExpanded = false,
   });
@@ -30,6 +31,9 @@ class GuidedDemoTourCard extends StatefulWidget {
 
   /// Updates the shell's Organizer (`true`) or Member (`false`) preview role.
   final ValueChanged<bool> onSetOrganizer;
+
+  /// Whether the active preset enforces mutual opt-in for direct messages.
+  final bool requiresMutualDmOptIn;
 
   /// Optional callback invoked when the evaluator picks Parent / Safety.
   final VoidCallback? onSelectParentSafety;
@@ -188,8 +192,11 @@ class _GuidedDemoTourCardState extends State<GuidedDemoTourCard> {
               if (active == .parentSafety) ...[
                 const SizedBox(height: 6),
                 Text(
-                  'Parent / Safety view: spoilers stay blurred, DMs need organizer approval, '
-                  'and any post can be reported.',
+                  widget.requiresMutualDmOptIn
+                      ? 'Parent / Safety view: spoilers stay blurred, DMs require mutual member '
+                            'opt-in, and any post can be reported.'
+                      : 'Parent / Safety view: spoilers stay blurred, DMs use an open policy in '
+                            'this preset, and any post can be reported.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

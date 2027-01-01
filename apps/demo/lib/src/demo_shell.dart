@@ -591,7 +591,10 @@ class _DemoShellState extends State<DemoShell> {
         _selectedMoodId = _selectedMoodId == mood.id ? null : mood.id;
       }),
       hideSpoilers: _hideSpoilers,
-      onHideSpoilersChanged: (value) => setState(() => _hideSpoilers = value),
+      onHideSpoilersChanged: (value) => setState(() {
+        _hideSpoilers = value;
+        if (value) _revealedSpoilerIds.clear();
+      }),
       revealedSpoilerIds: _revealedSpoilerIds,
       onRevealSpoiler: (id) => setState(() => _revealedSpoilerIds.add(id)),
       rsvpConfirmed: _rsvpConfirmed,
@@ -1066,6 +1069,7 @@ class _Home extends StatelessWidget {
             GuidedDemoTourCard(
               key: const ValueKey<String>('guided-demo-tour'),
               isOrganizer: moderation.isOrganizer,
+              requiresMutualDmOptIn: safetyTools.policy.requireMutualDmOptIn,
               onSetOrganizer: (organizer) {
                 moderation.setRole(organizer ? .organizer : .member);
                 onModerationChanged();
