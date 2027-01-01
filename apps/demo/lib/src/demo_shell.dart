@@ -19,6 +19,7 @@ import 'demo_moderation_preview.dart';
 import 'demo_preview_seed.dart';
 import 'demo_route.dart';
 import 'demo_presets.dart';
+import 'guided_demo_tour_card.dart';
 import 'kpop_club_preset_extras.dart';
 import 'music_club_listening_party.dart';
 import 'refuge_preteen_safety_preview.dart';
@@ -590,7 +591,10 @@ class _DemoShellState extends State<DemoShell> {
         _selectedMoodId = _selectedMoodId == mood.id ? null : mood.id;
       }),
       hideSpoilers: _hideSpoilers,
-      onHideSpoilersChanged: (value) => setState(() => _hideSpoilers = value),
+      onHideSpoilersChanged: (value) => setState(() {
+        _hideSpoilers = value;
+        if (value) _revealedSpoilerIds.clear();
+      }),
       revealedSpoilerIds: _revealedSpoilerIds,
       onRevealSpoiler: (id) => setState(() => _revealedSpoilerIds.add(id)),
       rsvpConfirmed: _rsvpConfirmed,
@@ -1062,6 +1066,17 @@ class _Home extends StatelessWidget {
             ),
           ],
           if (snapshot.personas.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            GuidedDemoTourCard(
+              key: const ValueKey<String>('guided-demo-tour'),
+              isOrganizer: moderation.isOrganizer,
+              requiresMutualDmOptIn: safetyTools.policy.requireMutualDmOptIn,
+              onSetOrganizer: (organizer) {
+                moderation.setRole(organizer ? .organizer : .member);
+                onModerationChanged();
+              },
+              onSelectParentSafety: () => onHideSpoilersChanged(true),
+            ),
             const SizedBox(height: 12),
             Text('Members', style: theme.textTheme.titleSmall),
             const SizedBox(height: 6),
