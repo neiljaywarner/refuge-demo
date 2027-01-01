@@ -3,7 +3,7 @@ import 'dart:io';
 const _packages = ['refuge_core', 'refuge_ui', 'refuge_course_video', 'refuge_courses'];
 const _expectedRegistry = 'https://pub.refugesite.com/api/packages/refuge/pub';
 final _versionRegex = RegExp(r'^version:\s*(\S+)', multiLine: true);
-final _publishToRegex = RegExp(r'^publish_to:\s*(\S+)', multiLine: true);
+final _publishToRegex = RegExp(r'''^publish_to:\s*['"]?([^'"\s]+)['"]?''', multiLine: true);
 
 void main(List<String> args) {
   final dryRunOnly = args.contains('--dry-run-only');
